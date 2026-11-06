@@ -1,0 +1,322 @@
+/* Design tokens + page chrome. Section-specific styles live in sections.css. */
+
+:root {
+  --bg: #fffdf7;          /* warm paper, matches the API index page */
+  --ink: #1c1917;
+  --muted: #57534e;
+  --accent: #7f1d1d;      /* deep red, matches API index links */
+  --accent-soft: #fef2f2;
+  --border: #e7e5e4;
+  --rule: #f2f0ee;        /* inner table rules, lighter than --border */
+  --ok: #166534;
+  --ok-soft: #f0fdf4;
+  --warn: #92400e;
+  --bad: #991b1b;
+  --bad-soft: #fff1f0;
+
+  --radius: 10px;
+  --radius-inner: 6px;    /* nested cards: inner = outer − padding */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  /* Type scale: one small, one smaller, used everywhere instead of inline sizes */
+  --fs-sm: 0.85rem;
+  --fs-xs: 0.78rem;
+  --fs-2xs: 0.75rem;       /* 12px floor — anything smaller fails readability */
+
+  /* Wheel palette, kept as tokens so no section hardcodes a hex */
+  --wheel-fill: #fef3c7;
+  --wheel-line: #d97706;
+  --wheel-ink: #7a2e00;
+
+  --font: Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+/* Visible focus for keyboard users on every interactive control. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+/* Chrome does not mark the internal calendar/clock picker of a date/time
+   input as :focus-visible (and the host does not even match :focus), so that
+   Tab stop would lose the ring. :focus-within does match — outline these
+   two types whenever focus is inside them. */
+input[type="date"]:focus-within,
+input[type="time"]:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-6);
+  border-bottom: 1px solid var(--border);
+  background: var(--accent-soft);
+}
+
+.brand {
+  font-size: 1.25rem;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.tabstrip { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.tab:hover { background: var(--border); }
+
+.tab.active { color: var(--accent-soft); background: var(--accent); }
+
+main { max-width: 64rem; margin: 0 auto; padding: var(--space-4) var(--space-4) var(--space-6); }
+
+.panel, .pane {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.pane h2 { margin-top: 0; }
+
+/* Shared birth form */
+.birth-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.birth-form label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.birth-form input, .birth-form button {
+  font: inherit;
+  font-size: 0.95rem;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  min-height: 44px;
+}
+
+.birth-form button {
+  cursor: pointer;
+  color: var(--accent-soft);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.birth-form button:disabled { opacity: 0.5; cursor: not-allowed; }
+.birth-form button:not(:disabled):hover { filter: brightness(1.1); }
+
+.birth-form .chart-chip {
+  grid-column: 1 / -1;
+  font-size: var(--fs-sm);
+  color: var(--ok);
+}
+
+/* AI explain block — same soft radius as every other control */
+.explain-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.explain-status { font-size: var(--fs-sm); }
+
+.explain-area pre {
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #fff;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  margin: 0;
+}
+
+.explain-btn {
+  font: inherit;
+  font-size: var(--fs-sm);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+/* .explain-btn sets display, which would otherwise defeat the hidden attr */
+.explain-btn[hidden] { display: none; }
+
+.explain-stop { border-color: var(--bad); color: var(--bad); }
+.explain-stop:disabled { opacity: 0.5; cursor: default; }
+
+.explain-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.explain-btn:not(:disabled):hover { background: var(--accent-soft); }
+
+/* Error cards */
+.error-card {
+  border: 1px solid var(--bad);
+  border-radius: var(--radius);
+  background: var(--bad-soft);
+  color: var(--bad);
+  padding: var(--space-3);
+}
+
+code { font-family: var(--mono); }
+
+/* ---- Shared primitives: badges, key/value rows, tables ---- */
+
+.badge {
+  display: inline-block;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  background: var(--bg);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.badge-ok { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+.badge-bad { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+
+.badge-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Vertical stack of rows with a consistent gap. */
+.stack { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* One-off spacing utilities, so no section needs an inline style. */
+.mt-1 { margin-top: var(--space-1); }
+.mt-2 { margin-top: var(--space-2); }
+.mb-2 { margin-bottom: var(--space-2); }
+
+.kv {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: 0.95rem;
+}
+
+.kv-key { color: var(--muted); font-size: var(--fs-sm); flex: none; }
+
+.kv-val {
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.muted { color: var(--muted); font-size: 0.95rem; }
+.sub { font-size: var(--fs-sm); }      /* one step down from .muted */
+.tiny { font-size: var(--fs-xs); }     /* captions, footnotes */
+.num { font-family: var(--mono); }
+
+/* Tables: one style for all seven data tables in the app. */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+table.data th {
+  text-align: left;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-weight: 600;
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+table.data td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+table.data tr:last-child td { border-bottom: none; }
+table.data td.num, table.data th.num { text-align: right; font-family: var(--mono); }
+table.data td.center, table.data th.center { text-align: center; }
+
+/* Loading state */
+.pending {
+  color: var(--muted);
+  font-style: italic;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pending { animation: none; }
+}
+
+/* Raw JSON fallback view */
+.data-view {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  max-height: 24rem;
+  overflow: auto;
+}

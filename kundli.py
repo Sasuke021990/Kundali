@@ -2377,6 +2377,7 @@ def generate_forecast_window(
     start_date_str: str,
     days: int = 30,
     time_str: str = "09:00",
+    elevation_m: float | None = None,
 ) -> dict[str, object]:
     """Daily lunar timeline for ``days`` civil dates, starting at ``start_date_str``.
 
@@ -2499,6 +2500,7 @@ def generate_forecast_window(
             latitude=observer_latitude,
             longitude=observer_longitude,
             timezone_name=observer_zone,
+            elevation_m=elevation_m,
         )
         daily_panchanga = panchanga["daily_panchanga"]
         timeline.append(

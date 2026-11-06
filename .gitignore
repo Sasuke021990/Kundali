@@ -4,3 +4,7 @@ __pycache__/
 *.png
 .pytest_cache/
 *.egg-info/
+
+# Local configuration and model weights never enter the repository.
+.env
+models/

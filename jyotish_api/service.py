@@ -65,10 +65,11 @@ def build_forecast(
     dob: str | None = None,
     tob: str | None = None,
     location: str | None = None,
+    elevation_m: float | None = None,
 ) -> dict[str, Any]:
     """Concise multi-day timeline of dasha, Tara, and risk flags."""
     chart = resolve_natal_chart(natal_chart, dob, tob, location)
-    return generate_forecast_window(chart, start_date, days, time_str)
+    return generate_forecast_window(chart, start_date, days, time_str, elevation_m)
 
 
 def build_compatibility(

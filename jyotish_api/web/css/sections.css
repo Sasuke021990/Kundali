@@ -1,0 +1,324 @@
+/* Per-section layout. Every grid/flex rule that used to live as an inline
+   style attribute now lives here, so sections share one spacing rhythm. */
+
+/* ---- Kundli ---- */
+/* Wheel colours live here as tokens so no section hardcodes a hex. */
+.wheel .cell { fill: var(--wheel-fill); stroke: var(--wheel-line); stroke-width: 1; }
+.wheel .grid-line { fill: none; stroke: var(--wheel-line); stroke-width: 3; }
+.wheel .house-label { fill: var(--wheel-ink); }
+.wheel .sign-glyph { fill: var(--accent); }
+.wheel .planet-dot { fill: var(--accent); }
+.wheel .lagna-disc { fill: var(--wheel-fill); stroke: var(--wheel-line); stroke-width: 2; }
+.wheel .lagna-text { fill: var(--wheel-ink); }
+
+.kundli-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: flex-start;
+}
+
+.wheel-box { flex: 1 1 30rem; display: flex; justify-content: center; min-width: 0; }
+.wheel { overflow: visible; max-width: 100%; height: auto; }
+
+.graha-grid {
+  flex: 1 1 20rem;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-2);
+  align-content: start;
+}
+
+.graha-grid h3 { margin: 0 0 var(--space-1); grid-column: 1 / -1; }
+
+.graha-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  padding: var(--space-3);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.graha-card h3 { margin: 0; font-size: 1rem; letter-spacing: 0.05em; }
+.graha-card .dignity { margin: var(--space-1) 0 0; font-size: var(--fs-sm); font-weight: 600; }
+
+.kundli-meta { margin-top: var(--space-4); }
+
+/* ---- Timing ---- */
+/* Cards sit in one grid; the wide transit table spans the full row so its
+   six columns never overflow into a neighbouring card. */
+.timing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.timing-grid > article {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  padding: var(--space-3);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.timing-grid > .span-all { grid-column: 1 / -1; }
+
+.dasha-string {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: 0.03em;
+  margin: var(--space-1) 0;
+  font-family: var(--mono);
+}
+
+.dasha-parts { display: grid; gap: var(--space-1); }
+
+.saturn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.saturn-grid > div { min-width: 0; }
+/* Status colour = severity, not decoration: a normal state is neutral grey and
+   only the rows needing attention carry colour. */
+.saturn-status { font-weight: 700; margin-top: var(--space-1); }
+.saturn-status.is-active { color: var(--bad); }
+.saturn-status.is-idle { color: var(--muted); }
+
+.filter-grid { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
+
+.filter-pill {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-2);
+  background: #fff;
+  min-width: 110px;
+  text-align: center;
+}
+
+.filter-potency { font-weight: 700; margin-top: var(--space-1); font-size: var(--fs-xs); }
+.filter-potency.is-weak { color: var(--bad); }
+.filter-potency.is-strong { color: var(--muted); }
+
+/* ---- Forecast ---- */
+.forecast-header h3 { margin: 0 0 var(--space-1); }
+
+.forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.forecast-grid > article {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  padding: var(--space-3);
+  background: #fff;
+  min-width: 0;
+}
+
+.critical-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+
+.window-card h4 { margin: 0; font-size: var(--fs-sm); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+.transit-pill {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg);
+  min-width: 6.5rem;
+}
+
+.timeline-card table.data { min-width: 46rem; }
+
+.window-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.transit-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.dasha-change { color: var(--bad); font-weight: 700; font-size: var(--fs-xs); white-space: nowrap; }
+
+/* ---- Compatibility ---- */
+.compat-forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-4);
+}
+
+.compat-person {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  padding: var(--space-3);
+  background: var(--bg);
+  min-width: 0;
+}
+
+.compat-person h3 { margin-top: 0; }
+
+.score-meter { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+
+.score-num { font-size: 1.75rem; font-weight: 800; color: var(--accent); line-height: 1; }
+
+.score-bar {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.score-fill { height: 100%; background: var(--ok); border-radius: 999px; }
+.score-verdict { font-weight: 800; letter-spacing: 0.04em; }
+
+.compat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.compat-grid > article,
+.score-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  padding: var(--space-3);
+  background: #fff;
+  min-width: 0;
+}
+
+.compat-grid h3, .score-card h3 { margin-top: 0; }
+
+.mini-bar {
+  height: 0.5rem;
+  min-width: 4rem;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.mini-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+.split-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+}
+
+.split-2 > div { min-width: 0; }
+
+/* ---- Ashtakavarga ---- */
+/* min-width:0 on the cards: the 44rem BAV table inside .table-wrap must not
+   propagate its min-content through the grid item's automatic minimum (it
+   blew the page out to 737px at a 375px viewport). */
+.ash-grid { display: grid; gap: var(--space-4); }
+.ash-grid > article { min-width: 0; }
+
+.sav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.sav-cell {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-inner);
+  padding: var(--space-2);
+  text-align: center;
+  background: #fff;
+}
+
+.sav-cell .sav-sign { font-size: var(--fs-xs); color: var(--muted); }
+.sav-cell .sav-num { font-size: 1.4rem; font-weight: 800; }
+.sav-cell .sav-glyph { font-size: 1.1rem; }
+
+.bav-table table.data { min-width: 44rem; }
+.bav-table table.data td:not(:first-child),
+.bav-table table.data th:not(:first-child) { text-align: center; }
+
+/* ---- Saturn cycles ---- */
+.saturn-grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.saturn-grid2 > article {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  padding: var(--space-3);
+  background: #fff;
+  min-width: 0;
+}
+
+.saturn-grid2 h3 { margin-top: 0; font-size: 1rem; }
+.cycle-history table.data { min-width: 20rem; }
+.cycle-history { margin-top: var(--space-2); }
+.cycle-history .muted { display: block; margin-bottom: var(--space-1); }
+
+/* ---- Panchanga ---- */
+.panch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  align-items: start;
+}
+
+.panch-grid > article {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  padding: var(--space-3);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.panch-grid h3 { margin: 0; font-size: 1rem; }
+
+/* ---- Navamsha ---- */
+/* Single column: the D9 table needs ~34rem, which two side-by-side columns
+   cannot give it at this content width. */
+.nav-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.nav-grid > article {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  padding: var(--space-3);
+  background: #fff;
+  min-width: 0;
+}
+
+.nav-grid h3 { margin-top: 0; }
+.nav-lagna .badge-row { margin-top: var(--space-1); }
+.nav-table table.data { min-width: 34rem; }

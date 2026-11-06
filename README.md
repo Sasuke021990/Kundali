@@ -2,6 +2,8 @@
 
 Deterministic Python program that builds a traditional North Indian (diamond) Lagna Kundli PNG from a birth date, time, and place.
 
+The same repository also serves a browser Kundli app and eight JSON APIs. See [Web app](#web-app) and [HTTP APIs and MCP servers](#http-apis-and-mcp-servers).
+
 The chart uses:
 
 - Nominatim for geocoding
@@ -162,15 +164,122 @@ chart = get_kundli_json("1998-04-10", "17:25", "Hubli, Karnataka")
 print(chart["navamsha_d9"]["planets"]["Jupiter"])
 ```
 
+## Web app
+
+The same process serves a zero-build browser app at http://127.0.0.1:8741/. The root redirects to `/app/index.html`, so there is no `npm install`, bundler, or second frontend server. Start the API from the repository root:
+
+```bash
+.venv/bin/python -m uvicorn jyotish_api.main:app --host 127.0.0.1 --port 8741
+```
+
+Then open http://127.0.0.1:8741/. One page uses hash routing for all eight sections:
+
+| Route | Section |
+| --- | --- |
+| `#/kundli` | North Indian wheel, graha cards, houses |
+| `#/timing` | Vimshottari dasha, gochara, Tara Bala |
+| `#/forecast` | 30-day window, critical dates, major transits |
+| `#/compatibility` | 36-guna Ashtakoota, Manglik, 7th-house synastry |
+| `#/ashtakavarga` | Bhinna and Sarva bindus |
+| `#/saturn-cycles` | Sade Sati, Ashtama Shani, Kantaka Shani |
+| `#/panchanga` | Sunrise-based tithi, nakshatra, kaalam |
+| `#/navamsha` | D9 positions, Vargottama, Pushkara |
+
+Birth date, time, and place are entered once in the shared form. The browser calls `/kundli/chart` a single time and sends that response as `natal_chart` to every later section, so Nominatim and the ephemeris are not queried again. Compatibility is the only two-form view; it keeps the groom and bride charts apart because Varna and Gana depend on which chart is male.
+
+All browser state lives in `sessionStorage` under `jy_`-prefixed keys and disappears when the tab closes:
+
+| Key | Contents |
+| --- | --- |
+| `jy_birth` | Last birth date, time, and place. |
+| `jy_chart` | Cached Kundli response. |
+| `jy_sec:<section>` | Per-section response plus the birth hash that produced it. |
+| `jy_male_chart`, `jy_female_chart` | The two compatibility charts. |
+
+Nothing is written to `localStorage`, cookies, or the server. A new birth input clears the section caches. Explain buttons are click-only; no summary runs on page load or chart compute.
+
+The frontend is plain ES modules under `jyotish_api/web/`, so edits need only a refresh. If the browser keeps an older module, hard-refresh the tab.
+
+## AI summaries (optional)
+
+Every section has an **Explain this section** button that streams a short plain-English summary from a small GGUF model. This is optional: the app works without it, and the button reports `(AI sidecar offline)` instead of failing the page.
+
+The summarizer is a separate CPU-only process on port 8750. The browser never calls it directly. `POST /ai/explain` on the 8741 process proxies the SSE stream and applies a per-IP budget (`AI_RATE_LIMIT`), returning HTTP 429 when it is exhausted.
+
+### Download the model once
+
+The repository does not ship weights. Download the 258 MB quantized model (270,590,880 bytes) into `models/`:
+
+```bash
+mkdir -p models
+curl -L -o models/smollm2-360m-instruct-q4_k_m.gguf \
+  https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF/resolve/main/SmolLM2-360M-Instruct-Q4_K_M.gguf
+```
+
+The official `HuggingFaceTB/SmolLM2-360M-Instruct-GGUF` repository only publishes Q8_0, so the Q4_K_M file comes from the `bartowski` mirror. `models/` is git-ignored and is never copied into the Docker image.
+
+### Configure
+
+```bash
+cp .env.example .env
+```
+
+Set at least the model path:
+
+```dotenv
+GGUF_MODEL_PATH=models/smollm2-360m-instruct-q4_k_m.gguf
+```
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `GGUF_MODEL_PATH` | empty | Path to the GGUF. Empty disables the sidecar. A relative path resolves from the working directory. |
+| `GGUF_N_CTX` | `2048` | Context window. |
+| `GGUF_N_THREADS` | `0` | `0` uses every core. |
+| `GGUF_N_GPU_LAYERS` | `0` | Keep at `0`; this is CPU-only by design. |
+| `GGUF_MAX_TOKENS` | `512` | Cap per summary. |
+| `GGUF_TEMPERATURE` | `0.4` | Sampling temperature. |
+| `AI_RATE_LIMIT` | `10/min` | Per-IP budget on `/ai/explain`. |
+| `AI_SIDECAR_URL` | `http://127.0.0.1:8750` | Upstream used by the proxy. Compose sets it to `http://ai:8750`. |
+| `CORS_ALLOW_ORIGINS` | empty | Comma-separated browser-origin allowlist. Empty allows only `http://127.0.0.1:8741` and `http://localhost:8741`. |
+
+Neither the API nor the sidecar ever sets `allow_origins=["*"]`.
+
+### Run both processes
+
+Terminal 1, from the repository root:
+
+```bash
+.venv/bin/python -m ai_sidecar.server
+```
+
+Terminal 2, from the repository root:
+
+```bash
+.venv/bin/python -m uvicorn jyotish_api.main:app --host 127.0.0.1 --port 8741
+```
+
+Start the sidecar from the repository root so a relative `GGUF_MODEL_PATH` resolves. It validates the file at boot and exits with an error when the path is missing, rather than starting half-configured. The model itself loads on the first Explain request, so the first summary takes longer.
+
+Health and readiness through the proxy:
+
+```bash
+curl -s http://127.0.0.1:8741/ai/health
+curl -s http://127.0.0.1:8741/ai/status
+```
+
+`/ai/status` lists the eight supported sections and any load error. When the sidecar is down, both proxy routes answer HTTP 503 with `{"ok": false, "detail": "AI sidecar unreachable: ..."}` and the app shows `(AI sidecar offline)`; the section data itself is unaffected.
+
+SmolLM2-360M is deliberately tiny. Treat a summary as a reading aid, not as a second astrological opinion: long prompts can make it misstate a house number or invent detail. Output stops at `GGUF_MAX_TOKENS` (512 by default), so a stream can end mid-sentence, and the model sometimes repeats a phrase; retry, shorten the section, or tune the cap.
+
 ## HTTP APIs and MCP servers
 
 `FUNCTIONS.md` is the AI call map: every public function, the fields it returns, and which key to read. Curl examples for the same routes are below.
 
 Eight HTTP APIs and eight MCP servers call the same functions. One Docker image runs all of them. Dates are `YYYY-MM-DD`. Times are 24-hour `HH:MM` unless a service also accepts `HH:MM:SS`. A bad date, an unknown place, or a daylight-saving gap returns HTTP 400 with the message in `detail`.
 
-Chart calls need outbound access to OpenStreetMap Nominatim. Panchanga looks up elevation from Open-Meteo when `elevation_m` is omitted. Saturn ingresses are read from `data/saturn_sign_passages.json`. Navamsha does not call the ephemeris again.
+Chart calls need outbound access to OpenStreetMap Nominatim. Panchanga and the forecast timeline look up elevation from Open-Meteo when `elevation_m` is omitted; pass `elevation_m` to skip that lookup. Both fail loudly rather than assume sea level when the lookup fails. Saturn ingresses are read from `data/saturn_sign_passages.json`. Navamsha does not call the ephemeris again.
 
-The index is http://127.0.0.1:8741/. Machine-readable URLs are at http://127.0.0.1:8741/connections. Each API also serves `/redoc` and `/openapi.json` on the same prefix as `/docs`. Each process, including every MCP server, answers `GET /health`.
+The browser app is http://127.0.0.1:8741/; the root redirects to `/app/index.html`. The API and MCP index moved to http://127.0.0.1:8741/apis. Machine-readable URLs are at http://127.0.0.1:8741/connections. Each API also serves `/redoc` and `/openapi.json` on the same prefix as `/docs`. Each process, including every MCP server, answers `GET /health`.
 
 | Service | Python function | POST | Swagger | OpenAPI | MCP server | MCP tool | MCP endpoint |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -191,14 +300,21 @@ Where a service accepts a chart, send the Kundli response as `natal_chart`, or o
 docker compose up --build
 ```
 
-The API container listens on 8741. The MCP containers listen on 8742–8749.
+The API container listens on 8741, the AI sidecar on 8750, and the MCP containers on 8742–8749. `docker-compose.yml` mounts `./models` read-only at `/models` for the `ai` service. Create that directory and download the GGUF before the first `up`; otherwise the sidecar exits at boot and `/ai/*` fails while the rest of the app keeps working.
 
 One container can run every process instead of Compose:
 
 ```bash
 docker build -t jyotish-telemetry .
-docker run --rm -p 8741:8741 -p 8742:8742 -p 8743:8743 -p 8744:8744 -p 8745:8745 -p 8746:8746 -p 8747:8747 -p 8748:8748 -p 8749:8749 jyotish-telemetry
+docker run --rm \
+  -p 8741:8741 -p 8742:8742 -p 8743:8743 -p 8744:8744 -p 8745:8745 \
+  -p 8746:8746 -p 8747:8747 -p 8748:8748 -p 8749:8749 -p 8750:8750 \
+  -v "$PWD/models:/models:ro" \
+  -e GGUF_MODEL_PATH=/models/smollm2-360m-instruct-q4_k_m.gguf \
+  jyotish-telemetry
 ```
+
+`jyotish_api/serve_all.py` starts the sidecar only when `GGUF_MODEL_PATH` is set. Without it, the API and MCP servers still start and the launcher prints a note that AI summaries are disabled.
 
 ### Run without Docker
 
@@ -216,7 +332,7 @@ MCP_PORT=8748 python -m mcp_servers.panchanga_server
 MCP_PORT=8749 python -m mcp_servers.navamsha_server
 ```
 
-Start each process in its own terminal. `MCP_HOST` defaults to `0.0.0.0`.
+Start each process in its own terminal. `MCP_HOST` defaults to `0.0.0.0`. For AI summaries, start `python -m ai_sidecar.server` in one more terminal after setting `GGUF_MODEL_PATH`; see [AI summaries](#ai-summaries-optional).
 
 ### Cursor MCP configuration
 
@@ -324,7 +440,7 @@ curl -s http://127.0.0.1:8741/forecast/window \
 
 `critical_windows` lists Chandrashtama, Vipat or Naidhana, Sadhana, and combustion dates. `major_transits` lists Jupiter, Saturn, Rahu, and Ketu once, plus sign changes inside the window. `dasha_transition: true` is the day the mahadasha-antardasha-pratyantardasha string changes. Each `timeline` row also has `daily_panchanga` for the birthplace.
 
-MCP tool `generate_forecast_window` on port 8744 takes `start_date`, optional `days` and `time`, and either `natal_chart` or birth details.
+MCP tool `generate_forecast_window` on port 8744 takes `start_date`, optional `days` and `time`, and either `natal_chart` or birth details; optional `elevation_m` skips the Open-Meteo lookup.
 
 ### Compatibility
 

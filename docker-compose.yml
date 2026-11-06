@@ -3,8 +3,14 @@ services:
     build: .
     image: jyotish-telemetry
     command: uvicorn jyotish_api.main:app --host 0.0.0.0 --port 8741
+    environment:
+      # Compose network name, not 127.0.0.1: the sidecar is a separate container.
+      AI_SIDECAR_URL: http://ai:8750
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-}
     ports:
       - "8741:8741"
+    depends_on:
+      - ai
     healthcheck:
       test:
         [
@@ -16,6 +22,35 @@ services:
       interval: 30s
       timeout: 5s
       retries: 5
+      start_period: 20s
+
+  # CPU-only AI summarizer. The GGUF is volume-mounted, never baked into the
+  # image; download it manually (see README) to ./models before `up`.
+  ai:
+    image: jyotish-telemetry
+    command: python -m ai_sidecar.server
+    environment:
+      AI_HOST: 0.0.0.0
+      AI_PORT: "8750"
+      GGUF_MODEL_PATH: /models/smollm2-360m-instruct-q4_k_m.gguf
+      GGUF_N_CTX: "2048"
+      GGUF_N_GPU_LAYERS: "0"
+    volumes:
+      - ./models:/models:ro
+    ports:
+      - "8750:8750"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8750/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      # Loading the GGUF on first request is slow on CPU; boot only binds a port.
       start_period: 20s
 
   mcp-kundli:

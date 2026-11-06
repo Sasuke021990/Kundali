@@ -32,14 +32,17 @@ def generate_forecast_window_tool(
     dob: str | None = None,
     tob: str | None = None,
     location: str | None = None,
+    elevation_m: float | None = None,
 ) -> dict[str, Any]:
     """Daily dasha, Tara, Chandrashtama, and combustion flags across a date window.
 
     start_date is YYYY-MM-DD. days defaults to 30. time is the local clock time
     used for every date and defaults to 09:00. Pass natal_chart, or dob, tob,
-    and location. The timeline is concise. It is not a full ephemeris dump.
+    and location. elevation_m is meters above sea level for the natal place;
+    omit it to look the value up from Open-Meteo. The timeline is concise.
+    It is not a full ephemeris dump.
     """
-    return build_forecast(start_date, days, time, natal_chart, dob, tob, location)
+    return build_forecast(start_date, days, time, natal_chart, dob, tob, location, elevation_m)
 
 
 if __name__ == "__main__":

@@ -12,12 +12,26 @@ Navamsha:       /navamsha/docs
 
 from __future__ import annotations
 
+from pathlib import Path
+import os
+import json
+
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+try:  # .env drives CORS and the AI sidecar URL; absence is fine.
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+except ImportError:  # pragma: no cover - python-dotenv is in requirements
+    pass
+
+import httpx
+
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from jyotish_api.service import (
@@ -82,6 +96,14 @@ class ForecastBody(BaseModel):
     dob: str | None = Field(None, examples=["1998-04-10"])
     tob: str | None = Field(None, examples=["17:25"])
     location: str | None = Field(None, examples=["Hubli, Karnataka"])
+    elevation_m: float | None = Field(
+        None,
+        examples=[671],
+        description=(
+            "Meters above sea level for the natal place. Looked up from "
+            "Open-Meteo when omitted; pass it to avoid the lookup."
+        ),
+    )
 
 
 class CompatibilityBody(BaseModel):
@@ -360,6 +382,7 @@ def forecast_window(body: ForecastBody) -> dict[str, Any]:
             body.dob,
             body.tob,
             body.location,
+            body.elevation_m,
         )
     except ValueError as exc:
         raise _failure(exc) from exc
@@ -496,6 +519,22 @@ def connection_card(host: str = "127.0.0.1") -> dict[str, Any]:
     }
 
 
+def _cors_origins() -> list[str]:
+    """Explicit allowlist (comma-separated env), never a wildcard.
+
+    The web app is served same-origin, so the default only needs the local
+    development origins. Public deployments set CORS_ALLOW_ORIGINS.
+    """
+    raw = os.environ.get("CORS_ALLOW_ORIGINS", "")
+    origins = [origin.strip() for origin in raw.split(",") if origin.strip()]
+    if origins:
+        return origins
+    port = os.environ.get("API_PORT", str(API_PORT))
+    return [f"http://127.0.0.1:{port}", f"http://localhost:{port}"]
+
+
+CORS_ORIGINS = _cors_origins()
+
 app = FastAPI(
     title="Jyotish telemetry",
     description="Index for the Kundli, Timing, and Forecast APIs.",
@@ -505,7 +544,7 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -521,7 +560,7 @@ for mounted in (
 ):
     mounted.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=CORS_ORIGINS,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -546,8 +585,110 @@ def connections() -> dict[str, Any]:
     return connection_card()
 
 
-@app.get("/", response_class=HTMLResponse, include_in_schema=False)
-def home() -> str:
+# The old connection index lives at /apis; "/" is now the Kundli web app.
+@app.get("/", include_in_schema=False)
+def home_redirect():
+    return RedirectResponse("/app/index.html")
+
+
+app.mount(
+    "/app",
+    StaticFiles(directory=Path(__file__).with_name("web"), html=True),
+    name="web",
+)
+
+
+# ---- /ai/* same-origin proxy to the AI sidecar (port 8750) ----
+AI_SIDECAR_URL = os.environ.get("AI_SIDECAR_URL", "http://127.0.0.1:8750").rstrip("/")
+AI_RATE_LIMIT = os.environ.get("AI_RATE_LIMIT", "10/min")
+
+_rate_state: dict[str, list[float]] = {}
+
+
+def _rate_limit_ok(client_ip: str) -> bool:
+    import time
+
+    try:
+        count_str, window_str = AI_RATE_LIMIT.split("/")
+        limit = int(count_str)
+    except ValueError:
+        limit = 10
+    window = 60
+    if window_str.startswith("s"):
+        window = 1
+    elif window_str.startswith("h"):
+        window = 3600
+    now = time.time()
+    bucket = _rate_state.setdefault(client_ip, [])
+    # drop entries outside the window
+    bucket[:] = [t for t in bucket if now - t < window]
+    if len(bucket) >= limit:
+        return False
+    bucket.append(now)
+    return True
+
+
+def _sidecar_down(exc: Exception) -> JSONResponse:
+    """Report an unreachable sidecar as 503 with a parseable body, not a 500."""
+    return JSONResponse(
+        status_code=503,
+        content={"ok": False, "detail": f"AI sidecar unreachable: {exc}"},
+    )
+
+
+@app.get("/ai/health", include_in_schema=False)
+async def ai_health() -> Any:
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            r = await client.get(f"{AI_SIDECAR_URL}/health")
+            return JSONResponse(status_code=r.status_code, content=r.json())
+    except httpx.HTTPError as exc:
+        return _sidecar_down(exc)
+    except ValueError as exc:  # non-JSON upstream body
+        return _sidecar_down(exc)
+
+
+@app.get("/ai/status", include_in_schema=False)
+async def ai_status() -> Any:
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            r = await client.get(f"{AI_SIDECAR_URL}/status")
+            return JSONResponse(status_code=r.status_code, content=r.json())
+    except httpx.HTTPError as exc:
+        return _sidecar_down(exc)
+    except ValueError as exc:  # non-JSON upstream body
+        return _sidecar_down(exc)
+
+
+@app.post("/ai/explain", include_in_schema=False)
+async def ai_explain(request: Request) -> Any:
+    client_ip = request.client.host if request.client else "unknown"
+    if not _rate_limit_ok(client_ip):
+        raise HTTPException(status_code=429, detail="AI rate limit exceeded")
+
+    body = await request.json()
+
+    async def gen():
+        client = httpx.AsyncClient(timeout=None)
+        try:
+            async with client.stream("POST", f"{AI_SIDECAR_URL}/explain", json=body) as resp:
+                if resp.status_code >= 400:
+                    text = await resp.aread()
+                    yield f"event: error\ndata: {text.decode('utf-8', 'replace')}\n\n".encode("utf-8")
+                    return
+                async for chunk in resp.aiter_bytes():
+                    yield chunk
+        except Exception as exc:
+            err = json.dumps({"error": str(exc)}, ensure_ascii=False)
+            yield f"event: error\ndata: {err}\n\n".encode("utf-8")
+        finally:
+            await client.aclose()
+
+    return StreamingResponse(gen(), media_type="text/event-stream")
+
+
+@app.get("/apis", response_class=HTMLResponse, include_in_schema=False)
+def apis() -> str:
     card = connection_card()
     labels = {
         "kundli": "Kundli",
@@ -567,7 +708,7 @@ def home() -> str:
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>Jyotish telemetry</title>
+  <title>Jyotish telemetry — API index</title>
   <style>
     body {{ font-family: Georgia, serif; max-width: 42rem; margin: 2.5rem auto; padding: 0 1rem;
            color: #1c1917; background: #fffdf7; }}
@@ -578,6 +719,7 @@ def home() -> str:
 <body>
   <h1>Jyotish telemetry</h1>
   <p>Eight HTTP APIs, from the natal chart through Navamsha.</p>
+  <p>The end-user app is at <a href="/app/index.html"><code>/app/index.html</code></a>.</p>
   <ul>
     {''.join(rows)}
   </ul>

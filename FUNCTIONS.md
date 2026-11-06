@@ -108,10 +108,10 @@ get_timing_telemetry(natal_chart, target_date_str, target_time_str="12:00") -> d
 ## `generate_forecast_window`
 
 ```python
-generate_forecast_window(natal_chart, start_date_str, days=30, time_str="09:00") -> dict
+generate_forecast_window(natal_chart, start_date_str, days=30, time_str="09:00", elevation_m=None) -> dict
 ```
 
-**Use.** A civil-date timeline at one fixed local clock time (default 09:00). `days` is an integer from 1 to 3660.
+**Use.** A civil-date timeline at one fixed local clock time (default 09:00). `days` is an integer from 1 to 3660. `elevation_m` is meters above sea level for the natal place; when omitted it is looked up from Open-Meteo per place, and the call fails if that lookup fails instead of assuming sea level.
 
 **What it provides.**
 
@@ -132,7 +132,7 @@ generate_forecast_window(natal_chart, start_date_str, days=30, time_str="09:00")
 
 **AI use.** Month question: summarize `critical_windows`, `major_transits.sign_changes`, and `dasha_transition` dates. Single day: one timeline row, then `get_timing_telemetry` if you need graha degrees. Keep dasha first, then transit. Do not walk all 30 Moon rows into a user answer unless they asked for the day list.
 
-HTTP and MCP use `start_date`, `days`, and `time`.
+HTTP and MCP use `start_date`, `days`, `time`, and optional `elevation_m`.
 
 ## `get_compatibility_json`
 
@@ -303,7 +303,7 @@ Exaltation / debilitation: Sun Aries/Libra, Moon Taurus/Scorpio, Mars Capricorn/
 | `build_kundli(dob, tob, location)` | `get_kundli_json` |
 | `resolve_natal_chart(natal_chart, dob, tob, location)` | the chart if given, otherwise `build_kundli` |
 | `build_timing(target_date, target_time, natal_chart, dob, tob, location)` | `get_timing_telemetry` |
-| `build_forecast(start_date, days, time, natal_chart, dob, tob, location)` | `generate_forecast_window` |
+| `build_forecast(start_date, days, time, natal_chart, dob, tob, location, elevation_m)` | `generate_forecast_window` |
 | `build_compatibility(male_chart, female_chart, male_dob, male_tob, male_location, female_dob, female_tob, female_location)` | `get_compatibility_json` |
 | `build_ashtakavarga(natal_chart, dob, tob, location, target_date, target_time)` | `get_ashtakavarga_json`, with transits when `target_date` is set |
 | `build_navamsha(natal_chart, dob, tob, location)` | `get_navamsha_json` |

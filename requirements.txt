@@ -1,7 +1,20 @@
+# Runtime dependencies for the Jyotish APIs, MCP servers, web app, and AI sidecar.
+
+# Astrology + geography
 pyswisseph>=2.10.3
 geopy>=2.4
 timezonefinder>=6.2
 matplotlib>=3.7
+
+# HTTP layer (8 APIs on 8741, AI sidecar on 8750)
 fastapi>=0.115
 uvicorn>=0.32
 mcp>=2.0
+
+# Web app + AI sidecar support
+httpx>=0.27            # /ai/* proxy from the 8741 process to the sidecar
+python-dotenv>=1.0     # .env loader (AI model path, knobs, rate limit)
+
+# AI summarizer (CPU-only; <700 MB GGUF loaded on demand)
+# Windows note: install with --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+llama-cpp-python>=0.3
