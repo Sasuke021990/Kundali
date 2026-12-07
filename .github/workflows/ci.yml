@@ -36,5 +36,8 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
+      # The generated client must match the committed contract.
+      - run: npm run generate
+      - run: git diff --exit-code src/api/generated
       - run: npm run typecheck
       - run: npm test

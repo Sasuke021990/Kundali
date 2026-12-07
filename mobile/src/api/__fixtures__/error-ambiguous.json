@@ -1,0 +1,15 @@
+{
+  "body": {
+    "error": {
+      "code": "AMBIGUOUS_TIME",
+      "details": {
+        "offsets_minutes": [
+          -240,
+          -300
+        ]
+      },
+      "message": "Ambiguous local birth time 01:30 on 2021-11-07 in timezone America/New_York. This civil time occurs twice (offsets UTC-04:00 and UTC-05:00) because of a daylight-saving or historical offset transition. Choose a birth time outside the overlap."
+    }
+  },
+  "status": 400
+}

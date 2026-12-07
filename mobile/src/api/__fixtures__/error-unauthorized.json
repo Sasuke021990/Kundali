@@ -1,0 +1,10 @@
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHORIZED",
+      "details": {},
+      "message": "A valid install token is required."
+    }
+  },
+  "status": 401
+}

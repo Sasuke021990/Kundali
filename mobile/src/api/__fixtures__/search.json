@@ -1,0 +1,48 @@
+{
+  "body": {
+    "result": {
+      "candidates": [
+        {
+          "country": "IN",
+          "district": "Dharwad",
+          "elevation_assumed": false,
+          "elevation_m": 650.0,
+          "id": 3,
+          "latitude": 15.4,
+          "longitude": 75.2,
+          "name": "Hosur",
+          "near": {
+            "distance_km": 21.6,
+            "name": "Dharwad"
+          },
+          "state": "Karnataka",
+          "timezone": "Asia/Kolkata"
+        },
+        {
+          "country": "IN",
+          "district": "Belagavi",
+          "elevation_assumed": true,
+          "elevation_m": 0.0,
+          "id": 4,
+          "latitude": 15.85,
+          "longitude": 74.5,
+          "name": "Hosur",
+          "near": {
+            "distance_km": 69.6,
+            "name": "Dharwad"
+          },
+          "state": "Karnataka",
+          "timezone": "Asia/Kolkata"
+        }
+      ],
+      "total": 2
+    },
+    "versions": {
+      "api": "1",
+      "engine": "1.0.0",
+      "ephemeris": "de440s",
+      "tzdata": "2026.6"
+    }
+  },
+  "status": 200
+}

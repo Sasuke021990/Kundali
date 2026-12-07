@@ -1,0 +1,66 @@
+{
+  "body": {
+    "result": {
+      "daily_panchanga": {
+        "attributes": {
+          "karana": {
+            "index": 57,
+            "is_bhadra": true,
+            "name": "Vishti"
+          },
+          "nakshatra": {
+            "index": 16,
+            "name": "Vishakha"
+          },
+          "tithi": {
+            "index": 29,
+            "is_rikta": true,
+            "name": "Krishna Chaturdashi"
+          },
+          "yoga": {
+            "index": 6,
+            "is_malefic": false,
+            "name": "Atiganda"
+          }
+        },
+        "inauspicious_windows": {
+          "gulika_kaalam": {
+            "end": "2026-12-07T15:07:37.750+05:30",
+            "start": "2026-12-07T13:43:12.620+05:30"
+          },
+          "rahu_kaalam": {
+            "end": "2026-12-07T09:29:57.250+05:30",
+            "start": "2026-12-07T08:05:32.120+05:30"
+          },
+          "yamaganda": {
+            "end": "2026-12-07T12:18:47.500+05:30",
+            "start": "2026-12-07T10:54:22.380+05:30"
+          }
+        },
+        "solar_day": {
+          "day_lord": "Moon (Monday)",
+          "sunrise": "2026-12-07T06:41:07+05:30",
+          "sunrise_current": "2026-12-07T06:41:07+05:30",
+          "sunrise_next": "2026-12-08T06:41:41+05:30",
+          "sunset": "2026-12-07T17:56:28+05:30"
+        }
+      },
+      "elevation_assumed": true,
+      "place": {
+        "elevation_m": 0.0,
+        "latitude": 15.4298,
+        "longitude": 75.6297,
+        "name": null,
+        "timezone": "Asia/Kolkata"
+      },
+      "reason_code": null
+    },
+    "versions": {
+      "api": "1",
+      "engine": "1.0.0",
+      "ephemeris": "de440s",
+      "tzdata": "2026.6"
+    }
+  },
+  "status": 200
+}
