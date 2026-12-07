@@ -165,6 +165,9 @@ def sun_event(
     """
     if kind not in ("rise", "set"):
         raise EphemerisError(f"Sun event must be 'rise' or 'set', not {kind!r}.")
+    # Covers every land surface. Far outside it the pressure formula breaks down.
+    if not -500.0 <= elevation_m <= 9000.0:
+        raise EphemerisError(f"Elevation must be from -500 to 9000 metres, not {elevation_m}.")
     start_jd = julian_day(after)
     _check_range(start_jd)
     timescale, kernel = _load()

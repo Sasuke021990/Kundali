@@ -47,6 +47,11 @@ def test_route_answers(client, path, body):
         ("/kundli/chart", {**BIRTH, "dob": "1840-06-01"}, "supported ephemeris range"),
         ("/panchanga/day", {"date": "2160-01-05", "location": "gadag"}, "supported ephemeris range"),
         ("/saturn-cycles/track", {**BIRTH, "as_of_date": "2160-01-05"}, "Saturn table"),
+        (
+            "/panchanga/day",
+            {"date": "2026-12-07", "location": "gadag", "elevation_m": 50000},
+            "Elevation must be",
+        ),
         ("/panchanga/day", {"date": "2026-12-07", "location": "longyearbyen"}, "No topocentric sunrise"),
     ],
 )

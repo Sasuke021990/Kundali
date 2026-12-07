@@ -109,3 +109,9 @@ def test_values_are_plain_floats():
         julian_day(datetime(2000, 1, 1, tzinfo=timezone.utc)),
     )
     assert [type(value) for value in values] == [float] * len(values)
+
+
+@pytest.mark.parametrize("elevation_m", [-1000.0, 50000.0, float("nan")])
+def test_impossible_elevation_is_a_value_error(elevation_m):
+    with pytest.raises(ValueError, match="Elevation must be"):
+        sun_event(datetime(2026, 1, 1, tzinfo=timezone.utc), "rise", 15.4, 75.6, elevation_m)
