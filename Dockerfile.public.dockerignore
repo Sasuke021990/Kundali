@@ -1,0 +1,16 @@
+*
+!requirements-public.txt
+!ephemeris.py
+!kundli.py
+!compatibility.py
+!ashtakavarga.py
+!saturn_cycles.py
+!panchanga.py
+!navamsha.py
+!jyotish_api
+!data/de440s.bsp
+!data/saturn_sign_passages.json
+!data/places.sqlite
+!THIRD_PARTY_NOTICES.md
+**/__pycache__
+**/*.pyc

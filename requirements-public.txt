@@ -1,0 +1,27 @@
+# Runtime packages for the public API image, pinned to the versions the tests run on.
+# To change one: update it here, rebuild the test image, run the tests and pip-audit.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+cffi==2.1.1
+click==8.5.1
+fastapi==0.165.2
+flatbuffers==25.12.19
+h11==0.16.0
+idna==3.21
+jplephem==2.24
+numpy==2.5.5
+opentelemetry-api==1.46.1
+pycparser==3.12
+pydantic==2.14.4
+pydantic_core==2.50.5
+sgp4==2.27
+skyfield==1.55
+starlette==1.10.0
+timezonefinder==9.2.0
+timezonefinder-data==4.2026.6
+typing_extensions==4.16.0
+typing-inspection==0.4.5
+tzdata==2026.6
+uvicorn==0.55.0

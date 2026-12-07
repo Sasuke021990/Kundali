@@ -163,6 +163,12 @@ chart = get_kundli_json("1998-04-10", "17:25", "Hubli, Karnataka")
 print(chart["navamsha_d9"]["planets"]["Jupiter"])
 ```
 
+## Public mobile API
+
+The mobile app talks to `jyotish_api/public`: versioned `/v1` routes with install tokens, rate limits, a local place database and no outside lookups. It has its own image (`Dockerfile.public`) and deployment notes in [deploy/README.md](deploy/README.md). The contract is `jyotish_api/public/openapi.v1.json`.
+
+The HTTP APIs and MCP servers below have no authentication or limits. Run them on your own machine; do not publish them.
+
 ## HTTP APIs and MCP servers
 
 `FUNCTIONS.md` is the AI call map: every public function, the fields it returns, and which key to read. Curl examples for the same routes are below.

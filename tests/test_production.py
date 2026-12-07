@@ -1,0 +1,155 @@
+"""The production image carries what the public API needs and nothing else."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from importlib.metadata import version
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BANNED = ("mcp", "matplotlib", "geopy", "pyswisseph")
+
+
+def read(name: str) -> str:
+    return (ROOT / name).read_text(encoding="utf-8")
+
+
+def pins() -> dict[str, str]:
+    lines = [line.strip() for line in read("requirements-public.txt").splitlines()]
+    entries = [line for line in lines if line and not line.startswith("#")]
+    assert all(re.fullmatch(r"[A-Za-z0-9_.\-]+==[A-Za-z0-9_.\-]+", line) for line in entries), entries
+    return {name.lower().replace("_", "-"): pin for name, pin in (line.split("==") for line in entries)}
+
+
+def copied() -> list[str]:
+    sources: list[str] = []
+    for line in read("Dockerfile.public").splitlines():
+        if line.startswith("COPY "):
+            sources += line.split()[1:-1]
+    return sources
+
+
+def test_every_requirement_is_pinned_and_none_is_banned():
+    assert pins() and not set(BANNED) & set(pins())
+
+
+def test_pins_are_the_versions_the_tests_run_on():
+    assert {name: version(name) for name in pins()} == pins()
+
+
+# Runs the app with every package that is not pinned made impossible to import,
+# which is what the image looks like. Optional imports fall back; needed ones fail.
+ONLY_THE_PINS = """
+import json, sys
+from importlib.metadata import packages_distributions
+
+root, pinned = sys.argv[1], set(json.loads(sys.argv[2]))
+owners = packages_distributions()
+blocked = {
+    top for top, dists in owners.items()
+    if not {d.lower().replace("_", "-") for d in dists} & pinned
+}
+
+class Absent:
+    def find_spec(self, name, path=None, target=None):
+        if name.split(".")[0] in blocked:
+            raise ModuleNotFoundError(f"{name} is not in requirements-public.txt", name=name)
+
+sys.meta_path.insert(0, Absent())
+
+import jyotish_api.public.app, kundli, panchanga, navamsha
+
+zone = kundli._timezone_finder().timezone_at(lat=15.42, lng=75.62)
+chart = kundli.compute_chart_at(
+    "1990-01-01", "06:30", latitude=15.42, longitude=75.62, timezone_name=zone, elevation_m=650
+)
+kundli.kundli_as_dict(chart)
+files = {
+    (getattr(m, "__file__", None) or "")[len(root) + 1:].replace(chr(92), "/")
+    for m in list(sys.modules.values())
+    if (getattr(m, "__file__", None) or "").startswith(root)
+}
+print(json.dumps(sorted(files)))
+"""
+
+
+def test_the_app_needs_only_what_the_image_installs_and_copies():
+    run = subprocess.run(
+        [sys.executable, "-c", ONLY_THE_PINS, str(ROOT), json.dumps(sorted(pins()))],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+        env={**os.environ, "PYTHONTZPATH": "", "JYOTISH_OFFLINE": "1"},
+    )
+    assert run.returncode == 0, run.stderr[-1500:]
+    sources = copied()
+    files = json.loads(run.stdout)
+    left_out = [f for f in files if not any(f == s or f.startswith(f"{s}/") for s in sources)]
+    assert not left_out, f"not copied into the image: {left_out}"
+
+
+def test_the_image_ships_its_data_and_notices():
+    sources = copied()
+    for needed in (
+        "data/de440s.bsp",
+        "data/saturn_sign_passages.json",
+        "data/places.sqlite",
+        "THIRD_PARTY_NOTICES.md",
+    ):
+        assert needed in sources
+
+
+def test_the_image_leaves_the_rest_out():
+    text = read("Dockerfile.public")
+    for unwanted in ("mcp_servers", "jyotish_api/main.py", "serve_all", "requirements.txt "):
+        assert unwanted not in text
+    assert read("Dockerfile.public.dockerignore").splitlines()[0] == "*"
+    assert "data/places.sqlite" in read(".dockerignore")
+
+
+def test_the_image_is_locked_down():
+    text = read("Dockerfile.public")
+    assert re.search(r"^FROM python:3\.12-slim-bookworm@sha256:[0-9a-f]{64}$", text, re.M)
+    user = re.findall(r"^USER (\S+)", text, re.M)
+    assert user and user[-1] not in ("root", "0")
+    assert "JYOTISH_OFFLINE=1" in text and 'PYTHONTZPATH=""' in text
+    assert "--no-access-log" in text and "--forwarded-allow-ips" in text
+    assert "--forwarded-allow-ips '*'" not in text
+
+
+def test_the_proxy_sets_the_client_address_and_logs_no_query():
+    text = read("deploy/nginx.conf")
+    assert "proxy_set_header X-Forwarded-For $remote_addr;" in text
+    assert "$proxy_add_x_forwarded_for" not in text
+    assert "client_max_body_size 64k;" in text
+    assert "Strict-Transport-Security" in text
+    log_format = re.search(r"log_format api (.*?);", text, re.S).group(1)
+    assert "$uri" in log_format
+    for private in ("$request ", "$request_uri", "$args", "$query_string", "$request_body"):
+        assert private not in log_format
+
+
+def test_proxy_logs_are_kept_fourteen_days():
+    text = read("deploy/logrotate.conf")
+    assert "daily" in text and "rotate 14" in text and "maxage 14" in text
+
+
+def test_the_api_is_reachable_only_through_the_proxy():
+    text = read("deploy/compose.yml")
+    api = text.split("\n  proxy:")[0]
+    assert "ports:" not in api
+    assert "JYOTISH_TOKEN_SECRET: ${JYOTISH_TOKEN_SECRET:?" in api
+
+
+def test_ci_runs_the_tests_and_audits_the_pins():
+    text = read(".github/workflows/ci.yml")
+    assert "pytest" in text and "pip-audit -r requirements-public.txt" in text
+
+
+def test_no_swiss_ephemeris_in_the_public_image():
+    files = [*ROOT.glob("jyotish_api/public/*.py"), ROOT / "requirements-public.txt", ROOT / "Dockerfile.public"]
+    assert not [f.name for f in files if re.search(r"swiss.?eph|libephemeris", f.read_text(encoding="utf-8"), re.I)]
