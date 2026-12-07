@@ -1,0 +1,3 @@
+# Test image for the engine migration. Source is mounted at /app when tests run.
+FROM jyotish-baseline
+RUN pip install --no-cache-dir pytest "skyfield>=1.55" tzdata
