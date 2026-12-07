@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { createApiClient, type ApiClient } from './api/client';
+import type { Versions } from './api/failures';
 import { secureTokenStore } from './api/tokenStore';
 import { openStoreDb } from './store/expoDb';
 import { createStore, type Profile, type Store } from './store/store';
@@ -9,6 +10,15 @@ import { createStore, type Profile, type Store } from './store/store';
 export interface Services {
   api: ApiClient;
   store: Store;
+}
+
+export interface AppState {
+  /** The version keys of the last answer the server gave, across launches. */
+  versions: Versions | null;
+  noteVersions(versions: Versions): void;
+  /** The server has told this build it is too old to talk to it. */
+  updateRequired: boolean;
+  reportUpdateRequired(): void;
 }
 
 export interface SelectedProfile {
@@ -20,7 +30,9 @@ export interface SelectedProfile {
   reload(): Promise<void>;
 }
 
-const ServicesContext = createContext<(Services & SelectedProfile) | null>(null);
+const ServicesContext = createContext<(Services & SelectedProfile & AppState) | null>(null);
+
+const VERSIONS_KEY = 'versions';
 
 export interface ServicesProviderProps extends Services {
   children: React.ReactNode;
@@ -54,9 +66,40 @@ export function ServicesProvider({ api, store, children }: ServicesProviderProps
     [profiles, chosenId, defaultId],
   );
 
+  const [versions, setVersions] = useState<Versions | null>(null);
+  const [updateRequired, setUpdateRequired] = useState(false);
+
+  useEffect(() => {
+    void store.getMeta(VERSIONS_KEY).then((raw) => {
+      if (raw) setVersions(parseVersions(raw));
+    });
+  }, [store]);
+
+  const noteVersions = useCallback(
+    (next: Versions) => {
+      setVersions(next);
+      void store.setMeta(VERSIONS_KEY, JSON.stringify(next));
+    },
+    [store],
+  );
+
+  // Not kept across launches: an updated build must not inherit the banner.
+  const reportUpdateRequired = useCallback(() => setUpdateRequired(true), []);
+
   const value = useMemo(
-    () => ({ api, store, profiles, selected, select: setChosenId, reload }),
-    [api, store, profiles, selected, reload],
+    () => ({
+      api,
+      store,
+      profiles,
+      selected,
+      select: setChosenId,
+      reload,
+      versions,
+      noteVersions,
+      updateRequired,
+      reportUpdateRequired,
+    }),
+    [api, store, profiles, selected, reload, versions, noteVersions, updateRequired, reportUpdateRequired],
   );
 
   return <ServicesContext.Provider value={value}>{children}</ServicesContext.Provider>;
@@ -78,6 +121,19 @@ export function useSelectedProfile(): SelectedProfile {
   return { profiles, selected, select, reload };
 }
 
+export function useAppState(): AppState {
+  const { versions, noteVersions, updateRequired, reportUpdateRequired } = useContextOrThrow();
+  return { versions, noteVersions, updateRequired, reportUpdateRequired };
+}
+
+function parseVersions(raw: string): Versions | null {
+  try {
+    return JSON.parse(raw) as Versions;
+  } catch {
+    return null;
+  }
+}
+
 const FALLBACK_API = 'http://localhost:8000';
 
 /**
@@ -96,6 +152,11 @@ export function AppServices({ children }: { children: React.ReactNode }) {
         appVersion: Constants.expoConfig?.version ?? '0.1.0',
         fetch: (url, init) => fetch(url, init),
         tokens: secureTokenStore,
+        // Kept so the next launch knows what the saved results were worked out
+        // under, before any request has been made.
+        onVersions: (seen) => {
+          void store.setMeta(VERSIONS_KEY, JSON.stringify(seen));
+        },
       });
       if (live) setServices({ api, store });
     })();

@@ -1,6 +1,6 @@
 import chartFixture from '../../api/__fixtures__/chart.json';
 import type { NatalChartResult } from '../../api/client';
-import { chartModel, GRAHA_ORDER, type Graha } from '../model';
+import { chartModel, GRAHA_ORDER, signNumber, type Graha } from '../model';
 
 const CHART = chartFixture.body.result as unknown as NatalChartResult;
 
@@ -46,6 +46,36 @@ it('marks a graha that is moving backwards', () => {
     .flatMap((house) => house.grahas)
     .find((graha: Graha) => graha.name === 'Ketu');
   expect(ketu).toEqual({ name: 'Ketu', abbr: 'Ke', retrograde: true });
+});
+
+it('reads the navamsha from its own lagna', () => {
+  const d9 = chartModel(CHART, 'd9');
+
+  expect(d9.lagnaSign).toBe(signNumber(CHART.navamsha_d9.lagna.d9_sign));
+  expect(d9.houses[0].sign).toBe(signNumber(CHART.navamsha_d9.lagna.d9_sign));
+});
+
+it('places each graha in its navamsha sign', () => {
+  const d9 = chartModel(CHART, 'd9');
+
+  const moonHouse = d9.houses.find((house) =>
+    house.grahas.some((graha) => graha.name === 'Moon'),
+  );
+  expect(moonHouse?.sign).toBe(signNumber(CHART.navamsha_d9.planets.Moon.d9_sign));
+  expect(d9.houses.flatMap((house) => house.grahas)).toHaveLength(9);
+});
+
+it('counts houses round from the navamsha lagna', () => {
+  const d9 = chartModel(CHART, 'd9');
+
+  // Navamsha lagna is Sagittarius (9), Moon is in Capricorn (10): house 2.
+  expect(d9.houses[1].sign).toBe(10);
+  expect(d9.houses[1].grahas.map((graha) => graha.name)).toContain('Moon');
+});
+
+it('names the signs', () => {
+  expect(signNumber('Aries')).toBe(1);
+  expect(signNumber('Pisces')).toBe(12);
 });
 
 it('counts the signs round from the lagna', () => {

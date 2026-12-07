@@ -90,6 +90,14 @@ export const copy = {
   chartKeyRetrograde: '(R) means the planet is moving backwards against the stars.',
   chartNone: 'No chart yet. Add a profile to see one.',
   chartLoading: 'Working out the chart…',
+  chartTabChart: 'Chart',
+  chartTabNavamsha: 'Navamsha',
+  chartTabAshtakavarga: 'Ashtakavarga',
+  chartCalculatedOn: 'Calculated on {date}.',
+  chartSarva: 'Points by sign',
+  chartBhinna: 'Points each planet gives',
+  chartTotalBindus: 'Total',
+  chartBenchmark: 'Average for a sign',
 
   // Failures.
   offline: 'No internet connection.',

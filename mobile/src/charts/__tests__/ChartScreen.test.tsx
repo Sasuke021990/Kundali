@@ -2,7 +2,8 @@ import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
-import { copy } from '../../copy';
+import { copy, fill } from '../../copy';
+import { describeDob } from '../../domain/time';
 import { ChartScreen } from '../../screens/ChartScreen';
 import type { Profile, Store } from '../../store/store';
 import {
@@ -147,6 +148,106 @@ it('says in words which planets are backwards or burnt by the Sun', async () => 
   const table = within(screen.getByTestId('planet-table'));
   expect(table.getAllByText(copy.chartRetrograde)).toHaveLength(2);
   expect(table.getAllByText(copy.chartCombust)).toHaveLength(1);
+});
+
+it('switches between the chart, its navamsha and the ashtakavarga', async () => {
+  await withProfile();
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+  await screen.findByLabelText('House 1, Pisces, Sun');
+
+  await fireEvent.press(screen.getByRole('button', { name: copy.chartTabNavamsha }));
+  // Navamsha lagna is Sagittarius, with the Moon in Capricorn in house 2.
+  expect(screen.getByLabelText('House 1, Sagittarius, Sun, Jupiter, Ketu')).toBeTruthy();
+  expect(screen.getByLabelText('House 2, Capricorn, Moon, Saturn')).toBeTruthy();
+
+  await fireEvent.press(screen.getByRole('button', { name: copy.chartTabAshtakavarga }));
+  expect(screen.getByTestId('ashtakavarga')).toBeTruthy();
+  expect(screen.queryByTestId('north-chart')).toBeNull();
+});
+
+it('shows the ashtakavarga totals, the benchmark and a row per planet', async () => {
+  await withProfile();
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+  await screen.findByLabelText('House 1, Pisces, Sun');
+  await fireEvent.press(screen.getByRole('button', { name: copy.chartTabAshtakavarga }));
+
+  const table = within(screen.getByTestId('ashtakavarga'));
+  expect(table.getAllByTestId(/^sarva-/)).toHaveLength(12);
+  expect(table.getByTestId('sarva-Aries')).toHaveTextContent(/Aries\s*35/);
+  expect(table.getByText('337')).toBeTruthy();
+  expect(table.getByText('28')).toBeTruthy();
+  expect(table.getAllByTestId(/^bhinna-/)).toHaveLength(7);
+});
+
+it('mentions the exact birth time only where it changes the answer', async () => {
+  await withProfile();
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+  await screen.findByLabelText('House 1, Pisces, Sun');
+
+  // The fixture lagna sits mid-sign but close to a navamsha edge.
+  expect(screen.queryByText(copy.timeNote)).toBeNull();
+
+  await fireEvent.press(screen.getByRole('button', { name: copy.chartTabNavamsha }));
+
+  expect(screen.getByText(copy.timeNote)).toBeTruthy();
+});
+
+it('works a stale chart out again and says when it moved', async () => {
+  await withProfile();
+  await store.setMeta('versions', JSON.stringify({ ...VERSIONS, engine: '2.0.0' }));
+  const moved = {
+    ...CHART,
+    planets: { ...CHART.planets, Moon: { ...CHART.planets.Moon, sign: 'Cancer' as const, house: 5 } },
+  };
+  const api = screenApi([{ ok: true, data: moved, versions: VERSIONS }]);
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, api, store);
+
+  expect(await screen.findByText(copy.chartChanged)).toBeTruthy();
+  expect(api.chartCalls).toHaveLength(1);
+});
+
+it('says nothing when the new chart agrees with the old one', async () => {
+  await withProfile();
+  await store.setMeta('versions', JSON.stringify({ ...VERSIONS, engine: '2.0.0' }));
+  const api = screenApi([{ ok: true, data: CHART, versions: VERSIONS }]);
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, api, store);
+
+  await screen.findByLabelText('House 1, Pisces, Sun');
+  expect(api.chartCalls).toHaveLength(1);
+  expect(screen.queryByText(copy.chartChanged)).toBeNull();
+});
+
+it('keeps the old chart and dates it when the refresh cannot be done', async () => {
+  await withProfile();
+  await store.setMeta('versions', JSON.stringify({ ...VERSIONS, engine: '2.0.0' }));
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+
+  const saved = await store.getChart('asha');
+  const when = describeDob(saved!.savedAt.slice(0, 10));
+  expect(await screen.findByText(fill(copy.chartCalculatedOn, { date: when }))).toBeTruthy();
+  expect(screen.getByLabelText('House 1, Pisces, Sun')).toBeTruthy();
+});
+
+it('asks the reader to update, and still shows the chart it has', async () => {
+  await withProfile();
+  await store.setMeta('versions', JSON.stringify({ ...VERSIONS, api: '2' }));
+  const api = screenApi([
+    { ok: false, failure: { kind: 'api', status: 426, code: 'UPDATE_REQUIRED', details: {} } },
+  ]);
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, api, store);
+
+  expect(await screen.findByText(copy.updateRequired)).toBeTruthy();
+  expect(screen.getByLabelText('House 1, Pisces, Sun')).toBeTruthy();
+});
+
+it('leaves a chart alone when it was worked out under the versions in use', async () => {
+  await withProfile();
+  await store.setMeta('versions', JSON.stringify(VERSIONS));
+  const api = screenApi();
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, api, store);
+
+  await screen.findByLabelText('House 1, Pisces, Sun');
+  expect(api.chartCalls).toHaveLength(0);
 });
 
 it('explains the short names used in the chart', async () => {

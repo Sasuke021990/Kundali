@@ -43,9 +43,14 @@ export const SIGN_NAMES = [
   'Pisces',
 ] as const;
 
-/** `signNumber` is 1 to 12, Aries to Pisces. */
-export function signName(signNumber: number): string {
-  return SIGN_NAMES[signNumber - 1] ?? String(signNumber);
+/** `number` is 1 to 12, Aries to Pisces. */
+export function signName(number: number): string {
+  return SIGN_NAMES[number - 1] ?? String(number);
+}
+
+/** The other way round: `'Aries'` is 1. */
+export function signNumber(name: string): number {
+  return SIGN_NAMES.indexOf(name as (typeof SIGN_NAMES)[number]) + 1;
 }
 
 export interface Graha {
@@ -66,9 +71,11 @@ export interface ChartModel {
   houses: ChartHouse[];
 }
 
+export type Division = 'd1' | 'd9';
+
 /** What both chart styles draw: which sign each house holds and who is in it. */
-export function chartModel(chart: NatalChartResult, division: 'd1'): ChartModel {
-  void division;
+export function chartModel(chart: NatalChartResult, division: Division): ChartModel {
+  if (division === 'd9') return navamshaModel(chart);
   const houses: ChartHouse[] = [];
   for (let house = 1; house <= 12; house += 1) {
     const record = chart.houses[String(house)];
@@ -85,6 +92,28 @@ export function chartModel(chart: NatalChartResult, division: 'd1'): ChartModel 
   return { lagnaSign: chart.lagna.sign_number, houses };
 }
 
-function wrapSign(signNumber: number): number {
-  return ((signNumber - 1) % 12) + 1;
+/**
+ * The navamsha is read as a chart in its own right: its own lagna, and each
+ * graha counted round from it.
+ */
+function navamshaModel(chart: NatalChartResult): ChartModel {
+  const lagnaSign = signNumber(chart.navamsha_d9.lagna.d9_sign);
+  const houses: ChartHouse[] = [];
+  for (let step = 0; step < 12; step += 1) {
+    houses.push({ house: step + 1, sign: wrapSign(lagnaSign + step), grahas: [] });
+  }
+  for (const name of GRAHA_ORDER) {
+    const sign = signNumber(chart.navamsha_d9.planets[name].d9_sign);
+    const house = ((sign - lagnaSign + 12) % 12) + 1;
+    houses[house - 1].grahas.push({
+      name,
+      abbr: ABBREVIATIONS[name],
+      retrograde: chart.planets[name].is_retrograde,
+    });
+  }
+  return { lagnaSign, houses };
+}
+
+function wrapSign(number: number): number {
+  return ((number - 1) % 12) + 1;
 }
