@@ -26,6 +26,22 @@ export const copy = {
   timeNote: 'This result depends on the exact birth time.',
   laterBuild: 'Arrives in a later build.',
 
+  // Place picker.
+  placeCountry: 'Country',
+  placeState: 'State or region',
+  placeDistrict: 'District',
+  placeTown: 'Town or village',
+  placeAnywhere: 'Anywhere',
+  placeChange: 'Change',
+  placeSearching: 'Searching…',
+  placeMore: 'Show more',
+  placeNear: '{distance} km from {place}',
+  placeAdvanced: 'Advanced',
+  placeLatitude: 'Latitude',
+  placeLongitude: 'Longitude',
+  placeUseCoordinates: 'Use these coordinates',
+  placeCoordinateRange: 'Latitude is between -90 and 90. Longitude is between -180 and 180.',
+
   // Failures.
   offline: 'No internet connection.',
   serviceDown: 'The service is not answering. Try again.',
