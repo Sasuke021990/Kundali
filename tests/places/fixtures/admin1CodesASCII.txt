@@ -1,0 +1,3 @@
+IN.19	Karnataka	Karnataka	1267701
+GB.ENG	England	England	6269131
+FJ.03	Northern	Northern	2194371

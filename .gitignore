@@ -5,3 +5,6 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 data/de440s.bsp
+data/geonames/
+data/places.sqlite
+data/places.sqlite.partial

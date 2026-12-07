@@ -68,3 +68,10 @@ timezonefinder ships timezone boundary data from the
 timezone-boundary-builder project, derived from OpenStreetMap and made
 available under the Open Database License (ODbL). Copyright OpenStreetMap
 contributors.
+
+## GeoNames
+
+Place names, coordinates, elevations and administrative areas come from
+GeoNames (https://www.geonames.org), licensed under Creative Commons
+Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). The data is
+filtered to populated places and indexed for search.
