@@ -6,7 +6,7 @@ nothing here downloads it.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from math import atan2, cos, degrees, radians, sin, tan
 from pathlib import Path
@@ -17,6 +17,9 @@ from skyfield.framelib import ecliptic_frame
 from skyfield.nutationlib import iau2000a_radians, mean_obliquity
 
 EPHEMERIS_PATH = Path(__file__).resolve().parent / "data" / "de440s.bsp"
+
+FIRST_DATE = date(1850, 1, 1)
+LAST_DATE = date(2149, 12, 31)
 
 _J2000_JD = 2451545.0
 _J2000 = datetime(2000, 1, 1, 12, tzinfo=timezone.utc)

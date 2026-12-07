@@ -2,6 +2,8 @@ import json
 
 import pytest
 
+import ephemeris
+
 from conftest import angle_diff, near_edge
 from kundli import generate_forecast_window, get_kundli_json, get_timing_telemetry
 
@@ -74,3 +76,14 @@ def test_results_can_be_sent_as_json(baseline, offline_geocoder, offline_elevati
     json.dumps(chart)
     json.dumps(get_timing_telemetry(chart, "2026-12-07", "09:00"))
     json.dumps(generate_forecast_window(chart, "2026-12-07", days=2))
+
+
+@pytest.mark.parametrize("start,days", [("2140-01-01", 3660), ("2149-12-20", 30), ("1849-12-31", 3)])
+def test_over_range_forecast_is_refused_before_any_work(baseline, monkeypatch, start, days):
+    def computed(*_args, **_kwargs):
+        raise AssertionError("astronomy ran for a forecast that cannot finish")
+
+    monkeypatch.setattr(ephemeris, "sidereal_position", computed)
+    monkeypatch.setattr(ephemeris, "sun_event", computed)
+    with pytest.raises(ValueError, match="supported ephemeris range"):
+        generate_forecast_window(baseline["charts"][0]["chart"], start, days=days)

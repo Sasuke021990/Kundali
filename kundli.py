@@ -2166,6 +2166,16 @@ def generate_forecast_window(
         raise ValueError(
             f"Forecast start date must be YYYY-MM-DD, got '{start_date_str}'."
         ) from exc
+    # Refuse a window that cannot finish before computing any of it. Compared as
+    # day counts so a far-future start cannot overflow the date arithmetic.
+    if (
+        start_date < ephemeris.FIRST_DATE
+        or (ephemeris.LAST_DATE - start_date).days < days - 1
+    ):
+        raise ValueError(
+            f"A {days}-day forecast from {start_date_str} leaves the supported ephemeris "
+            f"range {ephemeris.FIRST_DATE} to {ephemeris.LAST_DATE}."
+        )
 
     from panchanga import get_daily_panchanga
 
