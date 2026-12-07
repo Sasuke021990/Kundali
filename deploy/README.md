@@ -42,6 +42,35 @@ If a CDN or load balancer is ever put in front of nginx, `$remote_addr` becomes
 its address and every user shares one rate limit. Configure nginx `real_ip` for
 that service first.
 
+## Load test
+
+Run it against staging before a release:
+
+1. Put the test machine's address in `deploy/limit-exempt/load.conf` as
+   `203.0.113.7 0;` and start with `JYOTISH_LIMIT_EXEMPT_IPS=203.0.113.7`.
+2. From that machine:
+
+   ```bash
+   python scripts/load_test.py --base-url https://staging.example.com --seconds 60 --rps 10 --forecasts 2
+   ```
+
+3. Delete the file and unset the variable, then restart both services.
+
+It exits with 1 if panchanga p95 reaches 1 s, chart p95 reaches 3 s, or any
+request fails.
+
+Measured on 7 December 2026 on a development machine, API limited to 2 CPUs,
+no proxy or TLS, 10 requests per second with two 90-day forecasts running:
+
+| Workers | Panchanga p95 | Chart p95 | Forecast p95 | Forecasts in 60 s | Memory |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 41 ms | 52 ms | 240 ms | 574 | 82 MB |
+| 2 | 32 ms | 46 ms | 136 ms | 2370 | 210 MB |
+| 4 | 25 ms | 19 ms | 92 ms | 2618 | 368 MB |
+
+`compose.yml` runs 2 workers: one worker makes the two forecasts wait for each
+other, and four gain little on two CPUs. These are not staging numbers.
+
 ## Reading the logs
 
 The API writes one line per request: `route status duration`, for example

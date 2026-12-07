@@ -153,3 +153,17 @@ def test_ci_runs_the_tests_and_audits_the_pins():
 def test_no_swiss_ephemeris_in_the_public_image():
     files = [*ROOT.glob("jyotish_api/public/*.py"), ROOT / "requirements-public.txt", ROOT / "Dockerfile.public"]
     assert not [f.name for f in files if re.search(r"swiss.?eph|libephemeris", f.read_text(encoding="utf-8"), re.I)]
+
+
+def test_the_load_test_source_can_be_exempted_at_both_layers():
+    assert "JYOTISH_LIMIT_EXEMPT_IPS: ${JYOTISH_LIMIT_EXEMPT_IPS:-}" in read("deploy/compose.yml")
+    nginx = read("deploy/nginx.conf")
+    assert "include /etc/nginx/limit-exempt/*.conf;" in nginx
+    assert "limit_req_zone $limit_key " in nginx
+    assert "./limit-exempt:/etc/nginx/limit-exempt:ro" in read("deploy/compose.yml")
+
+
+def test_certificates_and_exemptions_cannot_be_committed():
+    ignored = read(".gitignore").splitlines()
+    assert "deploy/certs/" in ignored and "deploy/limit-exempt/" in ignored
+    assert ".env" in ignored

@@ -6,6 +6,9 @@ __pycache__/
 *.egg-info/
 data/de440s.bsp
 data/geonames/
+deploy/certs/
+deploy/limit-exempt/
 data/places.sqlite
 data/places.sqlite.partial
 tests/places/birthplaces.csv
+.env
