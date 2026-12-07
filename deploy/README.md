@@ -38,6 +38,17 @@ no outside calls.
    docker compose -f deploy/compose.yml up -d --build
    ```
 
+### Check that client addresses are real
+
+Rate limits count addresses, so nginx must see each client's own. The host needs
+Docker Engine 27 or newer, not rootless. After starting, send one request over
+IPv4 and one over IPv6, then look at `/var/log/jyotish/api.log`: both lines must
+show the address you sent from, not one starting `172.30.`. If IPv6 cannot be
+made to work, publish no AAAA record.
+
+The API counts a whole IPv6 /64 as one caller. nginx's coarse limit counts single
+addresses.
+
 If a CDN or load balancer is ever put in front of nginx, `$remote_addr` becomes
 its address and every user shares one rate limit. Configure nginx `real_ip` for
 that service first.
@@ -74,7 +85,7 @@ other, and four gain little on two CPUs. These are not staging numbers.
 ## Reading the logs
 
 The API writes one line per request: `route status duration`, for example
-`/v1/chart 200 143ms`. It never logs request bodies or birth details.
+`/v1/kundli/chart 200 143ms`. It never logs request bodies or birth details.
 
 ```bash
 logs() { docker compose -f deploy/compose.yml logs --no-log-prefix --since 24h api 2>&1; }
@@ -90,7 +101,7 @@ logs | awk '$3 ~ /ms$/ { all++; if ($2 >= 500) failed++; if ($2 == 429) limited+
 95th percentile time for one route:
 
 ```bash
-logs | awk '$1 == "/v1/chart" && $3 ~ /ms$/ { sub("ms", "", $3); print $3 }' | sort -n |
+logs | awk '$1 == "/v1/kundli/chart" && $3 ~ /ms$/ { sub("ms", "", $3); print $3 }' | sort -n |
   awk '{ v[NR] = $1 } END { if (NR) print v[int((NR * 95 + 99) / 100)] " ms" }'
 ```
 

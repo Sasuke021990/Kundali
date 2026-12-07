@@ -54,9 +54,13 @@ services:
 
 networks:
   inside:
+    # Without IPv6 here, Docker hands every IPv6 client to nginx as the bridge
+    # address and they all share one rate limit.
+    enable_ipv6: true
     ipam:
       config:
         - subnet: 172.30.0.0/24
+        - subnet: fd7a:79f1:5b2c::/64
 
 volumes:
   limits:

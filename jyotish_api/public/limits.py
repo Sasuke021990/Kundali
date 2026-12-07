@@ -8,12 +8,30 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import ipaddress
 import math
 import sqlite3
 from contextlib import closing
 from pathlib import Path
 
 KEEP_SECONDS = 86400
+
+
+def address_key(address: str) -> str:
+    """What one caller's address is counted as.
+
+    An IPv6 subscriber holds at least a /64 and can move around inside it, so
+    the whole /64 is one caller. IPv4 addresses are counted one by one.
+    """
+    try:
+        found = ipaddress.ip_address(address)
+    except ValueError:
+        return address
+    if found.version == 4:
+        return str(found)
+    if found.ipv4_mapped:
+        return str(found.ipv4_mapped)
+    return str(ipaddress.ip_network((int(found) >> 64 << 64, 64)))
 
 
 class Limiter:

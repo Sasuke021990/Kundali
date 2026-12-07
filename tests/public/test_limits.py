@@ -6,6 +6,7 @@ import sqlite3
 import time
 
 import pytest
+from fastapi.testclient import TestClient
 
 from jyotish_api.public import app as app_module
 from jyotish_api.public.limits import Limiter
@@ -111,3 +112,22 @@ def test_old_counters_are_deleted_and_keys_are_not_readable(tmp_path):
         rows = db.execute("SELECT key, window_start FROM counters").fetchall()
     assert [row[1] for row in rows] == [90_000]
     assert "198.51" not in str(rows)
+
+
+def install_from(client, address):
+    return TestClient(client.app, client=(address, 40000)).post("/v1/install").status_code
+
+
+def test_one_ipv6_network_is_one_caller(limited):
+    # A phone holds a whole /64 and can change address inside it at will.
+    replies = [install_from(limited, f"2001:db8:1:2::{n:x}") for n in range(1, 31)]
+    assert replies == [200] * 30
+    assert install_from(limited, "2001:db8:1:2:aaaa:bbbb:cccc:dddd") == 429
+    assert install_from(limited, "2001:db8:1:3::1") == 200
+
+
+def test_ipv4_addresses_are_counted_one_by_one(limited):
+    assert [install_from(limited, "203.0.113.7") for _ in range(30)] == [200] * 30
+    assert install_from(limited, "::ffff:203.0.113.7") == 429  # the same caller
+    assert install_from(limited, "203.0.113.8") == 200
+    assert install_from(limited, "::ffff:203.0.113.9") == 200

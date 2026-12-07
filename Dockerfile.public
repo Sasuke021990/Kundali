@@ -24,4 +24,4 @@ USER jyotish
 EXPOSE 8800
 
 # X-Forwarded-For is believed only when it comes from JYOTISH_PROXY_IPS.
-CMD ["sh", "-c", "exec uvicorn --factory jyotish_api.public.app:from_env --host 0.0.0.0 --port 8800 --workers ${JYOTISH_WORKERS:-2} --no-access-log --proxy-headers --forwarded-allow-ips ${JYOTISH_PROXY_IPS:-127.0.0.1}"]
+CMD ["sh", "-c", "exec uvicorn --factory jyotish_api.public.app:from_env --host 0.0.0.0 --port 8800 --workers ${JYOTISH_WORKERS:-2} --no-access-log --timeout-keep-alive 75 --proxy-headers --forwarded-allow-ips ${JYOTISH_PROXY_IPS:-127.0.0.1}"]

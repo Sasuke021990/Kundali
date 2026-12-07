@@ -24,7 +24,7 @@ from jyotish_api.public.errors import (
     from_validation,
 )
 from jyotish_api.public import routes_calc, routes_places
-from jyotish_api.public.limits import Limiter
+from jyotish_api.public.limits import Limiter, address_key
 from jyotish_api.public.models import Envelope, ErrorBody, Strict
 from jyotish_api.public.places import PlaceStore
 from jyotish_api.public.settings import Settings
@@ -128,14 +128,15 @@ class Gate:
         # The proxy is the only source of this address; see deploy/nginx.conf.
         address = scope["client"][0] if scope.get("client") else "unknown"
         limited = address not in self.settings.limit_exempt_ips
+        caller = address_key(address)
         if limited:
-            refusal = await self._over_limit([(f"ip:{address}", PER_ADDRESS)])
+            refusal = await self._over_limit([(f"ip:{caller}", PER_ADDRESS)])
             if refusal:
                 return refusal
         if path == INSTALL_PATH:
             if not limited:
                 return None
-            return await self._over_limit([(f"new:{address}", INSTALLS_PER_ADDRESS)])
+            return await self._over_limit([(f"new:{caller}", INSTALLS_PER_ADDRESS)])
         install_id = self._install_id(headers)
         if install_id is None:
             return ApiError("UNAUTHORIZED", "A valid install token is required.", status=401)

@@ -167,3 +167,25 @@ def test_certificates_and_exemptions_cannot_be_committed():
     ignored = read(".gitignore").splitlines()
     assert "deploy/certs/" in ignored and "deploy/limit-exempt/" in ignored
     assert ".env" in ignored
+
+
+
+def test_the_proxy_sees_real_ipv6_addresses():
+    # Without an IPv6 network, Docker hands every IPv6 client to nginx as the bridge.
+    compose = read("deploy/compose.yml")
+    assert "enable_ipv6: true" in compose and re.search(r"subnet: fd[0-9a-f:]+/64", compose)
+    nginx = read("deploy/nginx.conf")
+    assert "listen [::]:80 " in nginx and "listen [::]:443 ssl " in nginx
+
+
+def test_the_api_keeps_idle_connections_longer_than_the_proxy():
+    # Otherwise nginx reuses a connection the API just closed, and a POST fails.
+    proxy = int(re.search(r"keepalive_timeout (\d+)s;", read("deploy/nginx.conf")).group(1))
+    api = re.search(r"--timeout-keep-alive (\d+)", read("Dockerfile.public"))
+    assert api and int(api.group(1)) > proxy
+
+
+def test_the_deploy_notes_name_only_real_routes():
+    schema = json.loads(read("jyotish_api/public/openapi.v1.json"))["paths"]
+    named = set(re.findall(r"/v1/[a-z0-9/\-]*[a-z0-9]", read("deploy/README.md")))
+    assert named and not named - set(schema)
