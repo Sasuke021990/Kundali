@@ -1,0 +1,51 @@
+# Reference values from Jagannatha Hora
+
+These values check the engine against software that astrologers already trust.
+Until `jhora.json` exists, `tests/test_reference.py` is skipped.
+
+## Steps
+
+1. Copy `jhora.template.json` to `jhora.json` in this folder.
+2. In Jagannatha Hora, enter each birth below, using these exact coordinates and
+   time zone.
+3. Fill in every `null`, then run the tests with `-rs`.
+
+| id | Date | Local time | Time zone | Latitude | Longitude | Altitude |
+|---|---|---|---|---|---|---|
+| gadag | 2 April 1990 | 06:30 | UTC+5:30 | 15.4298 N | 75.6297 E | 654 m |
+| hubli | 10 April 1998 | 17:25 | UTC+5:30 | 15.3647 N | 75.1240 E | 671 m |
+| london | 21 June 1975 | 04:10 | UTC+1:00 (summer time) | 51.5074 N | 0.1278 W | 11 m |
+| newyork | 3 November 1955 | 23:45 | UTC-5:00 | 40.7128 N | 74.0060 W | 10 m |
+
+## Program settings to use
+
+The engine assumes the following. Choose the matching options in Jagannatha
+Hora, and write what you chose into `settings` in `jhora.json`.
+
+- `ayanamsa`: Lahiri (Chitrapaksha).
+- `node`: mean node for Rahu and Ketu, not the true node.
+- `sunrise`: the upper edge of the Sun appearing, with refraction included.
+- `dasha_year`: a year of 365.2425 days for Vimshottari periods.
+
+If an option is not offered, record the closest one you used. A mismatch that
+comes from a setting is not an engine fault, but it must be visible.
+
+## What to copy
+
+| Field | Value |
+|---|---|
+| `ayanamsa` | The ayanamsa for that birth, in decimal degrees |
+| `longitudes` | Sidereal longitude of the ascendant and each graha, as decimal degrees from 0 to 360 measured from the start of Aries |
+| `sunrise`, `sunset` | Local clock time on the birth date, as `HH:MM:SS` |
+| `first_mahadasha_end` | The date the mahadasha running at birth ends, as `YYYY-MM-DD` |
+| `next_mahadasha_lord` | The lord of the mahadasha that starts then, such as `Mercury` |
+
+To turn degrees, minutes, and seconds into decimal degrees, add 30 for every
+completed sign before the one shown, then `degrees + minutes/60 + seconds/3600`.
+For example, 12° 30' in Gemini is `60 + 12.5 = 72.5`.
+
+## Tolerances
+
+Longitudes and ayanamsa must agree within 0.01 degrees, sunrise and sunset
+within 60 seconds, and the mahadasha change within one day. If a value does not
+agree, report both numbers. Do not widen a tolerance to make the test pass.
