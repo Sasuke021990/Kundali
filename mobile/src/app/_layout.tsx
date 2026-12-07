@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppServices } from '../services';
 import { ThemeProvider } from '../theme/ThemeProvider';
 
 export default function RootLayout() {
@@ -9,7 +10,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <StatusBar style="auto" />
-        <Stack screenOptions={{ headerShown: false }} />
+        <AppServices>
+          <Stack screenOptions={{ headerShown: false }} />
+        </AppServices>
       </ThemeProvider>
     </SafeAreaProvider>
   );

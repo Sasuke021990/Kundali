@@ -1,0 +1,289 @@
+import * as Crypto from 'expo-crypto';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+
+import { messageFor } from '../api/failures';
+import { copy, fill } from '../copy';
+import { previewChart, type BirthDraft, type Preview } from '../domain/birth';
+import {
+  describeDob,
+  describeTime,
+  formatOffset,
+  timePickerValue,
+  toDobText,
+  toTobText,
+} from '../domain/time';
+import { PlacePicker } from '../places/PlacePicker';
+import { useSelectedProfile, useServices } from '../services';
+import type { ConfirmedPlace, Profile } from '../store/store';
+import { MIN_TAP, radius, space } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeProvider';
+import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
+import { ConfirmCard } from '../ui/ConfirmCard';
+import { DateTimeField } from '../ui/DateTimeField';
+import { Notice } from '../ui/Notice';
+import { PrivacyNotice } from '../ui/PrivacyNotice';
+import { Screen } from '../ui/Screen';
+import { Text } from '../ui/Text';
+
+export interface ProfileFormScreenProps {
+  /** Set when an existing profile is being edited. */
+  profileId?: string;
+  onDone(): void;
+}
+
+const NAME_MAX = 60;
+const EARLIEST = new Date(1900, 0, 1);
+
+export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps) {
+  const { api, store } = useServices();
+  const { reload } = useSelectedProfile();
+  const { palette } = useTheme();
+
+  const [accepted, setAccepted] = useState<boolean | null>(null);
+  const [editing, setEditing] = useState<Profile | null>(null);
+  const [name, setName] = useState('');
+  const [dob, setDob] = useState<string | null>(null);
+  const [tob, setTob] = useState<string | null>(null);
+  const [place, setPlace] = useState<ConfirmedPlace | null>(null);
+  const [offsetText, setOffsetText] = useState('');
+  const [advanced, setAdvanced] = useState(false);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState<{ first: boolean } | null>(null);
+  const saving = useRef(false);
+
+  useEffect(() => {
+    void store.getMeta('privacy_seen').then((value) => setAccepted(value === '1'));
+  }, [store]);
+
+  useEffect(() => {
+    if (!profileId) return;
+    void store.getProfile(profileId).then((found) => {
+      if (!found) return;
+      setEditing(found);
+      setName(found.name);
+      setDob(found.dob);
+      setTob(found.tob);
+      setPlace(found.place);
+      setOffsetText(found.utcOffsetMinutes === null ? '' : String(found.utcOffsetMinutes));
+      setAdvanced(found.utcOffsetMinutes !== null);
+    });
+  }, [profileId, store]);
+
+  if (accepted === null) return <Screen title={copy.profileAdd} />;
+  if (!accepted) {
+    return (
+      <Screen title={copy.appName}>
+        <PrivacyNotice onAccept={() => setAccepted(true)} />
+      </Screen>
+    );
+  }
+
+  const typedOffset = offsetText.trim() === '' ? null : Number(offsetText.trim());
+  const offsetMinutes = typedOffset !== null && Number.isFinite(typedOffset) ? typedOffset : null;
+  const draft: BirthDraft | null =
+    name.trim() && dob && tob && place
+      ? { name: name.trim(), dob, tob, place, utcOffsetMinutes: offsetMinutes }
+      : null;
+
+  async function ask(override?: number) {
+    if (!draft) return;
+    setBusy(true);
+    setProblem(null);
+    const asked: BirthDraft =
+      override === undefined ? draft : { ...draft, utcOffsetMinutes: override };
+    const answer = await previewChart(api, asked);
+    if (override !== undefined) setOffsetText(String(override));
+    if (answer.kind === 'failed') {
+      setProblem(messageFor(answer.failure));
+      setPreview(null);
+    } else {
+      setPreview(answer);
+    }
+    setBusy(false);
+  }
+
+  async function save() {
+    if (saving.current || !draft || preview?.kind !== 'ready') return;
+    saving.current = true;
+    setBusy(true);
+    const existing = await store.listProfiles();
+    const profile: Profile = {
+      id: editing?.id ?? newId(),
+      name: draft.name.slice(0, NAME_MAX),
+      dob: draft.dob,
+      tob: draft.tob,
+      place: draft.place,
+      utcOffsetMinutes: draft.utcOffsetMinutes,
+      createdAt: editing?.createdAt ?? new Date().toISOString(),
+    };
+    await store.saveProfile(profile, preview.chart, preview.versions);
+    await reload();
+    setSaved({ first: existing.length === 0 });
+    setBusy(false);
+  }
+
+  if (saved) {
+    return (
+      <Screen title={copy.appName}>
+        {saved.first ? <Notice message={copy.firstSave} /> : null}
+        <Button title={copy.profileDone} onPress={onDone} />
+      </Screen>
+    );
+  }
+
+  if (preview?.kind === 'ready' && draft) {
+    return (
+      <Screen title={copy.profileCheck}>
+        <ConfirmCard
+          name={draft.name}
+          dob={draft.dob}
+          tob={draft.tob}
+          place={draft.place}
+          offsetMinutes={preview.offsetMinutes}
+          busy={busy}
+          onSave={() => void save()}
+          onBack={() => setPreview(null)}
+        />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen title={editing ? copy.profileEdit : copy.profileAdd}>
+      <View style={styles.group}>
+        <Text variant="label" tone="muted">
+          {copy.profileName}
+        </Text>
+        <TextInput
+          accessibilityLabel={copy.profileName}
+          value={name}
+          onChangeText={setName}
+          maxLength={NAME_MAX}
+          placeholder={copy.profileName}
+          placeholderTextColor={palette.textMuted}
+          style={[styles.field, { color: palette.text, borderColor: palette.border }]}
+        />
+      </View>
+
+      <DateTimeField
+        label={copy.profileDob}
+        mode="date"
+        value={dob ? new Date(`${dob}T00:00:00`) : null}
+        display={dob ? describeDob(dob) : copy.profileNotChosen}
+        onChange={(picked) => setDob(toDobText(picked))}
+        minimumDate={EARLIEST}
+        maximumDate={new Date()}
+      />
+
+      <DateTimeField
+        label={copy.profileTob}
+        mode="time"
+        value={tob ? timePickerValue(tob) : null}
+        display={tob ? describeTime(tob) : copy.profileNotChosen}
+        onChange={(picked) => setTob(toTobText(picked))}
+      />
+      <Notice message={copy.exactTimeNeeded} />
+
+      <View style={styles.group}>
+        <Text variant="label" tone="muted">
+          {copy.profilePlace}
+        </Text>
+        {place ? (
+          <Card>
+            <Text>{place.name}</Text>
+            <Text variant="label" tone="muted">
+              {place.timezone}
+            </Text>
+            <Button
+              title={copy.placeChange}
+              variant="quiet"
+              onPress={() => {
+                setPlace(null);
+                setPreview(null);
+              }}
+            />
+          </Card>
+        ) : (
+          <PlacePicker api={api} onPick={setPlace} />
+        )}
+      </View>
+
+      <View style={styles.group}>
+        <Button
+          title={copy.profileAdvanced}
+          variant="quiet"
+          onPress={() => setAdvanced((shown) => !shown)}
+        />
+        {advanced ? (
+          <View style={styles.group}>
+            <Text variant="label" tone="muted">
+              {copy.profileOffsetWhy}
+            </Text>
+            <TextInput
+              accessibilityLabel={copy.profileOffsetMinutes}
+              value={offsetText}
+              onChangeText={setOffsetText}
+              keyboardType="numbers-and-punctuation"
+              placeholder={copy.profileOffsetMinutes}
+              placeholderTextColor={palette.textMuted}
+              style={[styles.field, { color: palette.text, borderColor: palette.border }]}
+            />
+            {offsetMinutes === null ? null : <Text tone="muted">{formatOffset(offsetMinutes)}</Text>}
+          </View>
+        ) : null}
+      </View>
+
+      {preview?.kind === 'ambiguous' ? (
+        <Card>
+          <Text>{copy.profileAmbiguous}</Text>
+          <Button
+            title={fill(copy.profileBeforeChange, {
+              offset: formatOffset(preview.beforeMinutes),
+            })}
+            onPress={() => void ask(preview.beforeMinutes)}
+          />
+          <Button
+            title={fill(copy.profileAfterChange, { offset: formatOffset(preview.afterMinutes) })}
+            onPress={() => void ask(preview.afterMinutes)}
+          />
+        </Card>
+      ) : null}
+      {preview?.kind === 'nonexistent' ? (
+        <Notice kind="warning" message={copy.profileNonexistent} />
+      ) : null}
+      {problem ? <Notice kind="warning" message={problem} /> : null}
+
+      <Button
+        title={copy.profileContinue}
+        onPress={() => void ask()}
+        disabled={draft === null || busy}
+      />
+    </Screen>
+  );
+}
+
+/**
+ * A profile id that never leaves the phone. An id is a primary key, so an
+ * empty one would lose the profile: if the platform hands back nothing, this
+ * still makes something unique rather than saving a row with no key.
+ */
+function newId(): string {
+  const generated = Crypto.randomUUID?.();
+  if (generated) return generated;
+  return `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+const styles = StyleSheet.create({
+  group: { gap: space.sm },
+  field: {
+    minHeight: MIN_TAP,
+    borderWidth: 1,
+    borderRadius: radius.sm,
+    paddingHorizontal: space.md,
+    fontSize: 16,
+  },
+});

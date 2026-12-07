@@ -14,7 +14,8 @@
         {
           "locationWhenInUsePermission": "Sunrise and Rahu Kaalam depend on where you are. The app uses your approximate location, rounded to about 1 km."
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true
@@ -30,7 +31,9 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "blockedPermissions": ["android.permission.ACCESS_FINE_LOCATION"]
+      "blockedPermissions": [
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
     }
   }
 }
