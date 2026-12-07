@@ -165,6 +165,15 @@ class PlaceStore:
         ]
         return found, total
 
+    def exact_count(self, country: str, state: str, name: str) -> int:
+        """Places that carry exactly this name."""
+        with closing(self._connect()) as db:
+            return db.execute(
+                "SELECT COUNT(DISTINCT place_id) FROM names "
+                "WHERE country = ? AND state = ? AND key = ?",
+                (country, state, normalise(name)),
+            ).fetchone()[0]
+
     def at(self, latitude: float, longitude: float) -> Located:
         """Elevation and timezone for coordinates typed by hand."""
         from kundli import LocationDetails, _timezone_name_for

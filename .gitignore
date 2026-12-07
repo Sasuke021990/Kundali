@@ -8,3 +8,4 @@ data/de440s.bsp
 data/geonames/
 data/places.sqlite
 data/places.sqlite.partial
+tests/places/birthplaces.csv

@@ -22,7 +22,8 @@ from jyotish_api.public.errors import (
     error_response,
     from_validation,
 )
-from jyotish_api.public import routes_calc
+from jyotish_api.public import routes_calc, routes_places
+from jyotish_api.public.places import PlaceStore
 from jyotish_api.public.settings import Settings
 
 MAX_BODY_BYTES = 65536
@@ -129,6 +130,7 @@ def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="Jyotish API", version="1", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.forecast_slots = threading.BoundedSemaphore(settings.forecast_slots)
+    app.state.places = PlaceStore(settings.places_path)
     app.add_middleware(Gate, minimum_version=settings.min_app_version)
 
     @app.exception_handler(ApiError)
@@ -149,6 +151,7 @@ def create_app(settings: Settings) -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(routes_calc.router)
+    app.include_router(routes_places.router)
     _describe_real_errors(app)
     return app
 
@@ -170,4 +173,9 @@ def _describe_real_errors(app: FastAPI) -> None:
 
 
 def from_env() -> FastAPI:
-    return create_app(Settings.from_env())
+    settings = Settings.from_env()
+    if not settings.places_path.is_file():
+        raise RuntimeError(
+            f"Place database {settings.places_path} is missing. Run scripts/build_places.py."
+        )
+    return create_app(settings)
