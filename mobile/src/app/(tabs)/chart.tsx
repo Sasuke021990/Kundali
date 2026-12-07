@@ -1,5 +1,7 @@
-import { Screen } from '../../ui/Screen';
+import { router } from 'expo-router';
+
+import { ChartScreen } from '../../screens/ChartScreen';
 
 export default function ChartTab() {
-  return <Screen title="Chart" />;
+  return <ChartScreen onAdd={() => router.push('/profile/new')} />;
 }

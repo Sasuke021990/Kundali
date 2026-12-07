@@ -76,6 +76,21 @@ export const copy = {
   profileShowing: 'Showing',
   profileChange: 'Change',
 
+  // Chart.
+  chartStyle: 'Chart style',
+  chartNorth: 'North Indian',
+  chartSouth: 'South Indian',
+  chartAscendant: 'As',
+  chartRetrograde: 'Retrograde',
+  chartCombust: 'Combust',
+  chartPlanets: 'Planets',
+  chartHouseEmpty: 'No planets in this house.',
+  chartClose: 'Close',
+  chartKey: 'Short names',
+  chartKeyRetrograde: '(R) means the planet is moving backwards against the stars.',
+  chartNone: 'No chart yet. Add a profile to see one.',
+  chartLoading: 'Working out the chart…',
+
   // Failures.
   offline: 'No internet connection.',
   serviceDown: 'The service is not answering. Try again.',
