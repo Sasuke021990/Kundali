@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from fastapi.responses import JSONResponse
 
+from kundli import AmbiguousTimeError, NonexistentTimeError
+
 INTERNAL_MESSAGE = "Something went wrong."
 
 
@@ -33,6 +35,16 @@ def error_response(error: ApiError) -> JSONResponse:
         status_code=error.status,
         headers=headers,
     )
+
+
+def from_engine(exc: ValueError) -> ApiError:
+    """Turn an engine rejection into a code the app can act on."""
+    if isinstance(exc, AmbiguousTimeError):
+        details = {"offsets_minutes": list(exc.offsets_minutes)}
+        return ApiError("AMBIGUOUS_TIME", str(exc), details=details)
+    if isinstance(exc, NonexistentTimeError):
+        return ApiError("NONEXISTENT_TIME", str(exc))
+    return ApiError("INVALID_INPUT", str(exc))
 
 
 def from_validation(errors: list[dict]) -> ApiError:

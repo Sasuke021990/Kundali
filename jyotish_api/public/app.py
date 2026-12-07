@@ -21,6 +21,7 @@ from jyotish_api.public.errors import (
     error_response,
     from_validation,
 )
+from jyotish_api.public import routes_calc
 from jyotish_api.public.settings import Settings
 
 MAX_BODY_BYTES = 65536
@@ -145,6 +146,7 @@ def create_app(settings: Settings) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    app.include_router(routes_calc.router)
     return app
 
 

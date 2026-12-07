@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from jyotish_api.public.app import create_app
 from jyotish_api.public.settings import Settings
+from kundli import compute_chart_at, kundli_as_dict
 
 SECRET = "test-secret-0123456789abcdef-0123456789"
 
@@ -46,3 +47,44 @@ def client(tmp_path):
 @pytest.fixture
 def client_min_2(tmp_path):
     return make_client(tmp_path, min_app_version="2.0.0")
+
+
+def chart_request(case: dict) -> dict:
+    return {
+        "dob": case["dob"],
+        "tob": case["tob"],
+        "latitude": case["latitude"],
+        "longitude": case["longitude"],
+        "elevation_m": case["elevation_m"],
+        "timezone": case["timezone"],
+        "place_name": case["id"],
+    }
+
+
+def engine_chart(request: dict) -> dict:
+    return kundli_as_dict(
+        compute_chart_at(
+            request["dob"],
+            request["tob"],
+            latitude=request["latitude"],
+            longitude=request["longitude"],
+            timezone_name=request["timezone"],
+            elevation_m=request["elevation_m"],
+            place_name=request["place_name"],
+        )
+    )
+
+
+@pytest.fixture
+def gadag_request(baseline):
+    return chart_request(baseline["charts"][0])
+
+
+@pytest.fixture
+def gadag_engine_chart(gadag_request):
+    return engine_chart(gadag_request)
+
+
+@pytest.fixture
+def all_chart_requests(baseline):
+    return [chart_request(case) for case in baseline["charts"] if case["dob"] >= "1900-01-01"]
