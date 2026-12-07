@@ -1,9 +1,12 @@
 # Reference values from Jagannatha Hora
 
 These values check the engine against software that astrologers already trust.
-Until `jhora.json` exists, `tests/test_reference.py` is skipped.
+`jhora.json` holds the values read from Jagannatha Hora 8.0. Without it,
+`tests/test_reference.py` is skipped.
 
 ## Steps
+
+To read the values again, or to add a birth:
 
 1. Copy `jhora.template.json` to `jhora.json` in this folder.
 2. In Jagannatha Hora, enter each birth below, using these exact coordinates and
@@ -22,10 +25,18 @@ Until `jhora.json` exists, `tests/test_reference.py` is skipped.
 The engine assumes the following. Choose the matching options in Jagannatha
 Hora, and write what you chose into `settings` in `jhora.json`.
 
-- `ayanamsa`: Lahiri (Chitrapaksha).
+- `ayanamsa`: **Traditional Lahiri**. The program's default, "True
+  Lahiri/Chitrapaksha", differs by about one arc minute.
 - `node`: mean node for Rahu and Ketu, not the true node.
-- `sunrise`: the upper edge of the Sun appearing, with refraction included.
-- `dasha_year`: a year of 365.2425 days for Vimshottari periods.
+- `planet_positions`: geocentric, **apparent** positions. The default is true
+  positions.
+- `sunrise`: "The tip of Sun's disk appears to be on the eastern horizon", which
+  is the upper edge with refraction included.
+- `dasha_year`: a user defined year of 365.2425 days for Vimshottari periods.
+  Right-click the dasa panel, then "Definition of year in dasas".
+
+For a birth before sunrise the program shows the previous day's sunrise and
+sunset. Read those two from a second chart at noon on the birth date.
 
 If an option is not offered, record the closest one you used. A mismatch that
 comes from a setting is not an engine fault, but it must be visible.
