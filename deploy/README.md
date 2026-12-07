@@ -11,7 +11,7 @@ no outside calls.
    ```bash
    python scripts/fetch_ephemeris.py   # data/de440s.bsp
    python scripts/fetch_geonames.py    # about 31 MB from download.geonames.org
-   python scripts/build_places.py      # data/places.sqlite
+   python scripts/build_places.py      # data/places.sqlite, about 240 MB
    ```
 
 2. Put `fullchain.pem` and `privkey.pem` in `deploy/certs/`, or point
@@ -70,17 +70,19 @@ Run it against staging before a release:
 It exits with 1 if panchanga p95 reaches 1 s, chart p95 reaches 3 s, or any
 request fails.
 
-Measured on 7 December 2026 on a development machine, API limited to 2 CPUs,
-no proxy or TLS, 10 requests per second with two 90-day forecasts running:
+Measured on 7 December 2026 on a development machine: the production image behind
+nginx with TLS, API limited to 2 CPUs, the full place database, 10 requests per
+second with two 90-day forecasts running. Every request succeeded.
 
-| Workers | Panchanga p95 | Chart p95 | Forecast p95 | Forecasts in 60 s | Memory |
+| Workers | Panchanga p95 | Chart p95 | Forecast p95 | Forecasts in 60 s | API memory |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 41 ms | 52 ms | 240 ms | 574 | 82 MB |
-| 2 | 32 ms | 46 ms | 136 ms | 2370 | 210 MB |
-| 4 | 25 ms | 19 ms | 92 ms | 2618 | 368 MB |
+| 1 | 35 ms | 53 ms | 218 ms | 625 | 55 MB |
+| 2 | 36 ms | 49 ms | 192 ms | 1374 | 140 MB |
+| 4 | 32 ms | 34 ms | 170 ms | 1862 | 245 MB |
 
 `compose.yml` runs 2 workers: one worker makes the two forecasts wait for each
-other, and four gain little on two CPUs. These are not staging numbers.
+other, and four gain little for the memory on two CPUs. These are not staging
+numbers.
 
 ## Reading the logs
 
