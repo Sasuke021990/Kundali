@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from conftest import angle_diff, near_edge
@@ -64,3 +66,11 @@ def test_forecast_past_the_range_is_a_value_error(baseline, offline_elevation):
     chart = baseline["charts"][0]["chart"]
     with pytest.raises(ValueError, match="supported ephemeris range|Saturn table"):
         generate_forecast_window(chart, "2149-12-20", days=30)
+
+
+def test_results_can_be_sent_as_json(baseline, offline_geocoder, offline_elevation):
+    """The API and MCP servers serialise these; a NumPy value would break them."""
+    chart = get_kundli_json("1990-04-02", "06:30", "gadag")
+    json.dumps(chart)
+    json.dumps(get_timing_telemetry(chart, "2026-12-07", "09:00"))
+    json.dumps(generate_forecast_window(chart, "2026-12-07", days=2))

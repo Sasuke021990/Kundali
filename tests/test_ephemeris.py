@@ -94,3 +94,18 @@ def test_sun_events_match_baseline(baseline):
 def test_sun_event_kind_is_rise_or_set():
     with pytest.raises(ValueError):
         sun_event(datetime(2026, 1, 1, tzinfo=timezone.utc), "noon", 15.4, 75.6, 650.0)
+
+
+def test_values_are_plain_floats():
+    longitude, speed = sidereal_position(2451545.0, "Sun")
+    node_longitude, node_speed = sidereal_position(2451545.0, "Rahu")
+    values = (
+        longitude,
+        speed,
+        node_longitude,
+        node_speed,
+        lahiri_ayanamsa(2451545.0),
+        sidereal_ascendant(2451545.0, 15.4, 75.6),
+        julian_day(datetime(2000, 1, 1, tzinfo=timezone.utc)),
+    )
+    assert [type(value) for value in values] == [float] * len(values)

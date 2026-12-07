@@ -87,7 +87,7 @@ def lahiri_ayanamsa(jd_ut: float) -> float:
 def _centuries(jd_ut: float) -> float:
     """TT centuries from J2000."""
     timescale, _kernel = _load()
-    return (timescale.ut1_jd(jd_ut).tt - _J2000_JD) / 36525.0
+    return (float(timescale.ut1_jd(jd_ut).tt) - _J2000_JD) / 36525.0
 
 
 def _ayanamsa(jd_ut: float) -> float:
@@ -122,7 +122,9 @@ def _longitude(jd_ut: float, body: str) -> float:
     apparent = kernel["earth"].at(moment).observe(kernel[_TARGETS[body]]).apparent()
     _latitude, longitude, _distance = apparent.frame_latlon(ecliptic_frame)
     nutation, _ = iau2000a_radians(moment)
-    return (longitude.degrees - degrees(nutation) - _ayanamsa(jd_ut)) % 360.0
+    # Skyfield returns NumPy scalars. Callers serialise these values and compare
+    # them into booleans, so hand back plain floats.
+    return (float(longitude.degrees) - degrees(nutation) - _ayanamsa(jd_ut)) % 360.0
 
 
 def sidereal_ascendant(jd_ut: float, latitude: float, longitude: float) -> float:
