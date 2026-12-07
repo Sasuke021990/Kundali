@@ -44,6 +44,10 @@ class EphemerisError(ValueError):
     """An astronomical value could not be produced."""
 
 
+class NoSunEventError(EphemerisError):
+    """The Sun did not rise or set within the searched window."""
+
+
 @lru_cache(maxsize=1)
 def _load():
     if not EPHEMERIS_PATH.is_file():
@@ -183,7 +187,7 @@ def sun_event(
     for moment, is_crossing in zip(times, crossed):
         if is_crossing:  # False marks a transit where the Sun never crossed
             return datetime_from_julian_day(moment.ut1)
-    raise EphemerisError(
+    raise NoSunEventError(
         f"No sun{'rise' if kind == 'rise' else 'set'} within 48 hours of "
         f"{after.isoformat()} at latitude {latitude}, longitude {longitude}."
     )
