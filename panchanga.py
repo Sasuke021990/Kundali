@@ -1,7 +1,8 @@
 """Local panchanga and the three daytime inauspicious windows.
 
-Sunrise and sunset come from Swiss Ephemeris ``rise_trans`` at the observer's
-latitude, longitude, and elevation. Rahu Kaalam, Yamaganda, and Gulika Kaalam
+Sunrise and sunset are computed by :mod:`ephemeris` at the observer's
+latitude, longitude, and elevation. Tithi, nakshatra, yoga, and karana use
+geocentric Sun and Moon longitudes, as printed panchangas do. Rahu Kaalam, Yamaganda, and Gulika Kaalam
 are eighths of that topocentric day, so they move with the place. They are not
 read from a fixed civil clock.
 """
@@ -11,11 +12,11 @@ from __future__ import annotations
 import json
 import math
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-import swisseph as swe
+import ephemeris
 
 TITHI_NAMES: tuple[str, ...] = (
     "Pratipada",
@@ -100,19 +101,6 @@ def _require(chart: dict[str, object], path: str) -> object:
     return current
 
 
-def _jd(moment: datetime) -> float:
-    utc = moment.astimezone(timezone.utc)
-    hour = utc.hour + utc.minute / 60.0 + utc.second / 3600.0
-    hour += utc.microsecond / 3_600_000_000.0
-    return float(swe.julday(utc.year, utc.month, utc.day, hour))
-
-
-def _from_jd(julian_day: float) -> datetime:
-    year, month, day, ut_hour = swe.revjul(julian_day, swe.GREG_CAL)
-    moment = datetime(int(year), int(month), int(day), tzinfo=timezone.utc)
-    return moment + timedelta(hours=float(ut_hour))
-
-
 def _slot(arc: float, width: float, count: int) -> int:
     index = int(math.floor((arc % 360.0) / width + 1e-10))
     if index >= count:
@@ -125,6 +113,9 @@ def _elevation_m(latitude: float, longitude: float) -> float:
     cached = _ELEVATION_CACHE.get(key)
     if cached is not None:
         return cached
+    from kundli import _require_online
+
+    _require_online("Elevation")
     url = (
         "https://api.open-meteo.com/v1/elevation"
         f"?latitude={latitude}&longitude={longitude}"
@@ -146,59 +137,6 @@ def _elevation_m(latitude: float, longitude: float) -> float:
         )
     _ELEVATION_CACHE[key] = height
     return height
-
-
-def _sun_event(
-    after: datetime,
-    rsmi: int,
-    longitude: float,
-    latitude: float,
-    elevation: float,
-) -> datetime:
-    """Apparent upper limb, with refraction estimated from elevation.
-
-    ``CALC_RISE`` and ``CALC_SET`` alone are the traditional Indian sunrise:
-    first sighting of the upper limb at an apparent zenith of about 90° 50'.
-    Disc-center and Hindu-rising flags move that instant by 2–3 minutes and
-    are not used.
-    """
-    if rsmi not in (swe.CALC_RISE, swe.CALC_SET):
-        raise ValueError("Sun events must be apparent rise or set of the upper limb.")
-    flags = swe.FLG_MOSEPH | swe.FLG_TOPOCTR
-    swe.set_topo(longitude, latitude, elevation)
-    code, result = swe.rise_trans(
-        _jd(after),
-        swe.SUN,
-        rsmi,
-        (longitude, latitude, elevation),
-        0.0,
-        0.0,
-        flags,
-    )
-    julian = float(result[0]) if result else float("nan")
-    if code < 0 or not math.isfinite(julian):
-        event = "sunrise" if rsmi == swe.CALC_RISE else "sunset"
-        raise ValueError(
-            f"Swiss Ephemeris could not find {event} at "
-            f"latitude {latitude}, longitude {longitude}, elevation {elevation} m."
-        )
-    return _from_jd(julian)
-
-
-def _sidereal_pair(
-    moment: datetime,
-    longitude: float,
-    latitude: float,
-    elevation: float,
-) -> tuple[float, float]:
-    swe.set_sid_mode(swe.SIDM_LAHIRI)
-    swe.set_topo(longitude, latitude, elevation)
-    flags = swe.FLG_MOSEPH | swe.FLG_SIDEREAL | swe.FLG_TOPOCTR
-    sun, sun_flags = swe.calc_ut(_jd(moment), swe.SUN, flags)
-    moon, moon_flags = swe.calc_ut(_jd(moment), swe.MOON, flags)
-    if not (sun_flags & swe.FLG_SIDEREAL and moon_flags & swe.FLG_SIDEREAL):
-        raise ValueError("Swiss Ephemeris did not return sidereal Sun and Moon longitudes.")
-    return float(sun[0]) % 360.0, float(moon[0]) % 360.0
 
 
 def _karana_name(index: int) -> str:
@@ -267,15 +205,12 @@ def _window_payload(start: datetime, end: datetime) -> dict[str, str]:
     return {"start": _iso(start), "end": _iso(end)}
 
 
-def _limbs(
-    moment: datetime,
-    longitude: float,
-    latitude: float,
-    elevation: float,
-) -> dict[str, object]:
+def _limbs(moment: datetime) -> dict[str, object]:
     from kundli import NAKSHATRAS, NAKSHATRA_SPAN
 
-    sun_lon, moon_lon = _sidereal_pair(moment, longitude, latitude, elevation)
+    julian = ephemeris.julian_day(moment)
+    sun_lon, _speed = ephemeris.sidereal_position(julian, "Sun")
+    moon_lon, _speed = ephemeris.sidereal_position(julian, "Moon")
     elongation = (moon_lon - sun_lon) % 360.0
     tithi_index = _slot(elongation, 12.0, 30)
     tithi_name, is_rikta = _tithi_name(tithi_index)
@@ -356,6 +291,17 @@ def _resolve_place(
     }
 
 
+class NoSunriseError(ValueError):
+    """The Sun does not rise or set that day: polar day or polar night."""
+
+
+def _sun_event(moment, kind: str, latitude: float, longitude: float, height: float, zone):
+    try:
+        return ephemeris.sun_event(moment, kind, latitude, longitude, height).astimezone(zone)
+    except ephemeris.NoSunEventError as exc:
+        raise NoSunriseError(str(exc)) from exc
+
+
 def _rise_on(
     civil: datetime,
     zone: ZoneInfo,
@@ -364,19 +310,46 @@ def _rise_on(
     height: float,
 ) -> datetime:
     midnight = civil.replace(tzinfo=zone)
-    sunrise = _sun_event(
-        midnight - timedelta(minutes=1),
-        swe.CALC_RISE,
-        longitude,
-        latitude,
-        height,
-    ).astimezone(zone)
+    missing = (
+        f"No topocentric sunrise on {civil.date().isoformat()} at "
+        f"latitude {latitude}, longitude {longitude}."
+    )
+    try:
+        sunrise = ephemeris.sun_event(
+            midnight - timedelta(minutes=1), "rise", latitude, longitude, height
+        ).astimezone(zone)
+    except ephemeris.NoSunEventError as exc:
+        raise NoSunriseError(missing) from exc
     if sunrise.date() != civil.date():
-        raise ValueError(
-            f"No topocentric sunrise on {civil.date().isoformat()} at "
-            f"latitude {latitude}, longitude {longitude}."
-        )
+        raise NoSunriseError(missing)
     return sunrise
+
+
+def limb_instants(
+    first: str,
+    days: int,
+    latitude: float,
+    longitude: float,
+    timezone_name: str,
+) -> list[float]:
+    """Julian days at which :func:`get_daily_panchanga` reads the limbs.
+
+    A forecast uses these to compute all its positions in one pass.
+    """
+    place = _resolve_place(None, latitude, longitude, None, timezone_name, None)
+    zone = ZoneInfo(str(place["timezone"]))
+    start = datetime.strptime(first, "%Y-%m-%d")
+    instants = []
+    for offset in range(days):
+        sunrise = _rise_on(
+            start + timedelta(days=offset),
+            zone,
+            float(place["longitude"]),
+            float(place["latitude"]),
+            float(place["elevation_m"]),
+        )
+        instants.append(ephemeris.julian_day(_nearest_second(sunrise, zone)))
+    return instants
 
 
 def get_daily_panchanga(
@@ -429,21 +402,13 @@ def get_daily_panchanga(
         civil = civil - timedelta(days=1)
         sunrise = _rise_on(civil, zone, longitude_f, latitude_f, height)
     sunset = _sun_event(
-        sunrise + timedelta(seconds=1),
-        swe.CALC_SET,
-        longitude_f,
-        latitude_f,
-        height,
-    ).astimezone(zone)
+        sunrise + timedelta(seconds=1), "set", latitude_f, longitude_f, height, zone
+    )
     if sunset <= sunrise:
-        raise ValueError(f"Sunset on {civil.date().isoformat()} is not after sunrise.")
+        raise NoSunriseError(f"Sunset on {civil.date().isoformat()} is not after sunrise.")
     next_sunrise = _sun_event(
-        sunset + timedelta(seconds=1),
-        swe.CALC_RISE,
-        longitude_f,
-        latitude_f,
-        height,
-    ).astimezone(zone)
+        sunset + timedelta(seconds=1), "rise", latitude_f, longitude_f, height, zone
+    )
     sunrise = _nearest_second(sunrise, zone)
     sunset = _nearest_second(sunset, zone)
     next_sunrise = _nearest_second(next_sunrise, zone)
@@ -451,11 +416,11 @@ def get_daily_panchanga(
     sunrise_seconds = _seconds_after(origin, sunrise)
     day_seconds = _seconds_after(sunrise, sunset)
     if day_seconds <= 0:
-        raise ValueError(f"Sunset on {civil.date().isoformat()} is not after sunrise.")
+        raise NoSunriseError(f"Sunset on {civil.date().isoformat()} is not after sunrise.")
     # Python weekday is Monday = 0. The vara table is Sunday = 0.
     vara_index = (sunrise.weekday() + 1) % 7
     lord, vara_name = VARA_LORDS[vara_index]
-    attributes = _limbs(sunrise, longitude_f, latitude_f, height)
+    attributes = _limbs(sunrise)
     labeled_parts = (
         ("Rahu Kaalam", RAHU_PART[vara_index]),
         ("Yamaganda", YAMAGANDA_PART[vara_index]),
@@ -482,7 +447,7 @@ def get_daily_panchanga(
         },
     }
     if moment is not None:
-        instant_limbs = _limbs(moment, longitude_f, latitude_f, height)
+        instant_limbs = _limbs(moment)
         in_day = sunrise <= moment < sunset
         active = None
         if in_day:

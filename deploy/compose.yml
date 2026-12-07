@@ -1,0 +1,66 @@
+# Production: nginx is the only published service. See deploy/README.md.
+name: jyotish-public
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile.public
+    environment:
+      JYOTISH_TOKEN_SECRET: ${JYOTISH_TOKEN_SECRET:?set JYOTISH_TOKEN_SECRET to at least 32 random characters}
+      JYOTISH_MIN_APP_VERSION: ${JYOTISH_MIN_APP_VERSION:-0.0.0}
+      JYOTISH_WORKERS: ${JYOTISH_WORKERS:-2}
+      JYOTISH_PROXY_IPS: 172.30.0.2
+      # Only for a load test; leave unset in production.
+      JYOTISH_LIMIT_EXEMPT_IPS: ${JYOTISH_LIMIT_EXEMPT_IPS:-}
+    volumes:
+      - limits:/var/lib/jyotish
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "5"
+    networks:
+      inside:
+        ipv4_address: 172.30.0.3
+
+  proxy:
+    image: ${JYOTISH_NGINX_IMAGE:-nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae}
+    container_name: jyotish-proxy
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./limit-exempt:/etc/nginx/limit-exempt:ro
+      - ${JYOTISH_CERT_DIR:-./certs}:/etc/nginx/certs:ro
+      - /var/log/jyotish:/var/log/nginx
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      inside:
+        ipv4_address: 172.30.0.2
+
+networks:
+  inside:
+    # Without IPv6 here, Docker hands every IPv6 client to nginx as the bridge
+    # address and they all share one rate limit.
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+        - subnet: fd7a:79f1:5b2c::/64
+
+volumes:
+  limits:

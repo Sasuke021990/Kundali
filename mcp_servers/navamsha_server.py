@@ -7,7 +7,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from jyotish_api.service import build_navamsha
-from mcp_servers.runtime import add_health, serve
+from mcp_servers.runtime import add_health, explain_input_errors, serve
 
 server = MCPServer(
     name="jyotish-navamsha",
@@ -23,6 +23,7 @@ add_health(server, "jyotish-navamsha")
 
 
 @server.tool(name="get_navamsha_json")
+@explain_input_errors
 def get_navamsha_json_tool(
     natal_chart: dict[str, Any] | None = None,
     dob: str | None = None,

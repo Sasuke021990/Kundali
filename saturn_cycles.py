@@ -1,24 +1,24 @@
 """Sade Sati, Kantaka Shani, and Ashtama Shani from a precomputed Saturn table.
 
 Saturn's Lahiri sign passages are stored in ``data/saturn_sign_passages.json``.
-A request maps those dates onto the natal Moon and lagna. It does not run a
-Swiss Ephemeris search. Retrograde re-entries stay inside one passage, so a
+A request maps those dates onto the natal Moon and lagna. It does not run an
+ephemeris search. Retrograde re-entries stay inside one passage, so a
 Rising end date is not forced to equal the Peak start date.
 """
 
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-import swisseph as swe
+import ephemeris
 
 _TABLE_PATH = Path(__file__).with_name("data") / "saturn_sign_passages.json"
 _TABLE_START = datetime(1880, 1, 1, tzinfo=timezone.utc)
-_TABLE_END = datetime(2180, 1, 1, tzinfo=timezone.utc)
+_TABLE_END = datetime(2150, 1, 1, tzinfo=timezone.utc)
 
 SIGN_NAMES: tuple[str, ...] = (
     "Aries",
@@ -62,17 +62,8 @@ def _house_from(origin: int, sign: int) -> int:
 
 
 def _saturn_sign(julian_day: float) -> int:
-    swe.set_sid_mode(swe.SIDM_LAHIRI)
-    result, retflags = swe.calc_ut(julian_day, swe.SATURN, swe.FLG_MOSEPH | swe.FLG_SIDEREAL)
-    if not retflags & swe.FLG_SIDEREAL:
-        raise ValueError("Swiss Ephemeris did not return a sidereal Saturn longitude.")
-    return _sign_index(float(result[0]))
-
-
-def _jd(moment: datetime) -> float:
-    utc = moment.astimezone(timezone.utc)
-    hour = utc.hour + utc.minute / 60.0 + utc.second / 3600.0 + utc.microsecond / 3_600_000_000.0
-    return float(swe.julday(utc.year, utc.month, utc.day, hour))
+    longitude, _speed = ephemeris.sidereal_position(julian_day, "Saturn")
+    return _sign_index(longitude)
 
 
 def _bisect_ingress(before: float, after: float, new_sign: int) -> float:
@@ -105,10 +96,12 @@ def _ingresses(start_jd: float, end_jd: float) -> list[tuple[float, int]]:
 
 def write_passage_table(path: Path = _TABLE_PATH) -> None:
     """Rebuild the checked-in Lahiri Saturn table. Not used by API requests."""
-    changes = _ingresses(_jd(_TABLE_START), _jd(_TABLE_END))
+    changes = _ingresses(
+        ephemeris.julian_day(_TABLE_START), ephemeris.julian_day(_TABLE_END)
+    )
     raw: list[dict[str, str | int]] = []
     for index, (start, sign) in enumerate(changes):
-        end = changes[index + 1][0] if index + 1 < len(changes) else _jd(_TABLE_END)
+        end = changes[index + 1][0] if index + 1 < len(changes) else ephemeris.julian_day(_TABLE_END)
         if end <= start:
             continue
         raw.append(
@@ -122,7 +115,7 @@ def write_passage_table(path: Path = _TABLE_PATH) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "ayanamsa": "Lahiri",
-        "ephemeris": "Moshier",
+        "ephemeris": "JPL DE440s",
         "start_utc": _TABLE_START.isoformat(),
         "end_utc": _TABLE_END.isoformat(),
         "passages": raw,
@@ -133,10 +126,7 @@ def write_passage_table(path: Path = _TABLE_PATH) -> None:
 
 
 def _utc_iso(julian_day: float) -> str:
-    year, month, day, ut_hour = swe.revjul(julian_day, swe.GREG_CAL)
-    moment = datetime(int(year), int(month), int(day), tzinfo=timezone.utc)
-    moment += timedelta(hours=float(ut_hour))
-    return moment.isoformat()
+    return ephemeris.datetime_from_julian_day(julian_day).isoformat()
 
 
 @lru_cache(maxsize=1)

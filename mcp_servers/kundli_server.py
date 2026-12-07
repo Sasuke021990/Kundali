@@ -7,7 +7,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from jyotish_api.service import build_kundli
-from mcp_servers.runtime import add_health, serve
+from mcp_servers.runtime import add_health, explain_input_errors, serve
 
 server = MCPServer(
     name="jyotish-kundli",
@@ -23,6 +23,7 @@ add_health(server, "jyotish-kundli")
 
 
 @server.tool(name="get_kundli_json")
+@explain_input_errors
 def get_kundli_json_tool(dob: str, tob: str, location: str) -> dict[str, Any]:
     """Natal Kundli for a birth date, time, and place.
 

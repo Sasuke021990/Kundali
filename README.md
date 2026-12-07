@@ -6,11 +6,11 @@ The chart uses:
 
 - Nominatim for geocoding
 - TimezoneFinder plus IANA `zoneinfo` for the historical civil timezone, including DST
-- Swiss Ephemeris (Lahiri sidereal mode) for the ascendant and grahas
+- Skyfield with the JPL DE440s ephemeris (Lahiri sidereal) for the ascendant and grahas
 - Whole-sign houses
 - Matplotlib for a high-resolution PNG
 
-Planetary positions use the built-in Moshier ephemeris shipped with Swiss Ephemeris (`FLG_MOSEPH`). That keeps results reproducible after a normal dependency install, without a separate ephemeris-file download. Lahiri ayanamsa still comes from Swiss Ephemeris.
+Planetary positions come from JPL DE440s, read with Skyfield; all astronomy is in `ephemeris.py`. The 32 MB file `data/de440s.bsp` is not committed. Install it once with `python scripts/fetch_ephemeris.py`, which checks its SHA-256; the Docker image does this at build time and the running service never downloads it. Rahu is the mean node. Lahiri ayanamsa is IAU 2006 precession from a fixed J2000 value. Dates from 1850 to 2149 are supported. See `THIRD_PARTY_NOTICES.md`.
 
 ## Requirements
 
@@ -20,6 +20,7 @@ Python 3.9 or newer.
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python scripts/fetch_ephemeris.py
 ```
 
 ## Run the built-in example
@@ -125,7 +126,7 @@ print(timing["ashtakavarga"]["transit_filter_status"])
 
 ## Saturn cycles
 
-`get_saturn_cycles` reads Lahiri Saturn sign passages from `data/saturn_sign_passages.json` (1880–2180 UTC) and maps them onto the natal Moon and lagna. A request does not search the ephemeris. Rebuild the table with `python -m saturn_cycles` only when the ayanamsa or the covered range changes.
+`get_saturn_cycles` reads Lahiri Saturn sign passages from `data/saturn_sign_passages.json` (1880–2149 UTC) and maps them onto the natal Moon and lagna. A request does not search the ephemeris. Rebuild the table with `python -m saturn_cycles` only when the ayanamsa or the covered range changes.
 
 Sade Sati is Saturn in the 12th, 1st, or 2nd from the natal Moon. Each of those blocks, plus Ashtama Shani and Kantaka Shani, returns `current_status` and `next_ingress_date`. A retrograde return to the same sign stays inside one passage, so a Rising end date is not forced to equal the Peak start date.
 
@@ -138,7 +139,7 @@ print(get_saturn_cycles(natal, "2026-10-07", "09:00")["sade_sati"]["next_ingress
 
 ## Panchanga
 
-`get_daily_panchanga` takes the observer's latitude, longitude, and elevation. Sunrise and sunset come from Swiss Ephemeris `rise_trans` at that point, with refraction estimated from the height. Tithi, nakshatra, yoga, and karana are Lahiri positions at sunrise. The weekday is the weekday of sunrise.
+`get_daily_panchanga` takes the observer's latitude, longitude, and elevation. Sunrise and sunset are computed for that point, with refraction estimated from the height. Tithi, nakshatra, yoga, and karana use geocentric Lahiri positions at sunrise, as printed panchangas do. The weekday is the weekday of sunrise.
 
 Rahu Kaalam, Yamaganda, and Gulika Kaalam are eighths of that sunrise-to-sunset arc and stop at sunset. A clock time such as 13:30–15:00 is only the Thursday Rahu window of a 06:00–18:00 day. Pass the place where the action happens.
 
@@ -161,6 +162,12 @@ from kundli import get_kundli_json
 chart = get_kundli_json("1998-04-10", "17:25", "Hubli, Karnataka")
 print(chart["navamsha_d9"]["planets"]["Jupiter"])
 ```
+
+## Public mobile API
+
+The mobile app talks to `jyotish_api/public`: versioned `/v1` routes with install tokens, rate limits, a local place database and no outside lookups. It has its own image (`Dockerfile.public`) and deployment notes in [deploy/README.md](deploy/README.md). The contract is `jyotish_api/public/openapi.v1.json`.
+
+The HTTP APIs and MCP servers below have no authentication or limits. Run them on your own machine; do not publish them.
 
 ## HTTP APIs and MCP servers
 
@@ -205,6 +212,7 @@ docker run --rm -p 8741:8741 -p 8742:8742 -p 8743:8743 -p 8744:8744 -p 8745:8745
 ```bash
 source .venv/bin/activate
 pip install -r requirements.txt
+python scripts/fetch_ephemeris.py
 uvicorn jyotish_api.main:app --host 0.0.0.0 --port 8741
 MCP_PORT=8742 python -m mcp_servers.kundli_server
 MCP_PORT=8743 python -m mcp_servers.timing_server

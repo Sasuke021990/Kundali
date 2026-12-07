@@ -1,0 +1,6 @@
+1	Hubli	Hubli	Hubballi,हुबली,ಹುಬ್ಬಳ್ಳಿ	15.3647	75.124	P	PPL	IN		19	572			50000		640	Asia/Kolkata	2026-01-01
+2	Dharwad	Dharwad	Dharwar,ಧಾರವಾಡ	15.4589	75.0078	P	PPLA2	IN		19	572			200000		727	Asia/Kolkata	2026-01-01
+3	Hosur	Hosur		15.4	75.2	P	PPL	IN		19	572			0		650	Asia/Kolkata	2026-01-01
+4	Hosur	Hosur		15.85	74.5	P	PPL	IN		19	556			0		-9999	Asia/Kolkata	2026-01-01
+5	Hosakote Old	Hosakote Old		15.5	75.1	P	PPLQ	IN		19	572			0		600	Asia/Kolkata	2026-01-01
+6	Hubli Hills	Hubli Hills		15.36	75.12	T	HLL	IN		19	572			0		700	Asia/Kolkata	2026-01-01

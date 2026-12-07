@@ -1,0 +1,90 @@
+{
+  "settings": {
+    "ayanamsa": null,
+    "node": "mean",
+    "sunrise": null,
+    "dasha_year": null
+  },
+  "cases": [
+    {
+      "id": "gadag",
+      "ayanamsa": null,
+      "longitudes": {
+        "Lagna": null,
+        "Sun": null,
+        "Moon": null,
+        "Mars": null,
+        "Mercury": null,
+        "Jupiter": null,
+        "Venus": null,
+        "Saturn": null,
+        "Rahu": null,
+        "Ketu": null
+      },
+      "sunrise": null,
+      "sunset": null,
+      "first_mahadasha_end": null,
+      "next_mahadasha_lord": null
+    },
+    {
+      "id": "hubli",
+      "ayanamsa": null,
+      "longitudes": {
+        "Lagna": null,
+        "Sun": null,
+        "Moon": null,
+        "Mars": null,
+        "Mercury": null,
+        "Jupiter": null,
+        "Venus": null,
+        "Saturn": null,
+        "Rahu": null,
+        "Ketu": null
+      },
+      "sunrise": null,
+      "sunset": null,
+      "first_mahadasha_end": null,
+      "next_mahadasha_lord": null
+    },
+    {
+      "id": "london",
+      "ayanamsa": null,
+      "longitudes": {
+        "Lagna": null,
+        "Sun": null,
+        "Moon": null,
+        "Mars": null,
+        "Mercury": null,
+        "Jupiter": null,
+        "Venus": null,
+        "Saturn": null,
+        "Rahu": null,
+        "Ketu": null
+      },
+      "sunrise": null,
+      "sunset": null,
+      "first_mahadasha_end": null,
+      "next_mahadasha_lord": null
+    },
+    {
+      "id": "newyork",
+      "ayanamsa": null,
+      "longitudes": {
+        "Lagna": null,
+        "Sun": null,
+        "Moon": null,
+        "Mars": null,
+        "Mercury": null,
+        "Jupiter": null,
+        "Venus": null,
+        "Saturn": null,
+        "Rahu": null,
+        "Ketu": null
+      },
+      "sunrise": null,
+      "sunset": null,
+      "first_mahadasha_end": null,
+      "next_mahadasha_lord": null
+    }
+  ]
+}

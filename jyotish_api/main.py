@@ -276,11 +276,11 @@ PANCHANGA_DESCRIPTION = """
 Local panchanga for one solar day, and the three daytime windows used to avoid
 starting work: Rahu Kaalam, Yamaganda, and Gulika Kaalam.
 
-Sunrise and sunset are topocentric. Swiss Ephemeris `rise_trans` uses the
-observer latitude, longitude, and elevation, with refraction estimated from
-that height. The weekday is the weekday of sunrise, not of civil midnight.
-Tithi, nakshatra, yoga, and karana are Lahiri positions of the Sun and Moon
-at that sunrise. Rikta tithis are 4, 9, and 14 in either paksha. Vyatipata and
+Sunrise and sunset are topocentric. They use the observer latitude,
+longitude, and elevation, with refraction estimated from that height. The
+weekday is the weekday of sunrise, not of civil midnight. Tithi, nakshatra,
+yoga, and karana use geocentric Lahiri positions of the Sun and Moon at that
+sunrise. Rikta tithis are 4, 9, and 14 in either paksha. Vyatipata and
 Vaidhriti are the malefic yogas. Vishti is Bhadra.
 
 The daylight arc is sunset minus sunrise, split into eight equal parts.

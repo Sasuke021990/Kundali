@@ -1,4 +1,5 @@
-pyswisseph>=2.10.3
+skyfield>=1.55
+tzdata
 geopy>=2.4
 timezonefinder>=6.2
 matplotlib>=3.7
