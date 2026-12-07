@@ -9,6 +9,7 @@ from ephemeris import (
     datetime_from_julian_day,
     julian_day,
     lahiri_ayanamsa,
+    sidereal_ascendant,
     sidereal_position,
 )
 
@@ -66,3 +67,10 @@ def test_positions_match_baseline(baseline, body):
 def test_unknown_body():
     with pytest.raises(ValueError):
         sidereal_position(2451545.0, "Pluto")
+
+
+def test_ascendant_matches_baseline(baseline):
+    for row in baseline["raw"]:
+        for item in row["ascendants"]:
+            value = sidereal_ascendant(row["jd"], item["latitude"], item["longitude"])
+            assert angle_diff(value, item["value"]) <= 0.01, (row["jd"], item["latitude"])

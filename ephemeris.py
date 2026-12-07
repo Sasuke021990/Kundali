@@ -8,12 +8,12 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
-from math import degrees
+from math import atan2, cos, degrees, radians, sin, tan
 from pathlib import Path
 
 from skyfield.api import load, load_file
 from skyfield.framelib import ecliptic_frame
-from skyfield.nutationlib import iau2000a_radians
+from skyfield.nutationlib import iau2000a_radians, mean_obliquity
 
 EPHEMERIS_PATH = Path(__file__).resolve().parent / "data" / "de440s.bsp"
 
@@ -118,6 +118,30 @@ def _longitude(jd_ut: float, body: str) -> float:
     _latitude, longitude, _distance = apparent.frame_latlon(ecliptic_frame)
     nutation, _ = iau2000a_radians(moment)
     return (longitude.degrees - degrees(nutation) - _ayanamsa(jd_ut)) % 360.0
+
+
+def sidereal_ascendant(jd_ut: float, latitude: float, longitude: float) -> float:
+    """Return the sidereal longitude of the ascendant."""
+    _check_range(jd_ut)
+    timescale, _kernel = _load()
+    moment = timescale.ut1_jd(jd_ut)
+    nutation, obliquity_nutation = iau2000a_radians(moment)
+    obliquity = radians(mean_obliquity(moment.tdb) / 3600.0) + obliquity_nutation
+    ramc = radians(moment.gast * 15.0 + longitude)
+
+    ascendant = degrees(
+        atan2(
+            cos(ramc),
+            -(sin(ramc) * cos(obliquity) + tan(radians(latitude)) * sin(obliquity)),
+        )
+    )
+    # Inside the polar circle the formula can return the descending point, so
+    # keep the ascendant ahead of the midheaven.
+    if abs(latitude) >= 90.0 - degrees(obliquity):
+        midheaven = degrees(atan2(sin(ramc), cos(ramc) * cos(obliquity)))
+        if (ascendant - midheaven + 180.0) % 360.0 - 180.0 < 0.0:
+            ascendant += 180.0
+    return (ascendant - degrees(nutation) - _ayanamsa(jd_ut)) % 360.0
 
 
 def sidereal_position(jd_ut: float, body: str) -> tuple[float, float]:
