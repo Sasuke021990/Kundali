@@ -8,3 +8,7 @@ __pycache__
 *.egg-info
 data/geonames
 data/places.sqlite
+# The mobile app is never part of a server image, and its node_modules would
+# otherwise be sent to the Docker daemon on every legacy build.
+mobile
+.superpowers
