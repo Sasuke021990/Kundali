@@ -924,6 +924,22 @@
         "title": "Envelope[ForecastResult]",
         "type": "object"
       },
+      "Envelope_Install_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/Install"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[Install]",
+        "type": "object"
+      },
       "Envelope_NatalChart_": {
         "properties": {
           "result": {
@@ -1421,6 +1437,25 @@
           "gulika_kaalam"
         ],
         "title": "InauspiciousWindows",
+        "type": "object"
+      },
+      "Install": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_at": {
+            "title": "Expires At",
+            "type": "integer"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "expires_at"
+        ],
+        "title": "Install",
         "type": "object"
       },
       "Instant": {
@@ -4015,6 +4050,12 @@
         "title": "YoniKoota",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "installToken": {
+        "scheme": "bearer",
+        "type": "http"
+      }
     }
   },
   "info": {
@@ -4130,6 +4171,11 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
         "summary": "Ashtakavarga"
       }
     },
@@ -4218,6 +4264,11 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
         "summary": "Compatibility"
       }
     },
@@ -4306,7 +4357,70 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
         "summary": "Forecast"
+      }
+    },
+    "/v1/install": {
+      "post": {
+        "operationId": "install_v1_install_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Install_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Install"
       }
     },
     "/v1/kundli/chart": {
@@ -4394,6 +4508,11 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
         "summary": "Chart"
       }
     },
@@ -4482,6 +4601,11 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
         "summary": "Navamsha"
       }
     },
@@ -4570,6 +4694,11 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
         "summary": "Panchanga"
       }
     },
@@ -4658,6 +4787,11 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
         "summary": "Resolve"
       }
     },
@@ -4746,6 +4880,11 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
         "summary": "Search"
       }
     },
@@ -4836,6 +4975,11 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
         "summary": "States"
       }
     },
@@ -4924,6 +5068,11 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
         "summary": "Saturn Cycles"
       }
     },
@@ -5012,6 +5161,11 @@
             "description": "Internal Server Error"
           }
         },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
         "summary": "Timing"
       }
     }

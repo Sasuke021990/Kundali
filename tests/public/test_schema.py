@@ -17,6 +17,15 @@ def test_schema_matches_the_committed_copy():
     assert export_openapi.schema() == committed, "run scripts/export_openapi.py and review the diff"
 
 
+def test_schema_says_which_routes_need_a_token():
+    schema = export_openapi.schema()
+    assert schema["components"]["securitySchemes"]["installToken"]["scheme"] == "bearer"
+    for path, operations in schema["paths"].items():
+        for operation in operations.values():
+            wanted = path.startswith("/v1/") and path != "/v1/install"
+            assert (operation.get("security") == [{"installToken": []}]) is wanted, path
+
+
 def test_schema_describes_the_errors_the_server_really_sends():
     paths = export_openapi.schema()["paths"]
     for path, operations in paths.items():

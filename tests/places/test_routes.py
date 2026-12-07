@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import json
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from jyotish_api.public.app import create_app, from_env
 from jyotish_api.public.settings import Settings
+from jyotish_api.public.tokens import issue
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -32,7 +33,9 @@ def database(tmp_path_factory):
 @pytest.fixture
 def client(database, tmp_path):
     settings = Settings(token_secret=SECRET, places_path=database, limits_path=tmp_path / "l.sqlite")
-    return TestClient(create_app(settings))
+    client = TestClient(create_app(settings))
+    client.headers["Authorization"] = f"Bearer {issue(SECRET, time.time())[0]}"
+    return client
 
 
 def search(client, **body):

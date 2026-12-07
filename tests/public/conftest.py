@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,7 @@ from pydantic import BaseModel
 
 from jyotish_api.public.app import create_app
 from jyotish_api.public.settings import Settings
+from jyotish_api.public.tokens import issue
 from kundli import compute_chart_at, kundli_as_dict
 
 SECRET = "test-secret-0123456789abcdef-0123456789"
@@ -36,7 +38,9 @@ def make_client(tmp_path: Path, **overrides) -> TestClient:
     def crash() -> dict:
         raise RuntimeError("born 1990-04-02 at 15.4298")
 
-    return TestClient(app)
+    client = TestClient(app)
+    client.headers["Authorization"] = f"Bearer {issue(SECRET, time.time())[0]}"
+    return client
 
 
 @pytest.fixture

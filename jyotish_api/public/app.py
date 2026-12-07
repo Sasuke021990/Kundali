@@ -23,11 +23,20 @@ from jyotish_api.public.errors import (
     from_validation,
 )
 from jyotish_api.public import routes_calc, routes_places
+from jyotish_api.public.models import Envelope, ErrorBody, Strict
 from jyotish_api.public.places import PlaceStore
 from jyotish_api.public.settings import Settings
+from jyotish_api.public.tokens import issue, verify
+from jyotish_api.public.versions import versions
 
 MAX_BODY_BYTES = 65536
+INSTALL_PATH = "/v1/install"
 log = logging.getLogger("jyotish.public")
+
+
+class Install(Strict):
+    token: str
+    expires_at: int
 
 
 def _version_tuple(text: str) -> tuple[int, int, int]:
@@ -45,15 +54,16 @@ def _frames(exc: BaseException) -> str:
 
 
 class Gate:
-    """Outermost layer: size and version checks, crash handling, one log line.
+    """Outermost layer: version, token and size checks, crashes, one log line.
 
     Crashes are answered here and not re-raised, because the server's own
     traceback logging would print exception messages.
     """
 
-    def __init__(self, app, minimum_version: str) -> None:
+    def __init__(self, app, settings: Settings) -> None:
         self.app = app
-        self.minimum = _version_tuple(minimum_version)
+        self.settings = settings
+        self.minimum = _version_tuple(settings.min_app_version)
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -89,11 +99,18 @@ class Gate:
                 (time.perf_counter() - started) * 1000,
             )
 
+    def _install_id(self, headers: dict[bytes, bytes]) -> str | None:
+        scheme, _, token = headers.get(b"authorization", b"").decode("latin-1").partition(" ")
+        if scheme.lower() != "bearer":
+            return None
+        return verify(self.settings.token_secret, token.strip(), time.time())
+
     async def _admit(self, scope, receive):
         """Return a refusal, or a ``receive`` that replays the measured body."""
         headers = {key.lower(): value for key, value in scope["headers"]}
+        versioned = scope["path"].startswith("/v1/")
         claimed = headers.get(b"x-app-version")
-        if claimed is not None and scope["path"].startswith("/v1/"):
+        if claimed is not None and versioned:
             try:
                 found = _version_tuple(claimed.decode("ascii"))
             except ValueError:
@@ -101,6 +118,10 @@ class Gate:
             if found < self.minimum:
                 message = "Update the app to continue."
                 return ApiError("UPDATE_REQUIRED", message, status=426), receive
+
+        if versioned and scope["path"] != INSTALL_PATH and self._install_id(headers) is None:
+            message = "A valid install token is required."
+            return ApiError("UNAUTHORIZED", message, status=401), receive
 
         body = bytearray()
         more = True
@@ -131,7 +152,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.settings = settings
     app.state.forecast_slots = threading.BoundedSemaphore(settings.forecast_slots)
     app.state.places = PlaceStore(settings.places_path)
-    app.add_middleware(Gate, minimum_version=settings.min_app_version)
+    app.add_middleware(Gate, settings=settings)
 
     @app.exception_handler(ApiError)
     async def api_error(_request: Request, exc: ApiError):
@@ -150,6 +171,15 @@ def create_app(settings: Settings) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @app.post(
+        INSTALL_PATH,
+        response_model=Envelope[Install],
+        responses={status: {"model": ErrorBody} for status in (400, 426, 429, 500)},
+    )
+    def install() -> dict:
+        token, expires_at = issue(settings.token_secret, time.time())
+        return {"result": {"token": token, "expires_at": expires_at}, "versions": versions()}
+
     app.include_router(routes_calc.router)
     app.include_router(routes_places.router)
     _describe_real_errors(app)
@@ -157,16 +187,21 @@ def create_app(settings: Settings) -> FastAPI:
 
 
 def _describe_real_errors(app: FastAPI) -> None:
-    """Drop FastAPI's 422 from the schema: this server answers 400 instead."""
+    """Make the schema match the server: no 422, and a token on /v1 routes."""
     generate = app.openapi
 
     def openapi() -> dict:
         schema = generate()
-        for operations in schema["paths"].values():
+        for path, operations in schema["paths"].items():
             for operation in operations.values():
                 operation["responses"].pop("422", None)
+                if path.startswith("/v1/") and path != INSTALL_PATH:
+                    operation["security"] = [{"installToken": []}]
         for name in ("HTTPValidationError", "ValidationError"):
             schema["components"]["schemas"].pop(name, None)
+        schema["components"]["securitySchemes"] = {
+            "installToken": {"type": "http", "scheme": "bearer"}
+        }
         return schema
 
     app.openapi = openapi
