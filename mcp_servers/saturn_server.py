@@ -7,7 +7,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from jyotish_api.service import build_saturn_cycles
-from mcp_servers.runtime import add_health, serve
+from mcp_servers.runtime import add_health, explain_input_errors, serve
 
 server = MCPServer(
     name="jyotish-saturn",
@@ -23,6 +23,7 @@ add_health(server, "jyotish-saturn")
 
 
 @server.tool(name="get_saturn_cycles")
+@explain_input_errors
 def get_saturn_cycles_tool(
     as_of_date: str,
     as_of_time: str = "09:00",

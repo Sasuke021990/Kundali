@@ -7,7 +7,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from jyotish_api.service import build_timing
-from mcp_servers.runtime import add_health, serve
+from mcp_servers.runtime import add_health, explain_input_errors, serve
 
 server = MCPServer(
     name="jyotish-timing",
@@ -24,6 +24,7 @@ add_health(server, "jyotish-timing")
 
 
 @server.tool(name="get_timing_telemetry")
+@explain_input_errors
 def get_timing_telemetry_tool(
     target_date: str,
     target_time: str = "12:00",

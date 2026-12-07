@@ -312,37 +312,37 @@ class ChartData:
 # ---------------------------------------------------------------------------
 
 
-def _parse_dob(dob: object) -> datetime:
+def _parse_dob(dob: object, name: str = "dob") -> datetime:
     """Parse a strict ``YYYY-MM-DD`` calendar date."""
     if not isinstance(dob, str):
-        raise ValueError(f"Invalid dob {dob!r}. Expected format YYYY-MM-DD.")
+        raise ValueError(f"Invalid {name} {dob!r}. Expected format YYYY-MM-DD.")
     if len(dob) != 10 or dob[4] != "-" or dob[7] != "-":
-        raise ValueError(f"Invalid dob '{dob}'. Expected format YYYY-MM-DD.")
+        raise ValueError(f"Invalid {name} '{dob}'. Expected format YYYY-MM-DD.")
     try:
         parsed = datetime.strptime(dob, "%Y-%m-%d")
     except ValueError as exc:
-        raise ValueError(f"Invalid dob '{dob}'. Expected format YYYY-MM-DD.") from exc
+        raise ValueError(f"Invalid {name} '{dob}'. Expected format YYYY-MM-DD.") from exc
     if parsed.strftime("%Y-%m-%d") != dob:
-        raise ValueError(f"Invalid dob '{dob}'. Expected format YYYY-MM-DD.")
+        raise ValueError(f"Invalid {name} '{dob}'. Expected format YYYY-MM-DD.")
     return parsed
 
 
-def _parse_tob(tob: object) -> time:
+def _parse_tob(tob: object, name: str = "tob") -> time:
     """Parse a strict 24-hour ``HH:MM`` time. Invalid values are not normalized."""
     if not isinstance(tob, str):
-        raise ValueError(f"Invalid tob {tob!r}. Expected 24-hour format HH:MM.")
+        raise ValueError(f"Invalid {name} {tob!r}. Expected 24-hour format HH:MM.")
     if len(tob) != 5 or tob[2] != ":" or not (tob[:2].isdigit() and tob[3:].isdigit()):
-        raise ValueError(f"Invalid tob '{tob}'. Expected 24-hour format HH:MM.")
+        raise ValueError(f"Invalid {name} '{tob}'. Expected 24-hour format HH:MM.")
     hour = int(tob[:2])
     minute = int(tob[3:])
     if hour > 23 or minute > 59:
-        raise ValueError(f"Invalid tob '{tob}'. Expected 24-hour format HH:MM.")
+        raise ValueError(f"Invalid {name} '{tob}'. Expected 24-hour format HH:MM.")
     try:
         parsed = datetime.strptime(tob, "%H:%M")
     except ValueError as exc:
-        raise ValueError(f"Invalid tob '{tob}'. Expected 24-hour format HH:MM.") from exc
+        raise ValueError(f"Invalid {name} '{tob}'. Expected 24-hour format HH:MM.") from exc
     if parsed.strftime("%H:%M") != tob:
-        raise ValueError(f"Invalid tob '{tob}'. Expected 24-hour format HH:MM.")
+        raise ValueError(f"Invalid {name} '{tob}'. Expected 24-hour format HH:MM.")
     return time(hour, minute)
 
 
@@ -454,8 +454,9 @@ def _localize_birth(dob: str, tob: str, tz_name: str, moment: str = "birth") -> 
     installed tzdata rules for that zone. Ambiguous and nonexistent local
     times raise ``ValueError`` instead of choosing an offset.
     """
-    parsed_date = _parse_dob(dob)
-    parsed_time = _parse_tob(tob)
+    target = moment == "target"
+    parsed_date = _parse_dob(dob, "target date" if target else "dob")
+    parsed_time = _parse_tob(tob, "target time" if target else "tob")
     try:
         zone = ZoneInfo(tz_name)
     except ZoneInfoNotFoundError as exc:

@@ -7,7 +7,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from jyotish_api.service import build_panchanga
-from mcp_servers.runtime import add_health, serve
+from mcp_servers.runtime import add_health, explain_input_errors, serve
 
 server = MCPServer(
     name="jyotish-panchanga",
@@ -26,6 +26,7 @@ add_health(server, "jyotish-panchanga")
 
 
 @server.tool(name="get_daily_panchanga")
+@explain_input_errors
 def get_daily_panchanga_tool(
     date: str,
     at_time: str | None = None,

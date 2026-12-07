@@ -7,7 +7,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from jyotish_api.service import build_compatibility
-from mcp_servers.runtime import add_health, serve
+from mcp_servers.runtime import add_health, explain_input_errors, serve
 
 server = MCPServer(
     name="jyotish-compatibility",
@@ -23,6 +23,7 @@ add_health(server, "jyotish-compatibility")
 
 
 @server.tool(name="get_compatibility_json")
+@explain_input_errors
 def get_compatibility_json_tool(
     male_chart: dict[str, Any] | None = None,
     female_chart: dict[str, Any] | None = None,

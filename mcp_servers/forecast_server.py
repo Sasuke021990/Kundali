@@ -7,7 +7,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 
 from jyotish_api.service import build_forecast
-from mcp_servers.runtime import add_health, serve
+from mcp_servers.runtime import add_health, explain_input_errors, serve
 
 server = MCPServer(
     name="jyotish-forecast",
@@ -24,6 +24,7 @@ add_health(server, "jyotish-forecast")
 
 
 @server.tool(name="generate_forecast_window")
+@explain_input_errors
 def generate_forecast_window_tool(
     start_date: str,
     days: int = 30,
