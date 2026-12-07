@@ -14,6 +14,7 @@ import traceback
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
 from jyotish_api.public.errors import (
@@ -23,6 +24,7 @@ from jyotish_api.public.errors import (
     from_validation,
 )
 from jyotish_api.public import routes_calc, routes_places
+from jyotish_api.public.limits import Limiter
 from jyotish_api.public.models import Envelope, ErrorBody, Strict
 from jyotish_api.public.places import PlaceStore
 from jyotish_api.public.settings import Settings
@@ -31,7 +33,13 @@ from jyotish_api.public.versions import versions
 
 MAX_BODY_BYTES = 65536
 INSTALL_PATH = "/v1/install"
+# Requests per minute.
+PER_ADDRESS = 300
+PER_INSTALL = 60
+INSTALLS_PER_ADDRESS = 30
+PER_ROUTE = {"/v1/place/resolve": 10, "/v1/forecast": 10, "/v1/places/search": 60}
 log = logging.getLogger("jyotish.public")
+_now = time.time
 
 
 class Install(Strict):
@@ -54,7 +62,7 @@ def _frames(exc: BaseException) -> str:
 
 
 class Gate:
-    """Outermost layer: version, token and size checks, crashes, one log line.
+    """Outermost layer: version, limit, token and size checks, crashes, one log line.
 
     Crashes are answered here and not re-raised, because the server's own
     traceback logging would print exception messages.
@@ -64,6 +72,7 @@ class Gate:
         self.app = app
         self.settings = settings
         self.minimum = _version_tuple(settings.min_app_version)
+        self.limiter = Limiter(settings.limits_path, settings.token_secret)
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -105,6 +114,38 @@ class Gate:
             return None
         return verify(self.settings.token_secret, token.strip(), time.time())
 
+    async def _over_limit(self, buckets: list[tuple[str, int]]) -> ApiError | None:
+        for key, limit in buckets:
+            wait = await run_in_threadpool(self.limiter.hit, key, limit, _now())
+            if wait is not None:
+                message = "Too many requests. Try again shortly."
+                return ApiError("RATE_LIMITED", message, status=429, retry_after=wait)
+        return None
+
+    async def _check_caller(self, scope, headers) -> ApiError | None:
+        """Rate limits and the install token, for every ``/v1`` request."""
+        path = scope["path"]
+        # The proxy is the only source of this address; see deploy/nginx.conf.
+        address = scope["client"][0] if scope.get("client") else "unknown"
+        limited = address not in self.settings.limit_exempt_ips
+        if limited:
+            refusal = await self._over_limit([(f"ip:{address}", PER_ADDRESS)])
+            if refusal:
+                return refusal
+        if path == INSTALL_PATH:
+            if not limited:
+                return None
+            return await self._over_limit([(f"new:{address}", INSTALLS_PER_ADDRESS)])
+        install_id = self._install_id(headers)
+        if install_id is None:
+            return ApiError("UNAUTHORIZED", "A valid install token is required.", status=401)
+        if not limited:
+            return None
+        buckets = [(f"install:{install_id}", PER_INSTALL)]
+        if path in PER_ROUTE:
+            buckets.append((f"{path}:{install_id}", PER_ROUTE[path]))
+        return await self._over_limit(buckets)
+
     async def _admit(self, scope, receive):
         """Return a refusal, or a ``receive`` that replays the measured body."""
         headers = {key.lower(): value for key, value in scope["headers"]}
@@ -119,9 +160,10 @@ class Gate:
                 message = "Update the app to continue."
                 return ApiError("UPDATE_REQUIRED", message, status=426), receive
 
-        if versioned and scope["path"] != INSTALL_PATH and self._install_id(headers) is None:
-            message = "A valid install token is required."
-            return ApiError("UNAUTHORIZED", message, status=401), receive
+        if versioned:
+            refusal = await self._check_caller(scope, headers)
+            if refusal is not None:
+                return refusal, receive
 
         body = bytearray()
         more = True

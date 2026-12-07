@@ -26,6 +26,8 @@ def make_client(tmp_path: Path, **overrides) -> TestClient:
         "token_secret": SECRET,
         "places_path": tmp_path / "places.sqlite",
         "limits_path": tmp_path / "limits.sqlite",
+        # Most tests send more than a minute's allowance; limits are tested on their own.
+        "limit_exempt_ips": frozenset({"testclient"}),
         **overrides,
     }
     app = create_app(Settings(**values))
@@ -46,6 +48,11 @@ def make_client(tmp_path: Path, **overrides) -> TestClient:
 @pytest.fixture
 def client(tmp_path):
     return make_client(tmp_path)
+
+
+@pytest.fixture
+def client_limited(tmp_path):
+    return make_client(tmp_path, limit_exempt_ips=frozenset())
 
 
 @pytest.fixture

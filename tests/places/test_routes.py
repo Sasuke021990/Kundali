@@ -32,7 +32,12 @@ def database(tmp_path_factory):
 
 @pytest.fixture
 def client(database, tmp_path):
-    settings = Settings(token_secret=SECRET, places_path=database, limits_path=tmp_path / "l.sqlite")
+    settings = Settings(
+        token_secret=SECRET,
+        places_path=database,
+        limits_path=tmp_path / "l.sqlite",
+        limit_exempt_ips=frozenset({"testclient"}),
+    )
     client = TestClient(create_app(settings))
     client.headers["Authorization"] = f"Bearer {issue(SECRET, time.time())[0]}"
     return client
