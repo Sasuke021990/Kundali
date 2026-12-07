@@ -359,7 +359,7 @@ Prefer the JSON dict. These objects are what `compute_chart` and the PNG path us
 
 Names that start with `_` are implementation details. Do not call them from an agent. They are listed so the map is complete.
 
-**ephemeris.py.** All astronomy: `julian_day`, `datetime_from_julian_day`, `lahiri_ayanamsa`, `sidereal_position`, `sidereal_ascendant`, `sun_event`, `_load`, `_check_range`, `_centuries`, `_ayanamsa`, `_mean_node_longitude`, `_longitude`.
+**ephemeris.py.** All astronomy: `julian_day`, `datetime_from_julian_day`, `lahiri_ayanamsa`, `sidereal_position`, `sidereal_ascendant`, `sun_event`, `positions_prepared`, `_load`, `_check_range`, `_centuries`, `_ayanamsa`, `_mean_node`, `_sidereal`, `_sun_events`.
 
 **kundli.py.** `_parse_dob`, `_parse_tob`, `_parse_location_query`, `_geocode_location`, `_timezone_name_for`, `_format_utc_offset`, `_localize_birth`, `_birth_details`, `_angular_separation`, `_planet_record`, `polygon_centroid`, `polygon_area`, `bounding_box`, `inset_polygon`, `_point_segment_distance`, `point_in_polygon`, `horizontal_span`, `rectangle_inside_polygon`, `validate_geometry`, `_format_coordinates`, `_header_text`, `_footer_text`, `_create_figure`, `_draw_geometry`, `_points_to_data`, `_estimate_text_size`, `initial_planet_fontsize`, `rashi_fontsize_for`, `_seek_near`, `_layout_inset`, `_place_stack`, `_layout_house`, `_rashi_fontproperties`, `_add_label`, `_display_pixels`, `_bbox_corners_inside`, `_bboxes_overlap`, `_bbox_edge_clearance`, `_house_labels_fit`, `_planets_by_house`, `_draw_house_labels`, `_validate_drawn_labels`, `_place_header_and_footer`, `_prepare_output_path`, `_verify_output`, `_rounded_longitude`, `_dasha_span_days`, `_walk_dasha_cycle`, `_calculate_vimshottari_triple`, `_load_natal_chart`, `_chart_number`, `_chart_text`, `_transit_record`, `_transit_longitude`, `_combust_transit_names`, `_parse_args`, `main`.
 
@@ -371,7 +371,7 @@ The geometry names without a leading underscore (`polygon_centroid`, `point_in_p
 
 **saturn_cycles.py.** `_require`, `_sign_index`, `_house_from`, `_saturn_sign`, `_bisect_ingress`, `_ingresses`, `_utc_iso`, `_raw_passages`, `_merged_passages`, `_sign_on`, `_civil`, `_phase_row`.
 
-**panchanga.py.** `_require`, `_slot`, `_elevation_m`, `_karana_name`, `_tithi_name`, `_nearest_second`, `_iso`, `_seconds_after`, `_moment_from_seconds`, `_window_bounds`, `_window_payload`, `_limbs`, `_resolve_place`, `_rise_on`.
+**panchanga.py.** `_require`, `_slot`, `_elevation_m`, `_karana_name`, `_tithi_name`, `_nearest_second`, `_iso`, `_seconds_after`, `_moment_from_seconds`, `_window_bounds`, `_window_payload`, `_limbs`, `_resolve_place`, `_rise_on`, `limb_instants` (used by the forecast).
 
 **jyotish_api/main.py.** `_failure`, `_documented_app`, and the route functions `kundli_chart`, `timing_telemetry`, `forecast_window`, `compatibility_match`, `ashtakavarga_bindus`, `navamsha_chart`, `panchanga_day`, `saturn_track`, `connection_card`, `root_health`, `home`.
 

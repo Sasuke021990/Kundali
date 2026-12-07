@@ -2177,7 +2177,7 @@ def generate_forecast_window(
             f"range {ephemeris.FIRST_DATE} to {ephemeris.LAST_DATE}."
         )
 
-    from panchanga import get_daily_panchanga
+    from panchanga import get_daily_panchanga, limb_instants
 
     chart = _load_natal_chart(natal_chart)
     native_dob = _chart_text(chart, "metadata.dob")
@@ -2207,95 +2207,111 @@ def generate_forecast_window(
     previous_signs: dict[str, str] = {}
     natal_ashtakavarga: object | None = None
 
-    for offset in range(days):
-        current_date = (start_date + timedelta(days=offset)).isoformat()
-        daily = get_timing_telemetry(chart, current_date, time_str)
-        dasha = daily["active_dasha"]
-        lunar = daily["daily_lunar_trigger"]
-        transits = daily["transits"]
-        if (
-            not isinstance(dasha, dict)
-            or not isinstance(lunar, dict)
-            or not isinstance(transits, dict)
-        ):
-            raise ValueError(f"Timing telemetry for {current_date} is incomplete.")
-        moon = transits["Moon"]
-        if not isinstance(moon, dict):
-            raise ValueError(f"Timing telemetry for {current_date} is missing the Moon.")
+    # Every instant the loop will ask about, so they are computed together.
+    instants = [
+        ephemeris.julian_day(
+            _localize_birth(
+                (start_date + timedelta(days=offset)).isoformat(),
+                time_str,
+                observer_zone,
+                moment="target",
+            )
+        )
+        for offset in range(days)
+    ]
+    instants += limb_instants(
+        start_date.isoformat(), days, observer_latitude, observer_longitude, observer_zone
+    )
+    with ephemeris.positions_prepared(instants):
+        for offset in range(days):
+            current_date = (start_date + timedelta(days=offset)).isoformat()
+            daily = get_timing_telemetry(chart, current_date, time_str)
+            dasha = daily["active_dasha"]
+            lunar = daily["daily_lunar_trigger"]
+            transits = daily["transits"]
+            if (
+                not isinstance(dasha, dict)
+                or not isinstance(lunar, dict)
+                or not isinstance(transits, dict)
+            ):
+                raise ValueError(f"Timing telemetry for {current_date} is incomplete.")
+            moon = transits["Moon"]
+            if not isinstance(moon, dict):
+                raise ValueError(f"Timing telemetry for {current_date} is missing the Moon.")
 
-        dasha_string = str(dasha["active_period_string"])
-        dasha_transition = previous_dasha is not None and dasha_string != previous_dasha
-        previous_dasha = dasha_string
-        tara_bala = str(lunar["tara_bala"])
-        is_chandrashtama = bool(lunar["is_chandrashtama"])
-        risk_flags: list[str] = []
+            dasha_string = str(dasha["active_period_string"])
+            dasha_transition = previous_dasha is not None and dasha_string != previous_dasha
+            previous_dasha = dasha_string
+            tara_bala = str(lunar["tara_bala"])
+            is_chandrashtama = bool(lunar["is_chandrashtama"])
+            risk_flags: list[str] = []
 
-        if is_chandrashtama:
-            risk_flags.append("CHANDRASHTAMA (Emotional volatility / poor decision window)")
-            chandrashtama_days.append(current_date)
-        if "Naidhana" in tara_bala:
-            risk_flags.append("NAIDHANA_TARA (Crisis / sudden obstacles)")
-            friction_days.append(current_date)
-        elif "Vipat" in tara_bala:
-            risk_flags.append("VIPAT_TARA (Unplanned delays / losses)")
-            friction_days.append(current_date)
-        elif "Sadhana" in tara_bala and not is_chandrashtama:
-            execution_days.append(current_date)
+            if is_chandrashtama:
+                risk_flags.append("CHANDRASHTAMA (Emotional volatility / poor decision window)")
+                chandrashtama_days.append(current_date)
+            if "Naidhana" in tara_bala:
+                risk_flags.append("NAIDHANA_TARA (Crisis / sudden obstacles)")
+                friction_days.append(current_date)
+            elif "Vipat" in tara_bala:
+                risk_flags.append("VIPAT_TARA (Unplanned delays / losses)")
+                friction_days.append(current_date)
+            elif "Sadhana" in tara_bala and not is_chandrashtama:
+                execution_days.append(current_date)
 
-        combust = _combust_transit_names(transits)
-        if combust:
-            names = ", ".join(combust)
-            risk_flags.append(f"COMBUSTION ({names} within solar orb)")
-            combustion_days.append(current_date)
+            combust = _combust_transit_names(transits)
+            if combust:
+                names = ", ".join(combust)
+                risk_flags.append(f"COMBUSTION ({names} within solar orb)")
+                combustion_days.append(current_date)
 
-        for name in major_names:
-            record = transits[name]
-            if not isinstance(record, dict):
-                raise ValueError(f"Timing telemetry for {current_date} is missing {name}.")
-            sign = str(record["sign"])
-            if offset == 0:
-                natal_ashtakavarga = daily.get("ashtakavarga")
-                major_at_start[name] = {
-                    "sign": sign,
-                    "sign_number": int(record["sign_number"]),
-                    "is_retrograde": bool(record["is_retrograde"]),
-                }
-                previous_signs[name] = sign
-            elif previous_signs[name] != sign:
-                sign_changes.append(
-                    {
-                        "date": current_date,
-                        "planet": name,
-                        "from_sign": previous_signs[name],
-                        "to_sign": sign,
+            for name in major_names:
+                record = transits[name]
+                if not isinstance(record, dict):
+                    raise ValueError(f"Timing telemetry for {current_date} is missing {name}.")
+                sign = str(record["sign"])
+                if offset == 0:
+                    natal_ashtakavarga = daily.get("ashtakavarga")
+                    major_at_start[name] = {
+                        "sign": sign,
+                        "sign_number": int(record["sign_number"]),
+                        "is_retrograde": bool(record["is_retrograde"]),
                     }
-                )
-                previous_signs[name] = sign
+                    previous_signs[name] = sign
+                elif previous_signs[name] != sign:
+                    sign_changes.append(
+                        {
+                            "date": current_date,
+                            "planet": name,
+                            "from_sign": previous_signs[name],
+                            "to_sign": sign,
+                        }
+                    )
+                    previous_signs[name] = sign
 
-        panchanga = get_daily_panchanga(
-            current_date,
-            latitude=observer_latitude,
-            longitude=observer_longitude,
-            timezone_name=observer_zone,
-        )
-        daily_panchanga = panchanga["daily_panchanga"]
-        timeline.append(
-            {
-                "date": current_date,
-                "active_dasha": dasha_string,
-                "dasha_transition": dasha_transition,
-                "transit_moon": {
-                    "sign": moon["sign"],
-                    "house_from_moon": moon["house_from_moon"],
-                    "house_from_lagna": moon["house_from_lagna"],
-                    "is_chandrashtama": is_chandrashtama,
-                },
-                "tara_bala": tara_bala,
-                "is_favorable": bool(lunar["is_tara_favorable"]) and not is_chandrashtama,
-                "risk_flags": risk_flags,
-                "daily_panchanga": daily_panchanga,
-            }
-        )
+            panchanga = get_daily_panchanga(
+                current_date,
+                latitude=observer_latitude,
+                longitude=observer_longitude,
+                timezone_name=observer_zone,
+            )
+            daily_panchanga = panchanga["daily_panchanga"]
+            timeline.append(
+                {
+                    "date": current_date,
+                    "active_dasha": dasha_string,
+                    "dasha_transition": dasha_transition,
+                    "transit_moon": {
+                        "sign": moon["sign"],
+                        "house_from_moon": moon["house_from_moon"],
+                        "house_from_lagna": moon["house_from_lagna"],
+                        "is_chandrashtama": is_chandrashtama,
+                    },
+                    "tara_bala": tara_bala,
+                    "is_favorable": bool(lunar["is_tara_favorable"]) and not is_chandrashtama,
+                    "risk_flags": risk_flags,
+                    "daily_panchanga": daily_panchanga,
+                }
+            )
 
     return {
         "metadata": {

@@ -311,6 +311,33 @@ def _rise_on(
     return sunrise
 
 
+def limb_instants(
+    first: str,
+    days: int,
+    latitude: float,
+    longitude: float,
+    timezone_name: str,
+) -> list[float]:
+    """Julian days at which :func:`get_daily_panchanga` reads the limbs.
+
+    A forecast uses these to compute all its positions in one pass.
+    """
+    place = _resolve_place(None, latitude, longitude, None, timezone_name, None)
+    zone = ZoneInfo(str(place["timezone"]))
+    start = datetime.strptime(first, "%Y-%m-%d")
+    instants = []
+    for offset in range(days):
+        sunrise = _rise_on(
+            start + timedelta(days=offset),
+            zone,
+            float(place["longitude"]),
+            float(place["latitude"]),
+            float(place["elevation_m"]),
+        )
+        instants.append(ephemeris.julian_day(_nearest_second(sunrise, zone)))
+    return instants
+
+
 def get_daily_panchanga(
     date: str,
     location: str | None = None,

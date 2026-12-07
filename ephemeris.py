@@ -6,15 +6,21 @@ nothing here downloads it.
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from math import atan2, cos, degrees, radians, sin, tan
 from pathlib import Path
 
+import numpy as np
 from skyfield import almanac
 from skyfield.api import load, load_file, wgs84
-from skyfield.framelib import ecliptic_frame
+from skyfield.framelib import ICRS_to_J2000
+from skyfield.functions import mxm, rot_x
 from skyfield.nutationlib import iau2000a_radians, mean_obliquity
+from skyfield.precessionlib import compute_precession
 
 EPHEMERIS_PATH = Path(__file__).resolve().parent / "data" / "de440s.bsp"
 
@@ -41,6 +47,12 @@ _TARGETS = {
 }
 BODIES = (*_TARGETS, "Rahu")  # Rahu is the mean lunar node
 _SPEED_STEP_DAYS = 0.01
+_SUN_BLOCK_DAYS = 30
+
+# Positions computed ahead for the current request, keyed by (instant, body).
+_PREPARED: ContextVar[dict[tuple[float, str], tuple[float, float]]] = ContextVar(
+    "prepared_positions", default={}
+)
 
 
 class EphemerisError(ValueError):
@@ -84,7 +96,7 @@ def datetime_from_julian_day(jd_ut: float) -> datetime:
 def lahiri_ayanamsa(jd_ut: float) -> float:
     """Return the Lahiri ayanamsa in degrees."""
     _check_range(jd_ut)
-    return _ayanamsa(jd_ut)
+    return _ayanamsa(_centuries(jd_ut))
 
 
 def _centuries(jd_ut: float) -> float:
@@ -93,8 +105,8 @@ def _centuries(jd_ut: float) -> float:
     return (float(timescale.ut1_jd(jd_ut).tt) - _J2000_JD) / 36525.0
 
 
-def _ayanamsa(jd_ut: float) -> float:
-    centuries = _centuries(jd_ut)
+def _ayanamsa(centuries):
+    """Lahiri ayanamsa for a number, or an array, of TT centuries."""
     precession_arcsec = (  # IAU 2006 general precession in longitude
         5028.796195 * centuries
         + 1.1054348 * centuries**2
@@ -103,31 +115,77 @@ def _ayanamsa(jd_ut: float) -> float:
     return AYANAMSA_J2000 + precession_arcsec / 3600.0
 
 
-def _mean_node_longitude(jd_ut: float) -> float:
-    """Sidereal mean lunar node (Meeus, Astronomical Algorithms, chapter 47)."""
-    centuries = _centuries(jd_ut)
-    node = (
+def _mean_node(centuries):
+    """Mean lunar node (Meeus, Astronomical Algorithms, chapter 47)."""
+    return (
         125.0445479
         - 1934.1362891 * centuries
         + 0.0020754 * centuries**2
         + centuries**3 / 467441.0
         - centuries**4 / 60616000.0
     )
-    return (node - _ayanamsa(jd_ut)) % 360.0
 
 
-def _longitude(jd_ut: float, body: str) -> float:
-    """Sidereal longitude, without the range check."""
-    if body == "Rahu":
-        return _mean_node_longitude(jd_ut)
+class _MeanEclipticOfDate:
+    """Ecliptic of date, measured from the mean equinox.
+
+    Sidereal longitudes exclude nutation, so computing in this frame avoids
+    evaluating it at all.
+    """
+
+    @staticmethod
+    def rotation_at(moment):
+        obliquity = np.radians(mean_obliquity(moment.tdb) / 3600.0)
+        return mxm(rot_x(-obliquity), mxm(compute_precession(moment.tdb), ICRS_to_J2000))
+
+
+def _sidereal(jd_uts: Sequence[float], bodies: Sequence[str]):
+    """Longitude and speed arrays for several instants at once.
+
+    One array call costs little more than one instant, so everything that can
+    be asked for together is.
+    """
+    instants = np.asarray(jd_uts, dtype=float)
+    samples = np.concatenate(
+        [instants, instants - _SPEED_STEP_DAYS, instants + _SPEED_STEP_DAYS]
+    )
     timescale, kernel = _load()
-    moment = timescale.ut1_jd(jd_ut)
-    apparent = kernel["earth"].at(moment).observe(kernel[_TARGETS[body]]).apparent()
-    _latitude, longitude, _distance = apparent.frame_latlon(ecliptic_frame)
-    nutation, _ = iau2000a_radians(moment)
-    # Skyfield returns NumPy scalars. Callers serialise these values and compare
-    # them into booleans, so hand back plain floats.
-    return (float(longitude.degrees) - degrees(nutation) - _ayanamsa(jd_ut)) % 360.0
+    moment = timescale.ut1_jd(samples)
+    centuries = (moment.tt - _J2000_JD) / 36525.0
+    ayanamsa = _ayanamsa(centuries)
+    earth = kernel["earth"].at(moment)
+
+    results = {}
+    for body in bodies:
+        if body == "Rahu":
+            longitude = _mean_node(centuries)
+        else:
+            apparent = earth.observe(kernel[_TARGETS[body]]).apparent()
+            longitude = apparent.frame_latlon(_MeanEclipticOfDate)[1].degrees
+        now, before, after = np.split((longitude - ayanamsa) % 360.0, 3)
+        moved = (after - before + 180.0) % 360.0 - 180.0
+        results[body] = (now, moved / (2.0 * _SPEED_STEP_DAYS))
+    return results
+
+
+@contextmanager
+def positions_prepared(jd_uts: Sequence[float]) -> Iterator[None]:
+    """Compute every body at many instants in one pass, for this request only.
+
+    Inside the block ``sidereal_position`` answers these instants from the
+    batch. Any other instant is computed as usual.
+    """
+    instants = [jd for jd in jd_uts if _FIRST_JD <= jd <= _LAST_JD]
+    table: dict[tuple[float, str], tuple[float, float]] = {}
+    if instants:
+        for body, (longitudes, speeds) in _sidereal(instants, BODIES).items():
+            for jd, longitude, speed in zip(instants, longitudes.tolist(), speeds.tolist()):
+                table[(jd, body)] = (longitude, speed)
+    token = _PREPARED.set(table)
+    try:
+        yield
+    finally:
+        _PREPARED.reset(token)
 
 
 def sidereal_ascendant(jd_ut: float, latitude: float, longitude: float) -> float:
@@ -151,7 +209,52 @@ def sidereal_ascendant(jd_ut: float, latitude: float, longitude: float) -> float
         midheaven = degrees(atan2(sin(ramc), cos(ramc) * cos(obliquity)))
         if (ascendant - midheaven + 180.0) % 360.0 - 180.0 < 0.0:
             ascendant += 180.0
-    return (ascendant - degrees(nutation) - _ayanamsa(jd_ut)) % 360.0
+    return (ascendant - degrees(nutation) - _ayanamsa(_centuries(jd_ut))) % 360.0
+
+
+@lru_cache(maxsize=2048)
+def _sun_events(
+    block: int,
+    kind: str,
+    latitude: float,
+    longitude: float,
+    elevation_m: float,
+) -> tuple[float, ...]:
+    """Julian days of every rise, or every set, in one 30-day block.
+
+    Searching a month costs about what searching two days does, and neighbouring
+    requests for the same place share the result.
+    """
+    first = float(block * _SUN_BLOCK_DAYS)
+    last = first + _SUN_BLOCK_DAYS
+    # Search a day beyond each edge, without leaving the ephemeris file.
+    low = max(first - 1.0, _FIRST_JD - 1.0)
+    high = min(last + 1.0, _LAST_JD + 4.0)
+
+    timescale, kernel = _load()
+    observer = kernel["earth"] + wgs84.latlon(latitude, longitude, elevation_m=elevation_m)
+    middle = timescale.ut1_jd((low + high) / 2.0)
+    pressure = 1013.25 * (1.0 - 0.0065 * elevation_m / 288.0) ** 5.255
+    # Horizon refraction in degrees. The textbook value is 0.5667 (34'), but the
+    # engine this replaced assumed 0 C air, which refracts more. 0.612 keeps
+    # published sunrise and sunset times where they were.
+    refraction = 0.612 * pressure / 1013.25
+    semidiameter = 0.26656 / observer.at(middle).observe(kernel["sun"]).distance().au
+
+    search = almanac.find_risings if kind == "rise" else almanac.find_settings
+    times, crossed = search(
+        observer,
+        kernel["sun"],
+        timescale.ut1_jd(low),
+        timescale.ut1_jd(high),
+        horizon_degrees=-(refraction + float(semidiameter)),
+    )
+    return tuple(
+        float(jd)
+        for jd, is_crossing in zip(times.ut1, crossed)
+        # False marks a transit where the Sun never crossed the horizon.
+        if is_crossing and first - 1e-4 <= jd < last + 1e-4
+    )
 
 
 def sun_event(
@@ -173,28 +276,12 @@ def sun_event(
         raise EphemerisError(f"Elevation must be from -500 to 9000 metres, not {elevation_m}.")
     start_jd = julian_day(after)
     _check_range(start_jd)
-    timescale, kernel = _load()
-    observer = kernel["earth"] + wgs84.latlon(latitude, longitude, elevation_m=elevation_m)
-    start = timescale.ut1_jd(start_jd)
 
-    pressure = 1013.25 * (1.0 - 0.0065 * elevation_m / 288.0) ** 5.255
-    # Horizon refraction in degrees. The textbook value is 0.5667 (34'), but the
-    # engine this replaced assumed 0 C air, which refracts more. 0.612 keeps
-    # published sunrise and sunset times where they were.
-    refraction = 0.612 * pressure / 1013.25
-    semidiameter = 0.26656 / observer.at(start).observe(kernel["sun"]).distance().au
-
-    search = almanac.find_risings if kind == "rise" else almanac.find_settings
-    times, crossed = search(
-        observer,
-        kernel["sun"],
-        start,
-        timescale.ut1_jd(start_jd + 2.0),
-        horizon_degrees=-(refraction + semidiameter),
-    )
-    for moment, is_crossing in zip(times, crossed):
-        if is_crossing:  # False marks a transit where the Sun never crossed
-            return datetime_from_julian_day(moment.ut1)
+    block = int(start_jd // _SUN_BLOCK_DAYS)
+    for index in (block, block + 1):  # 48 hours cross at most one block edge
+        for jd in _sun_events(index, kind, latitude, longitude, elevation_m):
+            if start_jd <= jd <= start_jd + 2.0:
+                return datetime_from_julian_day(jd)
     raise NoSunEventError(
         f"No sun{'rise' if kind == 'rise' else 'set'} within 48 hours of "
         f"{after.isoformat()} at latitude {latitude}, longitude {longitude}."
@@ -206,7 +293,8 @@ def sidereal_position(jd_ut: float, body: str) -> tuple[float, float]:
     if body not in BODIES:
         raise EphemerisError(f"Unknown body: {body!r}.")
     _check_range(jd_ut)
-    before = _longitude(jd_ut - _SPEED_STEP_DAYS, body)
-    after = _longitude(jd_ut + _SPEED_STEP_DAYS, body)
-    moved = (after - before + 180.0) % 360.0 - 180.0
-    return _longitude(jd_ut, body), moved / (2.0 * _SPEED_STEP_DAYS)
+    ready = _PREPARED.get().get((jd_ut, body))
+    if ready is not None:
+        return ready
+    longitudes, speeds = _sidereal([jd_ut], (body,))[body]
+    return float(longitudes[0]), float(speeds[0])
