@@ -49,8 +49,10 @@ def test_out_of_range_is_a_value_error(jd):
 def test_missing_kernel_names_the_fetch_script(monkeypatch, tmp_path):
     monkeypatch.setattr(ephemeris, "EPHEMERIS_PATH", tmp_path / "absent.bsp")
     ephemeris._load.cache_clear()
-    with pytest.raises(ValueError, match="scripts/fetch_ephemeris.py"):
+    with pytest.raises(ephemeris.EphemerisUnavailableError, match="scripts/fetch_ephemeris.py") as raised:
         ephemeris._load()
+    # A server fault, not bad input: it must not be reported to a client as a 400.
+    assert not isinstance(raised.value, ValueError)
     assert not (tmp_path / "absent.bsp").exists()
     ephemeris._load.cache_clear()
 

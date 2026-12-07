@@ -59,6 +59,10 @@ class EphemerisError(ValueError):
     """An astronomical value could not be produced."""
 
 
+class EphemerisUnavailableError(RuntimeError):
+    """The ephemeris file is not installed. A server fault, never bad input."""
+
+
 class NoSunEventError(EphemerisError):
     """The Sun did not rise or set within the searched window."""
 
@@ -66,7 +70,7 @@ class NoSunEventError(EphemerisError):
 @lru_cache(maxsize=1)
 def _load():
     if not EPHEMERIS_PATH.is_file():
-        raise EphemerisError(
+        raise EphemerisUnavailableError(
             f"Ephemeris file {EPHEMERIS_PATH} is missing. "
             "Run scripts/fetch_ephemeris.py to install it."
         )

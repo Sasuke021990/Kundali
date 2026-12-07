@@ -305,6 +305,21 @@ class ChartData:
     lagna_rashi_name: str
     ayanamsa: float
     planets: tuple[PlanetPosition, ...]
+    # Set only for charts computed from coordinates.
+    elevation_m: float | None = None
+    elevation_assumed: bool = False
+
+
+class AmbiguousTimeError(ValueError):
+    """A civil time that occurs twice. ``offsets_minutes`` lists the earlier first."""
+
+    def __init__(self, message: str, offsets_minutes: tuple[int, int]) -> None:
+        super().__init__(message)
+        self.offsets_minutes = offsets_minutes
+
+
+class NonexistentTimeError(ValueError):
+    """A civil time skipped by a clock change."""
 
 
 # ---------------------------------------------------------------------------
@@ -446,13 +461,25 @@ def _format_utc_offset(offset: object) -> str:
     return f"UTC{sign}{hours:02d}:{minutes:02d}"
 
 
-def _localize_birth(dob: str, tob: str, tz_name: str, moment: str = "birth") -> datetime:
+def _offset_minutes(offset: timedelta) -> int:
+    return round(offset.total_seconds() / 60)
+
+
+def _localize_birth(
+    dob: str,
+    tob: str,
+    tz_name: str,
+    moment: str = "birth",
+    utc_offset_minutes: int | None = None,
+) -> datetime:
     """Attach ``tz_name`` and reject gaps or repeated civil times.
 
     The offset comes only from :class:`zoneinfo.ZoneInfo`. Standard time,
     daylight-saving time, and historical IANA revisions are therefore the
     installed tzdata rules for that zone. Ambiguous and nonexistent local
     times raise ``ValueError`` instead of choosing an offset.
+
+    ``utc_offset_minutes`` replaces the zone's offset for this one instant.
     """
     target = moment == "target"
     parsed_date = _parse_dob(dob, "target date" if target else "dob")
@@ -476,6 +503,10 @@ def _localize_birth(dob: str, tob: str, tz_name: str, moment: str = "birth") -> 
         parsed_time.hour,
         parsed_time.minute,
     )
+    if utc_offset_minutes is not None:
+        if type(utc_offset_minutes) is not int or not -840 <= utc_offset_minutes <= 840:
+            raise ValueError("utc_offset_minutes must be a whole number from -840 to 840.")
+        return naive.replace(tzinfo=timezone(timedelta(minutes=utc_offset_minutes)))
     earlier = naive.replace(tzinfo=zone, fold=0)
     later = naive.replace(tzinfo=zone, fold=1)
     offset_earlier = earlier.utcoffset()
@@ -494,25 +525,28 @@ def _localize_birth(dob: str, tob: str, tz_name: str, moment: str = "birth") -> 
         ) from exc
 
     if round_trip != naive:
-        raise ValueError(
+        raise NonexistentTimeError(
             f"Nonexistent local {moment} time {tob} on {dob} in timezone {tz_name}. "
             "This civil time falls in a daylight-saving or historical offset gap "
             "and does not correspond to a real local time."
         )
     if offset_earlier != offset_later:
-        raise ValueError(
+        raise AmbiguousTimeError(
             f"Ambiguous local {moment} time {tob} on {dob} in timezone {tz_name}. "
             "This civil time occurs twice "
             f"(offsets {_format_utc_offset(offset_earlier)} and "
             f"{_format_utc_offset(offset_later)}) "
             "because of a daylight-saving or historical offset transition. "
-            f"Choose a {moment} time outside the overlap."
+            f"Choose a {moment} time outside the overlap.",
+            (_offset_minutes(offset_earlier), _offset_minutes(offset_later)),
         )
     return earlier
 
 
-def _birth_details(dob: str, tob: str, tz_name: str) -> BirthDetails:
-    local_dt = _localize_birth(dob, tob, tz_name)
+def _birth_details(
+    dob: str, tob: str, tz_name: str, utc_offset_minutes: int | None = None
+) -> BirthDetails:
+    local_dt = _localize_birth(dob, tob, tz_name, utc_offset_minutes=utc_offset_minutes)
     utc_dt = local_dt.astimezone(timezone.utc)
     utc_decimal_hours = (
         utc_dt.hour
@@ -613,8 +647,45 @@ def compute_chart(dob: str, tob: str, location: str) -> ChartData:
 
     place = _geocode_location(query)
     tz_name = _timezone_name_for(place)
-    birth = _birth_details(dob, tob, tz_name)
+    return _chart_for(_birth_details(dob, tob, tz_name), place)
 
+
+def compute_chart_at(
+    dob: str,
+    tob: str,
+    *,
+    latitude: float,
+    longitude: float,
+    timezone_name: str,
+    elevation_m: float,
+    place_name: str = "",
+    utc_offset_minutes: int | None = None,
+    elevation_assumed: bool = False,
+) -> ChartData:
+    """Compute the Kundli for a point the caller already knows. No lookups."""
+    for label, value, limit in (("Latitude", latitude, 90.0), ("Longitude", longitude, 180.0)):
+        if not math.isfinite(value) or not -limit <= value <= limit:
+            raise ValueError(f"{label} must be from -{limit:.0f} to {limit:.0f}.")
+    if not math.isfinite(elevation_m):
+        raise ValueError("Elevation must be a number of metres.")
+    name = place_name.strip() or (
+        f"{round(latitude, COORDINATE_DECIMALS)}, {round(longitude, COORDINATE_DECIMALS)}"
+    )
+    place = LocationDetails(name, name, float(latitude), float(longitude), "")
+    birth = _birth_details(dob, tob, timezone_name, utc_offset_minutes)
+    return _chart_for(
+        birth, place, elevation_m=float(elevation_m), elevation_assumed=elevation_assumed
+    )
+
+
+def _chart_for(
+    birth: BirthDetails,
+    place: LocationDetails,
+    *,
+    elevation_m: float | None = None,
+    elevation_assumed: bool = False,
+) -> ChartData:
+    """Place the grahas and lagna for one instant at one point."""
     ayanamsa = ephemeris.lahiri_ayanamsa(birth.julian_day)
     lagna_longitude = ephemeris.sidereal_ascendant(
         birth.julian_day, place.latitude, place.longitude
@@ -659,6 +730,8 @@ def compute_chart(dob: str, tob: str, location: str) -> ChartData:
         lagna_rashi_name=RASHI_NAMES[lagna_rashi],
         ayanamsa=ayanamsa,
         planets=tuple(planets),
+        elevation_m=elevation_m,
+        elevation_assumed=elevation_assumed,
     )
     validate_chart(chart)
     return chart
@@ -1834,6 +1907,11 @@ def kundli_as_dict(chart: ChartData) -> dict[str, object]:
         "planets": planets,
         "houses": houses,
     }
+    if chart.elevation_m is not None:
+        metadata = payload["metadata"]
+        metadata["coordinates"]["elevation_m"] = round(chart.elevation_m, 1)
+        metadata["elevation_assumed"] = chart.elevation_assumed
+        metadata["utc_offset_minutes"] = _offset_minutes(chart.birth.local_datetime.utcoffset())
     payload["ashtakavarga"] = get_ashtakavarga_json(payload)
     from navamsha import get_navamsha_json
 
