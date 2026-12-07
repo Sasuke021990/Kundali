@@ -8,6 +8,7 @@ No request body, place text or birth detail is ever logged.
 from __future__ import annotations
 
 import logging
+import threading
 import time
 import traceback
 
@@ -127,6 +128,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     app = FastAPI(title="Jyotish API", version="1", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
+    app.state.forecast_slots = threading.BoundedSemaphore(settings.forecast_slots)
     app.add_middleware(Gate, minimum_version=settings.min_app_version)
 
     @app.exception_handler(ApiError)
@@ -147,7 +149,24 @@ def create_app(settings: Settings) -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(routes_calc.router)
+    _describe_real_errors(app)
     return app
+
+
+def _describe_real_errors(app: FastAPI) -> None:
+    """Drop FastAPI's 422 from the schema: this server answers 400 instead."""
+    generate = app.openapi
+
+    def openapi() -> dict:
+        schema = generate()
+        for operations in schema["paths"].values():
+            for operation in operations.values():
+                operation["responses"].pop("422", None)
+        for name in ("HTTPValidationError", "ValidationError"):
+            schema["components"]["schemas"].pop(name, None)
+        return schema
+
+    app.openapi = openapi
 
 
 def from_env() -> FastAPI:

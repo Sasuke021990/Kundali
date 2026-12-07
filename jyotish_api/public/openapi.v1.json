@@ -1,0 +1,4363 @@
+{
+  "components": {
+    "schemas": {
+      "ActiveDasha": {
+        "additionalProperties": false,
+        "properties": {
+          "active_period_string": {
+            "title": "Active Period String",
+            "type": "string"
+          },
+          "antardasha": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Antardasha",
+            "type": "string"
+          },
+          "mahadasha": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Mahadasha",
+            "type": "string"
+          },
+          "pratyantardasha": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Pratyantardasha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mahadasha",
+          "antardasha",
+          "pratyantardasha",
+          "active_period_string"
+        ],
+        "title": "ActiveDasha",
+        "type": "object"
+      },
+      "AshtakavargaRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "natal_chart": {
+            "$ref": "#/components/schemas/NatalChart"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "target_time": {
+            "default": "12:00",
+            "maxLength": 5,
+            "title": "Target Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "natal_chart"
+        ],
+        "title": "AshtakavargaRequest",
+        "type": "object"
+      },
+      "AshtakavargaResult": {
+        "additionalProperties": false,
+        "properties": {
+          "benchmark": {
+            "title": "Benchmark",
+            "type": "integer"
+          },
+          "bhinnashtakavarga": {
+            "$ref": "#/components/schemas/BinnaTables"
+          },
+          "sarvashtakavarga": {
+            "additionalProperties": {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "Aries",
+                "Taurus",
+                "Gemini",
+                "Cancer",
+                "Leo",
+                "Virgo",
+                "Libra",
+                "Scorpio",
+                "Sagittarius",
+                "Capricorn",
+                "Aquarius",
+                "Pisces"
+              ]
+            },
+            "title": "Sarvashtakavarga",
+            "type": "object"
+          },
+          "total_bindus": {
+            "title": "Total Bindus",
+            "type": "integer"
+          },
+          "transit_filter_status": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/TransitPotency"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transit Filter Status"
+          }
+        },
+        "required": [
+          "sarvashtakavarga",
+          "bhinnashtakavarga",
+          "total_bindus",
+          "benchmark"
+        ],
+        "title": "AshtakavargaResult",
+        "type": "object"
+      },
+      "Ashtakoota": {
+        "additionalProperties": false,
+        "properties": {
+          "bhakoot": {
+            "$ref": "#/components/schemas/BhakootKoota"
+          },
+          "gana": {
+            "$ref": "#/components/schemas/GanaKoota"
+          },
+          "graha_maitri": {
+            "$ref": "#/components/schemas/GrahaMaitriKoota"
+          },
+          "nadi": {
+            "$ref": "#/components/schemas/NadiKoota"
+          },
+          "tara": {
+            "$ref": "#/components/schemas/TaraKoota"
+          },
+          "varna": {
+            "$ref": "#/components/schemas/VarnaKoota"
+          },
+          "vashya": {
+            "$ref": "#/components/schemas/VashyaKoota"
+          },
+          "yoni": {
+            "$ref": "#/components/schemas/YoniKoota"
+          }
+        },
+        "required": [
+          "varna",
+          "vashya",
+          "tara",
+          "yoni",
+          "graha_maitri",
+          "gana",
+          "bhakoot",
+          "nadi"
+        ],
+        "title": "Ashtakoota",
+        "type": "object"
+      },
+      "AshtamaShani": {
+        "additionalProperties": false,
+        "properties": {
+          "current_status": {
+            "title": "Current Status",
+            "type": "boolean"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "next_ingress_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Ingress Date"
+          },
+          "next_occurrence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Occurrence"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current_status",
+          "is_active",
+          "sign",
+          "next_ingress_date",
+          "next_occurrence"
+        ],
+        "title": "AshtamaShani",
+        "type": "object"
+      },
+      "Ayanamsa": {
+        "additionalProperties": false,
+        "properties": {
+          "system": {
+            "maxLength": 40,
+            "title": "System",
+            "type": "string"
+          },
+          "value_deg": {
+            "title": "Value Deg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "system",
+          "value_deg"
+        ],
+        "title": "Ayanamsa",
+        "type": "object"
+      },
+      "BhakootKoota": {
+        "additionalProperties": false,
+        "properties": {
+          "bhakoot_dosha": {
+            "title": "Bhakoot Dosha",
+            "type": "boolean"
+          },
+          "is_cancelled": {
+            "title": "Is Cancelled",
+            "type": "boolean"
+          },
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "relative_position": {
+            "title": "Relative Position",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "score",
+          "max",
+          "relative_position",
+          "bhakoot_dosha",
+          "is_cancelled"
+        ],
+        "title": "BhakootKoota",
+        "type": "object"
+      },
+      "BinnaTables": {
+        "additionalProperties": false,
+        "properties": {
+          "Jupiter": {
+            "additionalProperties": {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "Aries",
+                "Taurus",
+                "Gemini",
+                "Cancer",
+                "Leo",
+                "Virgo",
+                "Libra",
+                "Scorpio",
+                "Sagittarius",
+                "Capricorn",
+                "Aquarius",
+                "Pisces"
+              ]
+            },
+            "title": "Jupiter",
+            "type": "object"
+          },
+          "Mars": {
+            "additionalProperties": {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "Aries",
+                "Taurus",
+                "Gemini",
+                "Cancer",
+                "Leo",
+                "Virgo",
+                "Libra",
+                "Scorpio",
+                "Sagittarius",
+                "Capricorn",
+                "Aquarius",
+                "Pisces"
+              ]
+            },
+            "title": "Mars",
+            "type": "object"
+          },
+          "Mercury": {
+            "additionalProperties": {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "Aries",
+                "Taurus",
+                "Gemini",
+                "Cancer",
+                "Leo",
+                "Virgo",
+                "Libra",
+                "Scorpio",
+                "Sagittarius",
+                "Capricorn",
+                "Aquarius",
+                "Pisces"
+              ]
+            },
+            "title": "Mercury",
+            "type": "object"
+          },
+          "Moon": {
+            "additionalProperties": {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "Aries",
+                "Taurus",
+                "Gemini",
+                "Cancer",
+                "Leo",
+                "Virgo",
+                "Libra",
+                "Scorpio",
+                "Sagittarius",
+                "Capricorn",
+                "Aquarius",
+                "Pisces"
+              ]
+            },
+            "title": "Moon",
+            "type": "object"
+          },
+          "Saturn": {
+            "additionalProperties": {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "Aries",
+                "Taurus",
+                "Gemini",
+                "Cancer",
+                "Leo",
+                "Virgo",
+                "Libra",
+                "Scorpio",
+                "Sagittarius",
+                "Capricorn",
+                "Aquarius",
+                "Pisces"
+              ]
+            },
+            "title": "Saturn",
+            "type": "object"
+          },
+          "Sun": {
+            "additionalProperties": {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "Aries",
+                "Taurus",
+                "Gemini",
+                "Cancer",
+                "Leo",
+                "Virgo",
+                "Libra",
+                "Scorpio",
+                "Sagittarius",
+                "Capricorn",
+                "Aquarius",
+                "Pisces"
+              ]
+            },
+            "title": "Sun",
+            "type": "object"
+          },
+          "Venus": {
+            "additionalProperties": {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "Aries",
+                "Taurus",
+                "Gemini",
+                "Cancer",
+                "Leo",
+                "Virgo",
+                "Libra",
+                "Scorpio",
+                "Sagittarius",
+                "Capricorn",
+                "Aquarius",
+                "Pisces"
+              ]
+            },
+            "title": "Venus",
+            "type": "object"
+          }
+        },
+        "required": [
+          "Sun",
+          "Moon",
+          "Mars",
+          "Mercury",
+          "Jupiter",
+          "Venus",
+          "Saturn"
+        ],
+        "title": "BinnaTables",
+        "type": "object"
+      },
+      "ChartMetadata": {
+        "additionalProperties": false,
+        "properties": {
+          "ayanamsa": {
+            "$ref": "#/components/schemas/Ayanamsa"
+          },
+          "coordinates": {
+            "$ref": "#/components/schemas/Coordinates"
+          },
+          "dob": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Dob",
+            "type": "string"
+          },
+          "elevation_assumed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation Assumed"
+          },
+          "location": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Location",
+            "type": "string"
+          },
+          "timezone": {
+            "maxLength": 64,
+            "title": "Timezone",
+            "type": "string"
+          },
+          "tob": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Tob",
+            "type": "string"
+          },
+          "utc_datetime": {
+            "maxLength": 40,
+            "title": "Utc Datetime",
+            "type": "string"
+          },
+          "utc_offset_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utc Offset Minutes"
+          }
+        },
+        "required": [
+          "dob",
+          "tob",
+          "location",
+          "coordinates",
+          "timezone",
+          "utc_datetime",
+          "ayanamsa"
+        ],
+        "title": "ChartMetadata",
+        "type": "object"
+      },
+      "ChartRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "dob": {
+            "maxLength": 10,
+            "title": "Dob",
+            "type": "string"
+          },
+          "elevation_m": {
+            "anyOf": [
+              {
+                "maximum": 9000.0,
+                "minimum": -500.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation M"
+          },
+          "latitude": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude",
+            "type": "number"
+          },
+          "place_name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Place Name",
+            "type": "string"
+          },
+          "timezone": {
+            "maxLength": 64,
+            "title": "Timezone",
+            "type": "string"
+          },
+          "tob": {
+            "maxLength": 5,
+            "title": "Tob",
+            "type": "string"
+          },
+          "utc_offset_minutes": {
+            "anyOf": [
+              {
+                "maximum": 840.0,
+                "minimum": -840.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utc Offset Minutes"
+          }
+        },
+        "required": [
+          "dob",
+          "tob",
+          "latitude",
+          "longitude",
+          "timezone"
+        ],
+        "title": "ChartRequest",
+        "type": "object"
+      },
+      "CompatibilityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "person1_chart": {
+            "$ref": "#/components/schemas/NatalChart"
+          },
+          "person2_chart": {
+            "$ref": "#/components/schemas/NatalChart"
+          }
+        },
+        "required": [
+          "person1_chart",
+          "person2_chart"
+        ],
+        "title": "CompatibilityRequest",
+        "type": "object"
+      },
+      "CompatibilityResult": {
+        "additionalProperties": false,
+        "properties": {
+          "ashtakoota_breakdown": {
+            "$ref": "#/components/schemas/Ashtakoota"
+          },
+          "gun_milan_summary": {
+            "$ref": "#/components/schemas/GunMilan"
+          },
+          "manglik_analysis": {
+            "$ref": "#/components/schemas/Manglik"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MatchMeta"
+          },
+          "seventh_house_synastry": {
+            "$ref": "#/components/schemas/SeventhHouseSynastry"
+          },
+          "synastry_flags": {
+            "$ref": "#/components/schemas/SynastryFlags"
+          }
+        },
+        "required": [
+          "meta",
+          "gun_milan_summary",
+          "ashtakoota_breakdown",
+          "manglik_analysis",
+          "synastry_flags",
+          "seventh_house_synastry"
+        ],
+        "title": "CompatibilityResult",
+        "type": "object"
+      },
+      "Coordinates": {
+        "additionalProperties": false,
+        "properties": {
+          "elevation_m": {
+            "anyOf": [
+              {
+                "maximum": 9000.0,
+                "minimum": -500.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation M"
+          },
+          "latitude": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude",
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "title": "Coordinates",
+        "type": "object"
+      },
+      "CriticalWindows": {
+        "additionalProperties": false,
+        "properties": {
+          "chandrashtama_dates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Chandrashtama Dates",
+            "type": "array"
+          },
+          "combustion_dates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Combustion Dates",
+            "type": "array"
+          },
+          "friction_dates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Friction Dates",
+            "type": "array"
+          },
+          "peak_execution_dates": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Peak Execution Dates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "chandrashtama_dates",
+          "friction_dates",
+          "peak_execution_dates",
+          "combustion_dates"
+        ],
+        "title": "CriticalWindows",
+        "type": "object"
+      },
+      "DailyPanchanga": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "$ref": "#/components/schemas/Limbs"
+          },
+          "inauspicious_windows": {
+            "$ref": "#/components/schemas/InauspiciousWindows"
+          },
+          "instant": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "solar_day": {
+            "$ref": "#/components/schemas/SolarDay"
+          }
+        },
+        "required": [
+          "solar_day",
+          "attributes",
+          "inauspicious_windows"
+        ],
+        "title": "DailyPanchanga",
+        "type": "object"
+      },
+      "Envelope_AshtakavargaResult_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/AshtakavargaResult"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[AshtakavargaResult]",
+        "type": "object"
+      },
+      "Envelope_CompatibilityResult_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/CompatibilityResult"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[CompatibilityResult]",
+        "type": "object"
+      },
+      "Envelope_ForecastResult_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/ForecastResult"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[ForecastResult]",
+        "type": "object"
+      },
+      "Envelope_NatalChart_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/NatalChart"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[NatalChart]",
+        "type": "object"
+      },
+      "Envelope_Navamsha_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/Navamsha"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[Navamsha]",
+        "type": "object"
+      },
+      "Envelope_PanchangaResult_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/PanchangaResult"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[PanchangaResult]",
+        "type": "object"
+      },
+      "Envelope_SaturnResult_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/SaturnResult"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[SaturnResult]",
+        "type": "object"
+      },
+      "Envelope_TimingResult_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/TimingResult"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[TimingResult]",
+        "type": "object"
+      },
+      "ErrorBody": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details"
+        ],
+        "title": "ErrorDetail",
+        "type": "object"
+      },
+      "ForecastDay": {
+        "additionalProperties": false,
+        "properties": {
+          "active_dasha": {
+            "title": "Active Dasha",
+            "type": "string"
+          },
+          "dasha_transition": {
+            "title": "Dasha Transition",
+            "type": "boolean"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "is_favorable": {
+            "title": "Is Favorable",
+            "type": "boolean"
+          },
+          "risk_flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Risk Flags",
+            "type": "array"
+          },
+          "tara_bala": {
+            "title": "Tara Bala",
+            "type": "string"
+          },
+          "transit_moon": {
+            "$ref": "#/components/schemas/TransitMoon"
+          }
+        },
+        "required": [
+          "date",
+          "active_dasha",
+          "dasha_transition",
+          "transit_moon",
+          "tara_bala",
+          "is_favorable",
+          "risk_flags"
+        ],
+        "title": "ForecastDay",
+        "type": "object"
+      },
+      "ForecastMetadata": {
+        "additionalProperties": false,
+        "properties": {
+          "forecast_start": {
+            "title": "Forecast Start",
+            "type": "string"
+          },
+          "native_dob": {
+            "title": "Native Dob",
+            "type": "string"
+          },
+          "native_lagna": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Native Lagna",
+            "type": "string"
+          },
+          "time": {
+            "title": "Time",
+            "type": "string"
+          },
+          "total_days": {
+            "title": "Total Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "native_dob",
+          "native_lagna",
+          "forecast_start",
+          "total_days",
+          "time"
+        ],
+        "title": "ForecastMetadata",
+        "type": "object"
+      },
+      "ForecastRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "default": 30,
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "natal_chart": {
+            "$ref": "#/components/schemas/NatalChart"
+          },
+          "start_date": {
+            "maxLength": 10,
+            "title": "Start Date",
+            "type": "string"
+          },
+          "time": {
+            "default": "09:00",
+            "maxLength": 5,
+            "title": "Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "natal_chart",
+          "start_date"
+        ],
+        "title": "ForecastRequest",
+        "type": "object"
+      },
+      "ForecastResult": {
+        "additionalProperties": false,
+        "properties": {
+          "ashtakavarga": {
+            "$ref": "#/components/schemas/AshtakavargaResult"
+          },
+          "critical_windows": {
+            "$ref": "#/components/schemas/CriticalWindows"
+          },
+          "major_transits": {
+            "$ref": "#/components/schemas/MajorTransits"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/ForecastMetadata"
+          },
+          "saturn_cycles": {
+            "$ref": "#/components/schemas/SaturnResult"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastDay"
+            },
+            "title": "Timeline",
+            "type": "array"
+          }
+        },
+        "required": [
+          "metadata",
+          "critical_windows",
+          "major_transits",
+          "ashtakavarga",
+          "saturn_cycles",
+          "timeline"
+        ],
+        "title": "ForecastResult",
+        "type": "object"
+      },
+      "GanaKoota": {
+        "additionalProperties": false,
+        "properties": {
+          "female_gana": {
+            "title": "Female Gana",
+            "type": "string"
+          },
+          "gana_dosha": {
+            "title": "Gana Dosha",
+            "type": "boolean"
+          },
+          "male_gana": {
+            "title": "Male Gana",
+            "type": "string"
+          },
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "score",
+          "max",
+          "male_gana",
+          "female_gana",
+          "gana_dosha"
+        ],
+        "title": "GanaKoota",
+        "type": "object"
+      },
+      "GrahaMaitriKoota": {
+        "additionalProperties": false,
+        "properties": {
+          "female_moon_lord": {
+            "title": "Female Moon Lord",
+            "type": "string"
+          },
+          "male_moon_lord": {
+            "title": "Male Moon Lord",
+            "type": "string"
+          },
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "score",
+          "max",
+          "male_moon_lord",
+          "female_moon_lord"
+        ],
+        "title": "GrahaMaitriKoota",
+        "type": "object"
+      },
+      "GunMilan": {
+        "additionalProperties": false,
+        "properties": {
+          "maximum_score": {
+            "title": "Maximum Score",
+            "type": "integer"
+          },
+          "percentage": {
+            "title": "Percentage",
+            "type": "number"
+          },
+          "total_score": {
+            "title": "Total Score",
+            "type": "number"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "total_score",
+          "maximum_score",
+          "percentage",
+          "verdict"
+        ],
+        "title": "GunMilan",
+        "type": "object"
+      },
+      "HouseRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "planets": {
+            "items": {
+              "enum": [
+                "Sun",
+                "Moon",
+                "Mars",
+                "Mercury",
+                "Jupiter",
+                "Venus",
+                "Saturn",
+                "Rahu",
+                "Ketu"
+              ],
+              "type": "string"
+            },
+            "maxItems": 9,
+            "title": "Planets",
+            "type": "array"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "sign_number": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sign Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sign",
+          "sign_number",
+          "planets"
+        ],
+        "title": "HouseRecord",
+        "type": "object"
+      },
+      "InauspiciousWindows": {
+        "additionalProperties": false,
+        "properties": {
+          "gulika_kaalam": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "rahu_kaalam": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "yamaganda": {
+            "$ref": "#/components/schemas/Window"
+          }
+        },
+        "required": [
+          "rahu_kaalam",
+          "yamaganda",
+          "gulika_kaalam"
+        ],
+        "title": "InauspiciousWindows",
+        "type": "object"
+      },
+      "Instant": {
+        "additionalProperties": false,
+        "properties": {
+          "active_inauspicious_window": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Inauspicious Window"
+          },
+          "daytime_kaalam_active": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daytime Kaalam Active"
+          },
+          "is_current_solar_day": {
+            "title": "Is Current Solar Day",
+            "type": "boolean"
+          },
+          "is_favorable_for_action": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Favorable For Action"
+          },
+          "karana": {
+            "$ref": "#/components/schemas/Karana"
+          },
+          "local": {
+            "title": "Local",
+            "type": "string"
+          },
+          "tithi": {
+            "$ref": "#/components/schemas/Tithi"
+          },
+          "within_daytime_arc": {
+            "title": "Within Daytime Arc",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "local",
+          "is_current_solar_day",
+          "within_daytime_arc",
+          "daytime_kaalam_active",
+          "active_inauspicious_window",
+          "is_favorable_for_action",
+          "tithi",
+          "karana"
+        ],
+        "title": "Instant",
+        "type": "object"
+      },
+      "KantakaShani": {
+        "additionalProperties": false,
+        "properties": {
+          "current_status": {
+            "title": "Current Status",
+            "type": "boolean"
+          },
+          "from_lagna": {
+            "title": "From Lagna",
+            "type": "boolean"
+          },
+          "from_moon": {
+            "title": "From Moon",
+            "type": "boolean"
+          },
+          "house_from_lagna": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Lagna",
+            "type": "integer"
+          },
+          "house_from_moon": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Moon",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "lagna_kantaka_sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Lagna Kantaka Sign",
+            "type": "string"
+          },
+          "moon_kantaka_sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Moon Kantaka Sign",
+            "type": "string"
+          },
+          "next_ingress_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Ingress Date"
+          },
+          "next_occurrence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Occurrence"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current_status",
+          "is_active",
+          "from_moon",
+          "from_lagna",
+          "house_from_moon",
+          "house_from_lagna",
+          "sign",
+          "moon_kantaka_sign",
+          "lagna_kantaka_sign",
+          "next_ingress_date",
+          "next_occurrence"
+        ],
+        "title": "KantakaShani",
+        "type": "object"
+      },
+      "Karana": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "is_bhadra": {
+            "title": "Is Bhadra",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "index",
+          "is_bhadra"
+        ],
+        "title": "Karana",
+        "type": "object"
+      },
+      "Lagna": {
+        "additionalProperties": false,
+        "properties": {
+          "degree_in_sign": {
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Degree In Sign",
+            "type": "number"
+          },
+          "nakshatra": {
+            "enum": [
+              "Ashwini",
+              "Bharani",
+              "Krittika",
+              "Rohini",
+              "Mrigashira",
+              "Ardra",
+              "Punarvasu",
+              "Pushya",
+              "Ashlesha",
+              "Magha",
+              "Purva Phalguni",
+              "Uttara Phalguni",
+              "Hasta",
+              "Chitra",
+              "Swati",
+              "Vishakha",
+              "Anuradha",
+              "Jyeshtha",
+              "Mula",
+              "Purva Ashadha",
+              "Uttara Ashadha",
+              "Shravana",
+              "Dhanishta",
+              "Shatabhisha",
+              "Purva Bhadrapada",
+              "Uttara Bhadrapada",
+              "Revati"
+            ],
+            "title": "Nakshatra",
+            "type": "string"
+          },
+          "pada": {
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Pada",
+            "type": "integer"
+          },
+          "ruling_planet": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Ruling Planet",
+            "type": "string"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "sign_number": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sign Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sign",
+          "sign_number",
+          "degree_in_sign",
+          "nakshatra",
+          "pada",
+          "ruling_planet"
+        ],
+        "title": "Lagna",
+        "type": "object"
+      },
+      "Limbs": {
+        "additionalProperties": false,
+        "properties": {
+          "karana": {
+            "$ref": "#/components/schemas/Karana"
+          },
+          "nakshatra": {
+            "$ref": "#/components/schemas/NakshatraLimb"
+          },
+          "tithi": {
+            "$ref": "#/components/schemas/Tithi"
+          },
+          "yoga": {
+            "$ref": "#/components/schemas/Yoga"
+          }
+        },
+        "required": [
+          "tithi",
+          "nakshatra",
+          "yoga",
+          "karana"
+        ],
+        "title": "Limbs",
+        "type": "object"
+      },
+      "LunarTrigger": {
+        "additionalProperties": false,
+        "properties": {
+          "house_from_natal_moon": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Natal Moon",
+            "type": "integer"
+          },
+          "is_chandrashtama": {
+            "title": "Is Chandrashtama",
+            "type": "boolean"
+          },
+          "is_tara_favorable": {
+            "title": "Is Tara Favorable",
+            "type": "boolean"
+          },
+          "tara_bala": {
+            "title": "Tara Bala",
+            "type": "string"
+          },
+          "transit_moon_nakshatra_index": {
+            "title": "Transit Moon Nakshatra Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "transit_moon_nakshatra_index",
+          "tara_bala",
+          "is_tara_favorable",
+          "house_from_natal_moon",
+          "is_chandrashtama"
+        ],
+        "title": "LunarTrigger",
+        "type": "object"
+      },
+      "MajorPlanet": {
+        "additionalProperties": false,
+        "properties": {
+          "is_retrograde": {
+            "title": "Is Retrograde",
+            "type": "boolean"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "sign_number": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sign Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sign",
+          "sign_number",
+          "is_retrograde"
+        ],
+        "title": "MajorPlanet",
+        "type": "object"
+      },
+      "MajorTransits": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "planets": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MajorPlanet"
+            },
+            "propertyNames": {
+              "enum": [
+                "Sun",
+                "Moon",
+                "Mars",
+                "Mercury",
+                "Jupiter",
+                "Venus",
+                "Saturn",
+                "Rahu",
+                "Ketu"
+              ]
+            },
+            "title": "Planets",
+            "type": "object"
+          },
+          "sign_changes": {
+            "items": {
+              "$ref": "#/components/schemas/SignChange"
+            },
+            "title": "Sign Changes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "as_of",
+          "planets",
+          "sign_changes"
+        ],
+        "title": "MajorTransits",
+        "type": "object"
+      },
+      "Manglik": {
+        "additionalProperties": false,
+        "properties": {
+          "female": {
+            "$ref": "#/components/schemas/ManglikPerson"
+          },
+          "is_compatible": {
+            "title": "Is Compatible",
+            "type": "boolean"
+          },
+          "is_mutually_cancelled": {
+            "title": "Is Mutually Cancelled",
+            "type": "boolean"
+          },
+          "male": {
+            "$ref": "#/components/schemas/ManglikPerson"
+          }
+        },
+        "required": [
+          "male",
+          "female",
+          "is_mutually_cancelled",
+          "is_compatible"
+        ],
+        "title": "Manglik",
+        "type": "object"
+      },
+      "ManglikPerson": {
+        "additionalProperties": false,
+        "properties": {
+          "cancellation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancellation Reason"
+          },
+          "house_from_lagna": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Lagna",
+            "type": "integer"
+          },
+          "house_from_moon": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Moon",
+            "type": "integer"
+          },
+          "is_cancelled": {
+            "title": "Is Cancelled",
+            "type": "boolean"
+          },
+          "is_manglik": {
+            "title": "Is Manglik",
+            "type": "boolean"
+          },
+          "raw_manglik": {
+            "title": "Raw Manglik",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_manglik",
+          "raw_manglik",
+          "is_cancelled",
+          "cancellation_reason",
+          "house_from_lagna",
+          "house_from_moon"
+        ],
+        "title": "ManglikPerson",
+        "type": "object"
+      },
+      "MatchMeta": {
+        "additionalProperties": false,
+        "properties": {
+          "female_dob": {
+            "title": "Female Dob",
+            "type": "string"
+          },
+          "female_moon": {
+            "title": "Female Moon",
+            "type": "string"
+          },
+          "male_dob": {
+            "title": "Male Dob",
+            "type": "string"
+          },
+          "male_moon": {
+            "title": "Male Moon",
+            "type": "string"
+          }
+        },
+        "required": [
+          "male_dob",
+          "female_dob",
+          "male_moon",
+          "female_moon"
+        ],
+        "title": "MatchMeta",
+        "type": "object"
+      },
+      "NadiKoota": {
+        "additionalProperties": false,
+        "properties": {
+          "female_nadi": {
+            "title": "Female Nadi",
+            "type": "string"
+          },
+          "is_cancelled": {
+            "title": "Is Cancelled",
+            "type": "boolean"
+          },
+          "male_nadi": {
+            "title": "Male Nadi",
+            "type": "string"
+          },
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "nadi_dosha": {
+            "title": "Nadi Dosha",
+            "type": "boolean"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "score",
+          "max",
+          "male_nadi",
+          "female_nadi",
+          "nadi_dosha",
+          "is_cancelled"
+        ],
+        "title": "NadiKoota",
+        "type": "object"
+      },
+      "NakshatraLimb": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "name": {
+            "enum": [
+              "Ashwini",
+              "Bharani",
+              "Krittika",
+              "Rohini",
+              "Mrigashira",
+              "Ardra",
+              "Punarvasu",
+              "Pushya",
+              "Ashlesha",
+              "Magha",
+              "Purva Phalguni",
+              "Uttara Phalguni",
+              "Hasta",
+              "Chitra",
+              "Swati",
+              "Vishakha",
+              "Anuradha",
+              "Jyeshtha",
+              "Mula",
+              "Purva Ashadha",
+              "Uttara Ashadha",
+              "Shravana",
+              "Dhanishta",
+              "Shatabhisha",
+              "Purva Bhadrapada",
+              "Uttara Bhadrapada",
+              "Revati"
+            ],
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "index"
+        ],
+        "title": "NakshatraLimb",
+        "type": "object"
+      },
+      "NatalAshtakavarga": {
+        "additionalProperties": false,
+        "properties": {
+          "benchmark": {
+            "title": "Benchmark",
+            "type": "integer"
+          },
+          "bhinnashtakavarga": {
+            "$ref": "#/components/schemas/BinnaTables"
+          },
+          "sarvashtakavarga": {
+            "additionalProperties": {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "Aries",
+                "Taurus",
+                "Gemini",
+                "Cancer",
+                "Leo",
+                "Virgo",
+                "Libra",
+                "Scorpio",
+                "Sagittarius",
+                "Capricorn",
+                "Aquarius",
+                "Pisces"
+              ]
+            },
+            "title": "Sarvashtakavarga",
+            "type": "object"
+          },
+          "total_bindus": {
+            "title": "Total Bindus",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sarvashtakavarga",
+          "bhinnashtakavarga",
+          "total_bindus",
+          "benchmark"
+        ],
+        "title": "NatalAshtakavarga",
+        "type": "object"
+      },
+      "NatalChart": {
+        "additionalProperties": false,
+        "properties": {
+          "ashtakavarga": {
+            "$ref": "#/components/schemas/NatalAshtakavarga"
+          },
+          "houses": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/HouseRecord"
+            },
+            "propertyNames": {
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10",
+                "11",
+                "12"
+              ]
+            },
+            "title": "Houses",
+            "type": "object"
+          },
+          "lagna": {
+            "$ref": "#/components/schemas/Lagna"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/ChartMetadata"
+          },
+          "navamsha_d9": {
+            "$ref": "#/components/schemas/Navamsha"
+          },
+          "planets": {
+            "$ref": "#/components/schemas/Planets"
+          }
+        },
+        "required": [
+          "metadata",
+          "lagna",
+          "planets",
+          "houses",
+          "ashtakavarga",
+          "navamsha_d9"
+        ],
+        "title": "NatalChart",
+        "type": "object"
+      },
+      "Navamsha": {
+        "additionalProperties": false,
+        "properties": {
+          "lagna": {
+            "$ref": "#/components/schemas/NavamshaLagna"
+          },
+          "planets": {
+            "$ref": "#/components/schemas/NavamshaPlanets"
+          }
+        },
+        "required": [
+          "planets",
+          "lagna"
+        ],
+        "title": "Navamsha",
+        "type": "object"
+      },
+      "NavamshaLagna": {
+        "additionalProperties": false,
+        "properties": {
+          "d1_sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "D1 Sign",
+            "type": "string"
+          },
+          "d9_sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "D9 Sign",
+            "type": "string"
+          },
+          "is_pushkara_navamsha": {
+            "title": "Is Pushkara Navamsha",
+            "type": "boolean"
+          },
+          "is_vargottama": {
+            "title": "Is Vargottama",
+            "type": "boolean"
+          },
+          "navamsha_part": {
+            "maximum": 9.0,
+            "minimum": 1.0,
+            "title": "Navamsha Part",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "d1_sign",
+          "d9_sign",
+          "navamsha_part",
+          "is_vargottama",
+          "is_pushkara_navamsha"
+        ],
+        "title": "NavamshaLagna",
+        "type": "object"
+      },
+      "NavamshaPlacement": {
+        "additionalProperties": false,
+        "properties": {
+          "d1_sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "D1 Sign",
+            "type": "string"
+          },
+          "d9_dignity": {
+            "maxLength": 40,
+            "title": "D9 Dignity",
+            "type": "string"
+          },
+          "d9_sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "D9 Sign",
+            "type": "string"
+          },
+          "is_pushkara_navamsha": {
+            "title": "Is Pushkara Navamsha",
+            "type": "boolean"
+          },
+          "is_vargottama": {
+            "title": "Is Vargottama",
+            "type": "boolean"
+          },
+          "navamsha_part": {
+            "maximum": 9.0,
+            "minimum": 1.0,
+            "title": "Navamsha Part",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "d1_sign",
+          "d9_sign",
+          "d9_dignity",
+          "is_vargottama",
+          "is_pushkara_navamsha",
+          "navamsha_part"
+        ],
+        "title": "NavamshaPlacement",
+        "type": "object"
+      },
+      "NavamshaPlanets": {
+        "additionalProperties": false,
+        "properties": {
+          "Jupiter": {
+            "$ref": "#/components/schemas/NavamshaPlacement"
+          },
+          "Ketu": {
+            "$ref": "#/components/schemas/NavamshaPlacement"
+          },
+          "Mars": {
+            "$ref": "#/components/schemas/NavamshaPlacement"
+          },
+          "Mercury": {
+            "$ref": "#/components/schemas/NavamshaPlacement"
+          },
+          "Moon": {
+            "$ref": "#/components/schemas/NavamshaPlacement"
+          },
+          "Rahu": {
+            "$ref": "#/components/schemas/NavamshaPlacement"
+          },
+          "Saturn": {
+            "$ref": "#/components/schemas/NavamshaPlacement"
+          },
+          "Sun": {
+            "$ref": "#/components/schemas/NavamshaPlacement"
+          },
+          "Venus": {
+            "$ref": "#/components/schemas/NavamshaPlacement"
+          }
+        },
+        "required": [
+          "Sun",
+          "Moon",
+          "Mars",
+          "Mercury",
+          "Jupiter",
+          "Venus",
+          "Saturn",
+          "Rahu",
+          "Ketu"
+        ],
+        "title": "NavamshaPlanets",
+        "type": "object"
+      },
+      "NavamshaRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "natal_chart": {
+            "$ref": "#/components/schemas/NatalChart"
+          }
+        },
+        "required": [
+          "natal_chart"
+        ],
+        "title": "NavamshaRequest",
+        "type": "object"
+      },
+      "PanchangaPlace": {
+        "additionalProperties": false,
+        "properties": {
+          "elevation_m": {
+            "title": "Elevation M",
+            "type": "number"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "latitude",
+          "longitude",
+          "elevation_m",
+          "timezone"
+        ],
+        "title": "PanchangaPlace",
+        "type": "object"
+      },
+      "PanchangaRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "at_time": {
+            "anyOf": [
+              {
+                "maxLength": 8,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At Time"
+          },
+          "date": {
+            "maxLength": 10,
+            "title": "Date",
+            "type": "string"
+          },
+          "elevation_m": {
+            "anyOf": [
+              {
+                "maximum": 9000.0,
+                "minimum": -500.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation M"
+          },
+          "latitude": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude",
+            "type": "number"
+          },
+          "timezone": {
+            "maxLength": 64,
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "latitude",
+          "longitude",
+          "timezone"
+        ],
+        "title": "PanchangaRequest",
+        "type": "object"
+      },
+      "PanchangaResult": {
+        "additionalProperties": false,
+        "properties": {
+          "daily_panchanga": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DailyPanchanga"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "elevation_assumed": {
+            "title": "Elevation Assumed",
+            "type": "boolean"
+          },
+          "place": {
+            "$ref": "#/components/schemas/PanchangaPlace"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "const": "NO_SUNRISE",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          }
+        },
+        "required": [
+          "place",
+          "daily_panchanga",
+          "reason_code",
+          "elevation_assumed"
+        ],
+        "title": "PanchangaResult",
+        "type": "object"
+      },
+      "PlanetPlacement": {
+        "additionalProperties": false,
+        "properties": {
+          "aspected_houses": {
+            "items": {
+              "maximum": 12.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 12,
+            "title": "Aspected Houses",
+            "type": "array"
+          },
+          "degree_in_sign": {
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Degree In Sign",
+            "type": "number"
+          },
+          "dignity": {
+            "maxLength": 40,
+            "title": "Dignity",
+            "type": "string"
+          },
+          "house": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House",
+            "type": "integer"
+          },
+          "is_combust": {
+            "title": "Is Combust",
+            "type": "boolean"
+          },
+          "is_in_graha_yuddha": {
+            "title": "Is In Graha Yuddha",
+            "type": "boolean"
+          },
+          "is_retrograde": {
+            "title": "Is Retrograde",
+            "type": "boolean"
+          },
+          "lord_of_houses": {
+            "items": {
+              "maximum": 12.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 12,
+            "title": "Lord Of Houses",
+            "type": "array"
+          },
+          "nakshatra": {
+            "enum": [
+              "Ashwini",
+              "Bharani",
+              "Krittika",
+              "Rohini",
+              "Mrigashira",
+              "Ardra",
+              "Punarvasu",
+              "Pushya",
+              "Ashlesha",
+              "Magha",
+              "Purva Phalguni",
+              "Uttara Phalguni",
+              "Hasta",
+              "Chitra",
+              "Swati",
+              "Vishakha",
+              "Anuradha",
+              "Jyeshtha",
+              "Mula",
+              "Purva Ashadha",
+              "Uttara Ashadha",
+              "Shravana",
+              "Dhanishta",
+              "Shatabhisha",
+              "Purva Bhadrapada",
+              "Uttara Bhadrapada",
+              "Revati"
+            ],
+            "title": "Nakshatra",
+            "type": "string"
+          },
+          "pada": {
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Pada",
+            "type": "integer"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "sign_number": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sign Number",
+            "type": "integer"
+          },
+          "total_degree": {
+            "maximum": 360.0,
+            "minimum": 0.0,
+            "title": "Total Degree",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sign",
+          "sign_number",
+          "house",
+          "degree_in_sign",
+          "total_degree",
+          "nakshatra",
+          "pada",
+          "is_retrograde",
+          "is_combust",
+          "is_in_graha_yuddha",
+          "dignity",
+          "lord_of_houses",
+          "aspected_houses"
+        ],
+        "title": "PlanetPlacement",
+        "type": "object"
+      },
+      "Planets": {
+        "additionalProperties": false,
+        "properties": {
+          "Jupiter": {
+            "$ref": "#/components/schemas/PlanetPlacement"
+          },
+          "Ketu": {
+            "$ref": "#/components/schemas/PlanetPlacement"
+          },
+          "Mars": {
+            "$ref": "#/components/schemas/PlanetPlacement"
+          },
+          "Mercury": {
+            "$ref": "#/components/schemas/PlanetPlacement"
+          },
+          "Moon": {
+            "$ref": "#/components/schemas/PlanetPlacement"
+          },
+          "Rahu": {
+            "$ref": "#/components/schemas/PlanetPlacement"
+          },
+          "Saturn": {
+            "$ref": "#/components/schemas/PlanetPlacement"
+          },
+          "Sun": {
+            "$ref": "#/components/schemas/PlanetPlacement"
+          },
+          "Venus": {
+            "$ref": "#/components/schemas/PlanetPlacement"
+          }
+        },
+        "required": [
+          "Sun",
+          "Moon",
+          "Mars",
+          "Mercury",
+          "Jupiter",
+          "Venus",
+          "Saturn",
+          "Rahu",
+          "Ketu"
+        ],
+        "title": "Planets",
+        "type": "object"
+      },
+      "SadeSati": {
+        "additionalProperties": false,
+        "properties": {
+          "active_house_from_moon": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Active House From Moon",
+            "type": "integer"
+          },
+          "current_phase": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Phase"
+          },
+          "current_status": {
+            "title": "Current Status",
+            "type": "boolean"
+          },
+          "cycle_history": {
+            "items": {
+              "$ref": "#/components/schemas/SaturnPhase"
+            },
+            "title": "Cycle History",
+            "type": "array"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "next_cycle_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cycle Start"
+          },
+          "next_ingress_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Ingress Date"
+          },
+          "signs": {
+            "$ref": "#/components/schemas/SadeSatiSigns"
+          }
+        },
+        "required": [
+          "current_status",
+          "is_active",
+          "current_phase",
+          "active_house_from_moon",
+          "signs",
+          "next_ingress_date",
+          "next_cycle_start",
+          "cycle_history"
+        ],
+        "title": "SadeSati",
+        "type": "object"
+      },
+      "SadeSatiSigns": {
+        "additionalProperties": false,
+        "properties": {
+          "peak": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Peak",
+            "type": "string"
+          },
+          "rising": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Rising",
+            "type": "string"
+          },
+          "setting": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Setting",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rising",
+          "peak",
+          "setting"
+        ],
+        "title": "SadeSatiSigns",
+        "type": "object"
+      },
+      "SaturnAsOf": {
+        "additionalProperties": false,
+        "properties": {
+          "local": {
+            "title": "Local",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "local",
+          "timezone"
+        ],
+        "title": "SaturnAsOf",
+        "type": "object"
+      },
+      "SaturnPhase": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phase",
+          "sign",
+          "start",
+          "end"
+        ],
+        "title": "SaturnPhase",
+        "type": "object"
+      },
+      "SaturnRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of_date": {
+            "maxLength": 10,
+            "title": "As Of Date",
+            "type": "string"
+          },
+          "as_of_time": {
+            "default": "09:00",
+            "maxLength": 5,
+            "title": "As Of Time",
+            "type": "string"
+          },
+          "natal_chart": {
+            "$ref": "#/components/schemas/NatalChart"
+          }
+        },
+        "required": [
+          "natal_chart",
+          "as_of_date"
+        ],
+        "title": "SaturnRequest",
+        "type": "object"
+      },
+      "SaturnResult": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "$ref": "#/components/schemas/SaturnAsOf"
+          },
+          "ashtama_shani": {
+            "$ref": "#/components/schemas/AshtamaShani"
+          },
+          "kantaka_shani": {
+            "$ref": "#/components/schemas/KantakaShani"
+          },
+          "sade_sati": {
+            "$ref": "#/components/schemas/SadeSati"
+          },
+          "saturn": {
+            "$ref": "#/components/schemas/SaturnSign"
+          }
+        },
+        "required": [
+          "as_of",
+          "saturn",
+          "sade_sati",
+          "ashtama_shani",
+          "kantaka_shani"
+        ],
+        "title": "SaturnResult",
+        "type": "object"
+      },
+      "SaturnSign": {
+        "additionalProperties": false,
+        "properties": {
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "sign_number": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sign Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sign",
+          "sign_number"
+        ],
+        "title": "SaturnSign",
+        "type": "object"
+      },
+      "SeventhHouse": {
+        "additionalProperties": false,
+        "properties": {
+          "lord": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Lord",
+            "type": "string"
+          },
+          "mars_in_seventh_from_lagna": {
+            "title": "Mars In Seventh From Lagna",
+            "type": "boolean"
+          },
+          "mars_in_seventh_from_moon": {
+            "title": "Mars In Seventh From Moon",
+            "type": "boolean"
+          },
+          "planets": {
+            "items": {
+              "enum": [
+                "Sun",
+                "Moon",
+                "Mars",
+                "Mercury",
+                "Jupiter",
+                "Venus",
+                "Saturn",
+                "Rahu",
+                "Ketu"
+              ],
+              "type": "string"
+            },
+            "title": "Planets",
+            "type": "array"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "sign_number": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sign Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sign",
+          "sign_number",
+          "lord",
+          "planets",
+          "mars_in_seventh_from_lagna",
+          "mars_in_seventh_from_moon"
+        ],
+        "title": "SeventhHouse",
+        "type": "object"
+      },
+      "SeventhHouseSynastry": {
+        "additionalProperties": false,
+        "properties": {
+          "female": {
+            "$ref": "#/components/schemas/SeventhHouse"
+          },
+          "female_lagna_is_male_seventh": {
+            "title": "Female Lagna Is Male Seventh",
+            "type": "boolean"
+          },
+          "female_moon_in_male_seventh": {
+            "title": "Female Moon In Male Seventh",
+            "type": "boolean"
+          },
+          "male": {
+            "$ref": "#/components/schemas/SeventhHouse"
+          },
+          "male_lagna_is_female_seventh": {
+            "title": "Male Lagna Is Female Seventh",
+            "type": "boolean"
+          },
+          "male_moon_in_female_seventh": {
+            "title": "Male Moon In Female Seventh",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "male",
+          "female",
+          "female_moon_in_male_seventh",
+          "male_moon_in_female_seventh",
+          "female_lagna_is_male_seventh",
+          "male_lagna_is_female_seventh"
+        ],
+        "title": "SeventhHouseSynastry",
+        "type": "object"
+      },
+      "SignChange": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "from_sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "From Sign",
+            "type": "string"
+          },
+          "planet": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Planet",
+            "type": "string"
+          },
+          "to_sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "To Sign",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "planet",
+          "from_sign",
+          "to_sign"
+        ],
+        "title": "SignChange",
+        "type": "object"
+      },
+      "SolarDay": {
+        "additionalProperties": false,
+        "properties": {
+          "day_lord": {
+            "title": "Day Lord",
+            "type": "string"
+          },
+          "sunrise": {
+            "title": "Sunrise",
+            "type": "string"
+          },
+          "sunrise_current": {
+            "title": "Sunrise Current",
+            "type": "string"
+          },
+          "sunrise_next": {
+            "title": "Sunrise Next",
+            "type": "string"
+          },
+          "sunset": {
+            "title": "Sunset",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sunrise",
+          "sunrise_current",
+          "sunrise_next",
+          "sunset",
+          "day_lord"
+        ],
+        "title": "SolarDay",
+        "type": "object"
+      },
+      "SynastryFlags": {
+        "additionalProperties": false,
+        "properties": {
+          "active_bhakoot_dosha": {
+            "title": "Active Bhakoot Dosha",
+            "type": "boolean"
+          },
+          "active_gana_dosha": {
+            "title": "Active Gana Dosha",
+            "type": "boolean"
+          },
+          "active_nadi_dosha": {
+            "title": "Active Nadi Dosha",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "active_nadi_dosha",
+          "active_bhakoot_dosha",
+          "active_gana_dosha"
+        ],
+        "title": "SynastryFlags",
+        "type": "object"
+      },
+      "TaraKoota": {
+        "additionalProperties": false,
+        "properties": {
+          "f_to_m_favorable": {
+            "title": "F To M Favorable",
+            "type": "boolean"
+          },
+          "m_to_f_favorable": {
+            "title": "M To F Favorable",
+            "type": "boolean"
+          },
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "score",
+          "max",
+          "f_to_m_favorable",
+          "m_to_f_favorable"
+        ],
+        "title": "TaraKoota",
+        "type": "object"
+      },
+      "TargetTimestamp": {
+        "additionalProperties": false,
+        "properties": {
+          "local": {
+            "title": "Local",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "utc": {
+            "title": "Utc",
+            "type": "string"
+          }
+        },
+        "required": [
+          "local",
+          "utc",
+          "timezone"
+        ],
+        "title": "TargetTimestamp",
+        "type": "object"
+      },
+      "TimingRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "natal_chart": {
+            "$ref": "#/components/schemas/NatalChart"
+          },
+          "target_date": {
+            "maxLength": 10,
+            "title": "Target Date",
+            "type": "string"
+          },
+          "target_time": {
+            "default": "12:00",
+            "maxLength": 5,
+            "title": "Target Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "natal_chart",
+          "target_date"
+        ],
+        "title": "TimingRequest",
+        "type": "object"
+      },
+      "TimingResult": {
+        "additionalProperties": false,
+        "properties": {
+          "active_dasha": {
+            "$ref": "#/components/schemas/ActiveDasha"
+          },
+          "ashtakavarga": {
+            "$ref": "#/components/schemas/AshtakavargaResult"
+          },
+          "daily_lunar_trigger": {
+            "$ref": "#/components/schemas/LunarTrigger"
+          },
+          "saturn_cycles": {
+            "$ref": "#/components/schemas/SaturnResult"
+          },
+          "target_timestamp": {
+            "$ref": "#/components/schemas/TargetTimestamp"
+          },
+          "transits": {
+            "$ref": "#/components/schemas/Transits"
+          }
+        },
+        "required": [
+          "target_timestamp",
+          "active_dasha",
+          "transits",
+          "daily_lunar_trigger",
+          "ashtakavarga",
+          "saturn_cycles"
+        ],
+        "title": "TimingResult",
+        "type": "object"
+      },
+      "Tithi": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "is_rikta": {
+            "title": "Is Rikta",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "index",
+          "is_rikta"
+        ],
+        "title": "Tithi",
+        "type": "object"
+      },
+      "Transit": {
+        "additionalProperties": false,
+        "properties": {
+          "degree_in_sign": {
+            "title": "Degree In Sign",
+            "type": "number"
+          },
+          "house_from_lagna": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Lagna",
+            "type": "integer"
+          },
+          "house_from_moon": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Moon",
+            "type": "integer"
+          },
+          "is_retrograde": {
+            "title": "Is Retrograde",
+            "type": "boolean"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "sign_number": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sign Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sign",
+          "sign_number",
+          "degree_in_sign",
+          "house_from_lagna",
+          "house_from_moon",
+          "is_retrograde"
+        ],
+        "title": "Transit",
+        "type": "object"
+      },
+      "TransitMoon": {
+        "additionalProperties": false,
+        "properties": {
+          "house_from_lagna": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Lagna",
+            "type": "integer"
+          },
+          "house_from_moon": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Moon",
+            "type": "integer"
+          },
+          "is_chandrashtama": {
+            "title": "Is Chandrashtama",
+            "type": "boolean"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sign",
+          "house_from_moon",
+          "house_from_lagna",
+          "is_chandrashtama"
+        ],
+        "title": "TransitMoon",
+        "type": "object"
+      },
+      "TransitPotency": {
+        "additionalProperties": false,
+        "properties": {
+          "bindus": {
+            "title": "Bindus",
+            "type": "integer"
+          },
+          "planet_bindus": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planet Bindus"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "transit_potency": {
+            "title": "Transit Potency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sign",
+          "bindus",
+          "transit_potency"
+        ],
+        "title": "TransitPotency",
+        "type": "object"
+      },
+      "Transits": {
+        "additionalProperties": false,
+        "properties": {
+          "Jupiter": {
+            "$ref": "#/components/schemas/Transit"
+          },
+          "Ketu": {
+            "$ref": "#/components/schemas/Transit"
+          },
+          "Mars": {
+            "$ref": "#/components/schemas/Transit"
+          },
+          "Mercury": {
+            "$ref": "#/components/schemas/Transit"
+          },
+          "Moon": {
+            "$ref": "#/components/schemas/Transit"
+          },
+          "Rahu": {
+            "$ref": "#/components/schemas/Transit"
+          },
+          "Saturn": {
+            "$ref": "#/components/schemas/Transit"
+          },
+          "Sun": {
+            "$ref": "#/components/schemas/Transit"
+          },
+          "Venus": {
+            "$ref": "#/components/schemas/Transit"
+          }
+        },
+        "required": [
+          "Sun",
+          "Moon",
+          "Mars",
+          "Mercury",
+          "Jupiter",
+          "Venus",
+          "Saturn",
+          "Rahu",
+          "Ketu"
+        ],
+        "title": "Transits",
+        "type": "object"
+      },
+      "VarnaKoota": {
+        "additionalProperties": false,
+        "properties": {
+          "female_varna": {
+            "title": "Female Varna",
+            "type": "string"
+          },
+          "male_varna": {
+            "title": "Male Varna",
+            "type": "string"
+          },
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "score",
+          "max",
+          "male_varna",
+          "female_varna"
+        ],
+        "title": "VarnaKoota",
+        "type": "object"
+      },
+      "VashyaKoota": {
+        "additionalProperties": false,
+        "properties": {
+          "female_vashya": {
+            "title": "Female Vashya",
+            "type": "string"
+          },
+          "male_vashya": {
+            "title": "Male Vashya",
+            "type": "string"
+          },
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "score",
+          "max",
+          "male_vashya",
+          "female_vashya"
+        ],
+        "title": "VashyaKoota",
+        "type": "object"
+      },
+      "Versions": {
+        "additionalProperties": false,
+        "properties": {
+          "api": {
+            "title": "Api",
+            "type": "string"
+          },
+          "engine": {
+            "title": "Engine",
+            "type": "string"
+          },
+          "ephemeris": {
+            "title": "Ephemeris",
+            "type": "string"
+          },
+          "tzdata": {
+            "title": "Tzdata",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api",
+          "engine",
+          "ephemeris",
+          "tzdata"
+        ],
+        "title": "Versions",
+        "type": "object"
+      },
+      "Window": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "Window",
+        "type": "object"
+      },
+      "Yoga": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "is_malefic": {
+            "title": "Is Malefic",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "index",
+          "is_malefic"
+        ],
+        "title": "Yoga",
+        "type": "object"
+      },
+      "YoniKoota": {
+        "additionalProperties": false,
+        "properties": {
+          "female_yoni": {
+            "title": "Female Yoni",
+            "type": "string"
+          },
+          "is_hostile_pair": {
+            "title": "Is Hostile Pair",
+            "type": "boolean"
+          },
+          "male_yoni": {
+            "title": "Male Yoni",
+            "type": "string"
+          },
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "score",
+          "max",
+          "male_yoni",
+          "female_yoni",
+          "is_hostile_pair"
+        ],
+        "title": "YoniKoota",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Jyotish API",
+    "version": "1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Health Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/v1/ashtakavarga": {
+      "post": {
+        "operationId": "ashtakavarga_v1_ashtakavarga_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AshtakavargaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_AshtakavargaResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Ashtakavarga"
+      }
+    },
+    "/v1/compatibility": {
+      "post": {
+        "operationId": "compatibility_v1_compatibility_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompatibilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_CompatibilityResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Compatibility"
+      }
+    },
+    "/v1/forecast": {
+      "post": {
+        "operationId": "forecast_v1_forecast_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ForecastResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Forecast"
+      }
+    },
+    "/v1/kundli/chart": {
+      "post": {
+        "operationId": "chart_v1_kundli_chart_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_NatalChart_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Chart"
+      }
+    },
+    "/v1/navamsha": {
+      "post": {
+        "operationId": "navamsha_v1_navamsha_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NavamshaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Navamsha_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Navamsha"
+      }
+    },
+    "/v1/panchanga": {
+      "post": {
+        "operationId": "panchanga_v1_panchanga_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PanchangaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_PanchangaResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Panchanga"
+      }
+    },
+    "/v1/saturn-cycles": {
+      "post": {
+        "operationId": "saturn_cycles_v1_saturn_cycles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaturnRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_SaturnResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Saturn Cycles"
+      }
+    },
+    "/v1/timing": {
+      "post": {
+        "operationId": "timing_v1_timing_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_TimingResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Timing"
+      }
+    }
+  }
+}

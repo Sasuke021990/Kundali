@@ -99,3 +99,8 @@ def chart(gadag_engine_chart):
 @pytest.fixture
 def other_chart(baseline):
     return engine_chart(chart_request(baseline["charts"][1]))
+
+
+@pytest.fixture
+def client_one_slot(tmp_path):
+    return make_client(tmp_path, forecast_slots=1)

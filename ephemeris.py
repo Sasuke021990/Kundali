@@ -31,6 +31,9 @@ _J2000_JD = 2451545.0
 _J2000 = datetime(2000, 1, 1, 12, tzinfo=timezone.utc)
 _FIRST_JD = 2396758.5  # 1850-01-01
 _LAST_JD = 2506331.5  # 2150-01-01
+# The last local date ends, and its next sunrise falls, shortly into 2150 UT.
+# The ephemeris file itself reaches three weeks further.
+_END_MARGIN_DAYS = 2.0
 
 # Lahiri ayanamsa at J2000, in degrees. This one value fixes the sidereal zero
 # point; every other date follows from precession.
@@ -78,7 +81,7 @@ def _load():
 
 
 def _check_range(jd_ut: float) -> None:
-    if not _FIRST_JD <= jd_ut <= _LAST_JD:
+    if not _FIRST_JD <= jd_ut <= _LAST_JD + _END_MARGIN_DAYS:
         raise EphemerisError(
             f"Julian day {jd_ut:.1f} is outside the supported ephemeris range "
             "1850-01-01 to 2150-01-01."
@@ -179,7 +182,7 @@ def positions_prepared(jd_uts: Sequence[float]) -> Iterator[None]:
     Inside the block ``sidereal_position`` answers these instants from the
     batch. Any other instant is computed as usual.
     """
-    instants = [jd for jd in jd_uts if _FIRST_JD <= jd <= _LAST_JD]
+    instants = [jd for jd in jd_uts if _FIRST_JD <= jd <= _LAST_JD + _END_MARGIN_DAYS]
     table: dict[tuple[float, str], tuple[float, float]] = {}
     if instants:
         for body, (longitudes, speeds) in _sidereal(instants, BODIES).items():
@@ -233,7 +236,9 @@ def _sun_events(
     last = first + _SUN_BLOCK_DAYS
     # Search a day beyond each edge, without leaving the ephemeris file.
     low = max(first - 1.0, _FIRST_JD - 1.0)
-    high = min(last + 1.0, _LAST_JD + 4.0)
+    high = min(last + 1.0, _LAST_JD + _END_MARGIN_DAYS + 3.0)
+    if low >= high:
+        return ()
 
     timescale, kernel = _load()
     observer = kernel["earth"] + wgs84.latlon(latitude, longitude, elevation_m=elevation_m)

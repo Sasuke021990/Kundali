@@ -291,6 +291,17 @@ def _resolve_place(
     }
 
 
+class NoSunriseError(ValueError):
+    """The Sun does not rise or set that day: polar day or polar night."""
+
+
+def _sun_event(moment, kind: str, latitude: float, longitude: float, height: float, zone):
+    try:
+        return ephemeris.sun_event(moment, kind, latitude, longitude, height).astimezone(zone)
+    except ephemeris.NoSunEventError as exc:
+        raise NoSunriseError(str(exc)) from exc
+
+
 def _rise_on(
     civil: datetime,
     zone: ZoneInfo,
@@ -308,9 +319,9 @@ def _rise_on(
             midnight - timedelta(minutes=1), "rise", latitude, longitude, height
         ).astimezone(zone)
     except ephemeris.NoSunEventError as exc:
-        raise ValueError(missing) from exc
+        raise NoSunriseError(missing) from exc
     if sunrise.date() != civil.date():
-        raise ValueError(missing)
+        raise NoSunriseError(missing)
     return sunrise
 
 
@@ -390,14 +401,14 @@ def get_daily_panchanga(
     if moment is not None and moment < sunrise:
         civil = civil - timedelta(days=1)
         sunrise = _rise_on(civil, zone, longitude_f, latitude_f, height)
-    sunset = ephemeris.sun_event(
-        sunrise + timedelta(seconds=1), "set", latitude_f, longitude_f, height
-    ).astimezone(zone)
+    sunset = _sun_event(
+        sunrise + timedelta(seconds=1), "set", latitude_f, longitude_f, height, zone
+    )
     if sunset <= sunrise:
-        raise ValueError(f"Sunset on {civil.date().isoformat()} is not after sunrise.")
-    next_sunrise = ephemeris.sun_event(
-        sunset + timedelta(seconds=1), "rise", latitude_f, longitude_f, height
-    ).astimezone(zone)
+        raise NoSunriseError(f"Sunset on {civil.date().isoformat()} is not after sunrise.")
+    next_sunrise = _sun_event(
+        sunset + timedelta(seconds=1), "rise", latitude_f, longitude_f, height, zone
+    )
     sunrise = _nearest_second(sunrise, zone)
     sunset = _nearest_second(sunset, zone)
     next_sunrise = _nearest_second(next_sunrise, zone)
@@ -405,7 +416,7 @@ def get_daily_panchanga(
     sunrise_seconds = _seconds_after(origin, sunrise)
     day_seconds = _seconds_after(sunrise, sunset)
     if day_seconds <= 0:
-        raise ValueError(f"Sunset on {civil.date().isoformat()} is not after sunrise.")
+        raise NoSunriseError(f"Sunset on {civil.date().isoformat()} is not after sunrise.")
     # Python weekday is Monday = 0. The vara table is Sunday = 0.
     vara_index = (sunrise.weekday() + 1) % 7
     lord, vara_name = VARA_LORDS[vara_index]

@@ -501,6 +501,185 @@ class CompatibilityResult(Strict):
     seventh_house_synastry: SeventhHouseSynastry
 
 
+# --- panchanga --------------------------------------------------------------
+
+
+class PanchangaRequest(Strict):
+    date: str = Field(max_length=10)
+    at_time: str | None = Field(default=None, max_length=8)
+    latitude: Latitude
+    longitude: Longitude
+    elevation_m: Elevation | None = None
+    timezone: str = Field(max_length=64)
+
+
+class PanchangaPlace(Strict):
+    name: str | None
+    latitude: float
+    longitude: float
+    elevation_m: float
+    timezone: str
+
+
+class SolarDay(Strict):
+    sunrise: str
+    sunrise_current: str
+    sunrise_next: str
+    sunset: str
+    day_lord: str
+
+
+class Tithi(Strict):
+    name: str
+    index: int
+    is_rikta: bool
+
+
+class NakshatraLimb(Strict):
+    name: Nakshatra
+    index: int
+
+
+class Yoga(Strict):
+    name: str
+    index: int
+    is_malefic: bool
+
+
+class Karana(Strict):
+    name: str
+    index: int
+    is_bhadra: bool
+
+
+class Limbs(Strict):
+    tithi: Tithi
+    nakshatra: NakshatraLimb
+    yoga: Yoga
+    karana: Karana
+
+
+class Window(Strict):
+    start: str
+    end: str
+
+
+class InauspiciousWindows(Strict):
+    rahu_kaalam: Window
+    yamaganda: Window
+    gulika_kaalam: Window
+
+
+class Instant(Strict):
+    local: str
+    is_current_solar_day: bool
+    within_daytime_arc: bool
+    daytime_kaalam_active: str | None
+    active_inauspicious_window: str | None
+    is_favorable_for_action: bool | None
+    tithi: Tithi
+    karana: Karana
+
+
+class DailyPanchanga(Strict):
+    solar_day: SolarDay
+    attributes: Limbs
+    inauspicious_windows: InauspiciousWindows
+    instant: Instant | None = None  # only when at_time was sent
+
+
+class PanchangaResult(Strict):
+    place: PanchangaPlace
+    daily_panchanga: DailyPanchanga | None
+    reason_code: Literal["NO_SUNRISE"] | None
+    elevation_assumed: bool
+
+
+# --- forecast ---------------------------------------------------------------
+
+MAX_FORECAST_DAYS = 90
+
+
+class ForecastRequest(Strict):
+    natal_chart: NatalChart
+    start_date: str = Field(max_length=10)
+    days: int = Field(default=30, ge=1, le=MAX_FORECAST_DAYS)
+    time: str = Field(default="09:00", max_length=5)
+
+
+class ForecastMetadata(Strict):
+    native_dob: str
+    native_lagna: Sign
+    forecast_start: str
+    total_days: int
+    time: str
+
+
+class CriticalWindows(Strict):
+    chandrashtama_dates: list[str]
+    friction_dates: list[str]
+    peak_execution_dates: list[str]
+    combustion_dates: list[str]
+
+
+class MajorPlanet(Strict):
+    sign: Sign
+    sign_number: SignNumber
+    is_retrograde: bool
+
+
+class SignChange(Strict):
+    date: str
+    planet: Planet
+    from_sign: Sign
+    to_sign: Sign
+
+
+class MajorTransits(Strict):
+    as_of: str
+    planets: dict[Planet, MajorPlanet]
+    sign_changes: list[SignChange]
+
+
+class TransitMoon(Strict):
+    sign: Sign
+    house_from_moon: House
+    house_from_lagna: House
+    is_chandrashtama: bool
+
+
+class ForecastDay(Strict):
+    date: str
+    active_dasha: str
+    dasha_transition: bool
+    transit_moon: TransitMoon
+    tara_bala: str
+    is_favorable: bool
+    risk_flags: list[str]
+
+
+class ForecastResult(Strict):
+    metadata: ForecastMetadata
+    critical_windows: CriticalWindows
+    major_transits: MajorTransits
+    ashtakavarga: AshtakavargaResult
+    saturn_cycles: SaturnResult
+    timeline: list[ForecastDay]
+
+
+# --- errors -----------------------------------------------------------------
+
+
+class ErrorDetail(BaseModel):
+    code: str
+    message: str
+    details: dict
+
+
+class ErrorBody(BaseModel):
+    error: ErrorDetail
+
+
 # --- envelope ---------------------------------------------------------------
 
 

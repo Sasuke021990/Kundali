@@ -6,7 +6,7 @@ from collections.abc import Callable
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 import ephemeris
 from jyotish_api import service
@@ -18,9 +18,14 @@ from jyotish_api.public.models import (
     CompatibilityRequest,
     CompatibilityResult,
     Envelope,
+    ErrorBody,
+    ForecastRequest,
+    ForecastResult,
     NatalChart,
     Navamsha,
     NavamshaRequest,
+    PanchangaRequest,
+    PanchangaResult,
     SaturnRequest,
     SaturnResult,
     TimingRequest,
@@ -28,10 +33,15 @@ from jyotish_api.public.models import (
 )
 from jyotish_api.public.versions import versions
 from kundli import _parse_dob, compute_chart_at, kundli_as_dict
+from panchanga import NoSunriseError
 
 FIRST_BIRTH_DATE = date(1900, 1, 1)
+BUSY_RETRY_SECONDS = 5
 
-router = APIRouter(prefix="/v1")
+router = APIRouter(
+    prefix="/v1",
+    responses={status: {"model": ErrorBody} for status in (400, 401, 413, 426, 429, 500)},
+)
 
 
 def _run(calculate: Callable[[], Any]) -> dict[str, Any]:
@@ -141,3 +151,71 @@ def compatibility(body: CompatibilityRequest):
             _saved(body.person1_chart), _saved(body.person2_chart)
         )
     )
+
+
+@_route("/panchanga", PanchangaResult)
+def panchanga(body: PanchangaRequest):
+    def calculate():
+        wanted = _parse_dob(body.date, "date").date()
+        if not FIRST_BIRTH_DATE <= wanted <= ephemeris.LAST_DATE:
+            raise ApiError(
+                "DATE_OUT_OF_RANGE",
+                f"The date must be from {FIRST_BIRTH_DATE} to {ephemeris.LAST_DATE}.",
+            )
+        assumed = body.elevation_m is None
+        elevation = 0.0 if assumed else body.elevation_m
+        try:
+            found = service.build_panchanga(
+                body.date,
+                body.at_time,
+                None,
+                body.latitude,
+                body.longitude,
+                elevation,
+                body.timezone,
+            )
+            reason = None
+        except NoSunriseError:
+            place = {
+                "name": None,
+                "latitude": round(body.latitude, 4),
+                "longitude": round(body.longitude, 4),
+                "elevation_m": round(elevation, 1),
+                "timezone": body.timezone,
+            }
+            found = {"place": place, "daily_panchanga": None}
+            reason = "NO_SUNRISE"
+        return {**found, "reason_code": reason, "elevation_assumed": assumed}
+
+    return _run(calculate)
+
+
+@_route("/forecast", ForecastResult)
+def forecast(body: ForecastRequest, request: Request):
+    # A forecast is the slow request, so only a few run at once.
+    slots = request.app.state.forecast_slots
+    if not slots.acquire(blocking=False):
+        raise ApiError(
+            "BUSY",
+            "The service is busy. Try again shortly.",
+            status=429,
+            retry_after=BUSY_RETRY_SECONDS,
+        )
+
+    def calculate():
+        born = body.natal_chart.metadata.dob
+        _check_target_date(body.start_date, born, "start date")
+        last = _parse_dob(body.start_date).date() + timedelta(days=body.days - 1)
+        _check_target_date(last.isoformat(), born, "last forecast date")
+        return service.build_forecast(
+            body.start_date,
+            body.days,
+            body.time,
+            _saved(body.natal_chart),
+            include_panchanga=False,
+        )
+
+    try:
+        return _run(calculate)
+    finally:
+        slots.release()
