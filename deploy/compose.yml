@@ -33,7 +33,7 @@ services:
         ipv4_address: 172.30.0.3
 
   proxy:
-    image: ${JYOTISH_NGINX_IMAGE:-nginx:alpine}
+    image: ${JYOTISH_NGINX_IMAGE:-nginx:alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae}
     container_name: jyotish-proxy
     depends_on:
       - api

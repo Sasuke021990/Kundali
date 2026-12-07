@@ -30,7 +30,7 @@ no outside calls.
    | `JYOTISH_TOKEN_SECRET` | Required. At least 32 random characters (`openssl rand -hex 32`). Changing it signs every install out; the app gets a new token by itself. |
    | `JYOTISH_MIN_APP_VERSION` | Oldest app version still served. Older ones get HTTP 426. |
    | `JYOTISH_WORKERS` | API worker processes. |
-   | `JYOTISH_NGINX_IMAGE` | Pin this to a digest in production. |
+   | `JYOTISH_NGINX_IMAGE` | Optional. The default is nginx 1.31.10, pinned by digest. |
 
 5. Start it:
 

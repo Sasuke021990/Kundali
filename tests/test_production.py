@@ -189,3 +189,13 @@ def test_the_deploy_notes_name_only_real_routes():
     schema = json.loads(read("jyotish_api/public/openapi.v1.json"))["paths"]
     named = set(re.findall(r"/v1/[a-z0-9/\-]*[a-z0-9]", read("deploy/README.md")))
     assert named and not named - set(schema)
+
+
+def test_a_stopped_api_is_reported_quickly():
+    # nginx waits 60 s by default, longer than the app will.
+    found = re.search(r"proxy_connect_timeout (\d+)s;", read("deploy/nginx.conf"))
+    assert found and int(found.group(1)) <= 10
+
+
+def test_the_proxy_image_is_pinned():
+    assert re.search(r"JYOTISH_NGINX_IMAGE:-nginx:[a-z0-9.\-]+@sha256:[0-9a-f]{64}\}", read("deploy/compose.yml"))
