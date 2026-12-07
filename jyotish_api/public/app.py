@@ -1,0 +1,152 @@
+"""Build the public app.
+
+Run with ``uvicorn --factory jyotish_api.public.app:from_env``.
+
+No request body, place text or birth detail is ever logged.
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+import traceback
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException
+
+from jyotish_api.public.errors import (
+    INTERNAL_MESSAGE,
+    ApiError,
+    error_response,
+    from_validation,
+)
+from jyotish_api.public.settings import Settings
+
+MAX_BODY_BYTES = 65536
+log = logging.getLogger("jyotish.public")
+
+
+def _version_tuple(text: str) -> tuple[int, int, int]:
+    parts = [int(part) for part in text.split(".")[:3]]
+    major, minor, patch = (*parts, 0, 0, 0)[:3]
+    return major, minor, patch
+
+
+def _frames(exc: BaseException) -> str:
+    """Where it failed, without the message: messages can quote birth details."""
+    return " <- ".join(
+        f"{frame.filename}:{frame.lineno} {frame.name}"
+        for frame in reversed(traceback.extract_tb(exc.__traceback__))
+    )
+
+
+class Gate:
+    """Outermost layer: size and version checks, crash handling, one log line.
+
+    Crashes are answered here and not re-raised, because the server's own
+    traceback logging would print exception messages.
+    """
+
+    def __init__(self, app, minimum_version: str) -> None:
+        self.app = app
+        self.minimum = _version_tuple(minimum_version)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        started = time.perf_counter()
+        status = [500]
+        sent = [False]
+
+        async def tracked_send(message):
+            if message["type"] == "http.response.start":
+                status[0] = message["status"]
+                sent[0] = True
+            await send(message)
+
+        try:
+            refusal, body_receive = await self._admit(scope, receive)
+            if refusal is not None:
+                await error_response(refusal)(scope, receive, tracked_send)
+            else:
+                await self.app(scope, body_receive, tracked_send)
+        except Exception as exc:
+            log.error("crash %s at %s", type(exc).__name__, _frames(exc))
+            if not sent[0]:
+                crash = ApiError("INTERNAL", INTERNAL_MESSAGE, status=500)
+                await error_response(crash)(scope, receive, tracked_send)
+        finally:
+            route = scope.get("route")
+            log.info(
+                "%s %d %.0fms",
+                getattr(route, "path", "unmatched"),
+                status[0],
+                (time.perf_counter() - started) * 1000,
+            )
+
+    async def _admit(self, scope, receive):
+        """Return a refusal, or a ``receive`` that replays the measured body."""
+        headers = {key.lower(): value for key, value in scope["headers"]}
+        claimed = headers.get(b"x-app-version")
+        if claimed is not None and scope["path"].startswith("/v1/"):
+            try:
+                found = _version_tuple(claimed.decode("ascii"))
+            except ValueError:
+                return ApiError("INVALID_INPUT", "Invalid X-App-Version header."), receive
+            if found < self.minimum:
+                message = "Update the app to continue."
+                return ApiError("UPDATE_REQUIRED", message, status=426), receive
+
+        body = bytearray()
+        more = True
+        while more:
+            message = await receive()
+            if message["type"] != "http.request":
+                break
+            body += message.get("body", b"")
+            more = message.get("more_body", False)
+            if len(body) > MAX_BODY_BYTES:
+                message = f"The request is over {MAX_BODY_BYTES} bytes."
+                return ApiError("BODY_TOO_LARGE", message, status=413), receive
+
+        pending = [{"type": "http.request", "body": bytes(body), "more_body": False}]
+
+        async def replay():
+            return pending.pop() if pending else await receive()
+
+        return None, replay
+
+
+def create_app(settings: Settings) -> FastAPI:
+    if not log.handlers:
+        log.addHandler(logging.StreamHandler())
+        log.setLevel(logging.INFO)
+
+    app = FastAPI(title="Jyotish API", version="1", docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.settings = settings
+    app.add_middleware(Gate, minimum_version=settings.min_app_version)
+
+    @app.exception_handler(ApiError)
+    async def api_error(_request: Request, exc: ApiError):
+        return error_response(exc)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(_request: Request, exc: RequestValidationError):
+        return error_response(from_validation(exc.errors()))
+
+    @app.exception_handler(HTTPException)
+    async def http_error(_request: Request, exc: HTTPException):
+        code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(exc.status_code, "INVALID_INPUT")
+        return error_response(ApiError(code, str(exc.detail), status=exc.status_code))
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    return app
+
+
+def from_env() -> FastAPI:
+    return create_app(Settings.from_env())
