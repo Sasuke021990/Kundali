@@ -1,0 +1,66 @@
+import pytest
+
+from conftest import angle_diff, near_edge
+from kundli import generate_forecast_window, get_kundli_json, get_timing_telemetry
+
+CASE_IDS = [
+    "gadag",
+    "hubli",
+    "bengaluru",
+    "mumbai1900",
+    "london",
+    "newyork",
+    "sydney",
+    "quito",
+    "tromso",
+    "longyearbyen",
+]
+
+
+@pytest.mark.parametrize("case_id", CASE_IDS)
+def test_chart_matches_baseline(baseline, offline_geocoder, case_id):
+    case = next(c for c in baseline["charts"] if c["id"] == case_id)
+    new, old = get_kundli_json(case["dob"], case["tob"], case_id), case["chart"]
+    assert (
+        angle_diff(
+            new["metadata"]["ayanamsa"]["value_deg"],
+            old["metadata"]["ayanamsa"]["value_deg"],
+        )
+        <= 0.01
+    )
+    assert new["lagna"]["sign_number"] == old["lagna"]["sign_number"] or near_edge(
+        old["lagna"]["degree_in_sign"], 30
+    )
+    for name, planet in old["planets"].items():
+        got = new["planets"][name]
+        assert angle_diff(got["total_degree"], planet["total_degree"]) <= 0.01, name
+        if not near_edge(planet["total_degree"], 360 / 108):
+            for key in ("sign_number", "nakshatra", "pada", "house"):
+                assert got[key] == planet[key], (name, key)
+
+
+def test_timing_matches_baseline(baseline):
+    for case in baseline["charts"]:
+        new = get_timing_telemetry(case["chart"], "2026-12-07", "09:00")
+        old = case["timing"]
+        assert new["active_dasha"] == old["active_dasha"], case["id"]
+        for name, record in old["transits"].items():
+            got = new["transits"][name]
+            assert got["sign_number"] == record["sign_number"] or near_edge(
+                record["degree_in_sign"], 30
+            ), (case["id"], name)
+            assert abs(got["degree_in_sign"] - record["degree_in_sign"]) <= 0.02, (
+                case["id"],
+                name,
+            )
+
+
+def test_birth_before_the_range_is_a_value_error(baseline, offline_geocoder):
+    with pytest.raises(ValueError, match="supported ephemeris range"):
+        get_kundli_json("1840-06-01", "06:00", "gadag")
+
+
+def test_forecast_past_the_range_is_a_value_error(baseline, offline_elevation):
+    chart = baseline["charts"][0]["chart"]
+    with pytest.raises(ValueError, match="supported ephemeris range|Saturn table"):
+        generate_forecast_window(chart, "2149-12-20", days=30)

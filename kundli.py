@@ -3,13 +3,9 @@
 
 The public entry point is :func:`generate_kundli_chart`. The same function
 serves the command-line interface. Astronomical positions are sidereal Lahiri
-longitudes from Swiss Ephemeris. Houses are whole-sign. Civil time uses the
+longitudes from :mod:`ephemeris` (Skyfield with JPL DE440s). Houses are whole-sign. Civil time uses the
 IANA zone that contains the geocoded birthplace, including historical offsets
 and daylight-saving transitions.
-
-Planetary longitudes use the Moshier ephemeris built into Swiss Ephemeris
-(``FLG_MOSEPH``) so a chart does not depend on optional external ephemeris
-files. Lahiri mode is set explicitly on every calculation.
 """
 
 from __future__ import annotations
@@ -29,7 +25,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import swisseph as swe
 from geopy.exc import GeopyError
 from geopy.geocoders import Nominatim
 from matplotlib.axes import Axes
@@ -38,6 +33,7 @@ from matplotlib.font_manager import FontProperties, fontManager
 from matplotlib.text import Text
 from timezonefinder import TimezoneFinder
 
+import ephemeris
 from ashtakavarga import get_ashtakavarga_json
 from compatibility import get_compatibility_json
 from saturn_cycles import get_saturn_cycles
@@ -63,7 +59,6 @@ GEOCODER_TIMEOUT_SECONDS = 15
 NOMINATIM_USER_AGENT = "production-kundli-generator"
 AYANAMSA_DECIMALS = 6
 COORDINATE_DECIMALS = 4
-SIDEREAL_CONSISTENCY_DEGREES = 0.05
 
 EXAMPLE_DOB = "1990-01-15"
 EXAMPLE_TOB = "14:30"
@@ -86,22 +81,22 @@ RASHI_NAMES: dict[int, str] = {
 }
 
 # Canonical graha order. House stacks preserve this order.
-GRAHA_BODIES: tuple[tuple[str, str, int], ...] = (
-    ("Sun", "Su", swe.SUN),
-    ("Moon", "Mo", swe.MOON),
-    ("Mars", "Ma", swe.MARS),
-    ("Mercury", "Me", swe.MERCURY),
-    ("Jupiter", "Ju", swe.JUPITER),
-    ("Venus", "Ve", swe.VENUS),
-    ("Saturn", "Sa", swe.SATURN),
+GRAHA_BODIES: tuple[tuple[str, str], ...] = (
+    ("Sun", "Su"),
+    ("Moon", "Mo"),
+    ("Mars", "Ma"),
+    ("Mercury", "Me"),
+    ("Jupiter", "Ju"),
+    ("Venus", "Ve"),
+    ("Saturn", "Sa"),
     # Mean node, not true node. True node can differ by about ±1.5°.
-    ("Rahu", "Ra", swe.MEAN_NODE),
+    ("Rahu", "Ra"),
 )
 KETU_NAME = "Ketu"
 KETU_ABBREVIATION = "Ke"
 INHERENTLY_RETROGRADE = frozenset({"Rahu", "Ketu"})
 EXPECTED_ABBREVIATIONS = ("Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "Ra", "Ke")
-PLANET_NAMES: tuple[str, ...] = tuple(name for name, _abbr, _body in GRAHA_BODIES) + (KETU_NAME,)
+PLANET_NAMES: tuple[str, ...] = tuple(name for name, _abbr in GRAHA_BODIES) + (KETU_NAME,)
 
 # 27 nakshatras of 13°20'. The second value is the Vimshottari nakshatra lord.
 NAKSHATRAS: tuple[tuple[str, str], ...] = (
@@ -246,10 +241,6 @@ DIAMOND_CENTROIDS = {
 
 Point = tuple[float, float]
 Polygon = tuple[Point, ...]
-
-# Swiss Ephemeris sidereal mode is process-global. It is set inside each
-# calculation and is not cached as application state.
-
 
 # ---------------------------------------------------------------------------
 # Data model
@@ -519,15 +510,6 @@ def _localize_birth(dob: str, tob: str, tz_name: str, moment: str = "birth") -> 
     return earlier
 
 
-def _gregorian_julian_day(year: int, month: int, day: int, decimal_hours: float) -> float:
-    """Proleptic Gregorian Julian Day, used to cross-check Swiss Ephemeris."""
-    a = (14 - month) // 12
-    y = year + 4800 - a
-    m = month + 12 * a - 3
-    jdn = day + (153 * m + 2) // 5 + 365 * y + y // 4 - y // 100 + y // 400 - 32045
-    return (jdn - 0.5) + (decimal_hours / 24.0)
-
-
 def _birth_details(dob: str, tob: str, tz_name: str) -> BirthDetails:
     local_dt = _localize_birth(dob, tob, tz_name)
     utc_dt = local_dt.astimezone(timezone.utc)
@@ -541,35 +523,13 @@ def _birth_details(dob: str, tob: str, tz_name: str) -> BirthDetails:
         raise ValueError(
             f"Unable to calculate UTC decimal hours for {dob} {tob} in timezone {tz_name}."
         )
-    try:
-        julian_day = float(
-            swe.julday(utc_dt.year, utc_dt.month, utc_dt.day, utc_decimal_hours)
-        )
-    except (TypeError, ValueError, swe.Error) as exc:
-        raise ValueError(
-            "Unable to calculate Julian Day for UTC birth time "
-            f"{utc_dt.isoformat()}: {exc}"
-        ) from exc
-    if not math.isfinite(julian_day):
-        raise ValueError(
-            f"Unable to calculate Julian Day for UTC birth time {utc_dt.isoformat()}."
-        )
-    reference = _gregorian_julian_day(
-        utc_dt.year, utc_dt.month, utc_dt.day, utc_decimal_hours
-    )
-    if abs(julian_day - reference) > 1e-6:
-        raise ValueError(
-            "Unable to calculate Julian Day for UTC birth time "
-            f"{utc_dt.isoformat()}: Swiss Ephemeris returned {julian_day}, "
-            f"which disagrees with the Gregorian Julian Day {reference}."
-        )
     return BirthDetails(
         dob=dob,
         tob=tob,
         local_datetime=local_dt,
         utc_datetime=utc_dt,
         utc_decimal_hours=utc_decimal_hours,
-        julian_day=julian_day,
+        julian_day=ephemeris.julian_day(utc_dt),
         timezone_name=tz_name,
     )
 
@@ -577,21 +537,6 @@ def _birth_details(dob: str, tob: str, tz_name: str) -> BirthDetails:
 # ---------------------------------------------------------------------------
 # Sidereal astronomy
 # ---------------------------------------------------------------------------
-
-
-def _ephemeris_flags() -> int:
-    """Sidereal Moshier calculation with planetary speed.
-
-    ``FLG_MOSEPH`` selects the analytical ephemeris compiled into Swiss
-    Ephemeris. ``FLG_SPEED`` is required for a meaningful longitude speed in
-    ``result[3]``. ``FLG_SIDEREAL`` requests Lahiri longitudes after
-    :func:`swe.set_sid_mode`.
-    """
-    return swe.FLG_MOSEPH | swe.FLG_SPEED | swe.FLG_SIDEREAL
-
-
-def _configure_lahiri() -> None:
-    swe.set_sid_mode(swe.SIDM_LAHIRI)
 
 
 def normalize_longitude(longitude: float) -> float:
@@ -634,164 +579,6 @@ def _angular_separation(first: float, second: float) -> float:
     return abs((first - second + 180.0) % 360.0 - 180.0)
 
 
-def _parse_calc_ut(raw: object, body_name: str) -> tuple[float, float]:
-    """Extract finite sidereal longitude and speed from ``swe.calc_ut``."""
-    values: object
-    retflags: object = None
-    if isinstance(raw, tuple) and len(raw) == 2 and isinstance(raw[0], (tuple, list)):
-        values = raw[0]
-        retflags = raw[1]
-    elif isinstance(raw, (tuple, list)) and raw and isinstance(raw[0], (int, float)):
-        values = raw
-    else:
-        raise ValueError(
-            f"Swiss Ephemeris calculation failed for {body_name}: "
-            f"unexpected result structure ({type(raw).__name__})."
-        )
-    if not isinstance(values, (tuple, list)) or len(values) < 4:
-        raise ValueError(
-            f"Swiss Ephemeris calculation failed for {body_name}: "
-            "result does not contain longitude and speed."
-        )
-    if retflags is not None and not isinstance(retflags, int):
-        raise ValueError(
-            f"Swiss Ephemeris calculation failed for {body_name}: "
-            "result flags are not an integer."
-        )
-    if isinstance(retflags, int):
-        if retflags < 0:
-            raise ValueError(
-                f"Swiss Ephemeris calculation failed for {body_name}: "
-                f"error flag {retflags}."
-            )
-        if retflags & swe.FLG_SIDEREAL == 0:
-            raise ValueError(
-                f"Swiss Ephemeris calculation failed for {body_name}: "
-                "sidereal mode was not applied."
-            )
-        if retflags & swe.FLG_SPEED == 0:
-            raise ValueError(
-                f"Swiss Ephemeris calculation failed for {body_name}: "
-                "longitude speed was not returned."
-            )
-    try:
-        longitude = float(values[0])
-        speed = float(values[3])
-    except (TypeError, ValueError) as exc:
-        raise ValueError(
-            f"Swiss Ephemeris calculation failed for {body_name}: "
-            "longitude or speed is not numeric."
-        ) from exc
-    if not math.isfinite(longitude) or not math.isfinite(speed):
-        raise ValueError(
-            f"Swiss Ephemeris calculation failed for {body_name}: "
-            "longitude or speed is not finite."
-        )
-    return normalize_longitude(longitude), speed
-
-
-def _calculate_body(julian_day: float, body_name: str, body_id: int) -> tuple[float, float]:
-    """Sidereal longitude and speed for one Swiss Ephemeris body."""
-    try:
-        raw = swe.calc_ut(julian_day, body_id, _ephemeris_flags())
-    except swe.Error as exc:
-        raise ValueError(
-            f"Swiss Ephemeris calculation failed for {body_name}: {exc}"
-        ) from exc
-    except (TypeError, ValueError) as exc:
-        raise ValueError(
-            f"Swiss Ephemeris calculation failed for {body_name}: {exc}"
-        ) from exc
-    return _parse_calc_ut(raw, body_name)
-
-
-def _calculate_ascendant(julian_day: float, latitude: float, longitude: float) -> float:
-    """Sidereal ascendant longitude from ``swe.houses_ex``.
-
-    Whole-sign cusps returned by Swiss Ephemeris are not used for placement.
-    House numbers are assigned later from the ascendant rashi alone.
-    """
-    flags = _ephemeris_flags()
-    try:
-        sidereal = swe.houses_ex(julian_day, latitude, longitude, b"W", flags)
-        tropical = swe.houses_ex(
-            julian_day,
-            latitude,
-            longitude,
-            b"W",
-            swe.FLG_MOSEPH | swe.FLG_SPEED,
-        )
-    except swe.Error as exc:
-        raise ValueError(f"Swiss Ephemeris calculation failed for Ascendant: {exc}") from exc
-    except (TypeError, ValueError) as exc:
-        raise ValueError(f"Swiss Ephemeris calculation failed for Ascendant: {exc}") from exc
-
-    if not isinstance(sidereal, tuple) or len(sidereal) != 2:
-        raise ValueError(
-            "Swiss Ephemeris calculation failed for Ascendant: unexpected result structure."
-        )
-    ascmc = sidereal[1]
-    if not isinstance(ascmc, (tuple, list)) or len(ascmc) < 1:
-        raise ValueError(
-            "Swiss Ephemeris calculation failed for Ascendant: missing ascendant longitude."
-        )
-    try:
-        ascendant = float(ascmc[0])
-    except (TypeError, ValueError) as exc:
-        raise ValueError(
-            "Swiss Ephemeris calculation failed for Ascendant: longitude is not numeric."
-        ) from exc
-    if not math.isfinite(ascendant):
-        raise ValueError(
-            "Swiss Ephemeris calculation failed for Ascendant: longitude is not finite."
-        )
-
-    if not isinstance(tropical, tuple) or len(tropical) != 2:
-        raise ValueError(
-            "Swiss Ephemeris calculation failed for Ascendant: "
-            "unexpected tropical result structure."
-        )
-    tropical_ascmc = tropical[1]
-    if not isinstance(tropical_ascmc, (tuple, list)) or len(tropical_ascmc) < 1:
-        raise ValueError(
-            "Swiss Ephemeris calculation failed for Ascendant: missing tropical longitude."
-        )
-    try:
-        tropical_asc = float(tropical_ascmc[0])
-        ayanamsa = float(swe.get_ayanamsa_ut(julian_day))
-    except (TypeError, ValueError, swe.Error) as exc:
-        raise ValueError(
-            f"Swiss Ephemeris calculation failed for Lahiri ayanamsa: {exc}"
-        ) from exc
-    if not math.isfinite(tropical_asc) or not math.isfinite(ayanamsa):
-        raise ValueError(
-            "Swiss Ephemeris calculation failed for Ascendant: "
-            "tropical longitude or ayanamsa is not finite."
-        )
-    separation = (tropical_asc - ascendant) % 360.0
-    if _angular_separation(separation, ayanamsa % 360.0) > SIDEREAL_CONSISTENCY_DEGREES:
-        raise ValueError(
-            "Swiss Ephemeris calculation failed for Ascendant: sidereal longitude "
-            f"{ascendant:.6f} is inconsistent with tropical longitude {tropical_asc:.6f} "
-            f"and Lahiri ayanamsa {ayanamsa:.6f}."
-        )
-    return normalize_longitude(ascendant)
-
-
-def _calculate_ayanamsa(julian_day: float) -> float:
-    try:
-        ayanamsa = float(swe.get_ayanamsa_ut(julian_day))
-    except (TypeError, ValueError, swe.Error) as exc:
-        raise ValueError(
-            f"Swiss Ephemeris calculation failed for Lahiri ayanamsa: {exc}"
-        ) from exc
-    if not math.isfinite(ayanamsa):
-        raise ValueError(
-            "Swiss Ephemeris calculation failed for Lahiri ayanamsa: value is not finite."
-        )
-    return ayanamsa
-
-
 def _planet_record(
     name: str,
     abbreviation: str,
@@ -827,19 +614,18 @@ def compute_chart(dob: str, tob: str, location: str) -> ChartData:
     tz_name = _timezone_name_for(place)
     birth = _birth_details(dob, tob, tz_name)
 
-    _configure_lahiri()
-    ayanamsa = _calculate_ayanamsa(birth.julian_day)
-    lagna_longitude = _calculate_ascendant(
+    ayanamsa = ephemeris.lahiri_ayanamsa(birth.julian_day)
+    lagna_longitude = ephemeris.sidereal_ascendant(
         birth.julian_day, place.latitude, place.longitude
     )
     lagna_rashi = longitude_to_rashi(lagna_longitude)
 
     planets: list[PlanetPosition] = []
     rahu_longitude: float | None = None
-    for name, abbreviation, body_id in GRAHA_BODIES:
-        longitude, speed = _calculate_body(birth.julian_day, name, body_id)
+    for name, abbreviation in GRAHA_BODIES:
+        longitude, speed = ephemeris.sidereal_position(birth.julian_day, name)
         if name in INHERENTLY_RETROGRADE:
-            # Speed is read from result[3] above. Rahu stays retrograde on the
+            # Rahu stays retrograde on the
             # chart without an (R) suffix, including when the node speed is negative.
             retrograde = True
         else:
@@ -851,7 +637,7 @@ def compute_chart(dob: str, tob: str, location: str) -> ChartData:
         )
 
     if rahu_longitude is None:
-        raise ValueError("Swiss Ephemeris calculation failed for Rahu: longitude is missing.")
+        raise ValueError("Ephemeris calculation failed for Rahu: longitude is missing.")
     ketu_longitude = normalize_longitude(rahu_longitude + 180.0)
     planets.append(
         _planet_record(
@@ -906,7 +692,7 @@ def validate_chart(chart: ChartData) -> None:
         raise ValueError("Chart validation failed: a graha abbreviation is duplicated.")
 
     names = [planet.name for planet in chart.planets]
-    expected_names = [name for name, _abbr, _body in GRAHA_BODIES] + [KETU_NAME]
+    expected_names = [name for name, _abbr in GRAHA_BODIES] + [KETU_NAME]
     if names != expected_names:
         raise ValueError(
             f"Chart validation failed: graha names {names} differ from {expected_names}."
@@ -2277,32 +2063,14 @@ def get_timing_telemetry(
         target_date_str, target_time_str, timezone_name, moment="target"
     )
     target_utc = target_local.astimezone(timezone.utc)
-    utc_decimal_hours = (
-        target_utc.hour
-        + target_utc.minute / 60.0
-        + target_utc.second / 3600.0
-        + target_utc.microsecond / 3_600_000_000.0
-    )
-    try:
-        julian_day = float(
-            swe.julday(target_utc.year, target_utc.month, target_utc.day, utc_decimal_hours)
-        )
-    except (TypeError, ValueError, swe.Error) as exc:
-        raise ValueError(
-            f"Unable to calculate Julian Day for target time {target_utc.isoformat()}: {exc}"
-        ) from exc
-    if not math.isfinite(julian_day):
-        raise ValueError(
-            f"Unable to calculate Julian Day for target time {target_utc.isoformat()}."
-        )
+    julian_day = ephemeris.julian_day(target_utc)
 
     dasha = _calculate_vimshottari_triple(natal_moon_degree, birth_utc, target_utc)
-    _configure_lahiri()
     transits: dict[str, object] = {}
     rahu_longitude: float | None = None
     moon_longitude: float | None = None
-    for name, _abbreviation, body_id in GRAHA_BODIES:
-        longitude, speed = _calculate_body(julian_day, name, body_id)
+    for name, _abbreviation in GRAHA_BODIES:
+        longitude, speed = ephemeris.sidereal_position(julian_day, name)
         if name == "Rahu":
             rahu_longitude = longitude
         if name == "Moon":
@@ -2311,9 +2079,9 @@ def get_timing_telemetry(
             name, longitude, speed, natal_lagna_rashi, natal_moon_rashi
         )
     if rahu_longitude is None:
-        raise ValueError("Swiss Ephemeris calculation failed for Rahu: longitude is missing.")
+        raise ValueError("Ephemeris calculation failed for Rahu: longitude is missing.")
     if moon_longitude is None:
-        raise ValueError("Swiss Ephemeris calculation failed for Moon: longitude is missing.")
+        raise ValueError("Ephemeris calculation failed for Moon: longitude is missing.")
     ketu_longitude = normalize_longitude(rahu_longitude + 180.0)
     transits[KETU_NAME] = _transit_record(
         KETU_NAME, ketu_longitude, None, natal_lagna_rashi, natal_moon_rashi
@@ -2572,7 +2340,7 @@ def generate_kundli_chart(
     ------
     ValueError
         Invalid input, geocoding failure, timezone failure, a nonexistent or
-        ambiguous civil time, a Swiss Ephemeris failure, a layout that cannot
+        ambiguous civil time, an ephemeris failure, a layout that cannot
         fit, or an output path that cannot be written.
     """
     chart = compute_chart(dob, tob, location)

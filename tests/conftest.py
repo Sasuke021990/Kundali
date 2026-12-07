@@ -41,3 +41,11 @@ def offline_geocoder(baseline, monkeypatch):
         )
 
     monkeypatch.setattr(kundli, "_geocode_location", resolve)
+
+
+@pytest.fixture
+def offline_elevation(monkeypatch):
+    """Answer elevation lookups without the network."""
+    import panchanga
+
+    monkeypatch.setattr(panchanga, "_elevation_m", lambda latitude, longitude: 600.0)
