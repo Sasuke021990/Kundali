@@ -18,25 +18,23 @@ import sys
 import textwrap
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from geopy.exc import GeopyError
-from geopy.geocoders import Nominatim
-from matplotlib.axes import Axes
-from matplotlib.figure import Figure
-from matplotlib.font_manager import FontProperties, fontManager
-from matplotlib.text import Text
 from timezonefinder import TimezoneFinder
 
 import ephemeris
 from ashtakavarga import get_ashtakavarga_json
 from compatibility import get_compatibility_json
 from saturn_cycles import get_saturn_cycles
+
+if TYPE_CHECKING:  # annotations only; matplotlib is not loaded on the server path
+    from matplotlib.axes import Axes
+    from matplotlib.figure import Figure
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.text import Text
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -322,6 +320,29 @@ class NonexistentTimeError(ValueError):
     """A civil time skipped by a clock change."""
 
 
+class ExternalLookupDisabled(RuntimeError):
+    """An outside lookup was attempted with ``JYOTISH_OFFLINE=1``."""
+
+
+def _require_online(what: str) -> None:
+    if os.environ.get("JYOTISH_OFFLINE") == "1":
+        raise ExternalLookupDisabled(f"{what} lookup is disabled on this server.")
+
+
+@lru_cache(maxsize=1)
+def _timezone_finder() -> TimezoneFinder:
+    return TimezoneFinder()
+
+
+def _pyplot():
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot
+
+    return matplotlib.pyplot
+
+
 # ---------------------------------------------------------------------------
 # Input validation
 # ---------------------------------------------------------------------------
@@ -376,6 +397,10 @@ def _parse_location_query(location: object) -> str:
 
 def _geocode_location(query: str) -> LocationDetails:
     """Resolve ``query`` once with Nominatim. Never invents coordinates."""
+    _require_online("Place")
+    from geopy.exc import GeopyError
+    from geopy.geocoders import Nominatim
+
     geolocator = Nominatim(user_agent=NOMINATIM_USER_AGENT, timeout=GEOCODER_TIMEOUT_SECONDS)
     try:
         found = geolocator.geocode(
@@ -435,7 +460,7 @@ def _geocode_location(query: str) -> LocationDetails:
 def _timezone_name_for(location: LocationDetails) -> str:
     """Return the IANA zone containing the geocoded point. Never defaults to UTC."""
     try:
-        zone = TimezoneFinder().timezone_at(lat=location.latitude, lng=location.longitude)
+        zone = _timezone_finder().timezone_at(lat=location.latitude, lng=location.longitude)
     except Exception as exc:
         raise ValueError(
             "Unable to determine an IANA timezone for "
@@ -1066,7 +1091,7 @@ def _footer_text(chart: ChartData) -> str:
 
 
 def _create_figure() -> tuple[Figure, Axes]:
-    figure = plt.figure(
+    figure = _pyplot().figure(
         figsize=(FIGURE_INCHES, FIGURE_INCHES),
         dpi=OUTPUT_DPI,
         facecolor=BACKGROUND,
@@ -1320,6 +1345,8 @@ def _layout_house(
 
 def _rashi_fontproperties(size: float) -> FontProperties:
     """Slightly heavier than regular. Prefer a real medium face when installed."""
+    from matplotlib.font_manager import FontProperties, fontManager
+
     for font in fontManager.ttflist:
         if font.fname.endswith(("Inter-Medium.ttf", "Inter-Medium.otf")):
             return FontProperties(fname=font.fname, size=size)
@@ -1740,7 +1767,7 @@ def render_chart(
         except Exception as exc:
             raise ValueError(f"Unable to save Kundli PNG to '{path}': {exc}") from exc
     finally:
-        plt.close(figure)
+        _pyplot().close(figure)
     return _verify_output(path)
 
 
@@ -2224,6 +2251,8 @@ def generate_forecast_window(
     start_date_str: str,
     days: int = 30,
     time_str: str = "09:00",
+    *,
+    include_panchanga: bool = True,
 ) -> dict[str, object]:
     """Daily lunar timeline for ``days`` civil dates, starting at ``start_date_str``.
 
@@ -2298,9 +2327,10 @@ def generate_forecast_window(
         )
         for offset in range(days)
     ]
-    instants += limb_instants(
-        start_date.isoformat(), days, observer_latitude, observer_longitude, observer_zone
-    )
+    if include_panchanga:
+        instants += limb_instants(
+            start_date.isoformat(), days, observer_latitude, observer_longitude, observer_zone
+        )
     with ephemeris.positions_prepared(instants):
         for offset in range(days):
             current_date = (start_date + timedelta(days=offset)).isoformat()
@@ -2367,14 +2397,7 @@ def generate_forecast_window(
                     )
                     previous_signs[name] = sign
 
-            panchanga = get_daily_panchanga(
-                current_date,
-                latitude=observer_latitude,
-                longitude=observer_longitude,
-                timezone_name=observer_zone,
-            )
-            daily_panchanga = panchanga["daily_panchanga"]
-            timeline.append(
+            row: dict[str, object] = (
                 {
                     "date": current_date,
                     "active_dasha": dasha_string,
@@ -2388,9 +2411,16 @@ def generate_forecast_window(
                     "tara_bala": tara_bala,
                     "is_favorable": bool(lunar["is_tara_favorable"]) and not is_chandrashtama,
                     "risk_flags": risk_flags,
-                    "daily_panchanga": daily_panchanga,
                 }
             )
+            if include_panchanga:
+                row["daily_panchanga"] = get_daily_panchanga(
+                    current_date,
+                    latitude=observer_latitude,
+                    longitude=observer_longitude,
+                    timezone_name=observer_zone,
+                )["daily_panchanga"]
+            timeline.append(row)
 
     return {
         "metadata": {

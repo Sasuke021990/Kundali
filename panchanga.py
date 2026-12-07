@@ -113,6 +113,9 @@ def _elevation_m(latitude: float, longitude: float) -> float:
     cached = _ELEVATION_CACHE.get(key)
     if cached is not None:
         return cached
+    from kundli import _require_online
+
+    _require_online("Elevation")
     url = (
         "https://api.open-meteo.com/v1/elevation"
         f"?latitude={latitude}&longitude={longitude}"
