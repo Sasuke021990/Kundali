@@ -31,7 +31,9 @@ Not in this stage: the Future tab (Stage 2); Match, backup and restore, "Delete 
 | Q1 | Indian-script place search is incomplete (many towns have only English names). Ask users to type in English? | Yes. A hint says so. Other scripts are still sent and searched, so nothing is blocked. |
 | Q2 | Which phone will you test on, Android or iPhone? This PC has no Android tools or Java and cannot build iPhone apps. | Test with the Expo Go app. If the store copy of Expo Go does not open an SDK 58 project, stop and ask before making any other kind of build. |
 | Q3 | Is "done" for this stage "it runs on your phone, with the server on this PC"? Builds you can send to other testers also need a hosted HTTPS server and store or Expo accounts. | Yes. Shareable test builds and hosting are a separate piece of work. |
-| Q4 | App name? | "Jyotish". Store identifiers are chosen when the first store build is made. |
+| Q4 | You wrote the tagline as "Smile Planetary Math. No Guesswork." Is "Smile" meant to be "Simple"? | Yes: "Simple Planetary Math. No Guesswork." It is one string in `copy.ts`. |
+
+**Name (decided):** GrahaGanita. Store identifiers are chosen when the first store build is made.
 
 **Installs that need your OK before they happen:** the app's npm packages (Task 1); a Python virtual environment with `requirements-public.txt` to run the server locally (Task 2); a copy of `data/places.sqlite` (240 MB, already built in the `project-analysis-550de5` worktree) into the checkout you run the server from (Task 12); Maestro and Java, only if you want the automated phone test to run (Task 12).
 
@@ -79,6 +81,8 @@ Used verbatim in `mobile/src/copy.ts`.
 
 | Key | Text |
 |---|---|
+| `appName` | GrahaGanita |
+| `tagline` | Simple Planetary Math. No Guesswork. |
 | `privacyNotice` | To work out your results, the app sends birth details and places to our server. The server does not keep them. It keeps an anonymous ID for this install and, for up to 14 days, your internet address. Saved profiles stay on this phone and in the phone's own backup. |
 | `locationWhy` | Sunrise and Rahu Kaalam depend on where you are. The app uses your approximate location, rounded to about 1 km. |
 | `exactTimeNeeded` | Enter the exact birth time. A guessed time gives a wrong chart. |
@@ -141,7 +145,7 @@ cd mobile; npx expo install expo-router react-native-safe-area-context react-nat
 cd mobile; npm install ajv; npm install --save-dev jest-expo jest @types/jest @testing-library/react-native openapi-typescript
 ```
 
-Set up Expo Router as the v58 docs describe, with routes in `src/app/`. In `app.json`: name "Jyotish", version "0.1.0".
+Set up Expo Router as the v58 docs describe, with routes in `src/app/`. In `app.json`: name "GrahaGanita", slug and scheme `grahaganita`, version "0.1.0".
 
 - [ ] **Step 2: Write the failing tests**
 
@@ -347,7 +351,7 @@ Tables: `profiles` (one column per field, place fields flattened), `results (key
 
 - [ ] **Step 3: Run** `npm test -- store`. Expected: FAIL.
 
-- [ ] **Step 4: Implement.** `expoDb.ts` wraps `expo-sqlite` (`jyotish.db` in the default documents folder, which the phone backs up; D25); use its exclusive transaction call.
+- [ ] **Step 4: Implement.** `expoDb.ts` wraps `expo-sqlite` (`grahaganita.db` in the default documents folder, which the phone backs up; D25); use its exclusive transaction call.
 
 - [ ] **Step 5: Run** `npm test; npm run typecheck`. Expected: PASS.
 
@@ -678,7 +682,7 @@ expect(await observerFromDevice(api, { latitude: 15.42987, longitude: 75.62971 }
 
 | Test | Assert |
 |---|---|
-| first launch | `copy.privacyNotice` and `copy.locationWhy` shown; no permission request and no API call yet |
+| first launch | `copy.appName`, `copy.tagline`, `copy.privacyNotice` and `copy.locationWhy` shown; no permission request and no API call yet |
 | "Use my location" | permission asked, then Panchanga shown for the rounded position |
 | permission denied, or "Choose a place" | `PlacePicker` shown; picked place is remembered (`meta 'observer'`) |
 | live view | tithi, nakshatra, yoga, karana labelled "at sunrise"; instant tithi and karana labelled "now" |
