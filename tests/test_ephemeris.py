@@ -4,7 +4,13 @@ import pytest
 
 import ephemeris
 from conftest import angle_diff
-from ephemeris import datetime_from_julian_day, julian_day, lahiri_ayanamsa
+from ephemeris import (
+    BODIES,
+    datetime_from_julian_day,
+    julian_day,
+    lahiri_ayanamsa,
+    sidereal_position,
+)
 
 
 def test_julian_day_j2000():
@@ -45,3 +51,18 @@ def test_missing_kernel_names_the_fetch_script(monkeypatch, tmp_path):
         ephemeris._load()
     assert not (tmp_path / "absent.bsp").exists()
     ephemeris._load.cache_clear()
+
+
+@pytest.mark.parametrize("body", BODIES)
+def test_positions_match_baseline(baseline, body):
+    for row in baseline["raw"]:
+        longitude, speed = sidereal_position(row["jd"], body)
+        old_longitude, old_speed = row["bodies"][body]
+        assert angle_diff(longitude, old_longitude) <= 0.01, row["jd"]
+        if abs(old_speed) > 0.001:
+            assert (speed < 0) == (old_speed < 0), row["jd"]
+
+
+def test_unknown_body():
+    with pytest.raises(ValueError):
+        sidereal_position(2451545.0, "Pluto")

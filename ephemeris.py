@@ -8,9 +8,12 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
+from math import degrees
 from pathlib import Path
 
 from skyfield.api import load, load_file
+from skyfield.framelib import ecliptic_frame
+from skyfield.nutationlib import iau2000a_radians
 
 EPHEMERIS_PATH = Path(__file__).resolve().parent / "data" / "de440s.bsp"
 
@@ -22,6 +25,18 @@ _LAST_JD = 2506331.5  # 2150-01-01
 # Lahiri ayanamsa at J2000, in degrees. This one value fixes the sidereal zero
 # point; every other date follows from precession.
 AYANAMSA_J2000 = 23.857092353708822
+
+_TARGETS = {
+    "Sun": "sun",
+    "Moon": "moon",
+    "Mars": "mars barycenter",
+    "Mercury": "mercury",
+    "Jupiter": "jupiter barycenter",
+    "Venus": "venus",
+    "Saturn": "saturn barycenter",
+}
+BODIES = (*_TARGETS, "Rahu")  # Rahu is the mean lunar node
+_SPEED_STEP_DAYS = 0.01
 
 
 class EphemerisError(ValueError):
@@ -61,11 +76,56 @@ def datetime_from_julian_day(jd_ut: float) -> datetime:
 def lahiri_ayanamsa(jd_ut: float) -> float:
     """Return the Lahiri ayanamsa in degrees."""
     _check_range(jd_ut)
+    return _ayanamsa(jd_ut)
+
+
+def _centuries(jd_ut: float) -> float:
+    """TT centuries from J2000."""
     timescale, _kernel = _load()
-    centuries = (timescale.ut1_jd(jd_ut).tt - _J2000_JD) / 36525.0
+    return (timescale.ut1_jd(jd_ut).tt - _J2000_JD) / 36525.0
+
+
+def _ayanamsa(jd_ut: float) -> float:
+    centuries = _centuries(jd_ut)
     precession_arcsec = (  # IAU 2006 general precession in longitude
         5028.796195 * centuries
         + 1.1054348 * centuries**2
         + 0.00007964 * centuries**3
     )
     return AYANAMSA_J2000 + precession_arcsec / 3600.0
+
+
+def _mean_node_longitude(jd_ut: float) -> float:
+    """Sidereal mean lunar node (Meeus, Astronomical Algorithms, chapter 47)."""
+    centuries = _centuries(jd_ut)
+    node = (
+        125.0445479
+        - 1934.1362891 * centuries
+        + 0.0020754 * centuries**2
+        + centuries**3 / 467441.0
+        - centuries**4 / 60616000.0
+    )
+    return (node - _ayanamsa(jd_ut)) % 360.0
+
+
+def _longitude(jd_ut: float, body: str) -> float:
+    """Sidereal longitude, without the range check."""
+    if body == "Rahu":
+        return _mean_node_longitude(jd_ut)
+    timescale, kernel = _load()
+    moment = timescale.ut1_jd(jd_ut)
+    apparent = kernel["earth"].at(moment).observe(kernel[_TARGETS[body]]).apparent()
+    _latitude, longitude, _distance = apparent.frame_latlon(ecliptic_frame)
+    nutation, _ = iau2000a_radians(moment)
+    return (longitude.degrees - degrees(nutation) - _ayanamsa(jd_ut)) % 360.0
+
+
+def sidereal_position(jd_ut: float, body: str) -> tuple[float, float]:
+    """Return a graha's sidereal longitude and speed in degrees per day."""
+    if body not in BODIES:
+        raise EphemerisError(f"Unknown body: {body!r}.")
+    _check_range(jd_ut)
+    before = _longitude(jd_ut - _SPEED_STEP_DAYS, body)
+    after = _longitude(jd_ut + _SPEED_STEP_DAYS, body)
+    moved = (after - before + 180.0) % 360.0 - 180.0
+    return _longitude(jd_ut, body), moved / (2.0 * _SPEED_STEP_DAYS)
