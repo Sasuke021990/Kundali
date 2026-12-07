@@ -57,4 +57,7 @@ def from_validation(errors: list[dict]) -> ApiError:
         name = ".".join(parts)[:80] or "body"
         if name not in fields:
             fields.append(name)
-    return ApiError("INVALID_INPUT", f"Invalid value for: {', '.join(fields[:5])}.")
+    listed = ", ".join(fields[:5])
+    if any(name.split(".")[0].endswith("_chart") for name in fields):
+        return ApiError("INVALID_CHART", f"The saved chart is not valid: {listed}.")
+    return ApiError("INVALID_INPUT", f"Invalid value for: {listed}.")

@@ -88,3 +88,14 @@ def gadag_engine_chart(gadag_request):
 @pytest.fixture
 def all_chart_requests(baseline):
     return [chart_request(case) for case in baseline["charts"] if case["dob"] >= "1900-01-01"]
+
+
+@pytest.fixture
+def chart(gadag_engine_chart):
+    """A saved chart, as the app would send it back."""
+    return gadag_engine_chart
+
+
+@pytest.fixture
+def other_chart(baseline):
+    return engine_chart(chart_request(baseline["charts"][1]))

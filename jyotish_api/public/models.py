@@ -215,6 +215,292 @@ class NatalChart(Strict):
     navamsha_d9: Navamsha
 
 
+# --- requests that read a saved chart ---------------------------------------
+
+
+class TimingRequest(Strict):
+    natal_chart: NatalChart
+    target_date: str = Field(max_length=10)
+    target_time: str = Field(default="12:00", max_length=5)
+
+
+class AshtakavargaRequest(Strict):
+    natal_chart: NatalChart
+    target_date: str | None = Field(default=None, max_length=10)
+    target_time: str = Field(default="12:00", max_length=5)
+
+
+class SaturnRequest(Strict):
+    natal_chart: NatalChart
+    as_of_date: str = Field(max_length=10)
+    as_of_time: str = Field(default="09:00", max_length=5)
+
+
+class NavamshaRequest(Strict):
+    natal_chart: NatalChart
+
+
+class CompatibilityRequest(Strict):
+    person1_chart: NatalChart  # groom role
+    person2_chart: NatalChart  # bride role
+
+
+# --- timing, ashtakavarga and Saturn results --------------------------------
+
+
+class TransitPotency(Strict):
+    sign: Sign
+    bindus: int
+    transit_potency: str
+    planet_bindus: int | None = None  # Rahu and Ketu have none
+
+
+class AshtakavargaResult(NatalAshtakavarga):
+    transit_filter_status: dict[str, TransitPotency] | None = None
+
+
+class SaturnAsOf(Strict):
+    local: str
+    timezone: str
+
+
+class SaturnSign(Strict):
+    sign: Sign
+    sign_number: SignNumber
+
+
+class SadeSatiSigns(Strict):
+    rising: Sign
+    peak: Sign
+    setting: Sign
+
+
+class SaturnPhase(Strict):
+    phase: str
+    sign: Sign
+    start: str
+    end: str
+
+
+class SadeSati(Strict):
+    current_status: bool
+    is_active: bool
+    current_phase: str | None
+    active_house_from_moon: House
+    signs: SadeSatiSigns
+    next_ingress_date: str | None
+    next_cycle_start: str | None
+    cycle_history: list[SaturnPhase]
+
+
+class AshtamaShani(Strict):
+    current_status: bool
+    is_active: bool
+    sign: Sign
+    next_ingress_date: str | None
+    next_occurrence: str | None
+
+
+class KantakaShani(Strict):
+    current_status: bool
+    is_active: bool
+    from_moon: bool
+    from_lagna: bool
+    house_from_moon: House
+    house_from_lagna: House
+    sign: Sign
+    moon_kantaka_sign: Sign
+    lagna_kantaka_sign: Sign
+    next_ingress_date: str | None
+    next_occurrence: str | None
+
+
+class SaturnResult(Strict):
+    as_of: SaturnAsOf
+    saturn: SaturnSign
+    sade_sati: SadeSati
+    ashtama_shani: AshtamaShani
+    kantaka_shani: KantakaShani
+
+
+class TargetTimestamp(Strict):
+    local: str
+    utc: str
+    timezone: str
+
+
+class ActiveDasha(Strict):
+    mahadasha: Planet
+    antardasha: Planet
+    pratyantardasha: Planet
+    active_period_string: str
+
+
+class Transit(Strict):
+    sign: Sign
+    sign_number: SignNumber
+    degree_in_sign: float
+    house_from_lagna: House
+    house_from_moon: House
+    is_retrograde: bool
+
+
+class Transits(Strict):
+    Sun: Transit
+    Moon: Transit
+    Mars: Transit
+    Mercury: Transit
+    Jupiter: Transit
+    Venus: Transit
+    Saturn: Transit
+    Rahu: Transit
+    Ketu: Transit
+
+
+class LunarTrigger(Strict):
+    transit_moon_nakshatra_index: int
+    tara_bala: str
+    is_tara_favorable: bool
+    house_from_natal_moon: House
+    is_chandrashtama: bool
+
+
+class TimingResult(Strict):
+    target_timestamp: TargetTimestamp
+    active_dasha: ActiveDasha
+    transits: Transits
+    daily_lunar_trigger: LunarTrigger
+    ashtakavarga: AshtakavargaResult
+    saturn_cycles: SaturnResult
+
+
+# --- compatibility ----------------------------------------------------------
+
+
+class MatchMeta(Strict):
+    male_dob: str
+    female_dob: str
+    male_moon: str
+    female_moon: str
+
+
+class GunMilan(Strict):
+    total_score: float
+    maximum_score: int
+    percentage: float
+    verdict: str
+
+
+class Koota(Strict):
+    score: float
+    max: int
+
+
+class VarnaKoota(Koota):
+    male_varna: str
+    female_varna: str
+
+
+class VashyaKoota(Koota):
+    male_vashya: str
+    female_vashya: str
+
+
+class TaraKoota(Koota):
+    f_to_m_favorable: bool
+    m_to_f_favorable: bool
+
+
+class YoniKoota(Koota):
+    male_yoni: str
+    female_yoni: str
+    is_hostile_pair: bool
+
+
+class GrahaMaitriKoota(Koota):
+    male_moon_lord: str
+    female_moon_lord: str
+
+
+class GanaKoota(Koota):
+    male_gana: str
+    female_gana: str
+    gana_dosha: bool
+
+
+class BhakootKoota(Koota):
+    relative_position: str
+    bhakoot_dosha: bool
+    is_cancelled: bool
+
+
+class NadiKoota(Koota):
+    male_nadi: str
+    female_nadi: str
+    nadi_dosha: bool
+    is_cancelled: bool
+
+
+class Ashtakoota(Strict):
+    varna: VarnaKoota
+    vashya: VashyaKoota
+    tara: TaraKoota
+    yoni: YoniKoota
+    graha_maitri: GrahaMaitriKoota
+    gana: GanaKoota
+    bhakoot: BhakootKoota
+    nadi: NadiKoota
+
+
+class ManglikPerson(Strict):
+    is_manglik: bool
+    raw_manglik: bool
+    is_cancelled: bool
+    cancellation_reason: str | None
+    house_from_lagna: House
+    house_from_moon: House
+
+
+class Manglik(Strict):
+    male: ManglikPerson
+    female: ManglikPerson
+    is_mutually_cancelled: bool
+    is_compatible: bool
+
+
+class SynastryFlags(Strict):
+    active_nadi_dosha: bool
+    active_bhakoot_dosha: bool
+    active_gana_dosha: bool
+
+
+class SeventhHouse(Strict):
+    sign: Sign
+    sign_number: SignNumber
+    lord: Planet
+    planets: list[Planet]
+    mars_in_seventh_from_lagna: bool
+    mars_in_seventh_from_moon: bool
+
+
+class SeventhHouseSynastry(Strict):
+    male: SeventhHouse
+    female: SeventhHouse
+    female_moon_in_male_seventh: bool
+    male_moon_in_female_seventh: bool
+    female_lagna_is_male_seventh: bool
+    male_lagna_is_female_seventh: bool
+
+
+class CompatibilityResult(Strict):
+    meta: MatchMeta
+    gun_milan_summary: GunMilan
+    ashtakoota_breakdown: Ashtakoota
+    manglik_analysis: Manglik
+    synastry_flags: SynastryFlags
+    seventh_house_synastry: SeventhHouseSynastry
+
+
 # --- envelope ---------------------------------------------------------------
 
 

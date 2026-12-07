@@ -8,8 +8,24 @@ from typing import Any
 
 from fastapi import APIRouter
 
+import ephemeris
+from jyotish_api import service
 from jyotish_api.public.errors import ApiError, from_engine
-from jyotish_api.public.models import ChartRequest, Envelope, NatalChart
+from jyotish_api.public.models import (
+    AshtakavargaRequest,
+    AshtakavargaResult,
+    ChartRequest,
+    CompatibilityRequest,
+    CompatibilityResult,
+    Envelope,
+    NatalChart,
+    Navamsha,
+    NavamshaRequest,
+    SaturnRequest,
+    SaturnResult,
+    TimingRequest,
+    TimingResult,
+)
 from jyotish_api.public.versions import versions
 from kundli import _parse_dob, compute_chart_at, kundli_as_dict
 
@@ -37,7 +53,27 @@ def _check_birth_date(dob: str) -> None:
         )
 
 
-@router.post("/kundli/chart", response_model=Envelope[NatalChart])
+def _route(path: str, result: type) -> Callable:
+    # exclude_unset keeps a response to exactly the keys the engine produced.
+    return router.post(path, response_model=Envelope[result], response_model_exclude_unset=True)
+
+
+def _saved(chart: NatalChart) -> dict[str, Any]:
+    """The chart as the engine reads it, with only the keys the app sent."""
+    return chart.model_dump(exclude_unset=True, exclude_none=True)
+
+
+def _check_target_date(value: str, born: str, name: str = "target date") -> None:
+    wanted = _parse_dob(value, name).date()
+    first = _parse_dob(born).date()
+    if not first <= wanted <= ephemeris.LAST_DATE:
+        raise ApiError(
+            "DATE_OUT_OF_RANGE",
+            f"The {name} must be from the birth date to {ephemeris.LAST_DATE}.",
+        )
+
+
+@_route("/kundli/chart", NatalChart)
 def chart(body: ChartRequest):
     def calculate():
         _check_birth_date(body.dob)
@@ -57,3 +93,51 @@ def chart(body: ChartRequest):
         )
 
     return _run(calculate)
+
+
+@_route("/timing", TimingResult)
+def timing(body: TimingRequest):
+    def calculate():
+        _check_target_date(body.target_date, body.natal_chart.metadata.dob)
+        return service.build_timing(body.target_date, body.target_time, _saved(body.natal_chart))
+
+    return _run(calculate)
+
+
+@_route("/ashtakavarga", AshtakavargaResult)
+def ashtakavarga(body: AshtakavargaRequest):
+    def calculate():
+        if body.target_date is not None:
+            _check_target_date(body.target_date, body.natal_chart.metadata.dob)
+        return service.build_ashtakavarga(
+            _saved(body.natal_chart),
+            target_date=body.target_date,
+            target_time=body.target_time,
+        )
+
+    return _run(calculate)
+
+
+@_route("/saturn-cycles", SaturnResult)
+def saturn_cycles(body: SaturnRequest):
+    def calculate():
+        _check_target_date(body.as_of_date, body.natal_chart.metadata.dob, "as-of date")
+        return service.build_saturn_cycles(
+            body.as_of_date, body.as_of_time, _saved(body.natal_chart)
+        )
+
+    return _run(calculate)
+
+
+@_route("/navamsha", Navamsha)
+def navamsha(body: NavamshaRequest):
+    return _run(lambda: service.build_navamsha(_saved(body.natal_chart)))
+
+
+@_route("/compatibility", CompatibilityResult)
+def compatibility(body: CompatibilityRequest):
+    return _run(
+        lambda: service.build_compatibility(
+            _saved(body.person1_chart), _saved(body.person2_chart)
+        )
+    )
