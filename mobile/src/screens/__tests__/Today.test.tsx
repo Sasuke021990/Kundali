@@ -1,0 +1,427 @@
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import React from 'react';
+import { AppState, type AppStateStatus } from 'react-native';
+
+import dayFixture from '../../api/__fixtures__/panchanga-day.json';
+import noSunriseFixture from '../../api/__fixtures__/panchanga-no-sunrise.json';
+import nowFixture from '../../api/__fixtures__/panchanga-now.json';
+import timingFixture from '../../api/__fixtures__/timing.json';
+import type {
+  ApiClient,
+  PanchangaRequest,
+  PanchangaResult,
+  TimingRequest,
+  TimingResult,
+} from '../../api/client';
+import type { ApiResult } from '../../api/failures';
+import type { components } from '../../api/generated/contract';
+import { copy, fill } from '../../copy';
+import { describeDob, describeTime } from '../../domain/time';
+import type { Observer } from '../../domain/observer';
+import type { ConfirmedPlace, Profile, Store } from '../../store/store';
+import { TodayScreen, type LocationPort } from '../TodayScreen';
+import { CHART, freshStore, HUBLI_PLACE, renderScreen, settle, VERSIONS } from './harness';
+
+type DailyPanchanga = components['schemas']['DailyPanchanga'];
+
+const LIVE = nowFixture.body.result as unknown as PanchangaResult;
+const DAY = dayFixture.body.result as unknown as PanchangaResult;
+const NO_SUNRISE = noSunriseFixture.body.result as unknown as PanchangaResult;
+const TIMING = timingFixture.body.result as unknown as TimingResult;
+
+const GADAG: Observer = {
+  latitude: 15.43,
+  longitude: 75.63,
+  elevationM: null,
+  timezone: 'Asia/Kolkata',
+  label: '15.43, 75.63',
+};
+
+const NEW_YORK: ConfirmedPlace = {
+  name: 'Queens, New York, United States',
+  latitude: 40.72,
+  longitude: -73.79,
+  elevationM: 10,
+  timezone: 'America/New_York',
+};
+
+function profile(place: ConfirmedPlace = HUBLI_PLACE): Profile {
+  return {
+    id: 'asha',
+    name: 'Asha',
+    dob: '1990-04-02',
+    tob: '06:30',
+    place,
+    utcOffsetMinutes: null,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  };
+}
+
+function day(result: PanchangaResult): ApiResult<PanchangaResult> {
+  return { ok: true, data: result, versions: VERSIONS };
+}
+
+const OFFLINE = { ok: false as const, failure: { kind: 'offline' as const } };
+
+/** The same day, but begun at yesterday's sunrise: what you get before dawn. */
+function startedYesterday(result: PanchangaResult): PanchangaResult {
+  const running = result.daily_panchanga as DailyPanchanga;
+  return {
+    ...result,
+    daily_panchanga: {
+      ...running,
+      solar_day: {
+        ...running.solar_day,
+        sunrise: '2026-12-06T06:40:35+05:30',
+        sunrise_current: '2026-12-06T06:40:35+05:30',
+        sunrise_next: '2026-12-07T06:41:07+05:30',
+      },
+    },
+  };
+}
+
+interface TodayApi extends ApiClient {
+  panchangaCalls: PanchangaRequest[];
+  timingCalls: TimingRequest[];
+}
+
+function todayApi(
+  days: ApiResult<PanchangaResult>[] = [day(LIVE)],
+  timings: ApiResult<TimingResult>[] = [{ ok: true, data: TIMING, versions: VERSIONS }],
+): TodayApi {
+  const panchangaCalls: PanchangaRequest[] = [];
+  const timingCalls: TimingRequest[] = [];
+  const pick = <T,>(answers: T[], made: number) => answers[Math.min(made - 1, answers.length - 1)];
+  return {
+    panchangaCalls,
+    timingCalls,
+    panchanga: async (request) => {
+      panchangaCalls.push(request);
+      return pick(days, panchangaCalls.length);
+    },
+    timing: async (request) => {
+      timingCalls.push(request);
+      return pick(timings, timingCalls.length);
+    },
+    locate: async () => ({
+      ok: true,
+      data: { elevation_assumed: true, elevation_m: 0, timezone: 'Asia/Kolkata' },
+      versions: VERSIONS,
+    }),
+    states: async () => ({ ok: true, data: [{ code: 'KA', name: 'Karnataka' }], versions: VERSIONS }),
+    searchPlaces: async () => ({
+      ok: true,
+      data: {
+        candidates: [
+          {
+            country: 'IN',
+            district: 'Dharwad',
+            elevation_assumed: false,
+            elevation_m: 650,
+            id: 1,
+            latitude: 15.3647,
+            longitude: 75.124,
+            name: 'Hubli',
+            near: null,
+            state: 'Karnataka',
+            timezone: 'Asia/Kolkata',
+          },
+        ],
+        total: 1,
+      },
+      versions: VERSIONS,
+    }),
+    chart: async () => ({ ok: true, data: CHART, versions: VERSIONS }),
+  };
+}
+
+interface FakePort extends LocationPort {
+  /** How many times the system permission prompt was asked for. */
+  asked: number;
+}
+
+function locationPort(
+  permission: 'granted' | 'denied' = 'granted',
+  position = { latitude: 15.42987, longitude: 75.62971 },
+): FakePort {
+  const port: FakePort = {
+    asked: 0,
+    request: async () => {
+      port.asked += 1;
+      return permission;
+    },
+    current: async () => position,
+  };
+  return port;
+}
+
+let store: Store & { close(): void };
+
+function at(iso: string) {
+  jest.setSystemTime(new Date(iso));
+}
+
+beforeEach(async () => {
+  jest.useFakeTimers({ doNotFake: ['setImmediate', 'queueMicrotask', 'nextTick'] });
+  at('2026-12-07T12:00:00+05:30');
+  store = await freshStore();
+});
+
+afterEach(() => {
+  store.close();
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+});
+
+/** Skips first launch: the notice is read and the place is already known. */
+async function settled() {
+  await store.setMeta('privacy_seen', '1');
+  await store.setMeta('observer', JSON.stringify(GADAG));
+}
+
+async function show(api: ApiClient = todayApi(), port: LocationPort = locationPort()) {
+  return renderScreen(<TodayScreen locationPort={port} onAdd={jest.fn()} />, api, store);
+}
+
+it('explains itself before it asks for anything', async () => {
+  const api = todayApi();
+  const port = locationPort();
+  await show(api, port);
+
+  expect(await screen.findByText(copy.appName)).toBeTruthy();
+  expect(screen.getByText(copy.tagline)).toBeTruthy();
+  expect(screen.getByText(copy.privacyNotice)).toBeTruthy();
+  expect(screen.getByText(copy.locationWhy)).toBeTruthy();
+  expect(port.asked).toBe(0);
+  expect(api.panchangaCalls).toHaveLength(0);
+});
+
+it('asks the phone where it is, then shows the day there', async () => {
+  const api = todayApi();
+  const port = locationPort();
+  await show(api, port);
+
+  await act(async () => {
+    await fireEvent.press(await screen.findByRole('button', { name: copy.privacyAccept }));
+  });
+  await act(async () => {
+    await fireEvent.press(screen.getByRole('button', { name: copy.todayUseLocation }));
+  });
+
+  expect(port.asked).toBe(1);
+  expect(await screen.findByTestId('day-running')).toBeTruthy();
+  // The position is rounded before it leaves the phone.
+  expect(api.panchangaCalls[0]).toMatchObject({ latitude: 15.43, longitude: 75.63 });
+  expect(screen.getByText(fill(copy.todayFor, { place: '15.43, 75.63' }))).toBeTruthy();
+});
+
+it('offers the place picker when the phone will not say where it is', async () => {
+  await store.setMeta('privacy_seen', '1');
+  await show(todayApi(), locationPort('denied'));
+
+  await act(async () => {
+    await fireEvent.press(await screen.findByRole('button', { name: copy.todayUseLocation }));
+  });
+
+  expect(screen.getByLabelText(copy.placeTown)).toBeTruthy();
+});
+
+it('remembers the place the reader chose instead', async () => {
+  await store.setMeta('privacy_seen', '1');
+  const api = todayApi();
+  await show(api, locationPort());
+
+  await act(async () => {
+    await fireEvent.press(await screen.findByRole('button', { name: copy.todayChoosePlace }));
+  });
+  await fireEvent.changeText(screen.getByLabelText(copy.placeTown), 'hubli');
+  await settle();
+  await act(async () => {
+    await fireEvent.press(screen.getByText('Hubli'));
+  });
+
+  expect(await screen.findByTestId('day-running')).toBeTruthy();
+  const kept = JSON.parse((await store.getMeta('observer')) ?? 'null') as Observer;
+  expect(kept).toMatchObject({ label: HUBLI_PLACE.name, timezone: 'Asia/Kolkata' });
+});
+
+it('separates what held at sunrise from what holds now', async () => {
+  await settled();
+  await show();
+
+  const sunrise = within(await screen.findByTestId('day-running-at-sunrise'));
+  expect(sunrise.getByText('Krishna Chaturdashi')).toBeTruthy();
+  expect(sunrise.getByText('Vishakha')).toBeTruthy();
+  expect(sunrise.getByText('Atiganda')).toBeTruthy();
+  expect(sunrise.getByText('Vishti')).toBeTruthy();
+  expect(screen.getByText(copy.todayAtSunrise)).toBeTruthy();
+
+  const now = within(screen.getByTestId('day-running-now'));
+  expect(now.getByText('Krishna Chaturdashi')).toBeTruthy();
+  expect(now.getByText('Vishti')).toBeTruthy();
+  expect(now.getByText(copy.todayNow)).toBeTruthy();
+});
+
+it('says so while Rahu Kaalam is running', async () => {
+  await settled();
+  at('2026-12-07T08:30:00+05:30');
+  await show();
+
+  await screen.findByTestId('day-running');
+  expect(
+    screen.getByText(
+      fill(copy.todayWindowNow, { window: copy.todayRahu, time: describeTime('09:29') }),
+    ),
+  ).toBeTruthy();
+  expect(within(screen.getByTestId('window-rahu_kaalam')).getByText(copy.todayNow)).toBeTruthy();
+});
+
+it('marks a window that is over and drops the banner', async () => {
+  await settled();
+  at('2026-12-07T10:00:00+05:30');
+  await show();
+
+  await screen.findByTestId('day-running');
+  expect(
+    screen.queryByText(
+      fill(copy.todayWindowNow, { window: copy.todayRahu, time: describeTime('09:29') }),
+    ),
+  ).toBeNull();
+  expect(within(screen.getByTestId('window-rahu_kaalam')).getByText(copy.todayEnded)).toBeTruthy();
+});
+
+it('leads with the coming day while it is still before sunrise', async () => {
+  await settled();
+  at('2026-12-07T05:00:00+05:30');
+  await show(todayApi([day(startedYesterday(LIVE)), day(DAY)]));
+
+  expect(await screen.findByTestId('day-coming')).toBeTruthy();
+  expect(screen.getByText(copy.beforeSunrise)).toBeTruthy();
+  // The coming day is the first thing on the page, not a footnote.
+  expect(screen.getAllByTestId(/^day-\w+$/).map((card) => card.props.testID)).toEqual([
+    'day-coming',
+    'day-running',
+  ]);
+});
+
+it('works the day out again once the Sun has risen on the next one', async () => {
+  await settled();
+  at('2026-12-07T20:00:00+05:30');
+  const api = todayApi();
+  await show(api);
+
+  await screen.findByTestId('day-running');
+  expect(api.panchangaCalls).toHaveLength(1);
+
+  await act(async () => {
+    jest.advanceTimersByTime(11 * 60 * 60 * 1000);
+  });
+
+  expect(api.panchangaCalls.length).toBeGreaterThan(1);
+  expect(api.panchangaCalls[1]).toMatchObject({ date: '2026-12-08', at_time: '07:00:00' });
+});
+
+it('works the day out again when the app comes back to the front', async () => {
+  await settled();
+  const listeners: ((state: AppStateStatus) => void)[] = [];
+  jest.spyOn(AppState, 'addEventListener').mockImplementation(((
+    _type: string,
+    handler: (state: AppStateStatus) => void,
+  ) => {
+    listeners.push(handler);
+    return { remove: () => undefined };
+  }) as typeof AppState.addEventListener);
+  const api = todayApi();
+  await show(api);
+
+  await screen.findByTestId('day-running');
+  expect(api.panchangaCalls).toHaveLength(1);
+
+  await act(async () => {
+    for (const listener of listeners) listener('active');
+  });
+
+  expect(api.panchangaCalls).toHaveLength(2);
+});
+
+it('shows the last day it has, dated, when the connection is gone', async () => {
+  await settled();
+  const kept = DAY.daily_panchanga as DailyPanchanga;
+  await store.putResult('panchanga:15.43,75.63,Asia/Kolkata:2026-12-07', kept, VERSIONS);
+  at('2026-12-08T08:00:00+05:30');
+  await show(todayApi([OFFLINE]));
+
+  expect(await screen.findByText(fill(copy.todayOld, { date: describeDob('2026-12-07') }))).toBeTruthy();
+  // Nothing is happening now in a day that is over, and there are no live values.
+  expect(screen.queryByText(copy.todayNow)).toBeNull();
+  expect(screen.getAllByText(copy.todayEnded)).toHaveLength(3);
+  expect(screen.getByRole('button', { name: copy.todayRetry })).toBeTruthy();
+});
+
+it('says plainly when there is nothing saved and no connection', async () => {
+  await settled();
+  await show(todayApi([OFFLINE]));
+
+  expect(await screen.findByText(copy.offline)).toBeTruthy();
+  expect(screen.getByRole('button', { name: copy.todayRetry })).toBeTruthy();
+  expect(screen.queryByTestId('windows')).toBeNull();
+});
+
+it('says there are no windows where the Sun does not rise', async () => {
+  await settled();
+  await show(todayApi([day(NO_SUNRISE)]));
+
+  expect(await screen.findByText(copy.noSunrise)).toBeTruthy();
+  expect(screen.queryByTestId('windows')).toBeNull();
+});
+
+it('shows the day to a reader who has saved no birth details', async () => {
+  await settled();
+  const onAdd = jest.fn();
+  await renderScreen(<TodayScreen locationPort={locationPort()} onAdd={onAdd} />, todayApi(), store);
+
+  expect(await screen.findByTestId('day-running')).toBeTruthy();
+  expect(screen.queryByTestId('dasha')).toBeNull();
+
+  await fireEvent.press(screen.getByRole('button', { name: copy.todayAddProfile }));
+  expect(onAdd).toHaveBeenCalled();
+});
+
+it('adds the running period for the profile on screen', async () => {
+  await settled();
+  await store.saveProfile(profile(), CHART, VERSIONS);
+  await show();
+
+  const dasha = within(await screen.findByTestId('dasha'));
+  expect(dasha.getByText('Asha')).toBeTruthy();
+  expect(dasha.getByText('Saturn-Moon-Saturn')).toBeTruthy();
+  expect(dasha.getByText(fill(copy.todayCalculatedIn, { zone: 'Asia/Kolkata' }))).toBeTruthy();
+});
+
+it('asks for the period at the birth place’s own clock, not the phone’s', async () => {
+  await settled();
+  await store.saveProfile(profile(NEW_YORK), CHART, VERSIONS);
+  at('2026-12-07T08:00:00+05:30');
+  const api = todayApi();
+  await show(api);
+
+  await screen.findByTestId('dasha');
+  // 08:00 in Hubli is 21:30 the evening before in New York.
+  expect(api.timingCalls[0]).toMatchObject({ target_date: '2026-12-06', target_time: '21:30' });
+  expect(api.panchangaCalls[0]).toMatchObject({ date: '2026-12-07' });
+});
+
+it('falls back to the last period it worked out, with its date', async () => {
+  await settled();
+  await store.saveProfile(profile(), CHART, VERSIONS);
+  at('2026-12-05T12:00:00+05:30');
+  await store.putResult('timing:asha:2026-12-05', TIMING, VERSIONS, 'asha');
+  at('2026-12-07T12:00:00+05:30');
+  await show(todayApi([day(LIVE)], [OFFLINE]));
+
+  const dasha = within(await screen.findByTestId('dasha'));
+  expect(dasha.getByText('Saturn-Moon-Saturn')).toBeTruthy();
+  expect(
+    dasha.getByText(fill(copy.chartCalculatedOn, { date: describeDob('2026-12-05') })),
+  ).toBeTruthy();
+});

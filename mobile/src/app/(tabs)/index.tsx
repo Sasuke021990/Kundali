@@ -1,11 +1,8 @@
-import { copy } from '../../copy';
-import { Screen } from '../../ui/Screen';
-import { Text } from '../../ui/Text';
+import { router } from 'expo-router';
+
+import { deviceLocation } from '../../deviceLocation';
+import { TodayScreen } from '../../screens/TodayScreen';
 
 export default function TodayTab() {
-  return (
-    <Screen title="Today">
-      <Text tone="muted">{copy.tagline}</Text>
-    </Screen>
-  );
+  return <TodayScreen locationPort={deviceLocation} onAdd={() => router.push('/profile/new')} />;
 }
