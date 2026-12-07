@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -11,6 +11,7 @@ from ephemeris import (
     lahiri_ayanamsa,
     sidereal_ascendant,
     sidereal_position,
+    sun_event,
 )
 
 
@@ -74,3 +75,22 @@ def test_ascendant_matches_baseline(baseline):
         for item in row["ascendants"]:
             value = sidereal_ascendant(row["jd"], item["latitude"], item["longitude"])
             assert angle_diff(value, item["value"]) <= 0.01, (row["jd"], item["latitude"])
+
+
+def test_sun_events_match_baseline(baseline):
+    for row in baseline["sun_events"]:
+        after = datetime.fromisoformat(row["after_utc"])
+        place = (row["latitude"], row["longitude"], row["elevation_m"])
+        for kind, key in (("rise", "rise_utc"), ("set", "set_utc")):
+            old = row[key] and datetime.fromisoformat(row[key])
+            if old is None or old - after > timedelta(hours=48):
+                with pytest.raises(ValueError):
+                    sun_event(after, kind, *place)
+            else:
+                new = sun_event(after, kind, *place)
+                assert abs((new - old).total_seconds()) <= 60, (row, kind)
+
+
+def test_sun_event_kind_is_rise_or_set():
+    with pytest.raises(ValueError):
+        sun_event(datetime(2026, 1, 1, tzinfo=timezone.utc), "noon", 15.4, 75.6, 650.0)

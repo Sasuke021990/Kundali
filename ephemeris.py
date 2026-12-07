@@ -11,7 +11,8 @@ from functools import lru_cache
 from math import atan2, cos, degrees, radians, sin, tan
 from pathlib import Path
 
-from skyfield.api import load, load_file
+from skyfield import almanac
+from skyfield.api import load, load_file, wgs84
 from skyfield.framelib import ecliptic_frame
 from skyfield.nutationlib import iau2000a_radians, mean_obliquity
 
@@ -142,6 +143,50 @@ def sidereal_ascendant(jd_ut: float, latitude: float, longitude: float) -> float
         if (ascendant - midheaven + 180.0) % 360.0 - 180.0 < 0.0:
             ascendant += 180.0
     return (ascendant - degrees(nutation) - _ayanamsa(jd_ut)) % 360.0
+
+
+def sun_event(
+    after: datetime,
+    kind: str,
+    latitude: float,
+    longitude: float,
+    elevation_m: float,
+) -> datetime:
+    """Return the first sunrise or sunset in the 48 hours after ``after``.
+
+    This is the apparent upper limb seen from the observer's position, with
+    refraction scaled by the air pressure expected at that elevation.
+    """
+    if kind not in ("rise", "set"):
+        raise EphemerisError(f"Sun event must be 'rise' or 'set', not {kind!r}.")
+    start_jd = julian_day(after)
+    _check_range(start_jd)
+    timescale, kernel = _load()
+    observer = kernel["earth"] + wgs84.latlon(latitude, longitude, elevation_m=elevation_m)
+    start = timescale.ut1_jd(start_jd)
+
+    pressure = 1013.25 * (1.0 - 0.0065 * elevation_m / 288.0) ** 5.255
+    # Horizon refraction in degrees. The textbook value is 0.5667 (34'), but the
+    # engine this replaced assumed 0 C air, which refracts more. 0.612 keeps
+    # published sunrise and sunset times where they were.
+    refraction = 0.612 * pressure / 1013.25
+    semidiameter = 0.26656 / observer.at(start).observe(kernel["sun"]).distance().au
+
+    search = almanac.find_risings if kind == "rise" else almanac.find_settings
+    times, crossed = search(
+        observer,
+        kernel["sun"],
+        start,
+        timescale.ut1_jd(start_jd + 2.0),
+        horizon_degrees=-(refraction + semidiameter),
+    )
+    for moment, is_crossing in zip(times, crossed):
+        if is_crossing:  # False marks a transit where the Sun never crossed
+            return datetime_from_julian_day(moment.ut1)
+    raise EphemerisError(
+        f"No sun{'rise' if kind == 'rise' else 'set'} within 48 hours of "
+        f"{after.isoformat()} at latitude {latitude}, longitude {longitude}."
+    )
 
 
 def sidereal_position(jd_ut: float, body: str) -> tuple[float, float]:
