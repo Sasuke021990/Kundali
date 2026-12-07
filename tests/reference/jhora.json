@@ -1,0 +1,92 @@
+{
+  "settings": {
+    "ayanamsa": "Traditional Lahiri (the program's default is True Lahiri)",
+    "node": "mean",
+    "planet_positions": "geocentric apparent (the program's default is true positions)",
+    "sunrise": "upper tip of the Sun appears on the horizon, 1013.25 mbar, 20 C",
+    "dasha_year": "user defined, 365.2425 days (the program's default is the true sidereal solar year)",
+    "note": "London is born before sunrise, so its sunrise and sunset were read from a 12:10 chart of the same date"
+  },
+  "cases": [
+    {
+      "id": "gadag",
+      "ayanamsa": 23.72085,
+      "longitudes": {
+        "Lagna": 349.540239,
+        "Sun": 348.310208,
+        "Moon": 73.321747,
+        "Mars": 292.166764,
+        "Mercury": 2.186817,
+        "Jupiter": 69.146322,
+        "Venus": 301.86945,
+        "Saturn": 270.739706,
+        "Rahu": 289.916322,
+        "Ketu": 109.916322
+      },
+      "sunrise": "06:22:38",
+      "sunset": "18:39:58",
+      "first_mahadasha_end": "1999-04-08",
+      "next_mahadasha_lord": "Jupiter"
+    },
+    {
+      "id": "hubli",
+      "ayanamsa": 23.832922,
+      "longitudes": {
+        "Lagna": 158.490567,
+        "Sun": 356.583064,
+        "Moon": 161.011,
+        "Mars": 4.262756,
+        "Mercury": 349.887392,
+        "Jupiter": 321.469256,
+        "Venus": 310.636556,
+        "Saturn": 359.1365,
+        "Rahu": 134.625606,
+        "Ketu": 314.625606
+      },
+      "sunrise": "06:18:59",
+      "sunset": "18:43:05",
+      "first_mahadasha_end": "2007-07-08",
+      "next_mahadasha_lord": "Mars"
+    },
+    {
+      "id": "london",
+      "ayanamsa": 23.514386,
+      "longitudes": {
+        "Lagna": 55.774025,
+        "Sun": 65.63595,
+        "Moon": 214.0019,
+        "Mars": 359.269819,
+        "Mercury": 51.580839,
+        "Jupiter": 356.679456,
+        "Venus": 110.983825,
+        "Saturn": 85.849103,
+        "Rahu": 216.015503,
+        "Ketu": 36.015503
+      },
+      "sunrise": "04:43:06",
+      "sunset": "21:21:08",
+      "first_mahadasha_end": "1993-07-07",
+      "next_mahadasha_lord": "Mercury"
+    },
+    {
+      "id": "newyork",
+      "ayanamsa": 23.240253,
+      "longitudes": {
+        "Lagna": 117.26995,
+        "Sun": 197.743611,
+        "Moon": 71.955358,
+        "Mars": 170.698156,
+        "Mercury": 180.678472,
+        "Jupiter": 125.326228,
+        "Venus": 214.402839,
+        "Saturn": 209.042506,
+        "Rahu": 235.911981,
+        "Ketu": 55.911981
+      },
+      "sunrise": "06:28:03",
+      "sunset": "16:50:42",
+      "first_mahadasha_end": "1966-09-13",
+      "next_mahadasha_lord": "Jupiter"
+    }
+  ]
+}
