@@ -4,3 +4,4 @@ __pycache__/
 *.png
 .pytest_cache/
 *.egg-info/
+data/de440s.bsp
