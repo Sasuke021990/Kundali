@@ -122,3 +122,36 @@ def test_placidus_is_undefined_inside_the_polar_circle(baseline):
     birth = next(case for case in baseline["charts"] if case["id"] == "longyearbyen")
     with pytest.raises(ephemeris.PlacidusUndefined):
         cusps_of(birth)
+
+
+# --- the ascendant gap ------------------------------------------------------
+#
+# The engine's ascendant sits 7 to 16 arcseconds from the program's. The gap is
+# the engine's own, older than the KP module, and `tests/reference/README.md`
+# records what was tried. This test holds the bound so it cannot grow unnoticed.
+
+LAHIRI_REFERENCE = Path(__file__).parent / "reference" / "jhora.json"
+ASCENDANT_BOUND_ARCSECONDS = 20.0
+
+
+@pytest.fixture(params=["gadag", "hubli", "london", "newyork"])
+def lahiri_case(request, baseline):
+    if not LAHIRI_REFERENCE.is_file():
+        pytest.skip("tests/reference/jhora.json not provided")
+    reference = json.loads(LAHIRI_REFERENCE.read_text(encoding="utf-8"))
+    expected = next(c for c in reference["cases"] if c["id"] == request.param)
+    birth = next(c for c in baseline["charts"] if c["id"] == request.param)
+    return expected, birth
+
+
+def test_ascendant_gap_from_jagannatha_hora_stays_under_twenty_arcseconds(lahiri_case):
+    expected, birth = lahiri_case
+    ours = ephemeris.sidereal_ascendant(
+        julian_day_of(birth), birth["latitude"], birth["longitude"]
+    )
+    gap = angle_diff(ours, expected["longitudes"]["Lagna"]) * 3600.0
+    assert gap < ASCENDANT_BOUND_ARCSECONDS, {
+        "arcseconds": round(gap, 2),
+        "engine": round(ours, 6),
+        "jhora": expected["longitudes"]["Lagna"],
+    }

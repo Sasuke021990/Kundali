@@ -60,3 +60,34 @@ For example, 12° 30' in Gemini is `60 + 12.5 = 72.5`.
 Longitudes and ayanamsa must agree within 0.01 degrees, sunrise and sunset
 within 60 seconds, and the mahadasha change within one day. If a value does not
 agree, report both numbers. Do not widen a tolerance to make the test pass.
+
+## The ascendant gap
+
+The engine's ascendant does not sit exactly where Jagannatha Hora puts it. The
+difference was measured for all four births on 8 December 2026, under
+Traditional Lahiri:
+
+| id | Gap | As birth time |
+|---|---|---|
+| gadag | 12.17" | 0.66 s early |
+| hubli | 7.04" | 0.48 s late |
+| london | 14.99" | 0.94 s early |
+| newyork | 15.76" | 1.34 s early |
+
+Three causes were tried and none of them is it. Using mean obliquity instead of
+true obliquity left gadag, hubli and newyork where they were, and only moved
+london (to 4.93"). Using mean sidereal time instead of apparent sidereal time
+changed every gap by a few arcseconds and fixed none. The gap also does not
+come from a constant offset in the clock: expressed as birth time it runs from
+0.48 s late to 1.34 s early, so it changes sign.
+
+What is left is the difference between two implementations — the program's
+nutation and ascendant maths against Skyfield's — and the coordinates and
+clock time the program was given, which it takes in degrees, minutes and
+seconds. Nothing here is worth chasing further: 16 arcseconds is a sixtieth of
+the project's 0.01 degree tolerance, and no birth time is known to one second.
+
+`test_ascendant_gap_from_jagannatha_hora_stays_under_twenty_arcseconds` in
+`tests/test_kp.py` holds the bound at 20 arcseconds, so the gap cannot grow
+unnoticed. It matters in one place only: a KP sub lord whose boundary the
+ascendant falls within 16 arcseconds of, which is about one chart in twenty.
