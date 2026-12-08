@@ -39,6 +39,11 @@ _END_MARGIN_DAYS = 2.0
 # point; every other date follows from precession.
 AYANAMSA_J2000 = 23.857092353708822
 
+# Krishnamurti (KP) ayanamsa, for the KP module only: 22.363889 degrees at
+# JD 2415020.0, carried along the same precession curve as Lahiri.
+KP_ANCHOR_JD = 2415020.0
+KP_ANCHOR_AYANAMSA = 22.363889
+
 _TARGETS = {
     "Sun": "sun",
     "Moon": "moon",
@@ -106,20 +111,32 @@ def lahiri_ayanamsa(jd_ut: float) -> float:
     return _ayanamsa(_centuries(jd_ut))
 
 
+def kp_ayanamsa(jd_ut: float) -> float:
+    """Return the Krishnamurti (KP) ayanamsa in degrees."""
+    _check_range(jd_ut)
+    at_j2000 = KP_ANCHOR_AYANAMSA - _precession_degrees(_centuries(KP_ANCHOR_JD))
+    return at_j2000 + _precession_degrees(_centuries(jd_ut))
+
+
 def _centuries(jd_ut: float) -> float:
     """TT centuries from J2000."""
     timescale, _kernel = _load()
     return (float(timescale.ut1_jd(jd_ut).tt) - _J2000_JD) / 36525.0
 
 
-def _ayanamsa(centuries):
-    """Lahiri ayanamsa for a number, or an array, of TT centuries."""
-    precession_arcsec = (  # IAU 2006 general precession in longitude
+def _precession_degrees(centuries):
+    """IAU 2006 general precession in longitude, in degrees from J2000."""
+    arcseconds = (
         5028.796195 * centuries
         + 1.1054348 * centuries**2
         + 0.00007964 * centuries**3
     )
-    return AYANAMSA_J2000 + precession_arcsec / 3600.0
+    return arcseconds / 3600.0
+
+
+def _ayanamsa(centuries):
+    """Lahiri ayanamsa for a number, or an array, of TT centuries."""
+    return AYANAMSA_J2000 + _precession_degrees(centuries)
 
 
 def _mean_node(centuries):
