@@ -1,19 +1,63 @@
 """KP (Krishnamurti Paddhati): ayanamsa, Placidus cusps and sub lords.
 
-The reference values come from Jagannatha Hora; `tests/reference/README.md`
+The reference values come from Jagannatha Hora; `tests/reference/jhora_kp.json`
 records the settings they were read under.
 """
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
+from conftest import angle_diff
 
 import ephemeris
 
+JHORA_KP = Path(__file__).parent / "reference" / "jhora_kp.json"
+BASELINE = json.loads(
+    (Path(__file__).parent / "baseline" / "engine_baseline.json").read_text(encoding="utf-8")
+)
+# Placidus has no answer inside the polar circle, so those births are excluded
+# from the shape tests and get a test of their own.
+NON_POLAR_IDS = [case["id"] for case in BASELINE["charts"] if abs(case["latitude"]) < 66.0]
+
 # The Gadag baseline birth, 1990-04-02 06:30 in Asia/Kolkata.
 GADAG_JD = ephemeris.julian_day(datetime(1990, 4, 2, 1, 0, tzinfo=timezone.utc))
+
+
+def reference() -> dict:
+    return json.loads(JHORA_KP.read_text(encoding="utf-8"))
+
+
+def julian_day_of(birth: dict) -> float:
+    local = datetime.fromisoformat(f"{birth['dob']}T{birth['tob']}")
+    return ephemeris.julian_day(local.replace(tzinfo=ZoneInfo(birth["timezone"])))
+
+
+def cusps_of(birth: dict) -> tuple[float, ...]:
+    jd = julian_day_of(birth)
+    return ephemeris.placidus_cusps(
+        jd, birth["latitude"], birth["longitude"], ephemeris.kp_ayanamsa(jd)
+    )
+
+
+@pytest.fixture(params=[case["id"] for case in reference()["cases"]])
+def kp_case(request, baseline):
+    """One birth: what Jagannatha Hora showed, and the birth it was read for."""
+    expected = next(c for c in reference()["cases"] if c["id"] == request.param)
+    birth = next(c for c in baseline["charts"] if c["id"] == request.param)
+    return expected, birth
+
+
+@pytest.fixture(params=NON_POLAR_IDS)
+def non_polar_birth(request, baseline):
+    return next(c for c in baseline["charts"] if c["id"] == request.param)
+
+
+# --- the ayanamsa -----------------------------------------------------------
 
 
 def test_kp_ayanamsa_matches_the_krishnamurti_anchor():
@@ -28,3 +72,53 @@ def test_kp_ayanamsa_sits_behind_lahiri_by_the_gap_jagannatha_hora_shows():
 def test_kp_ayanamsa_rejects_a_date_outside_the_ephemeris():
     with pytest.raises(ValueError):
         ephemeris.kp_ayanamsa(2396758.0)
+
+
+# --- Placidus cusps ---------------------------------------------------------
+
+
+def test_placidus_cusps_match_jagannatha_hora(kp_case):
+    expected, birth = kp_case
+    ours = cusps_of(birth)
+    apart = {
+        number + 1: {"engine": round(mine, 6), "jhora": theirs}
+        for number, (mine, theirs) in enumerate(zip(ours, expected["cusps"]))
+        if angle_diff(mine, theirs) > 0.01
+    }
+    assert apart == {}
+
+
+def test_placidus_cusp_spacing_matches_jagannatha_hora(kp_case):
+    """The division alone, with the known ascendant gap taken out of both."""
+    expected, birth = kp_case
+    ours = cusps_of(birth)
+    theirs = expected["cusps"]
+    apart = {
+        number + 1: {
+            "engine": round((mine - ours[0]) % 360.0, 6),
+            "jhora": round((other - theirs[0]) % 360.0, 6),
+        }
+        for number, (mine, other) in enumerate(zip(ours, theirs))
+        if angle_diff((mine - ours[0]) % 360.0, (other - theirs[0]) % 360.0) > 0.001
+    }
+    assert apart == {}
+
+
+def test_placidus_cusps_run_in_zodiacal_order(non_polar_birth):
+    ours = cusps_of(non_polar_birth)
+    assert len(ours) == 12
+    spans = [(ours[(number + 1) % 12] - ours[number]) % 360.0 for number in range(12)]
+    assert all(0.0 < span < 180.0 for span in spans), non_polar_birth["id"]
+    assert sum(spans) == pytest.approx(360.0)
+
+
+def test_placidus_opposite_cusps_are_half_a_circle_apart(non_polar_birth):
+    ours = cusps_of(non_polar_birth)
+    for number in range(6):
+        assert angle_diff(ours[number + 6], ours[number] + 180.0) < 1e-9
+
+
+def test_placidus_is_undefined_inside_the_polar_circle(baseline):
+    birth = next(case for case in baseline["charts"] if case["id"] == "longyearbyen")
+    with pytest.raises(ephemeris.PlacidusUndefined):
+        cusps_of(birth)

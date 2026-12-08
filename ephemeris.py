@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
-from math import atan2, cos, degrees, radians, sin, tan
+from math import asin, atan2, cos, degrees, radians, sin, tan
 from pathlib import Path
 
 import numpy as np
@@ -65,6 +65,10 @@ _PREPARED: ContextVar[dict[tuple[float, str], tuple[float, float]]] = ContextVar
 
 class EphemerisError(ValueError):
     """An astronomical value could not be produced."""
+
+
+class PlacidusUndefined(EphemerisError):
+    """Placidus has no cusps here: a cusp that never rises, or never settles."""
 
 
 class EphemerisUnavailableError(RuntimeError):
@@ -234,6 +238,81 @@ def sidereal_ascendant(jd_ut: float, latitude: float, longitude: float) -> float
         if (ascendant - midheaven + 180.0) % 360.0 - 180.0 < 0.0:
             ascendant += 180.0
     return (ascendant - degrees(nutation) - _ayanamsa(_centuries(jd_ut))) % 360.0
+
+
+# Placidus, the house system KP uses. Cusps 11, 12, 2 and 3 each cut their own
+# semi-arc into three, so each one has to be found by iteration: the share of
+# the arc depends on the declination of the point the share leads to.
+# The share is of the semi-diurnal arc for 11 and 12, of the semi-nocturnal arc
+# for 2 and 3, written here as a base angle plus a share of the diurnal arc.
+_PLACIDUS_SHARES = ((11, 0.0, 1.0 / 3.0), (12, 0.0, 2.0 / 3.0), (2, 60.0, 2.0 / 3.0), (3, 120.0, 1.0 / 3.0))
+_PLACIDUS_ROUNDS = 200
+_PLACIDUS_SETTLED = 1e-9
+
+
+def _ecliptic_longitude(right_ascension: float, obliquity: float) -> float:
+    """The ecliptic longitude, in radians, of a point of the ecliptic."""
+    return atan2(sin(right_ascension), cos(right_ascension) * cos(obliquity))
+
+
+def _placidus_cusp(
+    ramc: float, latitude: float, obliquity: float, number: int, base: float, share: float
+) -> float:
+    """One intermediate Placidus cusp, in tropical degrees."""
+    semi_arc = 90.0
+    for _ in range(_PLACIDUS_ROUNDS):
+        longitude = _ecliptic_longitude(radians(ramc + base + share * semi_arc), obliquity)
+        declination = asin(sin(obliquity) * sin(longitude))
+        rise = tan(radians(latitude)) * tan(declination)
+        if abs(rise) > 1.0:
+            raise PlacidusUndefined(
+                f"house {number} neither rises nor sets at latitude {latitude}"
+            )
+        settled = 90.0 + degrees(asin(rise))
+        if abs(settled - semi_arc) < _PLACIDUS_SETTLED:
+            longitude = _ecliptic_longitude(radians(ramc + base + share * settled), obliquity)
+            return degrees(longitude) % 360.0
+        semi_arc = settled
+    raise PlacidusUndefined(f"house {number} has not settled at latitude {latitude}")
+
+
+def placidus_cusps(
+    jd_ut: float, latitude: float, longitude: float, ayanamsa: float
+) -> tuple[float, ...]:
+    """The twelve Placidus house cusps, sidereal, houses 1 to 12 in order.
+
+    `ayanamsa` is the one to subtract, so the caller chooses which sidereal
+    zodiac the cusps are measured in.
+    """
+    _check_range(jd_ut)
+    timescale, _kernel = _load()
+    moment = timescale.ut1_jd(jd_ut)
+    nutation, obliquity_nutation = iau2000a_radians(moment)
+    obliquity = radians(mean_obliquity(moment.tdb) / 3600.0) + obliquity_nutation
+    ramc = (moment.gast * 15.0 + longitude) % 360.0
+    radian_ramc = radians(ramc)
+
+    tropical = {
+        1: degrees(
+            atan2(
+                cos(radian_ramc),
+                -(
+                    sin(radian_ramc) * cos(obliquity)
+                    + tan(radians(latitude)) * sin(obliquity)
+                ),
+            )
+        )
+        % 360.0,
+        10: degrees(_ecliptic_longitude(radian_ramc, obliquity)) % 360.0,
+    }
+    for number, base, share in _PLACIDUS_SHARES:
+        tropical[number] = _placidus_cusp(ramc, latitude, obliquity, number, base, share)
+    for number in (1, 2, 3, 10, 11, 12):
+        opposite = number + 6 if number < 7 else number - 6
+        tropical[opposite] = (tropical[number] + 180.0) % 360.0
+
+    behind = degrees(nutation) + ayanamsa
+    return tuple((tropical[number] - behind) % 360.0 for number in range(1, 13))
 
 
 @lru_cache(maxsize=2048)
