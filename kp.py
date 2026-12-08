@@ -3,8 +3,9 @@
 Each nakshatra of 13 degrees 20 minutes divides into nine subs, in the
 Vimshottari order and starting from the nakshatra's own lord, each one as wide
 a share of the nakshatra as its lord's share of the 120-year cycle. That makes
-249 subs around the zodiac once neighbouring subs of the same lord are counted
-as one, which is the division every KP rule rests on.
+243 subs, and the 249 of the KP tables: six of the 243 are cut in two by a sign
+boundary, at 30, 90, 150, 210, 270 and 330 degrees. This is the division every
+KP rule rests on.
 
 `compute_kp` reads one birth in the KP way: Placidus cusps and the nine
 grahas, each with its star lord and sub lord, in the KP ayanamsa. It carries

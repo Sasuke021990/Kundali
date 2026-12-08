@@ -120,10 +120,54 @@ def test_placidus_opposite_cusps_are_half_a_circle_apart(non_polar_birth):
         assert angle_diff(ours[number + 6], ours[number] + 180.0) < 1e-9
 
 
+# Kiruna, 67.86 N, just inside the polar circle. Four cusps there can still
+# rise and set at some hours, so the refusal cannot be left to the cusps.
+KIRUNA = {
+    "id": "kiruna",
+    "dob": "1990-03-15",
+    "tob": "18:00",
+    "latitude": 67.8558,
+    "longitude": 20.2253,
+    "timezone": "Europe/Stockholm",
+    "elevation_m": 500.0,
+}
+
+
 def test_placidus_is_undefined_inside_the_polar_circle(baseline):
-    birth = next(case for case in baseline["charts"] if case["id"] == "longyearbyen")
+    for identifier in ("tromso", "longyearbyen"):
+        birth = next(case for case in baseline["charts"] if case["id"] == identifier)
+        with pytest.raises(ephemeris.PlacidusUndefined):
+            cusps_of(birth)
+
+
+def test_placidus_is_undefined_even_where_the_cusps_themselves_would_rise():
     with pytest.raises(ephemeris.PlacidusUndefined):
-        cusps_of(birth)
+        cusps_of(KIRUNA)
+
+
+def test_a_reading_just_inside_the_polar_circle_says_no_placidus():
+    result = kp.compute_kp(
+        KIRUNA["dob"],
+        KIRUNA["tob"],
+        latitude=KIRUNA["latitude"],
+        longitude=KIRUNA["longitude"],
+        timezone_name=KIRUNA["timezone"],
+    )
+    assert (result["reason_code"], result["cusps"]) == ("NO_PLACIDUS", None)
+
+
+def test_the_first_cusp_is_the_ascendant_moved_into_the_kp_zodiac(non_polar_birth):
+    """Guards against cusp 1 drifting from the engine's own ascendant."""
+    julian_day = julian_day_of(non_polar_birth)
+    ascendant = ephemeris.sidereal_ascendant(
+        julian_day, non_polar_birth["latitude"], non_polar_birth["longitude"]
+    )
+    moved = (
+        ascendant
+        + ephemeris.lahiri_ayanamsa(julian_day)
+        - ephemeris.kp_ayanamsa(julian_day)
+    ) % 360.0
+    assert angle_diff(cusps_of(non_polar_birth)[0], moved) < 1e-9
 
 
 # --- the ascendant gap ------------------------------------------------------

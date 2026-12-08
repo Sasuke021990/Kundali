@@ -216,15 +216,13 @@ def positions_prepared(jd_uts: Sequence[float]) -> Iterator[None]:
         _PREPARED.reset(token)
 
 
-def sidereal_ascendant(jd_ut: float, latitude: float, longitude: float) -> float:
-    """Return the sidereal longitude of the ascendant."""
-    _check_range(jd_ut)
-    timescale, _kernel = _load()
-    moment = timescale.ut1_jd(jd_ut)
-    nutation, obliquity_nutation = iau2000a_radians(moment)
-    obliquity = radians(mean_obliquity(moment.tdb) / 3600.0) + obliquity_nutation
-    ramc = radians(moment.gast * 15.0 + longitude)
+def _polar_circle_degrees(obliquity: float) -> float:
+    """The latitude, north or south, where the polar circle lies."""
+    return 90.0 - degrees(obliquity)
 
+
+def _ascendant_degrees(ramc: float, latitude: float, obliquity: float) -> float:
+    """The tropical ascendant of the moment, in degrees, from the RAMC in radians."""
     ascendant = degrees(
         atan2(
             cos(ramc),
@@ -233,10 +231,22 @@ def sidereal_ascendant(jd_ut: float, latitude: float, longitude: float) -> float
     )
     # Inside the polar circle the formula can return the descending point, so
     # keep the ascendant ahead of the midheaven.
-    if abs(latitude) >= 90.0 - degrees(obliquity):
+    if abs(latitude) >= _polar_circle_degrees(obliquity):
         midheaven = degrees(atan2(sin(ramc), cos(ramc) * cos(obliquity)))
         if (ascendant - midheaven + 180.0) % 360.0 - 180.0 < 0.0:
             ascendant += 180.0
+    return ascendant
+
+
+def sidereal_ascendant(jd_ut: float, latitude: float, longitude: float) -> float:
+    """Return the sidereal longitude of the ascendant."""
+    _check_range(jd_ut)
+    timescale, _kernel = _load()
+    moment = timescale.ut1_jd(jd_ut)
+    nutation, obliquity_nutation = iau2000a_radians(moment)
+    obliquity = radians(mean_obliquity(moment.tdb) / 3600.0) + obliquity_nutation
+    ramc = radians(moment.gast * 15.0 + longitude)
+    ascendant = _ascendant_degrees(ramc, latitude, obliquity)
     return (ascendant - degrees(nutation) - _ayanamsa(_centuries(jd_ut))) % 360.0
 
 
@@ -289,20 +299,18 @@ def placidus_cusps(
     moment = timescale.ut1_jd(jd_ut)
     nutation, obliquity_nutation = iau2000a_radians(moment)
     obliquity = radians(mean_obliquity(moment.tdb) / 3600.0) + obliquity_nutation
+    # Inside the polar circle a house cusp can fail to rise at all, and
+    # Placidus has no houses there. Some cusps of some such births do rise, so
+    # the place is refused on its latitude, not one cusp at a time.
+    if abs(latitude) >= _polar_circle_degrees(obliquity):
+        raise PlacidusUndefined(
+            f"Placidus has no houses at latitude {latitude}, inside the polar circle."
+        )
     ramc = (moment.gast * 15.0 + longitude) % 360.0
     radian_ramc = radians(ramc)
 
     tropical = {
-        1: degrees(
-            atan2(
-                cos(radian_ramc),
-                -(
-                    sin(radian_ramc) * cos(obliquity)
-                    + tan(radians(latitude)) * sin(obliquity)
-                ),
-            )
-        )
-        % 360.0,
+        1: _ascendant_degrees(radian_ramc, latitude, obliquity) % 360.0,
         10: degrees(_ecliptic_longitude(radian_ramc, obliquity)) % 360.0,
     }
     for number, base, share in _PLACIDUS_SHARES:

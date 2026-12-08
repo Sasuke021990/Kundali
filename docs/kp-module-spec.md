@@ -60,14 +60,16 @@ to trisect. Two baseline charts are affected: tromso (69.6°N) and
 longyearbyen (78.2°N). The module must refuse those births the way
 panchanga refuses a day with no sunrise, with a reason code, not a crash.
 
-**Every cusp sits 12 to 15 arcseconds from Jagannatha Hora's**, by the
-same amount on all twelve, because the engine's own ascendant differs from
-the program's by that much. It is pre-existing, it is well inside the
-0.01° tolerance in `tests/reference/README.md`, and it is unrelated to KP.
-It matters here only because a cusp within 12 arcseconds of a sub-lord
-boundary could take the wrong sub lord. Roughly one chart in twenty has
-one such cusp, so the module reports each cusp's distance from its
-boundary and the gap gets investigated.
+**Every cusp sits a few arcseconds from Jagannatha Hora's**, by the same
+amount on all twelve, because the engine's own ascendant differs from the
+program's by that much. Measured over the four reference births it runs
+from 7.0 to 15.8 arcseconds; `tests/reference/README.md` records the
+measurement, the three causes ruled out, and the 20 arcsecond bound a test
+now holds. It is pre-existing, it is well inside the 0.01° tolerance, and
+it is unrelated to KP. It matters here only because a cusp within 16
+arcseconds of a sub-lord boundary could take the wrong sub lord. Roughly
+one chart in twenty has one such cusp, so the module reports each cusp's
+distance from its boundary.
 
 ## Scope
 
