@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/kp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kp */
+        post: operations["kp_v1_kp_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/kundli/chart": {
         parameters: {
             query?: never;
@@ -480,6 +497,11 @@ export interface components {
             result: components["schemas"]["Install"];
             versions: components["schemas"]["Versions"];
         };
+        /** Envelope[KpResult] */
+        Envelope_KpResult_: {
+            result: components["schemas"]["KpResult"];
+            versions: components["schemas"]["Versions"];
+        };
         /** Envelope[NatalChart] */
         Envelope_NatalChart_: {
             result: components["schemas"]["NatalChart"];
@@ -713,6 +735,90 @@ export interface components {
             is_bhadra: boolean;
             /** Name */
             name: string;
+        };
+        /** KpPlanets */
+        KpPlanets: {
+            Jupiter: components["schemas"]["KpPoint"];
+            Ketu: components["schemas"]["KpPoint"];
+            Mars: components["schemas"]["KpPoint"];
+            Mercury: components["schemas"]["KpPoint"];
+            Moon: components["schemas"]["KpPoint"];
+            Rahu: components["schemas"]["KpPoint"];
+            Saturn: components["schemas"]["KpPoint"];
+            Sun: components["schemas"]["KpPoint"];
+            Venus: components["schemas"]["KpPoint"];
+        };
+        /**
+         * KpPoint
+         * @description One cusp or graha in the KP zodiac.
+         */
+        KpPoint: {
+            /** Degree In Sign */
+            degree_in_sign: number;
+            /**
+             * Nakshatra
+             * @enum {string}
+             */
+            nakshatra: "Ashwini" | "Bharani" | "Krittika" | "Rohini" | "Mrigashira" | "Ardra" | "Punarvasu" | "Pushya" | "Ashlesha" | "Magha" | "Purva Phalguni" | "Uttara Phalguni" | "Hasta" | "Chitra" | "Swati" | "Vishakha" | "Anuradha" | "Jyeshtha" | "Mula" | "Purva Ashadha" | "Uttara Ashadha" | "Shravana" | "Dhanishta" | "Shatabhisha" | "Purva Bhadrapada" | "Uttara Bhadrapada" | "Revati";
+            /** Sidereal Longitude */
+            sidereal_longitude: number;
+            /**
+             * Sign
+             * @enum {string}
+             */
+            sign: "Aries" | "Taurus" | "Gemini" | "Cancer" | "Leo" | "Virgo" | "Libra" | "Scorpio" | "Sagittarius" | "Capricorn" | "Aquarius" | "Pisces";
+            /** Sign Number */
+            sign_number: number;
+            /**
+             * Star Lord
+             * @enum {string}
+             */
+            star_lord: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
+            /**
+             * Sub Lord
+             * @enum {string}
+             */
+            sub_lord: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
+            /** Sub Margin Arcsec */
+            sub_margin_arcsec: number;
+        };
+        /**
+         * KpRequest
+         * @description The same birth a chart takes. KP reads it in its own zodiac and houses.
+         */
+        KpRequest: {
+            /** Dob */
+            dob: string;
+            /** Elevation M */
+            elevation_m?: number | null;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /**
+             * Place Name
+             * @default
+             */
+            place_name: string;
+            /** Timezone */
+            timezone: string;
+            /** Tob */
+            tob: string;
+            /** Utc Offset Minutes */
+            utc_offset_minutes?: number | null;
+        };
+        /** KpResult */
+        KpResult: {
+            ayanamsa: components["schemas"]["Ayanamsa"];
+            /** Cusps */
+            cusps?: {
+                [key: string]: components["schemas"]["KpPoint"];
+            } | null;
+            /** House System */
+            house_system: string;
+            planets?: components["schemas"]["KpPlanets"] | null;
+            /** Reason Code */
+            reason_code?: "NO_PLACIDUS" | null;
         };
         /** Lagna */
         Lagna: {
@@ -1703,6 +1809,84 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Upgrade Required */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    kp_v1_kp_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KpRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_KpResult_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };

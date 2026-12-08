@@ -1,0 +1,227 @@
+{
+  "settings": {
+    "program": "Jagannatha Hora 8.0",
+    "ayanamsa": "Krishnamoorthy (KP)",
+    "house_system": "Placidus houses (KP/Krishnamoorthy), chosen by right-clicking the Houses tab",
+    "first_cusp": "Ascendant is the start of the first house",
+    "read_on": "8 December 2026",
+    "coordinates": "The program takes whole arcseconds, so each birth was typed rounded to the nearest second. That is at most 0.5 arcseconds of latitude or longitude, which moves a cusp by well under an arcsecond.",
+    "note": "Cusps are sidereal degrees under the KP ayanamsa, cusp 1 first. Every cusp sits 12 to 15 arcseconds from the engine's because the engine's ascendant differs from the program's by that much; see tests/reference/README.md.",
+    "read_how": "The Houses and KP tables were copied with the right-click menu's 'Copy to clipboard', not read off the screen.",
+    "births_read": "Gadag and London only. Two births were judged enough to prove the machinery; Hubli and New York are in jhora.json for the Lahiri tests."
+  },
+  "cases": [
+    {
+      "id": "gadag",
+      "typed_as": "2 April 1990, 6:30:00, 5:30 east of GMT, 75 E 37 47, 15 N 25 47, 654 m",
+      "cusps": [
+        349.636842,
+        22.769256,
+        50.652608,
+        76.257967,
+        102.958408,
+        133.800917,
+        169.636842,
+        202.769256,
+        230.652608,
+        256.257967,
+        282.958408,
+        313.800917
+      ],
+      "cusp_lords": [
+        [
+          "Mercury",
+          "Venus"
+        ],
+        [
+          "Venus",
+          "Saturn"
+        ],
+        [
+          "Moon",
+          "Venus"
+        ],
+        [
+          "Rahu",
+          "Venus"
+        ],
+        [
+          "Saturn",
+          "Rahu"
+        ],
+        [
+          "Venus",
+          "Venus"
+        ],
+        [
+          "Moon",
+          "Mercury"
+        ],
+        [
+          "Jupiter",
+          "Saturn"
+        ],
+        [
+          "Mercury",
+          "Venus"
+        ],
+        [
+          "Venus",
+          "Moon"
+        ],
+        [
+          "Moon",
+          "Rahu"
+        ],
+        [
+          "Rahu",
+          "Mercury"
+        ]
+      ],
+      "planet_lords": {
+        "Sun": [
+          "Mercury",
+          "Mercury"
+        ],
+        "Moon": [
+          "Rahu",
+          "Mercury"
+        ],
+        "Mars": [
+          "Moon",
+          "Venus"
+        ],
+        "Mercury": [
+          "Ketu",
+          "Venus"
+        ],
+        "Jupiter": [
+          "Rahu",
+          "Jupiter"
+        ],
+        "Venus": [
+          "Mars",
+          "Ketu"
+        ],
+        "Saturn": [
+          "Sun",
+          "Rahu"
+        ],
+        "Rahu": [
+          "Moon",
+          "Ketu"
+        ],
+        "Ketu": [
+          "Mercury",
+          "Venus"
+        ]
+      }
+    },
+    {
+      "id": "london",
+      "typed_as": "21 June 1975, 4:10:00, 1:00 east of GMT, 0 W 7 40, 51 N 30 27, 11 m",
+      "cusps": [
+        55.870769,
+        73.807631,
+        90.564056,
+        110.188903,
+        138.173133,
+        183.452667,
+        235.870769,
+        253.807631,
+        270.564056,
+        290.188903,
+        318.173133,
+        3.452667
+      ],
+      "cusp_lords": [
+        [
+          "Mars",
+          "Rahu"
+        ],
+        [
+          "Rahu",
+          "Mercury"
+        ],
+        [
+          "Jupiter",
+          "Mars"
+        ],
+        [
+          "Mercury",
+          "Venus"
+        ],
+        [
+          "Venus",
+          "Rahu"
+        ],
+        [
+          "Mars",
+          "Venus"
+        ],
+        [
+          "Mercury",
+          "Rahu"
+        ],
+        [
+          "Venus",
+          "Venus"
+        ],
+        [
+          "Sun",
+          "Rahu"
+        ],
+        [
+          "Moon",
+          "Ketu"
+        ],
+        [
+          "Rahu",
+          "Moon"
+        ],
+        [
+          "Ketu",
+          "Sun"
+        ]
+      ],
+      "planet_lords": {
+        "Sun": [
+          "Mars",
+          "Moon"
+        ],
+        "Moon": [
+          "Saturn",
+          "Saturn"
+        ],
+        "Mars": [
+          "Mercury",
+          "Saturn"
+        ],
+        "Mercury": [
+          "Moon",
+          "Venus"
+        ],
+        "Jupiter": [
+          "Mercury",
+          "Jupiter"
+        ],
+        "Venus": [
+          "Mercury",
+          "Venus"
+        ],
+        "Saturn": [
+          "Jupiter",
+          "Ketu"
+        ],
+        "Rahu": [
+          "Saturn",
+          "Mercury"
+        ],
+        "Ketu": [
+          "Sun",
+          "Mercury"
+        ]
+      }
+    }
+  ]
+}

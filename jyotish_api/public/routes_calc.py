@@ -9,6 +9,7 @@ from typing import Any
 from fastapi import APIRouter, Request
 
 import ephemeris
+import kp as kp_engine
 from jyotish_api import service
 from jyotish_api.public.errors import ApiError, from_engine
 from jyotish_api.public.models import (
@@ -21,6 +22,8 @@ from jyotish_api.public.models import (
     ErrorBody,
     ForecastRequest,
     ForecastResult,
+    KpRequest,
+    KpResult,
     NatalChart,
     Navamsha,
     NavamshaRequest,
@@ -100,6 +103,23 @@ def chart(body: ChartRequest):
                 utc_offset_minutes=body.utc_offset_minutes,
                 elevation_assumed=assumed,
             )
+        )
+
+    return _run(calculate)
+
+
+@_route("/kp", KpResult)
+def kp(body: KpRequest):
+    def calculate():
+        _check_birth_date(body.dob)
+        return kp_engine.compute_kp(
+            body.dob,
+            body.tob,
+            latitude=body.latitude,
+            longitude=body.longitude,
+            timezone_name=body.timezone,
+            elevation_m=body.elevation_m,
+            utc_offset_minutes=body.utc_offset_minutes,
         )
 
     return _run(calculate)

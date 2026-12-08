@@ -29,6 +29,7 @@ Three transports, same functions:
 | Saturn cycles | `saturn_cycles.get_saturn_cycles` | `/saturn-cycles/track` | `get_saturn_cycles` on 8747 |
 | Panchanga | `panchanga.get_daily_panchanga` | `/panchanga/day` | `get_daily_panchanga` on 8748 |
 | Navamsha | `navamsha.get_navamsha_json` | `/navamsha/chart` | `get_navamsha_json` on 8749 |
+| KP | `kp.compute_kp` | `/v1/kp` (public API) | `get_kp_json` on 8750 |
 | North Indian PNG | `kundli.generate_kundli_chart` | none | none |
 
 Base URL when the API is local: `http://127.0.0.1:8741`. Each prefix has its own `/docs`. MCP health is `GET /health` on that server's port. The index `GET /connections` lists ports.
@@ -343,6 +344,7 @@ Tool wrappers only forward arguments into the service layer:
 | `get_saturn_cycles_tool` | 8747 | `jyotish-saturn` |
 | `get_daily_panchanga_tool` | 8748 | `jyotish-panchanga` |
 | `get_navamsha_json_tool` | 8749 | `jyotish-navamsha` |
+| `get_kp_json_tool` | 8750 | `jyotish-kp` |
 
 ## Data classes
 
