@@ -1,0 +1,17 @@
+{
+  "body": {
+    "result": [
+      {
+        "code": "19",
+        "name": "Karnataka"
+      }
+    ],
+    "versions": {
+      "api": "1",
+      "engine": "1.0.0",
+      "ephemeris": "de440s",
+      "tzdata": "2026.6"
+    }
+  },
+  "status": 200
+}

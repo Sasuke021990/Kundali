@@ -1,0 +1,40 @@
+# Add a profile and see its chart, on a real device or emulator.
+#
+#   maestro test mobile/.maestro/add-profile.yaml
+#
+# The id below is Expo Go, which is how Stage 1 runs. A standalone build needs
+# its own id from app.json (ios.bundleIdentifier / android.package), which this
+# stage does not set yet. Not run in Stage 1 — see README.md.
+appId: host.exp.Exponent
+---
+- launchApp
+- tapOn: 'Profiles'
+- tapOn: 'Add a profile'
+# Only on a fresh install: the privacy notice comes before the form.
+- runFlow:
+    when:
+      visible: 'I understand'
+    commands:
+      - tapOn: 'I understand'
+
+- tapOn: 'Name'
+- inputText: 'Asha'
+
+# The date and time pickers are the operating system's own. Set 2 April 1990
+# and 06:30 in the wheels, then accept each one.
+- tapOn: 'Date of birth'
+- tapOn: 'OK'
+- tapOn: 'Time of birth'
+- tapOn: 'OK'
+
+- tapOn: 'Town or village'
+- inputText: 'hubli'
+- tapOn: 'Hubli'
+- tapOn: 'Continue'
+
+- assertVisible: 'Check these details'
+- tapOn: 'Save'
+- tapOn: 'Done'
+
+- tapOn: 'Chart'
+- assertVisible: 'Chart style'

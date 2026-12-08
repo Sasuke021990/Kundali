@@ -1,0 +1,72 @@
+import statesFixture from '../../api/__fixtures__/states.json';
+import type { ApiClient, LocatedRecord, SearchRequest, SearchResult } from '../../api/client';
+import type { ApiResult, Versions } from '../../api/failures';
+import type { components } from '../../api/generated/contract';
+
+type CandidateRecord = components['schemas']['CandidateRecord'];
+
+export const VERSIONS = statesFixture.body.versions as Versions;
+export const STATES = statesFixture.body.result as { code: string; name: string }[];
+
+export function candidate(changes: Partial<CandidateRecord> = {}): CandidateRecord {
+  return {
+    country: 'IN',
+    district: 'Dharwad',
+    elevation_assumed: false,
+    elevation_m: 650,
+    id: 1,
+    latitude: 15.3647,
+    longitude: 75.124,
+    name: 'Hubli',
+    near: null,
+    state: 'Karnataka',
+    timezone: 'Asia/Kolkata',
+    ...changes,
+  };
+}
+
+export function page(count: number, total: number, from = 0): ApiResult<SearchResult> {
+  const candidates = Array.from({ length: count }, (_, index) =>
+    candidate({ id: from + index, name: `Town ${from + index}` }),
+  );
+  return { ok: true, data: { candidates, total }, versions: VERSIONS };
+}
+
+export interface FakePlacesApi extends ApiClient {
+  searchCalls: SearchRequest[];
+  locateCalls: [number, number][];
+}
+
+export interface FakePlacesOptions {
+  /** Answers `searchPlaces`; the request is handed over so it can be read. */
+  search?: (request: SearchRequest) => Promise<ApiResult<SearchResult>>;
+  locate?: ApiResult<LocatedRecord>;
+}
+
+const LOCATED: ApiResult<LocatedRecord> = {
+  ok: true,
+  data: { elevation_assumed: true, elevation_m: 0, timezone: 'Asia/Kolkata' },
+  versions: VERSIONS,
+};
+
+export function fakePlacesApi(options: FakePlacesOptions = {}): FakePlacesApi {
+  const searchCalls: SearchRequest[] = [];
+  const locateCalls: [number, number][] = [];
+  const unanswered = (name: string) => () => Promise.reject(new Error(`${name} not expected`));
+  return {
+    searchCalls,
+    locateCalls,
+    states: async () => ({ ok: true, data: STATES, versions: VERSIONS }),
+    searchPlaces(request) {
+      searchCalls.push(request);
+      return options.search ? options.search(request) : Promise.resolve(page(0, 0));
+    },
+    locate(latitude, longitude) {
+      locateCalls.push([latitude, longitude]);
+      return Promise.resolve(options.locate ?? LOCATED);
+    },
+    chart: unanswered('chart'),
+    timing: unanswered('timing'),
+    panchanga: unanswered('panchanga'),
+  };
+}

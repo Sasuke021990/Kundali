@@ -1,0 +1,48 @@
+import { palettes, type Palette } from '../tokens';
+
+// The WCAG 2.1 contrast ratio, written out here so this test does not lean on
+// the code it is checking.
+function channel(value: number): number {
+  return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance(hex: string): number {
+  const digits = hex.replace('#', '');
+  const [red, green, blue] = [0, 2, 4].map((at) =>
+    channel(parseInt(digits.slice(at, at + 2), 16) / 255),
+  );
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrast(first: string, second: string): number {
+  const [lighter, darker] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+const FOREGROUNDS = ['text', 'textMuted', 'accent', 'danger'] as const;
+const BACKGROUNDS = ['background', 'surface'] as const;
+
+describe('palette contrast', () => {
+  it('measures contrast the way WCAG does', () => {
+    expect(contrast('#FFFFFF', '#000000')).toBeCloseTo(21, 1);
+    expect(contrast('#FFFFFF', '#FFFFFF')).toBeCloseTo(1, 5);
+  });
+
+  it.each(['light', 'dark'] as const)('%s theme reaches 4.5:1 on every text pair', (mode) => {
+    const palette: Palette = palettes[mode];
+    const tooFaint: string[] = [];
+    const check = (foreground: keyof Palette, background: keyof Palette) => {
+      const ratio = contrast(palette[foreground], palette[background]);
+      if (ratio < 4.5) {
+        tooFaint.push(`${foreground} on ${background} is only ${ratio.toFixed(2)}:1`);
+      }
+    };
+    for (const foreground of FOREGROUNDS) {
+      for (const background of BACKGROUNDS) {
+        check(foreground, background);
+      }
+    }
+    check('onAccent', 'accentFill');
+    expect(tooFaint).toEqual([]);
+  });
+});

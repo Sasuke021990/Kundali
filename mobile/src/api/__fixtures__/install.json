@@ -1,0 +1,15 @@
+{
+  "body": {
+    "result": {
+      "expires_at": 1804435063,
+      "token": "700338b0150baa0f426736c9a1cb623c.1796659063.b1fe5d2de97d61f35952ac5cddbc51c45e33c7574905cfa73550346b0e0a1701"
+    },
+    "versions": {
+      "api": "1",
+      "engine": "1.0.0",
+      "ephemeris": "de440s",
+      "tzdata": "2026.6"
+    }
+  },
+  "status": 200
+}

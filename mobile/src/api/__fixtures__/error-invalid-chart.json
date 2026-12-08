@@ -1,0 +1,10 @@
+{
+  "body": {
+    "error": {
+      "code": "INVALID_CHART",
+      "details": {},
+      "message": "The saved chart is not valid: natal_chart.lagna.sign."
+    }
+  },
+  "status": 400
+}

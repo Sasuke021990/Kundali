@@ -1,0 +1,72 @@
+import {
+  ErrorBody,
+  Install,
+  NatalChart,
+  Panchanga,
+  Resolve,
+  Search,
+  StateList,
+  Timing,
+  type Validate,
+} from '../generated/validators';
+
+import chart from '../__fixtures__/chart.json';
+import errorAmbiguous from '../__fixtures__/error-ambiguous.json';
+import errorInvalidChart from '../__fixtures__/error-invalid-chart.json';
+import errorUnauthorized from '../__fixtures__/error-unauthorized.json';
+import install from '../__fixtures__/install.json';
+import panchangaDay from '../__fixtures__/panchanga-day.json';
+import panchangaNoSunrise from '../__fixtures__/panchanga-no-sunrise.json';
+import panchangaNow from '../__fixtures__/panchanga-now.json';
+import resolve from '../__fixtures__/resolve.json';
+import search from '../__fixtures__/search.json';
+import states from '../__fixtures__/states.json';
+import timing from '../__fixtures__/timing.json';
+
+// Every fixture was recorded from the real server by scripts/export_app_fixtures.py.
+const SUCCESSES: [string, Validate, { body: unknown }][] = [
+  ['install', Install, install],
+  ['states', StateList, states],
+  ['search', Search, search],
+  ['resolve', Resolve, resolve],
+  ['chart', NatalChart, chart],
+  ['timing', Timing, timing],
+  ['panchanga-day', Panchanga, panchangaDay],
+  ['panchanga-now', Panchanga, panchangaNow],
+  ['panchanga-no-sunrise', Panchanga, panchangaNoSunrise],
+];
+
+const FAILURES: [string, { body: unknown }][] = [
+  ['error-ambiguous', errorAmbiguous],
+  ['error-invalid-chart', errorInvalidChart],
+  ['error-unauthorized', errorUnauthorized],
+];
+
+it.each(SUCCESSES)('%s passes its validator', (_name, validate, fixture) => {
+  expect(validate(fixture.body)).toBe(true);
+});
+
+it.each(FAILURES)('%s is a well-formed error', (_name, fixture) => {
+  expect(ErrorBody(fixture.body)).toBe(true);
+});
+
+// A later server release must not break apps already on phones.
+it('accepts fields a newer server added', () => {
+  const body = structuredClone(chart.body) as Record<string, any>;
+  body.result.added_later = { x: 1 };
+  body.result.planets.Sun.added_later = true;
+  expect(NatalChart(body)).toBe(true);
+});
+
+it('rejects a missing field, a bad house entry and a web page', () => {
+  const noSign = structuredClone(chart.body) as Record<string, any>;
+  delete noSign.result.lagna.sign;
+  const badHouse = structuredClone(chart.body) as Record<string, any>;
+  badHouse.result.houses['1'] = {};
+  // The web page stands for a captive portal answering 200 with HTML.
+  expect([NatalChart(noSign), NatalChart(badHouse), NatalChart('<html></html>')]).toEqual([
+    false,
+    false,
+    false,
+  ]);
+});

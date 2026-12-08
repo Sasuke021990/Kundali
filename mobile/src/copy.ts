@@ -1,0 +1,146 @@
+/**
+ * Every word the app shows. One place, so the wording can be checked and later
+ * translated. `{name}` marks a value filled in at the point of use.
+ */
+
+export const copy = {
+  appName: 'GrahaGanita',
+  tagline: 'Simple Planetary Math. No Guesswork.',
+
+  privacyNotice:
+    'To work out your results, the app sends birth details and places to our server. ' +
+    'The server does not keep them. It keeps an anonymous ID for this install and, for up to ' +
+    '14 days, your internet address. Saved profiles stay on this phone and in the phone’s own backup.',
+  locationWhy:
+    'Sunrise and Rahu Kaalam depend on where you are. The app uses your approximate location, ' +
+    'rounded to about 1 km.',
+  exactTimeNeeded: 'Enter the exact birth time. A guessed time gives a wrong chart.',
+  firstSave:
+    'Saved on this phone. This profile is stored on your phone and its backup, not in an account.',
+  placeHint: 'Type the town name in English letters for best results.',
+  placeNotFound:
+    'No match. Try the present-day state name or the nearest town, or enter coordinates under Advanced.',
+  noSunrise: 'The Sun does not rise here today, so there are no daytime windows.',
+  beforeSunrise: 'The traditional day changes at sunrise. This is the coming day.',
+  chartChanged: 'This chart was recalculated and some positions changed.',
+  timeNote: 'This result depends on the exact birth time.',
+  laterBuild: 'Arrives in a later build.',
+
+  // Place picker.
+  placeCountry: 'Country',
+  placeState: 'State or region',
+  placeDistrict: 'District',
+  placeTown: 'Town or village',
+  placeAnywhere: 'Anywhere',
+  placeChange: 'Change',
+  placeSearching: 'Searching…',
+  placeMore: 'Show more',
+  placeNear: '{distance} km from {place}',
+  placeAdvanced: 'Advanced',
+  placeLatitude: 'Latitude',
+  placeLongitude: 'Longitude',
+  placeUseCoordinates: 'Use these coordinates',
+  placeCoordinateRange: 'Latitude is between -90 and 90. Longitude is between -180 and 180.',
+
+  // Profiles.
+  privacyAccept: 'I understand',
+  profileName: 'Name',
+  profileDob: 'Date of birth',
+  profileTob: 'Time of birth',
+  profilePlace: 'Birth place',
+  profileNotChosen: 'Not chosen yet',
+  profileAdvanced: 'Advanced time options',
+  profileOffsetMinutes: 'Offset from UTC in minutes',
+  profileOffsetWhy: 'Only for a birth place whose recorded clock differed from the zone.',
+  profileContinue: 'Continue',
+  profileCheck: 'Check these details',
+  profileZone: 'Time zone',
+  profileOffset: 'Offset from UTC',
+  profileSave: 'Save',
+  profileBack: 'Back',
+  profileDone: 'Done',
+  profileBeforeChange: 'Before the clock change ({offset})',
+  profileAfterChange: 'After the clock change ({offset})',
+  profileAmbiguous: 'The clocks went back that night, so this time happened twice. Which one was it?',
+  profileNonexistent:
+    'The clocks went forward that night, so this time never happened. Enter a different birth time.',
+  profileAdd: 'Add a profile',
+  profileEdit: 'Edit',
+  profileDelete: 'Delete',
+  profileDeleteAsk: 'Delete this profile and its saved chart? This cannot be undone.',
+  profileDeleteYes: 'Delete it',
+  profileDeleteNo: 'Keep it',
+  profileDefault: 'Default',
+  profileMakeDefault: 'Make default',
+  profileNone: 'No profiles yet.',
+  profileShowing: 'Showing',
+  profileChange: 'Change',
+
+  // Chart.
+  chartStyle: 'Chart style',
+  chartNorth: 'North Indian',
+  chartSouth: 'South Indian',
+  chartAscendant: 'As',
+  chartRetrograde: 'Retrograde',
+  chartCombust: 'Combust',
+  chartPlanets: 'Planets',
+  chartHouseEmpty: 'No planets in this house.',
+  chartClose: 'Close',
+  chartKey: 'Short names',
+  chartKeyRetrograde: '(R) means the planet is moving backwards against the stars.',
+  chartNone: 'No chart yet. Add a profile to see one.',
+  chartLoading: 'Working out the chart…',
+  chartTabChart: 'Chart',
+  chartTabNavamsha: 'Navamsha',
+  chartTabAshtakavarga: 'Ashtakavarga',
+  chartCalculatedOn: 'Calculated on {date}.',
+  chartSarva: 'Points by sign',
+  chartBhinna: 'Points each planet gives',
+  chartTotalBindus: 'Total',
+  chartBenchmark: 'Average for a sign',
+
+  // Today.
+  todayUseLocation: 'Use my location',
+  todayChoosePlace: 'Choose a place',
+  todayFor: 'For {place}',
+  todayChangePlace: 'Change place',
+  todayAtSunrise: 'At sunrise',
+  todayNow: 'Now',
+  todayComingDay: 'The coming day',
+  todayRunningDay: 'The day running now',
+  todayTithi: 'Tithi',
+  todayNakshatra: 'Nakshatra',
+  todayYoga: 'Yoga',
+  todayKarana: 'Karana',
+  todayDayLord: 'Day lord',
+  todaySunrise: 'Sunrise',
+  todaySunset: 'Sunset',
+  todayWindows: 'Windows to avoid',
+  todayRahu: 'Rahu Kaalam',
+  todayGulika: 'Gulika Kaalam',
+  todayYamaganda: 'Yamaganda',
+  todayWindowNow: '{window} now, until {time}',
+  todayWindowTimes: '{start} to {end}',
+  todayEnded: 'Ended',
+  todayOld: 'This is the day of {date}, the last one saved.',
+  todayRetry: 'Retry',
+  todayLoading: 'Working out today…',
+  todayDasha: 'Running period',
+  todayCalculatedIn: 'Calculated in {zone}',
+  todayAddProfile: 'Add your birth details',
+
+  // Failures.
+  offline: 'No internet connection.',
+  serviceDown: 'The service is not answering. Try again.',
+  serviceBusy: 'Service busy, try again in {seconds} seconds.',
+  updateRequired: 'Update the app to continue. Your saved charts are still here.',
+} as const;
+
+export type CopyKey = keyof typeof copy;
+
+/** Fills `{name}` placeholders. */
+export function fill(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (whole, key: string) =>
+    key in values ? String(values[key]) : whole,
+  );
+}

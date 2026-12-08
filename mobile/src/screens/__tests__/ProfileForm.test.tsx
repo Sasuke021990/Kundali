@@ -1,0 +1,271 @@
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import React from 'react';
+
+import { copy, fill } from '../../copy';
+import type { Store } from '../../store/store';
+import { ProfileFormScreen } from '../ProfileFormScreen';
+import {
+  cancelPicker,
+  CHART,
+  freshStore,
+  HUBLI_PLACE,
+  pick,
+  refused,
+  renderScreen,
+  screenApi,
+  settle,
+  VERSIONS,
+  type ScreenApi,
+} from './harness';
+
+let store: Store & { close(): void };
+
+beforeEach(async () => {
+  jest.useFakeTimers({ doNotFake: ['setImmediate', 'queueMicrotask', 'nextTick'] });
+  store = await freshStore();
+});
+
+afterEach(() => {
+  store.close();
+  jest.useRealTimers();
+});
+
+async function seen() {
+  await store.setMeta('privacy_seen', '1');
+}
+
+async function fillForm({
+  name = 'Asha',
+  dob = new Date(1990, 3, 2),
+  tob = new Date(2000, 0, 1, 6, 30),
+} = {}) {
+  await fireEvent.changeText(screen.getByLabelText(copy.profileName), name);
+  await pick(copy.profileDob, 'date-picker', dob);
+  await pick(copy.profileTob, 'time-picker', tob);
+  await fireEvent.changeText(screen.getByLabelText(copy.placeTown), 'hubli');
+  await settle();
+  await fireEvent.press(screen.getByText('Hubli'));
+}
+
+async function continueToConfirm() {
+  await act(async () => {
+    await fireEvent.press(screen.getByRole('button', { name: copy.profileContinue }));
+  });
+}
+
+it('will not continue until every detail is there', async () => {
+  await seen();
+  await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+
+  expect(screen.getByText(copy.exactTimeNeeded)).toBeTruthy();
+  expect(screen.getByRole('button', { name: copy.profileContinue })).toBeDisabled();
+
+  await fireEvent.changeText(screen.getByLabelText(copy.profileName), 'Asha');
+  expect(screen.getByRole('button', { name: copy.profileContinue })).toBeDisabled();
+
+  await fillForm();
+  expect(screen.getByRole('button', { name: copy.profileContinue })).toBeEnabled();
+});
+
+it('asks the server nothing until the privacy notice is accepted', async () => {
+  const api = screenApi();
+  await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, api, store);
+
+  expect(screen.getByText(copy.privacyNotice)).toBeTruthy();
+  expect(screen.queryByLabelText(copy.profileName)).toBeNull();
+  expect(api.chartCalls).toHaveLength(0);
+
+  await act(async () => {
+    await fireEvent.press(screen.getByRole('button', { name: copy.privacyAccept }));
+  });
+
+  expect(screen.getByLabelText(copy.profileName)).toBeTruthy();
+  expect(await store.getMeta('privacy_seen')).toBe('1');
+});
+
+it('shows the details back for checking', async () => {
+  await seen();
+  await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+
+  await fillForm();
+  await continueToConfirm();
+
+  for (const shown of [
+    'Asha',
+    '2 April 1990',
+    '6:30 AM',
+    HUBLI_PLACE.name,
+    'Asia/Kolkata',
+    'UTC+5:30',
+  ]) {
+    expect(screen.getByText(shown)).toBeTruthy();
+  }
+});
+
+it('offers both clocks when the birth time happened twice', async () => {
+  await seen();
+  const api = screenApi([
+    refused('AMBIGUOUS_TIME', { offsets_minutes: [-300, -240] }),
+    { ok: true, data: CHART, versions: VERSIONS },
+  ]);
+  await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, api, store);
+
+  await fillForm();
+  await continueToConfirm();
+
+  const before = fill(copy.profileBeforeChange, { offset: 'UTC-4:00' });
+  const after = fill(copy.profileAfterChange, { offset: 'UTC-5:00' });
+  expect(screen.getByText(before)).toBeTruthy();
+  expect(screen.getByText(after)).toBeTruthy();
+
+  await act(async () => {
+    await fireEvent.press(screen.getByText(before));
+  });
+
+  expect(api.chartCalls).toHaveLength(2);
+  expect(api.chartCalls[1].utc_offset_minutes).toBe(-240);
+});
+
+it('explains a birth time the clocks skipped', async () => {
+  await seen();
+  const api = screenApi([refused('NONEXISTENT_TIME')]);
+  await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, api, store);
+
+  await fillForm();
+  await continueToConfirm();
+
+  expect(screen.getByText(copy.profileNonexistent)).toBeTruthy();
+});
+
+it('sends and keeps an offset the reader set by hand', async () => {
+  await seen();
+  const api = screenApi();
+  await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, api, store);
+
+  await fillForm();
+  await fireEvent.press(screen.getByRole('button', { name: copy.profileAdvanced }));
+  await fireEvent.changeText(screen.getByLabelText(copy.profileOffsetMinutes), '291');
+  await continueToConfirm();
+  await act(async () => {
+    await fireEvent.press(screen.getByRole('button', { name: copy.profileSave }));
+  });
+
+  expect(api.chartCalls[0].utc_offset_minutes).toBe(291);
+  expect((await store.listProfiles())[0].utcOffsetMinutes).toBe(291);
+});
+
+it('saves one profile when Save is pressed twice in a row', async () => {
+  await seen();
+  await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+
+  await fillForm();
+  await continueToConfirm();
+  const save = screen.getByRole('button', { name: copy.profileSave });
+  await act(async () => {
+    void fireEvent.press(save);
+    void fireEvent.press(save);
+  });
+
+  expect(await store.listProfiles()).toHaveLength(1);
+});
+
+it('says where the first profile is kept', async () => {
+  await seen();
+  await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+
+  await fillForm();
+  await continueToConfirm();
+  await act(async () => {
+    await fireEvent.press(screen.getByRole('button', { name: copy.profileSave }));
+  });
+
+  expect(screen.getByText(copy.firstSave)).toBeTruthy();
+});
+
+it('does not repeat that for the second profile', async () => {
+  await seen();
+  await store.saveProfile(
+    {
+      id: 'first',
+      name: 'Ravi',
+      dob: '1985-01-01',
+      tob: '10:00',
+      place: HUBLI_PLACE,
+      utcOffsetMinutes: null,
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    CHART,
+    VERSIONS,
+  );
+  await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+
+  await fillForm();
+  await continueToConfirm();
+  await act(async () => {
+    await fireEvent.press(screen.getByRole('button', { name: copy.profileSave }));
+  });
+
+  expect(screen.queryByText(copy.firstSave)).toBeNull();
+  expect(await store.listProfiles()).toHaveLength(2);
+});
+
+it('keeps the same profile when it is edited', async () => {
+  await seen();
+  const moved = {
+    ...CHART,
+    planets: { ...CHART.planets, Moon: { ...CHART.planets.Moon, sign: 'Leo' as const } },
+  };
+  await store.saveProfile(
+    {
+      id: 'first',
+      name: 'Ravi',
+      dob: '1985-01-01',
+      tob: '10:00',
+      place: HUBLI_PLACE,
+      utcOffsetMinutes: null,
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    CHART,
+    VERSIONS,
+  );
+  await renderScreen(<ProfileFormScreen profileId="first" onDone={jest.fn()} />, screenApi([
+    { ok: true, data: moved, versions: VERSIONS },
+  ]), store);
+
+  await fireEvent.changeText(screen.getByLabelText(copy.profileName), 'Ravi Kumar');
+  await continueToConfirm();
+  await act(async () => {
+    await fireEvent.press(screen.getByRole('button', { name: copy.profileSave }));
+  });
+
+  const profiles = await store.listProfiles();
+  expect(profiles).toHaveLength(1);
+  expect(profiles[0]).toMatchObject({ id: 'first', name: 'Ravi Kumar' });
+  expect((await store.getChart('first'))?.value).toEqual(moved);
+});
+
+it('keeps what was typed when the server cannot be reached', async () => {
+  await seen();
+  const api = screenApi([{ ok: false, failure: { kind: 'offline' } }]);
+  await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, api, store);
+
+  await fillForm();
+  await continueToConfirm();
+
+  expect(screen.getByText(copy.offline)).toBeTruthy();
+  expect(screen.getByLabelText(copy.profileName).props.value).toBe('Asha');
+  expect(screen.getByText(HUBLI_PLACE.name)).toBeTruthy();
+});
+
+it('takes nothing from a picker the reader cancelled', async () => {
+  await seen();
+  await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+
+  await fireEvent.changeText(screen.getByLabelText(copy.profileName), 'Asha');
+  await cancelPicker(copy.profileDob, 'date-picker');
+  await cancelPicker(copy.profileTob, 'time-picker');
+
+  // Both fields are still unchosen: a cancel must not enter 1 January 2000.
+  expect(screen.getAllByText(copy.profileNotChosen)).toHaveLength(2);
+  expect(screen.getByRole('button', { name: copy.profileContinue })).toBeDisabled();
+});

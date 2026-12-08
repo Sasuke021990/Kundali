@@ -1,0 +1,23 @@
+{
+  "body": {
+    "result": {
+      "daily_panchanga": null,
+      "elevation_assumed": true,
+      "place": {
+        "elevation_m": 0.0,
+        "latitude": 78.22,
+        "longitude": 15.65,
+        "name": null,
+        "timezone": "Arctic/Longyearbyen"
+      },
+      "reason_code": "NO_SUNRISE"
+    },
+    "versions": {
+      "api": "1",
+      "engine": "1.0.0",
+      "ephemeris": "de440s",
+      "tzdata": "2026.6"
+    }
+  },
+  "status": 200
+}
