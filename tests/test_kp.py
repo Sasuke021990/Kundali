@@ -15,6 +15,8 @@ import pytest
 from conftest import angle_diff
 
 import ephemeris
+import kp
+from kundli import NAKSHATRAS, NAKSHATRA_SPAN
 
 JHORA_KP = Path(__file__).parent / "reference" / "jhora_kp.json"
 BASELINE = json.loads(
@@ -155,3 +157,67 @@ def test_ascendant_gap_from_jagannatha_hora_stays_under_twenty_arcseconds(lahiri
         "engine": round(ours, 6),
         "jhora": expected["longitudes"]["Lagna"],
     }
+
+
+# --- the sub-lord division --------------------------------------------------
+
+
+def subs_of(nakshatra: str) -> list[str]:
+    return [sub.lord for sub in kp.SUBS if sub.nakshatra == nakshatra]
+
+
+def test_every_nakshatra_holds_nine_subs_that_fill_its_span():
+    for name, _star_lord in NAKSHATRAS:
+        widths = [sub.end - sub.start for sub in kp.SUBS if sub.nakshatra == name]
+        assert len(widths) == 9, name
+        assert sum(widths) == pytest.approx(NAKSHATRA_SPAN, abs=1e-9), name
+
+
+def test_a_nakshatra_opens_with_a_sub_of_its_own_lord():
+    for name, star_lord in NAKSHATRAS:
+        assert subs_of(name)[0] == star_lord, name
+
+
+def test_the_subs_of_ashwini_follow_the_vimshottari_order():
+    assert subs_of("Ashwini") == [
+        "Ketu",
+        "Venus",
+        "Sun",
+        "Moon",
+        "Mars",
+        "Rahu",
+        "Jupiter",
+        "Saturn",
+        "Mercury",
+    ]
+
+
+def test_the_zodiac_holds_249_subs():
+    """The KP tables' 249: 243 subs, six of them cut in two by a sign edge."""
+    cut = [
+        edge
+        for edge in range(0, 360, 30)
+        if any(sub.start < edge < sub.end - 1e-9 for sub in kp.SUBS)
+    ]
+    assert len(kp.SUBS) == 27 * 9 == 243
+    assert cut == [30, 90, 150, 210, 270, 330]
+    assert len(kp.SUBS) + len(cut) == 249
+
+
+def test_zero_aries_is_ashwini_under_ketu_and_ketu():
+    assert kp.star_and_sub(0.0) == ("Ashwini", "Ketu", "Ketu")
+
+
+def test_the_margin_falls_to_zero_at_a_sub_edge():
+    edge = NAKSHATRA_SPAN * 7.0 / 120.0
+    assert kp.sub_margin_arcsec(edge) == pytest.approx(0.0, abs=1e-6)
+    assert kp.star_and_sub(edge) == ("Ashwini", "Ketu", "Venus")
+
+
+def test_the_margin_is_measured_from_the_nearer_edge():
+    first = kp.SUBS[0]
+    half = (first.end - first.start) * 1800.0
+    middle = (first.start + first.end) / 2.0
+    assert kp.sub_margin_arcsec(middle) == pytest.approx(half, abs=1e-6)
+    assert kp.sub_margin_arcsec(first.end - 1.0 / 3600.0) == pytest.approx(1.0, abs=1e-6)
+    assert kp.sub_margin_arcsec(first.start + 2.0 / 3600.0) == pytest.approx(2.0, abs=1e-6)
