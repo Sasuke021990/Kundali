@@ -13,7 +13,7 @@ import { PlanetTable } from '../charts/PlanetTable';
 import { SouthIndianChart } from '../charts/SouthIndianChart';
 import { copy, fill } from '../copy';
 import { isStale, refreshChart } from '../domain/charts';
-import { describeDob } from '../domain/time';
+import { dateInZone, describeDob } from '../domain/time';
 import { useAppState, useSelectedProfile, useServices } from '../services';
 import { space } from '../theme/tokens';
 import { Button } from '../ui/Button';
@@ -156,7 +156,9 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
       {changed ? <Notice message={copy.chartChanged} /> : null}
       {notRefreshed && loaded ? (
         <Notice
-          message={fill(copy.chartCalculatedOn, { date: describeDob(loaded.savedAt.slice(0, 10)) })}
+          message={fill(copy.chartCalculatedOn, {
+            date: describeDob(dateInZone(loaded.savedAt, selected.place.timezone)),
+          })}
         />
       ) : null}
       {chart && exactTimeMatters(chart, division) && tab !== 'ashtakavarga' ? (

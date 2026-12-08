@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import { copy, fill } from '../../copy';
-import { describeDob } from '../../domain/time';
+import { dateInZone, describeDob } from '../../domain/time';
 import { ChartScreen } from '../../screens/ChartScreen';
 import type { Profile, Store } from '../../store/store';
 import {
@@ -223,7 +223,7 @@ it('keeps the old chart and dates it when the refresh cannot be done', async () 
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
 
   const saved = await store.getChart('asha');
-  const when = describeDob(saved!.savedAt.slice(0, 10));
+  const when = describeDob(dateInZone(saved!.savedAt, HUBLI_PLACE.timezone));
   expect(await screen.findByText(fill(copy.chartCalculatedOn, { date: when }))).toBeTruthy();
   expect(screen.getByLabelText('House 1, Pisces, Sun')).toBeTruthy();
 });
@@ -258,4 +258,21 @@ it('explains the short names used in the chart', async () => {
   const key = within(screen.getByTestId('abbreviation-key'));
   expect(key.getByText('Su Sun')).toBeTruthy();
   expect(key.getByText('Ke Ketu')).toBeTruthy();
+});
+
+it('dates a kept chart by the calendar the reader is on', async () => {
+  jest.useFakeTimers({ doNotFake: ['setImmediate', 'queueMicrotask', 'nextTick'] });
+  // 02:00 on 8 December in India is still 7 December in UTC.
+  jest.setSystemTime(new Date('2026-12-08T02:00:00+05:30'));
+  try {
+    await withProfile();
+    await store.setMeta('versions', JSON.stringify({ ...VERSIONS, engine: '2.0.0' }));
+    await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+
+    expect(
+      await screen.findByText(fill(copy.chartCalculatedOn, { date: describeDob('2026-12-08') })),
+    ).toBeTruthy();
+  } finally {
+    jest.useRealTimers();
+  }
 });

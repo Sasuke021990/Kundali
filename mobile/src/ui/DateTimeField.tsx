@@ -50,10 +50,12 @@ export function DateTimeField({
           value={value ?? new Date(2000, 0, 1)}
           minimumDate={minimumDate}
           maximumDate={maximumDate}
-          onChange={(_event, picked) => {
+          onChange={(event, picked) => {
             // Android closes its own dialog; iOS keeps the wheel on the page.
             if (Platform.OS !== 'ios') setOpen(false);
-            if (picked) onChange(picked);
+            // A cancelled Android dialog still reports the value the picker
+            // opened with, so only an actual choice may be taken.
+            if (event.type === 'set' && picked) onChange(picked);
           }}
         />
       ) : null}

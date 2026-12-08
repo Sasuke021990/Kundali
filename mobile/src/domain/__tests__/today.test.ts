@@ -203,11 +203,15 @@ it('knows when the screen next needs to change', async () => {
   const view = await loadToday(api, store, GADAG, new Date('2026-12-07T12:00:00+05:30'));
 
   // Yamaganda ends at 12:18:47.500 and is the next edge after noon.
-  expect(nextChange(view, new Date('2026-12-07T12:00:00+05:30'))?.toISOString()).toBe(
+  expect(nextChange(view, new Date('2026-12-07T12:00:00+05:30'), 'Asia/Kolkata')?.toISOString()).toBe(
     new Date('2026-12-07T12:18:47.500+05:30').toISOString(),
   );
-  // After every window, the next sunrise is what is left.
-  expect(nextChange(view, new Date('2026-12-07T20:00:00+05:30'))?.toISOString()).toBe(
+  // Once every window is past, the date itself turns over first.
+  expect(nextChange(view, new Date('2026-12-07T20:00:00+05:30'), 'Asia/Kolkata')?.toISOString()).toBe(
+    new Date('2026-12-08T00:00:00+05:30').toISOString(),
+  );
+  // And after midnight, the coming sunrise is what is left.
+  expect(nextChange(view, new Date('2026-12-08T02:00:00+05:30'), 'Asia/Kolkata')?.toISOString()).toBe(
     new Date('2026-12-08T06:41:41+05:30').toISOString(),
   );
 });
@@ -220,5 +224,67 @@ it('has nothing to wait for when there is no day at all', async () => {
     new Date('2026-12-07T12:00:00+05:30'),
   );
 
-  expect(nextChange(view, new Date('2026-12-07T12:00:00+05:30'))).toBeNull();
+  expect(nextChange(view, new Date('2026-12-07T12:00:00+05:30'), 'Asia/Kolkata')).toBeNull();
+});
+
+it('does not pass the coming day off as the one running now', async () => {
+  // Online before sunrise, so both the running day and the coming one are kept.
+  await loadToday(
+    panchangaApi([answer(startedYesterday(TODAY)), answer(SOLAR_DAY)]),
+    store,
+    GADAG,
+    new Date('2026-12-07T05:00:00+05:30'),
+  );
+
+  const view = await loadToday(
+    panchangaApi([{ ok: false, failure: { kind: 'offline' } }]),
+    store,
+    GADAG,
+    new Date('2026-12-07T05:30:00+05:30'),
+  );
+
+  // At 05:30 the day that is running is the one that began yesterday.
+  expect(view).toMatchObject({ kind: 'cached', current: true });
+  expect(view.kind === 'cached' && wallClock(view.day.solar_day.sunrise).date).toBe('2026-12-06');
+});
+
+it('dates a kept day that no longer covers this moment', async () => {
+  await loadToday(
+    panchangaApi([answer(TODAY)]),
+    store,
+    GADAG,
+    new Date('2026-12-07T12:00:00+05:30'),
+  );
+
+  // A week later nothing in the cache covers now, so it is not current.
+  const view = await loadToday(
+    panchangaApi([{ ok: false, failure: { kind: 'offline' } }]),
+    store,
+    GADAG,
+    new Date('2026-12-14T12:00:00+05:30'),
+  );
+
+  expect(view).toMatchObject({ kind: 'cached', current: false });
+});
+
+it('comes back at local midnight, when the date the screen leads with changes', async () => {
+  const late = new Date('2026-12-07T23:00:00+05:30');
+  const view = await loadToday(panchangaApi([answer(TODAY)]), store, GADAG, late);
+
+  // Every window is past; the next sunrise is hours after midnight, and it is
+  // midnight that turns this into the day before the one being named.
+  expect(nextChange(view, late, 'Asia/Kolkata')?.toISOString()).toBe(
+    new Date('2026-12-08T00:00:00+05:30').toISOString(),
+  );
+});
+
+it('still says the day changes at sunrise when the coming day cannot be had', async () => {
+  const view = await loadToday(
+    panchangaApi([answer(startedYesterday(TODAY)), { ok: false, failure: { kind: 'offline' } }]),
+    store,
+    GADAG,
+    new Date('2026-12-07T05:00:00+05:30'),
+  );
+
+  expect(view).toMatchObject({ kind: 'live', beforeSunrise: true, coming: null });
 });

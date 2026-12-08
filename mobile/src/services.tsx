@@ -34,12 +34,22 @@ const ServicesContext = createContext<(Services & SelectedProfile & AppState) | 
 
 const VERSIONS_KEY = 'versions';
 
+/**
+ * The slot the API client reports version keys into. The client is built before
+ * this provider exists, so it writes through this rather than holding the
+ * provider's own function.
+ */
+export interface VersionsSink {
+  notify?(versions: Versions): void;
+}
+
 export interface ServicesProviderProps extends Services {
   children: React.ReactNode;
+  sink?: VersionsSink;
 }
 
 /** Holds the server client, the device store and which profile is on screen. */
-export function ServicesProvider({ api, store, children }: ServicesProviderProps) {
+export function ServicesProvider({ api, store, children, sink }: ServicesProviderProps) {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [defaultId, setDefaultId] = useState<string | null>(null);
   const [chosenId, setChosenId] = useState<string | null>(null);
@@ -82,6 +92,17 @@ export function ServicesProvider({ api, store, children }: ServicesProviderProps
     },
     [store],
   );
+
+  // Every answer the server gives reaches the live session through the sink, so
+  // a chart worked out under older machinery is refreshed on this launch, not
+  // the next one.
+  useEffect(() => {
+    if (!sink) return;
+    sink.notify = noteVersions;
+    return () => {
+      delete sink.notify;
+    };
+  }, [sink, noteVersions]);
 
   // Not kept across launches: an updated build must not inherit the banner.
   const reportUpdateRequired = useCallback(() => setUpdateRequired(true), []);
@@ -142,6 +163,7 @@ const FALLBACK_API = 'http://localhost:8000';
  */
 export function AppServices({ children }: { children: React.ReactNode }) {
   const [services, setServices] = useState<Services | null>(null);
+  const [sink] = useState<VersionsSink>(() => ({}));
 
   useEffect(() => {
     let live = true;
@@ -152,10 +174,12 @@ export function AppServices({ children }: { children: React.ReactNode }) {
         appVersion: Constants.expoConfig?.version ?? '0.1.0',
         fetch: (url, init) => fetch(url, init),
         tokens: secureTokenStore,
-        // Kept so the next launch knows what the saved results were worked out
-        // under, before any request has been made.
         onVersions: (seen) => {
-          void store.setMeta(VERSIONS_KEY, JSON.stringify(seen));
+          // The provider keeps this and writes it to meta. Before it has
+          // mounted there is no one to tell, so write meta here instead: the
+          // next launch must know what saved results were worked out under.
+          if (sink.notify) sink.notify(seen);
+          else void store.setMeta(VERSIONS_KEY, JSON.stringify(seen));
         },
       });
       if (live) setServices({ api, store });
@@ -163,11 +187,11 @@ export function AppServices({ children }: { children: React.ReactNode }) {
     return () => {
       live = false;
     };
-  }, []);
+  }, [sink]);
 
   if (!services) return null;
   return (
-    <ServicesProvider api={services.api} store={services.store}>
+    <ServicesProvider api={services.api} store={services.store} sink={sink}>
       {children}
     </ServicesProvider>
   );

@@ -121,3 +121,19 @@ export async function pick(fieldLabel: string, testID: string, value: Date) {
     );
   });
 }
+
+/**
+ * Cancels one of the OS pickers. Android hands `onChange` the value the picker
+ * opened with, not `undefined`, so a dismissal looks exactly like a choice
+ * unless the event type is read.
+ */
+export async function cancelPicker(fieldLabel: string, testID: string) {
+  await fireEvent.press(screen.getByLabelText(fieldLabel));
+  const picker = screen.getByTestId(testID);
+  await act(async () => {
+    (picker.props as { onChange(event: unknown, value: Date): void }).onChange(
+      { type: 'dismissed' },
+      new Date(2000, 0, 1),
+    );
+  });
+}

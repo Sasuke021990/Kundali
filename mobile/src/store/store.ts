@@ -44,6 +44,8 @@ export interface Store {
   getResult<T>(key: string): Promise<Saved<T> | null>;
   /** The most recently saved result whose key starts with `prefix`. */
   latestResult<T>(prefix: string): Promise<Saved<T> | null>;
+  /** Every result whose key starts with `prefix`, most recently saved first. */
+  listResults<T>(prefix: string): Promise<Saved<T>[]>;
   getMeta(key: string): Promise<string | null>;
   setMeta(key: string, value: string): Promise<void>;
 }
@@ -224,14 +226,19 @@ export function createStore(db: Db): Store {
     },
 
     async latestResult<T>(prefix: string) {
-      const [row] = await db.all<ResultRow>(
+      const [first] = await this.listResults<T>(prefix);
+      return first ?? null;
+    },
+
+    async listResults<T>(prefix: string) {
+      const rows = await db.all<ResultRow>(
         `SELECT ${RESULT_COLUMNS} FROM results
          WHERE key LIKE ? ESCAPE '\\'
-         ORDER BY saved_at DESC, rowid DESC
-         LIMIT 1`,
+         ORDER BY saved_at DESC, rowid DESC`,
         [literalPrefix(prefix)],
       );
-      return toSaved<T>(row);
+      // Every row came back from the query, so none of these can be null.
+      return rows.map((row) => toSaved<T>(row) as Saved<T>);
     },
 
     async getMeta(key) {

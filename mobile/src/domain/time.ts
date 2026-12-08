@@ -61,6 +61,15 @@ export function formatOffset(minutes: number): string {
   return `UTC${sign}${Math.floor(total / 60)}:${pad(total % 60)}`;
 }
 
+/**
+ * The calendar date an instant falls on in `timezone`. A result is stamped with
+ * a UTC instant, so east of UTC the first hours of a day belong to the day
+ * before unless they are read back in the reader's own zone.
+ */
+export function dateInZone(instant: string, timezone: string): string {
+  return nowInZone(timezone, new Date(instant)).date;
+}
+
 /** The wall-clock date and time in `timezone` at the instant `now`. */
 export function nowInZone(
   timezone: string,

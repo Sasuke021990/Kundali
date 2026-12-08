@@ -5,6 +5,7 @@ import { copy, fill } from '../../copy';
 import type { Store } from '../../store/store';
 import { ProfileFormScreen } from '../ProfileFormScreen';
 import {
+  cancelPicker,
   CHART,
   freshStore,
   HUBLI_PLACE,
@@ -254,4 +255,17 @@ it('keeps what was typed when the server cannot be reached', async () => {
   expect(screen.getByText(copy.offline)).toBeTruthy();
   expect(screen.getByLabelText(copy.profileName).props.value).toBe('Asha');
   expect(screen.getByText(HUBLI_PLACE.name)).toBeTruthy();
+});
+
+it('takes nothing from a picker the reader cancelled', async () => {
+  await seen();
+  await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+
+  await fireEvent.changeText(screen.getByLabelText(copy.profileName), 'Asha');
+  await cancelPicker(copy.profileDob, 'date-picker');
+  await cancelPicker(copy.profileTob, 'time-picker');
+
+  // Both fields are still unchosen: a cancel must not enter 1 January 2000.
+  expect(screen.getAllByText(copy.profileNotChosen)).toHaveLength(2);
+  expect(screen.getByRole('button', { name: copy.profileContinue })).toBeDisabled();
 });

@@ -11,7 +11,7 @@ import {
   observerFromPlace,
   type Observer,
 } from '../domain/observer';
-import { describeDob, describeTime, nowInZone } from '../domain/time';
+import { dateInZone, describeDob, describeTime, nowInZone } from '../domain/time';
 import { loadToday, nextChange, wallClock, type TodayView } from '../domain/today';
 import { PlacePicker } from '../places/PlacePicker';
 import { useAppState, useSelectedProfile, useServices } from '../services';
@@ -111,14 +111,15 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
     };
   }, [api, store, observer, tick, reportUpdateRequired]);
 
-  // The day on screen stops being right at the next window edge or sunrise.
+  // The day on screen stops being right at the next window edge, the next
+  // sunrise, or midnight, when the date it is named for turns over.
   useEffect(() => {
-    if (!view) return;
-    const at = nextChange(view, new Date());
+    if (!view || !observer) return;
+    const at = nextChange(view, new Date(), observer.timezone);
     if (!at) return;
     const timer = setTimeout(reload, Math.max(at.getTime() - Date.now(), 0));
     return () => clearTimeout(timer);
-  }, [view, reload]);
+  }, [view, observer, reload]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
@@ -159,7 +160,12 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
       if (refusedBuild(answer.failure)) reportUpdateRequired();
       setDasha(
         kept
-          ? toDasha(profile.name, profile.place.timezone, kept.value, kept.savedAt.slice(0, 10))
+          ? toDasha(
+              profile.name,
+              profile.place.timezone,
+              kept.value,
+              dateInZone(kept.savedAt, profile.place.timezone),
+            )
           : null,
       );
     })();
@@ -234,7 +240,9 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
 
       <Text tone="muted">{fill(copy.todayFor, { place: observer.label })}</Text>
 
-      {coming ? <Notice message={copy.beforeSunrise} /> : null}
+      {view?.kind === 'live' && view.beforeSunrise ? (
+        <Notice message={copy.beforeSunrise} />
+      ) : null}
       {coming ? (
         <PanchangaCard day={coming} heading={copy.todayComingDay} testID="day-coming" />
       ) : null}

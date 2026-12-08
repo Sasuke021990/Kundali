@@ -10,7 +10,15 @@ type Instant = components['schemas']['Instant'];
 type Window = components['schemas']['Window'];
 
 export type TodayView =
-  | { kind: 'live'; day: DailyPanchanga; now: Instant | null; coming: DailyPanchanga | null }
+  | {
+      kind: 'live';
+      day: DailyPanchanga;
+      now: Instant | null;
+      /** The running day began at yesterday's sunrise, so today's is to come. */
+      beforeSunrise: boolean;
+      /** Today's own solar day, when it could be fetched. */
+      coming: DailyPanchanga | null;
+    }
   | { kind: 'no-sunrise'; date: string }
   | { kind: 'cached'; day: DailyPanchanga; savedAt: string; current: boolean; failure: Failure }
   | { kind: 'failed'; failure: Failure };
@@ -68,14 +76,22 @@ async function fromCache(
   now: Date,
   failure: Failure,
 ): Promise<TodayView> {
-  const kept = await store.latestResult<DailyPanchanga>(keyPrefix(observer));
-  if (!kept) return { kind: 'failed', failure };
+  const kept = await store.listResults<DailyPanchanga>(keyPrefix(observer));
+  if (kept.length === 0) return { kind: 'failed', failure };
+  // More than one day can be here: before sunrise the coming one is kept too.
+  // A day covers this moment only from its own sunrise until the next one.
+  const at = now.getTime();
+  const running = kept.find(
+    (saved) =>
+      at >= Date.parse(saved.value.solar_day.sunrise) &&
+      at < Date.parse(saved.value.solar_day.sunrise_next),
+  );
+  const shown = running ?? kept[0];
   return {
     kind: 'cached',
-    day: kept.value,
-    savedAt: kept.savedAt,
-    // A solar day lasts until the next sunrise; after that it is just history.
-    current: now.getTime() < Date.parse(kept.value.solar_day.sunrise_next),
+    day: shown.value,
+    savedAt: shown.savedAt,
+    current: running !== undefined,
     failure,
   };
 }
@@ -97,8 +113,9 @@ export async function loadToday(
 
   // Before sunrise the solar day still running began yesterday, so the one
   // this calendar date is named after has not started yet. Fetch it too.
+  const beforeSunrise = wallClock(day.solar_day.sunrise).date !== here.date;
   let coming: DailyPanchanga | null = null;
-  if (wallClock(day.solar_day.sunrise).date !== here.date) {
+  if (beforeSunrise) {
     const next = await api.panchanga(panchangaRequest(observer, here.date));
     if (next.ok && next.data.daily_panchanga) {
       coming = next.data.daily_panchanga;
@@ -106,21 +123,33 @@ export async function loadToday(
     }
   }
 
-  return { kind: 'live', day, now: day.instant ?? null, coming };
+  return { kind: 'live', day, now: day.instant ?? null, beforeSunrise, coming };
 }
 
-/** When the screen stops being right: the next window edge, else next sunrise. */
-export function nextChange(view: TodayView, now: Date): Date | null {
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The next 00:00 in `timezone`, as milliseconds since the epoch. */
+function nextMidnight(now: Date, timezone: string): number {
+  const [hours, minutes, seconds] = nowInZone(timezone, now).seconds.split(':').map(Number);
+  const sinceMidnight = ((hours * 60 + minutes) * 60 + seconds) * 1000 + (now.getTime() % 1000);
+  return now.getTime() + DAY_MS - sinceMidnight;
+}
+
+/**
+ * When the screen stops being right: the next window edge, the next sunrise, or
+ * the next local midnight — which is when the calendar date, and so whether the
+ * screen is before sunrise, changes.
+ */
+export function nextChange(view: TodayView, now: Date, timezone: string): Date | null {
   if (view.kind !== 'live' && view.kind !== 'cached') return null;
   const at = now.getTime();
   const edges = [
     ...Object.values(view.day.inauspicious_windows).flatMap((window: Window) => [
-      window.start,
-      window.end,
+      Date.parse(window.start),
+      Date.parse(window.end),
     ]),
-    view.day.solar_day.sunrise_next,
-  ]
-    .map((iso) => Date.parse(iso))
-    .filter((edge) => edge > at);
+    Date.parse(view.day.solar_day.sunrise_next),
+    nextMidnight(now, timezone),
+  ].filter((edge) => edge > at);
   return edges.length ? new Date(Math.min(...edges)) : null;
 }
