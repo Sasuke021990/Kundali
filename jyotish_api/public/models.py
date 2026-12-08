@@ -234,6 +234,12 @@ class AshtakavargaRequest(Strict):
     target_time: str = Field(default="12:00", max_length=5)
 
 
+class DashaRequest(Strict):
+    natal_chart: NatalChart
+    as_of_date: str | None = Field(default=None, max_length=10)
+    as_of_time: str = Field(default="12:00", max_length=5)
+
+
 class SaturnRequest(Strict):
     natal_chart: NatalChart
     as_of_date: str = Field(max_length=10)
@@ -376,6 +382,29 @@ class TimingResult(Strict):
     daily_lunar_trigger: LunarTrigger
     ashtakavarga: AshtakavargaResult
     saturn_cycles: SaturnResult
+
+
+class DashaPeriod(Strict):
+    """One Vimshottari period, dated in the birth place's own timezone."""
+
+    lord: Planet
+    start: str
+    end: str
+    is_current: bool
+    # The mahadasha running at birth began before it, and the antardashas of it
+    # that had already passed both started and ended before birth.
+    started_before_birth: bool
+    ended_before_birth: bool
+
+
+class DashaMahadasha(DashaPeriod):
+    antardashas: list[DashaPeriod] = Field(max_length=9)
+
+
+class DashaResult(Strict):
+    system: Literal["Vimshottari"]
+    as_of: str
+    mahadashas: list[DashaMahadasha] = Field(max_length=9 * 10)
 
 
 # --- compatibility ----------------------------------------------------------

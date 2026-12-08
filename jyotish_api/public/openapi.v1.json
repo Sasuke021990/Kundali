@@ -876,6 +876,176 @@
         "title": "DailyPanchanga",
         "type": "object"
       },
+      "DashaMahadasha": {
+        "additionalProperties": false,
+        "properties": {
+          "antardashas": {
+            "items": {
+              "$ref": "#/components/schemas/DashaPeriod"
+            },
+            "maxItems": 9,
+            "title": "Antardashas",
+            "type": "array"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "ended_before_birth": {
+            "title": "Ended Before Birth",
+            "type": "boolean"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "lord": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Lord",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "started_before_birth": {
+            "title": "Started Before Birth",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lord",
+          "start",
+          "end",
+          "is_current",
+          "started_before_birth",
+          "ended_before_birth",
+          "antardashas"
+        ],
+        "title": "DashaMahadasha",
+        "type": "object"
+      },
+      "DashaPeriod": {
+        "additionalProperties": false,
+        "description": "One Vimshottari period, dated in the birth place's own timezone.",
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "ended_before_birth": {
+            "title": "Ended Before Birth",
+            "type": "boolean"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "lord": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Lord",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "started_before_birth": {
+            "title": "Started Before Birth",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lord",
+          "start",
+          "end",
+          "is_current",
+          "started_before_birth",
+          "ended_before_birth"
+        ],
+        "title": "DashaPeriod",
+        "type": "object"
+      },
+      "DashaRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of_date": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of Date"
+          },
+          "as_of_time": {
+            "default": "12:00",
+            "maxLength": 5,
+            "title": "As Of Time",
+            "type": "string"
+          },
+          "natal_chart": {
+            "$ref": "#/components/schemas/NatalChart"
+          }
+        },
+        "required": [
+          "natal_chart"
+        ],
+        "title": "DashaRequest",
+        "type": "object"
+      },
+      "DashaResult": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "mahadashas": {
+            "items": {
+              "$ref": "#/components/schemas/DashaMahadasha"
+            },
+            "maxItems": 90,
+            "title": "Mahadashas",
+            "type": "array"
+          },
+          "system": {
+            "const": "Vimshottari",
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "required": [
+          "system",
+          "as_of",
+          "mahadashas"
+        ],
+        "title": "DashaResult",
+        "type": "object"
+      },
       "Envelope_AshtakavargaResult_": {
         "properties": {
           "result": {
@@ -906,6 +1076,22 @@
           "versions"
         ],
         "title": "Envelope[CompatibilityResult]",
+        "type": "object"
+      },
+      "Envelope_DashaResult_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/DashaResult"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[DashaResult]",
         "type": "object"
       },
       "Envelope_ForecastResult_": {
@@ -4598,6 +4784,99 @@
           }
         ],
         "summary": "Compatibility"
+      }
+    },
+    "/v1/dasha": {
+      "post": {
+        "operationId": "dasha_v1_dasha_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_DashaResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
+        "summary": "Dasha"
       }
     },
     "/v1/forecast": {

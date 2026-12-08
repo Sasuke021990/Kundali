@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/dasha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dasha */
+        post: operations["dasha_v1_dasha_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/forecast": {
         parameters: {
             query?: never;
@@ -477,6 +494,70 @@ export interface components {
             instant?: components["schemas"]["Instant"] | null;
             solar_day: components["schemas"]["SolarDay"];
         };
+        /** DashaMahadasha */
+        DashaMahadasha: {
+            /** Antardashas */
+            antardashas: components["schemas"]["DashaPeriod"][];
+            /** End */
+            end: string;
+            /** Ended Before Birth */
+            ended_before_birth: boolean;
+            /** Is Current */
+            is_current: boolean;
+            /**
+             * Lord
+             * @enum {string}
+             */
+            lord: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
+            /** Start */
+            start: string;
+            /** Started Before Birth */
+            started_before_birth: boolean;
+        };
+        /**
+         * DashaPeriod
+         * @description One Vimshottari period, dated in the birth place's own timezone.
+         */
+        DashaPeriod: {
+            /** End */
+            end: string;
+            /** Ended Before Birth */
+            ended_before_birth: boolean;
+            /** Is Current */
+            is_current: boolean;
+            /**
+             * Lord
+             * @enum {string}
+             */
+            lord: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
+            /** Start */
+            start: string;
+            /** Started Before Birth */
+            started_before_birth: boolean;
+        };
+        /** DashaRequest */
+        DashaRequest: {
+            /** As Of Date */
+            as_of_date?: string | null;
+            /**
+             * As Of Time
+             * @default 12:00
+             */
+            as_of_time: string;
+            natal_chart: components["schemas"]["NatalChart"];
+        };
+        /** DashaResult */
+        DashaResult: {
+            /** As Of */
+            as_of: string;
+            /** Mahadashas */
+            mahadashas: components["schemas"]["DashaMahadasha"][];
+            /**
+             * System
+             * @constant
+             */
+            system: "Vimshottari";
+        };
         /** Envelope[AshtakavargaResult] */
         Envelope_AshtakavargaResult_: {
             result: components["schemas"]["AshtakavargaResult"];
@@ -485,6 +566,11 @@ export interface components {
         /** Envelope[CompatibilityResult] */
         Envelope_CompatibilityResult_: {
             result: components["schemas"]["CompatibilityResult"];
+            versions: components["schemas"]["Versions"];
+        };
+        /** Envelope[DashaResult] */
+        Envelope_DashaResult_: {
+            result: components["schemas"]["DashaResult"];
             versions: components["schemas"]["Versions"];
         };
         /** Envelope[ForecastResult] */
@@ -1653,6 +1739,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_CompatibilityResult_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Upgrade Required */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    dasha_v1_dasha_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_DashaResult_"];
                 };
             };
             /** @description Bad Request */

@@ -13,6 +13,7 @@ from kundli import (
     _load_natal_chart,
     generate_forecast_window,
     get_compatibility_json,
+    get_dasha_table,
     get_kundli_json,
     get_timing_telemetry,
 )
@@ -56,6 +57,19 @@ def build_timing(
     """Vimshottari dasha, gochara, and the daily lunar trigger."""
     chart = resolve_natal_chart(natal_chart, dob, tob, location)
     return get_timing_telemetry(chart, target_date, target_time)
+
+
+def build_dasha_table(
+    natal_chart: dict[str, Any] | str | None = None,
+    dob: str | None = None,
+    tob: str | None = None,
+    location: str | None = None,
+    as_of_date: str | None = None,
+    as_of_time: str = "12:00",
+) -> dict[str, Any]:
+    """The dated Vimshottari mahadashas and antardashas of one birth."""
+    chart = resolve_natal_chart(natal_chart, dob, tob, location)
+    return get_dasha_table(chart, as_of_date, as_of_time)
 
 
 def build_forecast(

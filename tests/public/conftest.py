@@ -115,3 +115,10 @@ def other_chart(baseline):
 @pytest.fixture
 def client_one_slot(tmp_path):
     return make_client(tmp_path, forecast_slots=1)
+
+
+@pytest.fixture
+def london_chart(baseline):
+    """A birth in a zone that changes offset, so boundaries show both."""
+    case = next(c for c in baseline["charts"] if c["id"] == "london")
+    return engine_chart(chart_request(case))

@@ -2182,6 +2182,90 @@ def _transit_record(
     }
 
 
+def _chart_birth_utc(chart: dict[str, object]) -> datetime:
+    """The birth instant a saved chart records, in UTC."""
+    birth_text = _chart_text(chart, "metadata.utc_datetime")
+    try:
+        birth_utc = datetime.fromisoformat(birth_text)
+    except ValueError as exc:
+        raise ValueError(
+            f"Natal chart field 'metadata.utc_datetime' is not a valid timestamp: {exc}"
+        ) from exc
+    if birth_utc.tzinfo is None:
+        raise ValueError(
+            "Natal chart field 'metadata.utc_datetime' must include a UTC offset."
+        )
+    return birth_utc.astimezone(timezone.utc)
+
+
+def _dasha_row(
+    period: dict[str, object],
+    zone: ZoneInfo,
+    birth_utc: datetime,
+    as_of_utc: datetime,
+) -> dict[str, object]:
+    """One period as the API serves it: local boundaries and three flags."""
+    start = period["start"]
+    end = period["end"]
+    return {
+        "lord": period["lord"],
+        # Shown in the birth place's own zone, at the offset in force then.
+        "start": start.astimezone(zone).replace(microsecond=0).isoformat(),
+        "end": end.astimezone(zone).replace(microsecond=0).isoformat(),
+        "is_current": start <= as_of_utc < end,
+        "started_before_birth": start < birth_utc,
+        "ended_before_birth": end <= birth_utc,
+    }
+
+
+def get_dasha_table(
+    natal_chart: object,
+    as_of_date: str | None = None,
+    as_of_time: str = "12:00",
+) -> dict[str, object]:
+    """The dated Vimshottari mahadashas and antardashas of one birth.
+
+    ``natal_chart`` is the dict or JSON string from :func:`get_kundli_json`.
+    ``as_of_date`` is ``YYYY-MM-DD`` and ``as_of_time`` 24-hour ``HH:MM`` in the
+    chart's own IANA timezone; without a date, the moment is now. Exactly one
+    mahadasha and one of its antardashas are ``is_current`` at that moment.
+
+    The table runs in whole 120-year cycles, as many as the as-of moment needs,
+    so a birth more than 120 years ago still has a current period. The first
+    mahadasha began before birth: it carries ``started_before_birth``, as do the
+    antardashas of it that had already passed, which also carry
+    ``ended_before_birth``. Boundaries are in the birth place's zone, to the
+    second, and say nothing about what a period means.
+    """
+    chart = _load_natal_chart(natal_chart)
+    timezone_name = _chart_text(chart, "metadata.timezone")
+    birth_utc = _chart_birth_utc(chart)
+    natal_moon_degree = _chart_number(chart, "planets.Moon.total_degree")
+    zone = ZoneInfo(timezone_name)
+    if as_of_date is None:
+        as_of_local = datetime.now(timezone.utc).astimezone(zone)
+    else:
+        as_of_local = _localize_birth(
+            as_of_date, as_of_time, timezone_name, moment="target"
+        )
+    as_of_utc = as_of_local.astimezone(timezone.utc)
+    table = vimshottari_periods(natal_moon_degree, birth_utc, as_of_utc)
+    return {
+        "system": "Vimshottari",
+        "as_of": as_of_local.replace(microsecond=0).isoformat(),
+        "mahadashas": [
+            dict(
+                _dasha_row(period, zone, birth_utc, as_of_utc),
+                antardashas=[
+                    _dasha_row(sub, zone, birth_utc, as_of_utc)
+                    for sub in period["antardashas"]
+                ],
+            )
+            for period in table
+        ],
+    }
+
+
 def get_timing_telemetry(
     natal_chart: object,
     target_date_str: str,
@@ -2200,19 +2284,8 @@ def get_timing_telemetry(
     house from the natal Moon.
     """
     chart = _load_natal_chart(natal_chart)
-    birth_text = _chart_text(chart, "metadata.utc_datetime")
     timezone_name = _chart_text(chart, "metadata.timezone")
-    try:
-        birth_utc = datetime.fromisoformat(birth_text)
-    except ValueError as exc:
-        raise ValueError(
-            f"Natal chart field 'metadata.utc_datetime' is not a valid timestamp: {exc}"
-        ) from exc
-    if birth_utc.tzinfo is None:
-        raise ValueError(
-            "Natal chart field 'metadata.utc_datetime' must include a UTC offset."
-        )
-    birth_utc = birth_utc.astimezone(timezone.utc)
+    birth_utc = _chart_birth_utc(chart)
 
     natal_lagna_rashi = int(_chart_number(chart, "lagna.sign_number"))
     natal_moon_degree = _chart_number(chart, "planets.Moon.total_degree")

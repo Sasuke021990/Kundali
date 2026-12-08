@@ -18,6 +18,8 @@ from jyotish_api.public.models import (
     ChartRequest,
     CompatibilityRequest,
     CompatibilityResult,
+    DashaRequest,
+    DashaResult,
     Envelope,
     ErrorBody,
     ForecastRequest,
@@ -120,6 +122,20 @@ def kp(body: KpRequest):
             timezone_name=body.timezone,
             elevation_m=body.elevation_m,
             utc_offset_minutes=body.utc_offset_minutes,
+        )
+
+    return _run(calculate)
+
+
+@_route("/dasha", DashaResult)
+def dasha(body: DashaRequest):
+    def calculate():
+        if body.as_of_date is not None:
+            _check_target_date(body.as_of_date, body.natal_chart.metadata.dob, "as-of date")
+        return service.build_dasha_table(
+            _saved(body.natal_chart),
+            as_of_date=body.as_of_date,
+            as_of_time=body.as_of_time,
         )
 
     return _run(calculate)
