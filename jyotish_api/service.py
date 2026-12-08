@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ashtakavarga import get_ashtakavarga_json
+from kp import compute_kp
 from navamsha import get_navamsha_json
 from panchanga import get_daily_panchanga
 from saturn_cycles import get_saturn_cycles
@@ -165,3 +166,24 @@ def build_saturn_cycles(
     """Sade Sati, Kantaka Shani, and Ashtama Shani at one local morning."""
     chart = resolve_natal_chart(natal_chart, dob, tob, location)
     return get_saturn_cycles(chart, as_of_date, as_of_time)
+
+
+def build_kp(
+    natal_chart: dict[str, Any] | str | None = None,
+    dob: str | None = None,
+    tob: str | None = None,
+    location: str | None = None,
+) -> dict[str, Any]:
+    """Placidus cusps and KP star and sub lords for one birth."""
+    chart = resolve_natal_chart(natal_chart, dob, tob, location)
+    metadata = chart["metadata"]
+    coordinates = metadata["coordinates"]
+    return compute_kp(
+        metadata["dob"],
+        metadata["tob"],
+        latitude=coordinates["latitude"],
+        longitude=coordinates["longitude"],
+        timezone_name=metadata["timezone"],
+        elevation_m=None if metadata.get("elevation_assumed") else coordinates.get("elevation_m"),
+        utc_offset_minutes=metadata.get("utc_offset_minutes"),
+    )

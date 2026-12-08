@@ -189,6 +189,7 @@ The index is http://127.0.0.1:8741/. Machine-readable URLs are at http://127.0.0
 | Saturn cycles | `get_saturn_cycles` | `/saturn-cycles/track` | http://127.0.0.1:8741/saturn-cycles/docs | http://127.0.0.1:8741/saturn-cycles/openapi.json | `jyotish-saturn` | `get_saturn_cycles` | http://127.0.0.1:8747/mcp |
 | Panchanga | `get_daily_panchanga` | `/panchanga/day` | http://127.0.0.1:8741/panchanga/docs | http://127.0.0.1:8741/panchanga/openapi.json | `jyotish-panchanga` | `get_daily_panchanga` | http://127.0.0.1:8748/mcp |
 | Navamsha | `get_navamsha_json` | `/navamsha/chart` | http://127.0.0.1:8741/navamsha/docs | http://127.0.0.1:8741/navamsha/openapi.json | `jyotish-navamsha` | `get_navamsha_json` | http://127.0.0.1:8749/mcp |
+| KP | `kp.compute_kp` | none, `/v1/kp` on the public API | none | none | `jyotish-kp` | `get_kp_json` | http://127.0.0.1:8750/mcp |
 
 Where a service accepts a chart, send the Kundli response as `natal_chart`, or omit it and send `dob`, `tob`, and `location`. Compatibility uses `male_chart` and `female_chart`, or `male_dob` / `male_tob` / `male_location` and `female_dob` / `female_tob` / `female_location`. Panchanga uses `birth_location` for that fallback, because `location` is the place of the action.
 
@@ -198,13 +199,13 @@ Where a service accepts a chart, send the Kundli response as `natal_chart`, or o
 docker compose up --build
 ```
 
-The API container listens on 8741. The MCP containers listen on 8742–8749.
+The API container listens on 8741. The MCP containers listen on 8742–8750.
 
 One container can run every process instead of Compose:
 
 ```bash
 docker build -t jyotish-telemetry .
-docker run --rm -p 8741:8741 -p 8742:8742 -p 8743:8743 -p 8744:8744 -p 8745:8745 -p 8746:8746 -p 8747:8747 -p 8748:8748 -p 8749:8749 jyotish-telemetry
+docker run --rm -p 8741:8741 -p 8742:8742 -p 8743:8743 -p 8744:8744 -p 8745:8745 -p 8746:8746 -p 8747:8747 -p 8748:8748 -p 8749:8749 -p 8750:8750 jyotish-telemetry
 ```
 
 ### Run without Docker
@@ -222,6 +223,7 @@ MCP_PORT=8746 python -m mcp_servers.ashtakavarga_server
 MCP_PORT=8747 python -m mcp_servers.saturn_server
 MCP_PORT=8748 python -m mcp_servers.panchanga_server
 MCP_PORT=8749 python -m mcp_servers.navamsha_server
+MCP_PORT=8750 python -m mcp_servers.kp_server
 ```
 
 Start each process in its own terminal. `MCP_HOST` defaults to `0.0.0.0`.
@@ -264,12 +266,16 @@ The servers speak streamable HTTP at `/mcp` and answer JSON. Add this to Cursor 
     "jyotish-navamsha": {
       "type": "http",
       "url": "http://127.0.0.1:8749/mcp"
+    },
+    "jyotish-kp": {
+      "type": "http",
+      "url": "http://127.0.0.1:8750/mcp"
     }
   }
 }
 ```
 
-Health checks are `GET http://127.0.0.1:8742/health` through `GET http://127.0.0.1:8749/health`. Those routes are not MCP tools.
+Health checks are `GET http://127.0.0.1:8742/health` through `GET http://127.0.0.1:8750/health`. Those routes are not MCP tools.
 
 ### Kundli
 
@@ -440,3 +446,13 @@ curl -s http://127.0.0.1:8741/navamsha/chart \
 Each graha has `d1_sign`, `d9_sign`, `d9_dignity` (`Exalted`, `Debilitated`, `Own`, or `Neutral`), `is_vargottama`, `is_pushkara_navamsha`, and `navamsha_part` (1–9). The lagna has the same fields except dignity. For this Gadag chart, Mars is Capricorn in D1 and Cancer in D9 (debilitated). Mercury and Saturn are Vargottama.
 
 MCP tool `get_navamsha_json` on port 8749 takes `natal_chart`, or `dob`, `tob`, and `location`.
+
+### KP (Krishnamurti Paddhati)
+
+`POST /v1/kp` on the public API, and MCP tool `get_kp_json` on port 8750, give the KP
+reading of a birth: Placidus house cusps and the nine grahas in the Krishnamurti
+ayanamsa, each with its nakshatra, star lord, sub lord, and the arcseconds to the
+nearer edge of that sub. Inside the polar circle Placidus has no cusps: the answer
+carries the grahas, `cusps` is null, and `reason_code` is `NO_PLACIDUS`. These
+longitudes are about six arc minutes from the Lahiri ones elsewhere in this API;
+do not mix the two.

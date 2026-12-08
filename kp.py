@@ -111,6 +111,7 @@ def compute_kp(
     longitude: float,
     timezone_name: str,
     elevation_m: float | None = None,
+    utc_offset_minutes: int | None = None,
 ) -> dict[str, Any]:
     """Read one birth in the KP way: Placidus cusps and grahas, star and sub.
 
@@ -126,6 +127,7 @@ def compute_kp(
         timezone_name=timezone_name,
         elevation_m=0.0 if elevation_m is None else float(elevation_m),
         elevation_assumed=elevation_m is None,
+        utc_offset_minutes=utc_offset_minutes,
     )
     julian_day = chart.birth.julian_day
     ayanamsa = ephemeris.kp_ayanamsa(julian_day)

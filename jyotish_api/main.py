@@ -40,6 +40,7 @@ ASHTAKAVARGA_MCP_PORT = 8746
 SATURN_MCP_PORT = 8747
 PANCHANGA_MCP_PORT = 8748
 NAVAMSHA_MCP_PORT = 8749
+KP_MCP_PORT = 8750
 
 
 class BirthBody(BaseModel):
@@ -492,6 +493,7 @@ def connection_card(host: str = "127.0.0.1") -> dict[str, Any]:
             "saturn_cycles": f"http://{host}:{SATURN_MCP_PORT}/mcp",
             "panchanga": f"http://{host}:{PANCHANGA_MCP_PORT}/mcp",
             "navamsha": f"http://{host}:{NAVAMSHA_MCP_PORT}/mcp",
+            "kp": f"http://{host}:{KP_MCP_PORT}/mcp",
         },
     }
 

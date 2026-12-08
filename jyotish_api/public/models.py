@@ -75,6 +75,10 @@ class ChartRequest(Strict):
     utc_offset_minutes: OffsetMinutes | None = None
 
 
+class KpRequest(ChartRequest):
+    """The same birth a chart takes. KP reads it in its own zodiac and houses."""
+
+
 # --- the natal chart --------------------------------------------------------
 
 
@@ -665,6 +669,49 @@ class ForecastResult(Strict):
     ashtakavarga: AshtakavargaResult
     saturn_cycles: SaturnResult
     timeline: list[ForecastDay]
+
+
+# --- KP (Krishnamurti Paddhati) ---------------------------------------------
+
+
+CuspNumber = Literal[tuple(str(number) for number in range(1, 13))]
+
+
+class KpPoint(Strict):
+    """One cusp or graha in the KP zodiac."""
+
+    sidereal_longitude: float = Field(ge=0, le=360)
+    sign: Sign
+    sign_number: SignNumber
+    degree_in_sign: float = Field(ge=0, le=30)
+    nakshatra: Nakshatra
+    star_lord: Planet
+    sub_lord: Planet
+    # How far the point sits from the nearer edge of its sub. A small margin
+    # means the sub lord could turn over on a birth time a minute out.
+    sub_margin_arcsec: float = Field(ge=0)
+
+
+class KpPlanets(Strict):
+    Sun: KpPoint
+    Moon: KpPoint
+    Mars: KpPoint
+    Mercury: KpPoint
+    Jupiter: KpPoint
+    Venus: KpPoint
+    Saturn: KpPoint
+    Rahu: KpPoint
+    Ketu: KpPoint
+
+
+class KpResult(Strict):
+    ayanamsa: Ayanamsa
+    house_system: str = Field(max_length=40)
+    # Placidus has no cusps inside the polar circle; there the reading carries
+    # the grahas alone and says why.
+    cusps: dict[CuspNumber, KpPoint] | None = None
+    planets: KpPlanets | None = None
+    reason_code: Literal["NO_PLACIDUS"] | None = None
 
 
 # --- errors -----------------------------------------------------------------
