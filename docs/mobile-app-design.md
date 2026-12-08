@@ -1,6 +1,6 @@
 # Mobile app design: Jyotish consumer app
 
-Status: **APPROVED** by the four-role design review; user decisions D19 to D27 recorded. Not yet implemented.
+Status: **APPROVED** by the four-role design review; user decisions D19 to D27 recorded. Stage 0 done; Stage 1 built, internal testing.
 Dates: design 2026-12-06, review and decisions 2026-12-07.
 
 Sections 1 to 12 are the current design. Section 13 is the history of the review.
