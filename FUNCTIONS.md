@@ -30,6 +30,7 @@ Three transports, same functions:
 | Panchanga | `panchanga.get_daily_panchanga` | `/panchanga/day` | `get_daily_panchanga` on 8748 |
 | Navamsha | `navamsha.get_navamsha_json` | `/navamsha/chart` | `get_navamsha_json` on 8749 |
 | KP | `kp.compute_kp` | `/v1/kp` (public API) | `get_kp_json` on 8750 |
+| Dasha table | `kundli.get_dasha_table` | `/v1/dasha` (public API) | `get_dasha_table` on 8751 |
 | North Indian PNG | `kundli.generate_kundli_chart` | none | none |
 
 Base URL when the API is local: `http://127.0.0.1:8741`. Each prefix has its own `/docs`. MCP health is `GET /health` on that server's port. The index `GET /connections` lists ports.
@@ -310,6 +311,8 @@ Exaltation / debilitation: Sun Aries/Libra, Moon Taurus/Scorpio, Mars Capricorn/
 | `build_navamsha(natal_chart, dob, tob, location)` | `get_navamsha_json` |
 | `build_panchanga(date, at_time, location, latitude, longitude, elevation_m, timezone_name, natal_chart, dob, tob, birth_location)` | `get_daily_panchanga` |
 | `build_saturn_cycles(as_of_date, as_of_time, natal_chart, dob, tob, location)` | `get_saturn_cycles` |
+| `build_kp(natal_chart, dob, tob, location)` | `kp.compute_kp`, with the chart's own coordinates and timezone |
+| `build_dasha_table(natal_chart, dob, tob, location, as_of_date, as_of_time)` | `get_dasha_table` |
 
 Panchanga builds a natal chart only when latitude is missing, location is missing, and birth fields are present. An observer location wins.
 
@@ -345,6 +348,7 @@ Tool wrappers only forward arguments into the service layer:
 | `get_daily_panchanga_tool` | 8748 | `jyotish-panchanga` |
 | `get_navamsha_json_tool` | 8749 | `jyotish-navamsha` |
 | `get_kp_json_tool` | 8750 | `jyotish-kp` |
+| `get_dasha_table_tool` | 8751 | `jyotish-dasha` |
 
 ## Data classes
 

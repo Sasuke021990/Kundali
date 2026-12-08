@@ -27,6 +27,7 @@ COMMANDS = (
     [sys.executable, "-m", "mcp_servers.panchanga_server"],
     [sys.executable, "-m", "mcp_servers.navamsha_server"],
     [sys.executable, "-m", "mcp_servers.kp_server"],
+    [sys.executable, "-m", "mcp_servers.dasha_server"],
 )
 
 
