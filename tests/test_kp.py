@@ -221,3 +221,79 @@ def test_the_margin_is_measured_from_the_nearer_edge():
     assert kp.sub_margin_arcsec(middle) == pytest.approx(half, abs=1e-6)
     assert kp.sub_margin_arcsec(first.end - 1.0 / 3600.0) == pytest.approx(1.0, abs=1e-6)
     assert kp.sub_margin_arcsec(first.start + 2.0 / 3600.0) == pytest.approx(2.0, abs=1e-6)
+
+
+# --- a whole KP reading -----------------------------------------------------
+
+
+def kp_reading(birth: dict) -> dict:
+    return kp.compute_kp(
+        birth["dob"],
+        birth["tob"],
+        latitude=birth["latitude"],
+        longitude=birth["longitude"],
+        timezone_name=birth["timezone"],
+        elevation_m=birth["elevation_m"],
+    )
+
+
+def test_cuspal_sub_lords_match_jagannatha_hora(kp_case):
+    expected, birth = kp_case
+    if "cusp_lords" not in expected:
+        pytest.skip(f"{birth['id']}: the cusp lords have not been read yet")
+    cusps = kp_reading(birth)["cusps"]
+    apart = {}
+    for number, pair in enumerate(expected["cusp_lords"], start=1):
+        cusp = cusps[str(number)]
+        ours = [cusp["star_lord"], cusp["sub_lord"]]
+        if ours != pair:
+            apart[number] = {
+                "engine": ours,
+                "jhora": pair,
+                "margin_arcsec": cusp["sub_margin_arcsec"],
+            }
+    assert apart == {}
+
+
+def test_planet_sub_lords_match_jagannatha_hora(kp_case):
+    expected, birth = kp_case
+    if "planet_lords" not in expected:
+        pytest.skip(f"{birth['id']}: the planet lords have not been read yet")
+    planets = kp_reading(birth)["planets"]
+    apart = {}
+    for name, pair in expected["planet_lords"].items():
+        ours = [planets[name]["star_lord"], planets[name]["sub_lord"]]
+        if ours != pair:
+            apart[name] = {
+                "engine": ours,
+                "jhora": pair,
+                "margin_arcsec": planets[name]["sub_margin_arcsec"],
+            }
+    assert apart == {}
+
+
+def test_a_polar_birth_is_answered_not_refused():
+    result = kp.compute_kp(
+        "1995-10-05",
+        "12:00",
+        latitude=78.2232,
+        longitude=15.6267,
+        timezone_name="Arctic/Longyearbyen",
+    )
+    assert result["reason_code"] == "NO_PLACIDUS"
+    assert result["cusps"] is None
+    assert result["planets"]["Sun"]["sub_lord"]
+
+
+def test_a_kp_reading_names_its_ayanamsa_and_house_system(baseline):
+    birth = next(case for case in baseline["charts"] if case["id"] == "gadag")
+    result = kp_reading(birth)
+    assert result["house_system"] == "Placidus"
+    assert result["ayanamsa"]["system"] == "Krishnamurti (KP)"
+    assert result["ayanamsa"]["value_deg"] == pytest.approx(
+        ephemeris.kp_ayanamsa(julian_day_of(birth)), abs=1e-6
+    )
+    assert result["reason_code"] is None
+    first = result["cusps"]["1"]
+    assert first["sign_number"] == 12 and first["sign"] == "Pisces"
+    assert 0.0 <= first["degree_in_sign"] < 30.0

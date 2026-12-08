@@ -91,3 +91,32 @@ the project's 0.01 degree tolerance, and no birth time is known to one second.
 `tests/test_kp.py` holds the bound at 20 arcseconds, so the gap cannot grow
 unnoticed. It matters in one place only: a KP sub lord whose boundary the
 ascendant falls within 16 arcseconds of, which is about one chart in twenty.
+
+## The KP reference
+
+`jhora_kp.json` holds the KP values: Placidus cusps, and the star lord and sub
+lord of every cusp and graha. It covers Gadag and London. Two births were
+enough to prove the machinery, so Hubli and New York are checked under Lahiri
+only, in `jhora.json`.
+
+Jagannatha Hora needs three settings changed before anything is read, and they
+do not survive a restart:
+
+1. Preferences, then Related to Calculations, then Ayanamsa: choose
+   **Krishnamoorthy (KP)**. Put it back to Traditional Lahiri afterwards, or
+   `tests/test_reference.py` will disagree with the program.
+2. Right-click the table on the **Houses** tab: choose **Placidus houses
+   (KP/Krishnamoorthy)**. The house system is in no menu, only here.
+3. In the same right-click menu: **Ascendant (or the chosen reference) is the
+   start of first house**. The default puts it in the middle, which makes the
+   cusps meaningless for KP.
+
+The KP tab follows whatever house system the Houses tab is set to, so out of
+the box it shows equal houses and is wrong for KP.
+
+Read the values with **Copy to clipboard**, at the foot of the right-click menu
+on both tabs. It gives the whole table as text, which beats reading the screen.
+
+Each birth goes in through Edit, then Birthdata; File, then New makes a chart
+for the current moment instead. The coordinate fields take whole arcseconds,
+so `typed_as` in `jhora_kp.json` records exactly what was entered.
