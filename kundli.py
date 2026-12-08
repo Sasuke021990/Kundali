@@ -2007,12 +2007,16 @@ def _first_mahadasha(natal_moon_deg: float, birth_utc: datetime) -> tuple[str, d
     the share of the nakshatra the Moon has crossed, so it starts before birth.
     """
     moon = normalize_longitude(natal_moon_deg)
-    nak_index = int(math.floor((moon / NAKSHATRA_SPAN) + 1e-10)) % 27
-    degree_in_nakshatra = moon - (nak_index * NAKSHATRA_SPAN)
+    scaled = (moon / NAKSHATRA_SPAN) + 1e-10
+    nak_index = int(math.floor(scaled)) % 27
+    # The epsilon counts a Moon a hair below the next nakshatra as being in it,
+    # so the share crossed comes from the same scaled value, and from its own
+    # whole part rather than the wrapped index: a Moon a hair below 360 is at
+    # the start of Ashwini, not 27 nakshatras into it.
+    crossed = max(0.0, scaled - math.floor(scaled) - 1e-10)
     lord = DASHA_ORDER[nak_index % 9]
     span_days = DASHA_YEARS[lord] * VIMSHOTTARI_YEAR_DAYS
-    consumed = (degree_in_nakshatra / NAKSHATRA_SPAN) * span_days
-    return lord, birth_utc - timedelta(days=consumed)
+    return lord, birth_utc - timedelta(days=crossed * span_days)
 
 
 def _antardashas(lord: str, start: datetime, end: datetime) -> list[dict[str, object]]:
@@ -2198,6 +2202,24 @@ def _chart_birth_utc(chart: dict[str, object]) -> datetime:
     return birth_utc.astimezone(timezone.utc)
 
 
+def _local_stamp(moment: datetime, zone: ZoneInfo) -> str:
+    """``moment`` in ``zone``, as a timestamp any ISO-8601 reader can parse.
+
+    Zones carried offsets that were not whole minutes until well into the last
+    century, and ISO-8601 has no seconds in an offset, so the printed offset is
+    rounded to the minute. The instant itself is unchanged; only the wall clock
+    shown moves, by under half a minute.
+    """
+    local = moment.astimezone(zone)
+    carried = local.utcoffset()
+    if carried is None:
+        raise ValueError("A dasha boundary has no UTC offset.")
+    minutes = round(carried.total_seconds() / 60.0)
+    if minutes * 60 != carried.total_seconds():
+        local = moment.astimezone(timezone(timedelta(minutes=minutes)))
+    return local.replace(microsecond=0).isoformat()
+
+
 def _dasha_row(
     period: dict[str, object],
     zone: ZoneInfo,
@@ -2210,8 +2232,8 @@ def _dasha_row(
     return {
         "lord": period["lord"],
         # Shown in the birth place's own zone, at the offset in force then.
-        "start": start.astimezone(zone).replace(microsecond=0).isoformat(),
-        "end": end.astimezone(zone).replace(microsecond=0).isoformat(),
+        "start": _local_stamp(start, zone),
+        "end": _local_stamp(end, zone),
         "is_current": start <= as_of_utc < end,
         "started_before_birth": start < birth_utc,
         "ended_before_birth": end <= birth_utc,
@@ -2241,18 +2263,26 @@ def get_dasha_table(
     timezone_name = _chart_text(chart, "metadata.timezone")
     birth_utc = _chart_birth_utc(chart)
     natal_moon_degree = _chart_number(chart, "planets.Moon.total_degree")
-    zone = ZoneInfo(timezone_name)
+    try:
+        zone = ZoneInfo(timezone_name)
+    except Exception as exc:
+        raise ValueError(
+            f"Unable to determine an IANA timezone for '{timezone_name}': {exc}"
+        ) from exc
     if as_of_date is None:
-        as_of_local = datetime.now(timezone.utc).astimezone(zone)
+        as_of_utc = datetime.now(timezone.utc)
     else:
-        as_of_local = _localize_birth(
+        as_of_utc = _localize_birth(
             as_of_date, as_of_time, timezone_name, moment="target"
-        )
-    as_of_utc = as_of_local.astimezone(timezone.utc)
+        ).astimezone(timezone.utc)
     table = vimshottari_periods(natal_moon_degree, birth_utc, as_of_utc)
+    # Without this, an as-of moment older than the birth nakshatra's own period
+    # would answer with a table in which nothing at all is current.
+    if as_of_utc < table[0]["start"]:
+        raise ValueError("The as-of date cannot precede the birth date.")
     return {
         "system": "Vimshottari",
-        "as_of": as_of_local.replace(microsecond=0).isoformat(),
+        "as_of": _local_stamp(as_of_utc, zone),
         "mahadashas": [
             dict(
                 _dasha_row(period, zone, birth_utc, as_of_utc),

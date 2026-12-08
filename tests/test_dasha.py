@@ -15,6 +15,7 @@ from kundli import (
     NAKSHATRA_SPAN,
     VIMSHOTTARI_YEAR_DAYS,
     _calculate_vimshottari_triple,
+    get_dasha_table,
     vimshottari_periods,
 )
 
@@ -150,3 +151,43 @@ def test_the_birth_moment_itself_resolves(gadag):
     first = vimshottari_periods(moon, birth_utc)[0]
     assert triple["mahadasha"] == first["lord"]
     assert triple["antardasha"] == _holding(first["antardashas"], birth_utc)["lord"]
+
+
+@pytest.fixture
+def gadag_chart(baseline) -> dict:
+    return next(c for c in baseline["charts"] if c["id"] == "gadag")["chart"]
+
+
+def test_a_moon_one_ulp_below_a_nakshatra_boundary_still_resolves():
+    birth_utc = datetime(1990, 4, 2, 1, 0, tzinfo=timezone.utc)
+    for moon in (66.66666666666666, 13.333333333333332, 359.99999999999994):
+        first = vimshottari_periods(moon, birth_utc)[0]
+        assert first["start"] <= birth_utc < first["end"], moon
+        triple = _calculate_vimshottari_triple(moon, birth_utc, birth_utc)
+        assert triple["mahadasha"] == first["lord"], moon
+
+
+def test_a_dasha_table_refuses_an_as_of_moment_before_the_first_period(gadag_chart):
+    with pytest.raises(ValueError, match="precede"):
+        get_dasha_table(gadag_chart, "1980-01-01")
+
+
+def test_a_dasha_table_explains_an_unknown_timezone(gadag_chart):
+    chart = {**gadag_chart, "metadata": {**gadag_chart["metadata"], "timezone": "Mars/Olympus"}}
+    with pytest.raises(ValueError, match="Mars/Olympus"):
+        get_dasha_table(chart, "2026-12-08")
+
+
+def test_every_boundary_of_a_sub_minute_offset_birth_is_a_legal_timestamp(baseline):
+    """Asia/Kolkata was +05:21:10 until 1906, and ISO-8601 has no offset seconds."""
+    chart = next(c for c in baseline["charts"] if c["id"] == "mumbai1900")["chart"]
+    table = get_dasha_table(chart, "2026-12-08")
+    stamps = [table["as_of"]] + [
+        edge
+        for row in table["mahadashas"]
+        for period in [row, *row["antardashas"]]
+        for edge in (period["start"], period["end"])
+    ]
+    for stamp in stamps:
+        offset = datetime.fromisoformat(stamp).utcoffset()
+        assert offset is not None and offset.total_seconds() % 60 == 0, stamp

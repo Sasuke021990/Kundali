@@ -122,3 +122,10 @@ def london_chart(baseline):
     """A birth in a zone that changes offset, so boundaries show both."""
     case = next(c for c in baseline["charts"] if c["id"] == "london")
     return engine_chart(chart_request(case))
+
+
+@pytest.fixture
+def mumbai1900_chart(baseline):
+    """A birth whose zone carried an offset that was not a whole minute."""
+    case = next(c for c in baseline["charts"] if c["id"] == "mumbai1900")
+    return engine_chart(chart_request(case))

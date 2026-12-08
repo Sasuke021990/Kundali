@@ -29,7 +29,11 @@ def test_exactly_one_mahadasha_and_one_antardasha_are_current(client, chart):
     assert len(running) == 1
     inside = [sub for sub in running[0]["antardashas"] if sub["is_current"]]
     assert len(inside) == 1
-    assert running[0]["start"] <= inside[0]["start"] < running[0]["end"]
+    assert (
+        datetime.fromisoformat(running[0]["start"])
+        <= datetime.fromisoformat(inside[0]["start"])
+        < datetime.fromisoformat(running[0]["end"])
+    )
     elsewhere = [
         sub
         for row in result["mahadashas"]
@@ -57,19 +61,32 @@ def test_an_as_of_date_moves_which_period_is_current(client, chart):
     )
 
 
-def test_boundaries_carry_the_birth_places_utc_offset(client, london_chart):
-    rows = post(client, {"natal_chart": london_chart}).json()["result"]["mahadashas"]
-    zone = ZoneInfo(london_chart["metadata"]["timezone"])
-    stamps = [
+def every_stamp(result: dict) -> list[str]:
+    return [result["as_of"]] + [
         edge
-        for row in rows
+        for row in result["mahadashas"]
         for period in [row, *row["antardashas"]]
         for edge in (period["start"], period["end"])
     ]
+
+
+def test_boundaries_carry_the_birth_places_utc_offset(client, london_chart):
+    result = post(client, {"natal_chart": london_chart}).json()["result"]
+    zone = ZoneInfo(london_chart["metadata"]["timezone"])
+    stamps = every_stamp(result)
     for stamp in stamps:
         moment = datetime.fromisoformat(stamp)
         assert moment.utcoffset() == moment.astimezone(zone).utcoffset(), stamp
     assert {"+00:00", "+01:00"} <= {stamp[-6:] for stamp in stamps}
+
+
+def test_every_boundary_is_a_timestamp_any_client_can_parse(client, mumbai1900_chart):
+    """Asia/Kolkata was +05:21:10 until 1906, and ISO-8601 has no offset seconds."""
+    result = post(client, {"natal_chart": mumbai1900_chart}).json()["result"]
+    for stamp in every_stamp(result):
+        offset = datetime.fromisoformat(stamp).utcoffset()
+        assert offset is not None and offset.total_seconds() % 60 == 0, stamp
+        assert stamp[-6] in "+-" and len(stamp) == 25, stamp
 
 
 def test_dasha_rejects_an_as_of_date_before_birth(client, chart):
