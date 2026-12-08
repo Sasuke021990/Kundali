@@ -142,6 +142,8 @@ DASHA_YEARS: dict[str, int] = {
     "Mercury": 17,
 }
 VIMSHOTTARI_YEAR_DAYS = 365.2425
+# A dated table runs in whole 120-year cycles; ten of them outlast any birth.
+_MAX_DASHA_CYCLES = 10
 TARA_NAMES: tuple[str, ...] = (
     "Janma (Vulnerability / Mental stress)",
     "Sampat (Wealth / Material progress)",
@@ -1998,6 +2000,91 @@ def _walk_dasha_cycle(
     raise ValueError("Unable to resolve a Vimshottari sub-period.")
 
 
+def _first_mahadasha(natal_moon_deg: float, birth_utc: datetime) -> tuple[str, datetime]:
+    """The lord of the mahadasha running at birth, and when that period began.
+
+    The birth nakshatra lord's mahadasha is already partly elapsed at birth, by
+    the share of the nakshatra the Moon has crossed, so it starts before birth.
+    """
+    moon = normalize_longitude(natal_moon_deg)
+    nak_index = int(math.floor((moon / NAKSHATRA_SPAN) + 1e-10)) % 27
+    degree_in_nakshatra = moon - (nak_index * NAKSHATRA_SPAN)
+    lord = DASHA_ORDER[nak_index % 9]
+    span_days = DASHA_YEARS[lord] * VIMSHOTTARI_YEAR_DAYS
+    consumed = (degree_in_nakshatra / NAKSHATRA_SPAN) * span_days
+    return lord, birth_utc - timedelta(days=consumed)
+
+
+def _antardashas(lord: str, start: datetime, end: datetime) -> list[dict[str, object]]:
+    """The nine antardashas filling one mahadasha, opening with its own lord."""
+    span_days = (end - start).total_seconds() / 86400.0
+    opens = DASHA_ORDER.index(lord)
+    periods: list[dict[str, object]] = []
+    cursor = start
+    cumulative = 0.0
+    for step in range(9):
+        sub = DASHA_ORDER[(opens + step) % 9]
+        cumulative += _dasha_span_days(span_days, sub)
+        # The last one closes on the mahadasha's own end, so the nine fill it.
+        finish = end if step == 8 else start + timedelta(days=cumulative)
+        periods.append({"lord": sub, "start": cursor, "end": finish})
+        cursor = finish
+    return periods
+
+
+def vimshottari_periods(
+    natal_moon_deg: float,
+    birth_utc: datetime,
+    until_utc: datetime | None = None,
+) -> list[dict[str, object]]:
+    """The dated Vimshottari mahadashas, each holding its nine antardashas.
+
+    ``natal_moon_deg`` is the sidereal natal Moon and ``birth_utc`` the birth
+    instant. The first mahadasha starts before birth, by the share of the birth
+    nakshatra the Moon had already crossed. Period lengths use the 365.2425-day
+    mean tropical year. Whole 120-year cycles only: one cycle, or as many as
+    ``until_utc`` needs to fall inside the last of them. Every period is
+    ``{"lord", "start", "end", "antardashas"}`` with UTC-aware boundaries, each
+    period ending exactly where the next begins.
+    """
+    lord, start = _first_mahadasha(natal_moon_deg, birth_utc)
+    opens = DASHA_ORDER.index(lord)
+    periods: list[dict[str, object]] = []
+    cursor = start
+    cumulative = 0.0
+    step = 0
+    while True:
+        md = DASHA_ORDER[(opens + step) % 9]
+        cumulative += DASHA_YEARS[md] * VIMSHOTTARI_YEAR_DAYS
+        finish = start + timedelta(days=cumulative)
+        periods.append(
+            {
+                "lord": md,
+                "start": cursor,
+                "end": finish,
+                "antardashas": _antardashas(md, cursor, finish),
+            }
+        )
+        cursor = finish
+        step += 1
+        if step % 9 == 0 and (until_utc is None or finish > until_utc):
+            return periods
+        if step >= 9 * _MAX_DASHA_CYCLES:
+            raise ValueError(
+                "That moment is too far from birth to resolve a Vimshottari period."
+            )
+
+
+def _period_holding(
+    periods: list[dict[str, object]], moment: datetime
+) -> dict[str, object]:
+    """The period holding ``moment``. A boundary instant opens the later period."""
+    for period in periods:
+        if period["start"] <= moment < period["end"]:
+            return period
+    raise ValueError("Unable to resolve a Vimshottari period for that moment.")
+
+
 def _calculate_vimshottari_triple(
     natal_moon_deg: float,
     birth_utc: datetime,
@@ -2005,51 +2092,21 @@ def _calculate_vimshottari_triple(
 ) -> dict[str, str]:
     """Active Mahadasha, Antardasha, and Pratyantardasha at ``target_utc``.
 
-    The birth nakshatra lord's mahadasha is already partly elapsed. Antardasha
-    and pratyantardasha are counted from that point inside the full period, not
-    restarted at birth. Period lengths use the 365.2425-day mean tropical year.
+    Mahadasha and antardasha are read from :func:`vimshottari_periods`, so the
+    dated table and this answer can never disagree. Pratyantardasha divides the
+    antardasha the same way. Period lengths use the 365.2425-day mean tropical
+    year.
     """
-    moon = normalize_longitude(natal_moon_deg)
-    nak_index = int(math.floor((moon / NAKSHATRA_SPAN) + 1e-10)) % 27
-    degree_in_nakshatra = moon - (nak_index * NAKSHATRA_SPAN)
-    first_lord = DASHA_ORDER[nak_index % 9]
-    first_span_days = DASHA_YEARS[first_lord] * VIMSHOTTARI_YEAR_DAYS
-    consumed_before_birth = (degree_in_nakshatra / NAKSHATRA_SPAN) * first_span_days
-    balance_days = first_span_days - consumed_before_birth
-    days_elapsed = (target_utc - birth_utc).total_seconds() / 86400.0
-    if days_elapsed < -1e-6:
+    if (target_utc - birth_utc).total_seconds() < -0.0864:
         raise ValueError("Target date cannot precede birth date.")
-    days_elapsed = max(0.0, days_elapsed)
-
-    if days_elapsed <= balance_days + 1e-6:
-        md_lord = first_lord
-        # Balance is the remainder at birth, so the years already lived
-        # inside this mahadasha must be added before antardasha is resolved.
-        md_elapsed = (first_span_days - balance_days) + days_elapsed
-        md_span_days = first_span_days
-    else:
-        cursor = balance_days
-        index = (DASHA_ORDER.index(first_lord) + 1) % 9
-        md_lord = first_lord
-        md_elapsed = 0.0
-        md_span_days = first_span_days
-        resolved = False
-        for _step in range(36):
-            md_lord = DASHA_ORDER[index]
-            md_span_days = DASHA_YEARS[md_lord] * VIMSHOTTARI_YEAR_DAYS
-            if days_elapsed <= cursor + md_span_days + 1e-6:
-                md_elapsed = days_elapsed - cursor
-                resolved = True
-                break
-            cursor += md_span_days
-            index = (index + 1) % 9
-        if not resolved:
-            raise ValueError(
-                "Target date is too far from birth to resolve a Vimshottari mahadasha."
-            )
-
-    ad_lord, days_into_ad = _walk_dasha_cycle(md_lord, md_elapsed, md_span_days)
-    ad_span_days = _dasha_span_days(md_span_days, ad_lord)
+    moment = max(target_utc, birth_utc)
+    table = vimshottari_periods(natal_moon_deg, birth_utc, moment)
+    md = _period_holding(table, moment)
+    ad = _period_holding(md["antardashas"], moment)
+    ad_span_days = (ad["end"] - ad["start"]).total_seconds() / 86400.0
+    days_into_ad = (moment - ad["start"]).total_seconds() / 86400.0
+    md_lord = md["lord"]
+    ad_lord = ad["lord"]
     pd_lord, _days_into_pd = _walk_dasha_cycle(ad_lord, days_into_ad, ad_span_days)
     return {
         "mahadasha": md_lord,
