@@ -10,6 +10,7 @@ from fastapi import APIRouter, Request
 
 import ephemeris
 from jyotish_api import service
+from jyotish_api.public.codes import to_codes
 from jyotish_api.public.errors import ApiError, from_engine
 from jyotish_api.public.models import (
     AshtakavargaRequest,
@@ -49,7 +50,9 @@ def _run(calculate: Callable[[], Any]) -> dict[str, Any]:
         result = calculate()
     except ValueError as exc:
         raise from_engine(exc) from exc
-    return {"result": result, "versions": versions()}
+    # The engine glosses its own vocabulary for a person reading it. The app
+    # owns its wording, so what leaves here is codes.
+    return {"result": to_codes(result), "versions": versions()}
 
 
 def _check_birth_date(dob: str) -> None:

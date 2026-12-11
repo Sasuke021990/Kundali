@@ -7,6 +7,7 @@ response fields must be optional, so that older saved charts still pass.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import date, datetime
 from typing import Annotated, Generic, Literal, TypeVar
 from zoneinfo import ZoneInfo
@@ -14,11 +15,39 @@ from zoneinfo import ZoneInfo
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 import ephemeris
+from jyotish_api.public.codes import (
+    DAY_LORD_CODES,
+    DIGNITIES,
+    KARANA_NAMES_FULL,
+    POTENCY_CODES,
+    SADE_SATI_PHASE_CODES,
+    TARA_CODES,
+    TITHI_NAMES_FULL,
+    YOGA_NAMES_FULL,
+)
 from kundli import NAKSHATRAS, PLANET_NAMES, RASHI_NAMES
 
 Sign = Literal[tuple(RASHI_NAMES[number] for number in range(1, 13))]
 Nakshatra = Literal[tuple(name for name, _lord in NAKSHATRAS)]
 Planet = Literal[PLANET_NAMES]
+
+# The interpreted fields. Sorted, so regenerating the schema does not reorder
+# it. These are closed in the generated TypeScript and left open in the app's
+# runtime validator, so a value a newer server gains costs a missing word
+# rather than a rejected response.
+def _coded(mapping: Mapping[str, str]):
+    """The codes a map produces, as a `Literal`, in a stable order."""
+    return Literal[tuple(sorted(set(mapping.values())))]
+
+
+Dignity = Literal[DIGNITIES]
+TaraBala = _coded(TARA_CODES)
+Potency = _coded(POTENCY_CODES)
+DayLord = _coded(DAY_LORD_CODES)
+SadeSatiPhase = _coded(SADE_SATI_PHASE_CODES)
+TithiName = Literal[TITHI_NAMES_FULL]
+YogaName = Literal[YOGA_NAMES_FULL]
+KaranaName = Literal[KARANA_NAMES_FULL]
 
 
 class Strict(BaseModel):
@@ -121,7 +150,7 @@ class PlanetPlacement(Strict):
     is_retrograde: bool
     is_combust: bool
     is_in_graha_yuddha: bool
-    dignity: str = Field(max_length=40)
+    dignity: Dignity
     lord_of_houses: list[House] = Field(max_length=12)
     aspected_houses: list[House] = Field(max_length=12)
 
@@ -175,7 +204,7 @@ class NatalAshtakavarga(Strict):
 class NavamshaPlacement(Strict):
     d1_sign: Sign
     d9_sign: Sign
-    d9_dignity: str = Field(max_length=40)
+    d9_dignity: Dignity
     is_vargottama: bool
     is_pushkara_navamsha: bool
     navamsha_part: int = Field(ge=1, le=9)
@@ -251,7 +280,7 @@ class CompatibilityRequest(Strict):
 class TransitPotency(Strict):
     sign: Sign
     bindus: int
-    transit_potency: str
+    transit_potency: Potency
     planet_bindus: int | None = None  # Rahu and Ketu have none
 
 
@@ -276,7 +305,7 @@ class SadeSatiSigns(Strict):
 
 
 class SaturnPhase(Strict):
-    phase: str
+    phase: SadeSatiPhase
     sign: Sign
     start: str
     end: str
@@ -285,7 +314,7 @@ class SaturnPhase(Strict):
 class SadeSati(Strict):
     current_status: bool
     is_active: bool
-    current_phase: str | None
+    current_phase: SadeSatiPhase | None
     active_house_from_moon: House
     signs: SadeSatiSigns
     next_ingress_date: str | None
@@ -359,7 +388,7 @@ class Transits(Strict):
 
 class LunarTrigger(Strict):
     transit_moon_nakshatra_index: int
-    tara_bala: str
+    tara_bala: TaraBala
     is_tara_favorable: bool
     house_from_natal_moon: House
     is_chandrashtama: bool
@@ -526,11 +555,11 @@ class SolarDay(Strict):
     sunrise_current: str
     sunrise_next: str
     sunset: str
-    day_lord: str
+    day_lord: DayLord
 
 
 class Tithi(Strict):
-    name: str
+    name: TithiName
     index: int
     is_rikta: bool
 
@@ -541,13 +570,13 @@ class NakshatraLimb(Strict):
 
 
 class Yoga(Strict):
-    name: str
+    name: YogaName
     index: int
     is_malefic: bool
 
 
 class Karana(Strict):
-    name: str
+    name: KaranaName
     index: int
     is_bhadra: bool
 
@@ -653,7 +682,7 @@ class ForecastDay(Strict):
     active_dasha: str
     dasha_transition: bool
     transit_moon: TransitMoon
-    tara_bala: str
+    tara_bala: TaraBala
     is_favorable: bool
     risk_flags: list[str]
 

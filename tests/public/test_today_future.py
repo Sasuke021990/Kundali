@@ -7,6 +7,7 @@ import threading
 import pytest
 
 from jyotish_api import service
+from jyotish_api.public.codes import to_codes
 
 GADAG = {"latitude": 15.4298, "longitude": 75.6297, "elevation_m": 654, "timezone": "Asia/Kolkata"}
 SVALBARD = {"latitude": 78.22, "longitude": 15.65, "elevation_m": 10, "timezone": "Arctic/Longyearbyen"}
@@ -29,7 +30,7 @@ def test_panchanga_matches_the_engine(client, at_time):
     result = response.json()["result"]
     assert response.status_code == 200, response.json()
     assert result["place"] == expected["place"]
-    assert result["daily_panchanga"] == expected["daily_panchanga"]
+    assert result["daily_panchanga"] == to_codes(expected)["daily_panchanga"]
     assert (result["reason_code"], result["elevation_assumed"]) == (None, False)
 
 
@@ -84,7 +85,7 @@ def test_forecast_matches_the_engine_without_daily_panchanga(client, chart):
     response = forecast(client, chart, days=5)
     expected = service.build_forecast("2027-01-01", 5, "09:00", chart, include_panchanga=False)
     assert response.status_code == 200, response.json()
-    assert response.json()["result"] == expected
+    assert response.json()["result"] == to_codes(expected)
     assert all("daily_panchanga" not in day for day in response.json()["result"]["timeline"])
 
 

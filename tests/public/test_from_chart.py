@@ -8,6 +8,7 @@ import json
 import pytest
 
 from jyotish_api import service
+from jyotish_api.public.codes import to_codes
 
 CASES = {
     "timing": (
@@ -58,7 +59,10 @@ def test_route_returns_exactly_what_the_engine_computes(client, chart, other_cha
     path, request, expected = CASES[name]
     response = client.post(path, json=request(chart, other_chart))
     assert response.status_code == 200, response.json()
-    assert response.json()["result"] == expected(chart, other_chart)
+    # The one thing a route does to the engine's answer is code the interpreted
+    # fields, so that is what the expectation is put through too — anything
+    # else the route added or lost still fails here.
+    assert response.json()["result"] == to_codes(expected(chart, other_chart))
     assert response.json()["versions"]["api"] == "1"
 
 
