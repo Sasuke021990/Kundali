@@ -16,6 +16,7 @@ Ketu is Rahu plus 180 degrees; both are the mean node, as in the chart.
 from __future__ import annotations
 
 import math
+from datetime import datetime, time, timedelta, timezone
 
 import ephemeris
 from kundli import longitude_to_rashi
@@ -25,6 +26,27 @@ STEP_DAYS = 5.0
 HALVINGS = 20
 # A planet back in a sign it left this recently came back by retrograde.
 MERGE_GAP_DAYS = 400.0
+
+MAX_STAYS = 12
+MAX_YEARS = 30
+YEAR_DAYS = 365.2425
+# How far back to look for the start of the stay in progress: more than the
+# longest stay each planet makes in 1850-2149, retrograde dips included.
+LONGEST_STAY_DAYS: dict[str, float] = {
+    "Saturn": 1400.0,
+    "Jupiter": 500.0,
+    "Rahu": 600.0,
+    "Ketu": 600.0,
+    "Mars": 300.0,
+}
+
+_FIRST_JD = ephemeris.julian_day(
+    datetime.combine(ephemeris.FIRST_DATE, time(0, 0), tzinfo=timezone.utc)
+)
+# The end of the last supported day, in UTC.
+_WALL_JD = ephemeris.julian_day(
+    datetime.combine(ephemeris.LAST_DATE + timedelta(days=1), time(0, 0), tzinfo=timezone.utc)
+)
 
 
 def _body(planet: str) -> tuple[str, float]:
@@ -73,3 +95,92 @@ def sign_crossings(planet: str, start_jd: float, end_jd: float) -> list[tuple[fl
             else:
                 bracket[0] = middle
     return [(start_jd, signs[0])] + [(high, sign) for _low, high, sign in brackets]
+
+
+def merge_stays(crossings: list[tuple[float, int]]) -> list[dict[str, object]]:
+    """Fold the crossings into stays, one row per unbroken stay in a sign.
+
+    A retrograde loop crosses one boundary three times: into the new sign,
+    back into the sign it left, and into the new sign again. That is one stay
+    in the new sign, starting at the first crossing; the dip back is inside it.
+    A planet returns to the sign it came from only by retrograde, and the
+    400-day rule ``saturn_cycles`` uses keeps the fold to such returns. The last
+    row's ``end_jd`` is ``None``: the walk ended inside it.
+    """
+    rows: list[dict[str, object]] = []
+    for jd, sign in crossings:
+        if rows:
+            current = rows[-1]
+            if sign == current["sign"]:
+                continue  # back from a dip: the stay goes on
+            came_from = rows[-2]["sign"] if len(rows) > 1 else None
+            if sign == came_from and jd - float(current["start_jd"]) <= MERGE_GAP_DAYS:
+                continue  # a dip back into the sign just left
+            current["end_jd"] = jd
+        rows.append({"sign": sign, "start_jd": jd, "end_jd": None})
+    return rows
+
+
+def horizon(as_of_jd: float, years: int) -> tuple[float, str]:
+    """Where a scan from ``as_of_jd`` stops, and which wall that is.
+
+    The year limit counts tropical years. The ephemeris wall is the end of its
+    last supported day; on a tie the ephemeris is the wall named. A scan is
+    never stopped before its own as-of moment.
+    """
+    limit = as_of_jd + years * YEAR_DAYS
+    if _WALL_JD <= limit:
+        return max(as_of_jd, _WALL_JD), "EPHEMERIS_END"
+    return limit, "YEAR_LIMIT"
+
+
+def planet_stays(
+    planet: str, as_of_jd: float, horizon_jd: float, count: int
+) -> tuple[list[dict[str, object]], bool]:
+    """The stay ``planet`` is in at ``as_of_jd`` and the ones after it.
+
+    Returns up to ``count`` rows and whether ``horizon_jd`` cut the answer
+    short. The first row ``is_current``. Its ``start_jd`` is ``None`` only when
+    the stay began before 1850; the last row's ``end_jd`` is ``None`` only when
+    the horizon came first. Periods are half-open, so an as-of instant on a
+    crossing is already in the new sign.
+    """
+    budget = LONGEST_STAY_DAYS[planet]
+    floor = max(as_of_jd - budget, _FIRST_JD)
+    span = count * budget
+    end = min(as_of_jd + span, horizon_jd)
+    while True:
+        stays = merge_stays(sign_crossings(planet, floor, end))
+        holding = next(
+            index
+            for index, row in enumerate(stays)
+            if row["start_jd"] <= as_of_jd and (row["end_jd"] is None or row["end_jd"] > as_of_jd)
+        )
+        following = stays[holding:]
+        complete = [row for row in following if row["end_jd"] is not None]
+        if len(complete) >= count or end >= horizon_jd:
+            break
+        end = min(end + span, horizon_jd)
+
+    start = following[0]["start_jd"]
+    if start == floor:
+        if floor != _FIRST_JD:
+            raise ValueError(
+                f"{planet} made no sign change in the {budget:g} days before the as-of "
+                "date, more than its longest stay: the backward search is too short."
+            )
+        start = None
+    truncated = len(complete) < count
+    chosen = complete[:count] if not truncated else following[:count]
+    return (
+        [
+            {
+                "sign": row["sign"],
+                "start_jd": start if index == 0 else row["start_jd"],
+                "end_jd": row["end_jd"],
+                "is_current": index == 0,
+            }
+            for index, row in enumerate(chosen)
+        ],
+        truncated,
+    )
