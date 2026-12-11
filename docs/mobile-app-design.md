@@ -22,7 +22,7 @@ Python engine of about 8,000 lines:
 - `kundli.py` (2,641 lines): geocoding, timezones, ephemeris calls, PNG rendering, JSON export, dasha, gochara, forecast.
 - `compatibility.py`, `ashtakavarga.py`, `panchanga.py`, `navamsha.py`, `saturn_cycles.py`: the other features.
 - `jyotish_api/`: one FastAPI app on port 8741 with eight mounted sub-APIs and a shared `service.py`.
-- `mcp_servers/`: ten MCP servers on ports 8742 to 8751 over the same functions.
+- `mcp_servers/`: eleven MCP servers on ports 8742 to 8752 over the same functions.
 - `data/saturn_sign_passages.json`: precomputed Saturn ingresses, 1880 to 2180.
 
 Facts from the code that shape this design:

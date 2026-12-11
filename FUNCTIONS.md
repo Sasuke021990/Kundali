@@ -31,6 +31,7 @@ Three transports, same functions:
 | Navamsha | `navamsha.get_navamsha_json` | `/navamsha/chart` | `get_navamsha_json` on 8749 |
 | KP | `kp.compute_kp` | `/v1/kp` (public API) | `get_kp_json` on 8750 |
 | Dasha table | `kundli.get_dasha_table` | `/v1/dasha` (public API) | `get_dasha_table` on 8751 |
+| Transit scan | `kundli.get_transit_scan` | `/v1/transits` (public API) | `get_transit_scan` on 8752 |
 | North Indian PNG | `kundli.generate_kundli_chart` | none | none |
 
 Base URL when the API is local: `http://127.0.0.1:8741`. Each prefix has its own `/docs`. MCP health is `GET /health` on that server's port. The index `GET /connections` lists ports.
@@ -350,6 +351,7 @@ Tool wrappers only forward arguments into the service layer:
 | `get_navamsha_json_tool` | 8749 | `jyotish-navamsha` |
 | `get_kp_json_tool` | 8750 | `jyotish-kp` |
 | `get_dasha_table_tool` | 8751 | `jyotish-dasha` |
+| `get_transit_scan_tool` | 8752 | `jyotish-transits` |
 
 ## Data classes
 

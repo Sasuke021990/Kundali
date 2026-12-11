@@ -20,6 +20,7 @@ SERVERS = {
     "get_daily_panchanga": "panchanga_server",
     "get_kp_json": "kp_server",
     "get_dasha_table": "dasha_server",
+    "get_transit_scan": "transit_server",
 }
 
 MISSING_BIRTH = "Provide natal_chart, or all three of dob, tob, and location."
@@ -55,6 +56,10 @@ def chart(baseline, offline_geocoder, offline_elevation):
         ("get_daily_panchanga", lambda c: {"date": "2026-12-07", "natal_chart": c}),
         ("get_kp_json", lambda c: {"natal_chart": c}),
         ("get_dasha_table", lambda c: {"natal_chart": c}),
+        (
+            "get_transit_scan",
+            lambda c: {"natal_chart": c, "as_of_date": "2026-12-09", "stays": 2},
+        ),
     ],
 )
 def test_tool_answers(chart, tool, arguments):
@@ -95,6 +100,17 @@ def test_tool_answers(chart, tool, arguments):
         ("get_navamsha_json", lambda c: {}, MISSING_BIRTH),
         ("get_kp_json", lambda c: {}, MISSING_BIRTH),
         ("get_dasha_table", lambda c: {}, MISSING_BIRTH),
+        ("get_transit_scan", lambda c: {}, MISSING_BIRTH),
+        (
+            "get_transit_scan",
+            lambda c: {"natal_chart": c, "as_of_date": "09-12-2026"},
+            "Invalid target date '09-12-2026'. Expected format YYYY-MM-DD.",
+        ),
+        (
+            "get_transit_scan",
+            lambda c: {"natal_chart": c, "stays": 13},
+            "Stays must be an integer from 1 to 12.",
+        ),
         (
             "get_saturn_cycles",
             lambda c: {"as_of_date": "nope", "natal_chart": c},
