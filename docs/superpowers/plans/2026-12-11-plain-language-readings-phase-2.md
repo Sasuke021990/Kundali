@@ -695,7 +695,7 @@ One line in `docs/mobile-app-design.md` §9 recording that phase 2 sits between 
 
 **4. Review Focus.** Each of the five has its test in the owning task: no rule fires (Task 7), the exact tie and both interval ends (Task 7), no cached timing (Tasks 2, 6, 8), a forecast with no sign change (Task 8), a ratio tie (Task 7).
 
-**5. Proportion.** This plan is 705 lines against the spec's 547 — 1.29×, against phase 1's 1.2×. Code blocks are tests and signatures throughout; there is no function body except the two places the spec pins a threshold. The ~200 sentences are the bulk of phase 2's work and are deliberately **not** transcribed here: each family task gives its pattern, its direction rule and its guard tests, which is what the implementer cannot derive, and transcribing the prose would have doubled the document while deciding nothing.
+**5. Proportion.** This plan is 704 lines against the spec's 547 — 1.29×, against phase 1's 1.2×. Code blocks are tests and signatures throughout; there is no function body except the two places the spec pins a threshold. The ~200 sentences are the bulk of phase 2's work and are deliberately **not** transcribed here: each family task gives its pattern, its direction rule and its guard tests, which is what the implementer cannot derive, and transcribing the prose would have doubled the document while deciding nothing.
 
 **Three things this plan settles that the spec does not.**
 
