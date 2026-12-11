@@ -41,14 +41,14 @@ from jyotish_api.public.models import (
 )
 from jyotish_api.public.versions import versions
 from kundli import _parse_dob, compute_chart_at, kundli_as_dict
-from panchanga import NoSunriseError
+from panchanga import NoSunriseError, limbs_without_sunrise
 
 FIRST_BIRTH_DATE = date(1900, 1, 1)
 BUSY_RETRY_SECONDS = 5
 
 router = APIRouter(
     prefix="/v1",
-    responses={status: {"model": ErrorBody} for status in (400, 401, 413, 426, 429, 500)},
+    responses={status: {"model": ErrorBody} for status in (400, 401, 413, 426, 429, 500, 503)},
 )
 
 
@@ -62,10 +62,14 @@ def _run(calculate: Callable[[], Any]) -> dict[str, Any]:
     return {"result": to_codes(result), "versions": versions()}
 
 
+def _latest_date() -> date:
+    """The latest date that has started anywhere on Earth."""
+    return datetime.now(timezone(timedelta(hours=14))).date()
+
+
 def _check_birth_date(dob: str) -> None:
     born = _parse_dob(dob).date()
-    # The latest date that has started anywhere on Earth.
-    today = datetime.now(timezone(timedelta(hours=14))).date()
+    today = _latest_date()
     if not FIRST_BIRTH_DATE <= born <= today:
         raise ApiError(
             "DATE_OUT_OF_RANGE",
@@ -79,7 +83,17 @@ def _route(path: str, result: type) -> Callable:
 
 
 def _saved(chart: NatalChart) -> dict[str, Any]:
-    """The chart as the engine reads it, with only the keys the app sent."""
+    """The chart as the engine reads it, with only the keys the app sent.
+
+    The chart route makes charts born from 1900 to today, so a saved chart
+    with any other birth date was not made here and is refused as a chart.
+    """
+    born = _parse_dob(chart.metadata.dob).date()
+    if not FIRST_BIRTH_DATE <= born <= _latest_date():
+        raise ApiError(
+            "INVALID_CHART",
+            f"The saved chart's birth date must be from {FIRST_BIRTH_DATE} to today.",
+        )
     return chart.model_dump(exclude_unset=True, exclude_none=True)
 
 
@@ -233,6 +247,7 @@ def panchanga(body: PanchangaRequest):
                 body.timezone,
             )
             reason = None
+            polar = None
         except NoSunriseError:
             place = {
                 "name": None,
@@ -243,7 +258,8 @@ def panchanga(body: PanchangaRequest):
             }
             found = {"place": place, "daily_panchanga": None}
             reason = "NO_SUNRISE"
-        return {**found, "reason_code": reason, "elevation_assumed": assumed}
+            polar = limbs_without_sunrise(body.date, body.at_time, body.timezone)
+        return {**found, "polar_attributes": polar, "reason_code": reason, "elevation_assumed": assumed}
 
     return _run(calculate)
 

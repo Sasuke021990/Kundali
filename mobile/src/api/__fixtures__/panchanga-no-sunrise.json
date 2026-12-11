@@ -10,6 +10,28 @@
         "name": null,
         "timezone": "Arctic/Longyearbyen"
       },
+      "polar_attributes": {
+        "karana": {
+          "index": 24,
+          "is_bhadra": false,
+          "name": "Balava"
+        },
+        "local": "2026-12-21T12:00:00+01:00",
+        "nakshatra": {
+          "index": 3,
+          "name": "Krittika"
+        },
+        "tithi": {
+          "index": 12,
+          "is_rikta": false,
+          "name": "Shukla Dwadashi"
+        },
+        "yoga": {
+          "index": 21,
+          "is_malefic": false,
+          "name": "Siddha"
+        }
+      },
       "reason_code": "NO_SUNRISE"
     },
     "versions": {

@@ -17,8 +17,10 @@ from fastapi.exceptions import RequestValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
+from ephemeris import EphemerisUnavailableError
 from jyotish_api.public.errors import (
     INTERNAL_MESSAGE,
+    UNAVAILABLE_MESSAGE,
     ApiError,
     error_response,
     from_validation,
@@ -97,7 +99,12 @@ class Gate:
         except Exception as exc:
             log.error("crash %s at %s", type(exc).__name__, _frames(exc))
             if not sent[0]:
-                crash = ApiError("INTERNAL", INTERNAL_MESSAGE, status=500)
+                if isinstance(exc, EphemerisUnavailableError):
+                    # A server that is not set up yet: worth retrying later,
+                    # and the file's path stays in the log.
+                    crash = ApiError("UNAVAILABLE", UNAVAILABLE_MESSAGE, status=503)
+                else:
+                    crash = ApiError("INTERNAL", INTERNAL_MESSAGE, status=500)
                 await error_response(crash)(scope, receive, tracked_send)
         finally:
             route = scope.get("route")
@@ -152,6 +159,9 @@ class Gate:
         headers = {key.lower(): value for key, value in scope["headers"]}
         versioned = scope["path"].startswith("/v1/")
         claimed = headers.get(b"x-app-version")
+        if claimed is None and versioned and self.minimum > (0, 0, 0):
+            # Every build of the app sends it; without it the floor is skipped.
+            return ApiError("INVALID_INPUT", "The X-App-Version header is required."), receive
         if claimed is not None and versioned:
             try:
                 found = _version_tuple(claimed.decode("ascii"))
@@ -217,7 +227,7 @@ def create_app(settings: Settings) -> FastAPI:
     @app.post(
         INSTALL_PATH,
         response_model=Envelope[Install],
-        responses={status: {"model": ErrorBody} for status in (400, 426, 429, 500)},
+        responses={status: {"model": ErrorBody} for status in (400, 426, 429, 500, 503)},
     )
     def install() -> dict:
         token, expires_at = issue(settings.token_secret, time.time())

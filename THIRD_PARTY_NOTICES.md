@@ -1,6 +1,8 @@
 # Third party notices
 
-This service uses the components below.
+This service uses the components below. The notices for Skyfield and jplephem
+are reproduced in full; every Python package in the public API image is listed
+under Python packages, with its license.
 
 ## Skyfield
 
@@ -75,3 +77,38 @@ Place names, coordinates, elevations and administrative areas come from
 GeoNames (https://www.geonames.org), licensed under Creative Commons
 Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). The data is
 filtered to populated places and indexed for search.
+
+## Python packages
+
+The public API image installs these packages at the versions pinned in
+`requirements-public.txt`. Each one's full license text is installed with it,
+in its `.dist-info` folder, except flatbuffers, which ships none: its license is
+the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+
+| Package | License |
+| --- | --- |
+| annotated-doc | MIT |
+| annotated-types | MIT |
+| anyio | MIT |
+| certifi | MPL-2.0 |
+| cffi | MIT-0 |
+| click | BSD-3-Clause |
+| fastapi | MIT |
+| flatbuffers | Apache-2.0 |
+| h11 | MIT |
+| idna | BSD-3-Clause |
+| jplephem | MIT |
+| numpy | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
+| opentelemetry-api | Apache-2.0 |
+| pycparser | BSD-3-Clause |
+| pydantic | MIT |
+| pydantic-core | MIT |
+| sgp4 | MIT |
+| skyfield | MIT |
+| starlette | BSD-3-Clause |
+| timezonefinder | MIT |
+| timezonefinder-data | ODbL-1.0 |
+| typing-extensions | PSF-2.0 |
+| typing-inspection | MIT |
+| tzdata | Apache-2.0 |
+| uvicorn | BSD-3-Clause |

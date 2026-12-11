@@ -41,7 +41,7 @@ def test_old_app_is_told_to_update(client_min_2):
     assert (response.status_code, response.json()["error"]["code"]) == (426, "UPDATE_REQUIRED")
 
 
-@pytest.mark.parametrize("headers", [{"X-App-Version": "2.0"}, {"X-App-Version": "10.0.0"}, {}])
+@pytest.mark.parametrize("headers", [{"X-App-Version": "2.0"}, {"X-App-Version": "10.0.0"}])
 def test_supported_app_passes(client_min_2, headers):
     assert client_min_2.post("/v1/echo", json={}, headers=headers).status_code == 200
 
@@ -96,3 +96,36 @@ def test_versions():
     found = versions()
     assert (found["api"], found["engine"], found["ephemeris"]) == ("1", "1.0.0", "de440s")
     assert found["tzdata"].startswith("20")
+
+
+def test_a_missing_ephemeris_is_a_503_that_names_no_server_path(client, caplog, monkeypatch, tmp_path):
+    import ephemeris
+
+    monkeypatch.setattr(ephemeris, "EPHEMERIS_PATH", tmp_path / "absent.bsp")
+    ephemeris._load.cache_clear()
+    try:
+        caplog.set_level(logging.INFO)
+        response = client.post(
+            "/v1/panchanga",
+            json={"date": "2026-12-07", "latitude": 15.4298, "longitude": 75.6297,
+                  "elevation_m": 650, "timezone": "Asia/Kolkata"},
+        )
+    finally:
+        ephemeris._load.cache_clear()
+    assert response.status_code == 503
+    error = response.json()["error"]
+    assert error["code"] == "UNAVAILABLE"
+    assert "absent.bsp" not in error["message"] and str(tmp_path) not in response.text
+    assert "EphemerisUnavailableError" in caplog.text
+
+
+def test_with_an_update_floor_a_request_must_say_its_app_version(client_min_2):
+    # Every build of the app sends the header, so its absence would let a
+    # client skip the floor.
+    response = client_min_2.post("/v1/echo", json={})
+    assert (response.status_code, response.json()["error"]["code"]) == (400, "INVALID_INPUT")
+    assert "X-App-Version" in response.json()["error"]["message"]
+
+
+def test_without_an_update_floor_the_header_is_optional(client):
+    assert client.post("/v1/echo", json={}).status_code == 200

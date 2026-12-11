@@ -2124,6 +2124,7 @@
           },
           "place_name": {
             "default": "",
+            "description": "Accepted so the chart's request can be sent unchanged; not used.",
             "maxLength": 200,
             "title": "Place Name",
             "type": "string"
@@ -3162,6 +3163,16 @@
           "place": {
             "$ref": "#/components/schemas/PanchangaPlace"
           },
+          "polar_attributes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolarAttributes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reason_code": {
             "anyOf": [
               {
@@ -3178,6 +3189,7 @@
         "required": [
           "place",
           "daily_panchanga",
+          "polar_attributes",
           "reason_code",
           "elevation_assumed"
         ],
@@ -3373,6 +3385,37 @@
           "Ketu"
         ],
         "title": "Planets",
+        "type": "object"
+      },
+      "PolarAttributes": {
+        "additionalProperties": false,
+        "description": "The limbs on a day without sunrise, read at the asked time or local noon.",
+        "properties": {
+          "karana": {
+            "$ref": "#/components/schemas/Karana"
+          },
+          "local": {
+            "title": "Local",
+            "type": "string"
+          },
+          "nakshatra": {
+            "$ref": "#/components/schemas/NakshatraLimb"
+          },
+          "tithi": {
+            "$ref": "#/components/schemas/Tithi"
+          },
+          "yoga": {
+            "$ref": "#/components/schemas/Yoga"
+          }
+        },
+        "required": [
+          "local",
+          "tithi",
+          "nakshatra",
+          "yoga",
+          "karana"
+        ],
+        "title": "PolarAttributes",
         "type": "object"
       },
       "ResolveRequest": {
@@ -5259,6 +5302,16 @@
               }
             },
             "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "security": [
@@ -5352,6 +5405,16 @@
               }
             },
             "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "security": [
@@ -5445,6 +5508,16 @@
               }
             },
             "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "security": [
@@ -5538,6 +5611,16 @@
               }
             },
             "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "security": [
@@ -5601,6 +5684,16 @@
               }
             },
             "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "summary": "Install"
@@ -5689,6 +5782,16 @@
               }
             },
             "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "security": [
@@ -5782,6 +5885,16 @@
               }
             },
             "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "security": [
@@ -5875,6 +5988,16 @@
               }
             },
             "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "security": [
@@ -5968,6 +6091,16 @@
               }
             },
             "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "security": [
@@ -6342,6 +6475,16 @@
               }
             },
             "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "security": [
@@ -6435,6 +6578,16 @@
               }
             },
             "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "security": [
@@ -6528,6 +6681,16 @@
               }
             },
             "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "security": [

@@ -28,7 +28,7 @@ no outside calls.
    | Variable | Meaning |
    | --- | --- |
    | `JYOTISH_TOKEN_SECRET` | Required. At least 32 random characters (`openssl rand -hex 32`). Changing it signs every install out; the app gets a new token by itself. |
-   | `JYOTISH_MIN_APP_VERSION` | Oldest app version still served. Older ones get HTTP 426. |
+   | `JYOTISH_MIN_APP_VERSION` | Oldest app version still served. Older ones get HTTP 426. Once it is set, a request without an `X-App-Version` header gets HTTP 400. Raise it whenever a release changes a response's shape. |
    | `JYOTISH_WORKERS` | API worker processes. |
    | `JYOTISH_NGINX_IMAGE` | Optional. The default is nginx 1.31.10, pinned by digest. |
 
@@ -52,6 +52,33 @@ addresses.
 If a CDN or load balancer is ever put in front of nginx, `$remote_addr` becomes
 its address and every user shares one rate limit. Configure nginx `real_ip` for
 that service first.
+
+## Renewing the certificate
+
+nginx serves `/.well-known/acme-challenge/` on port 80 from `/var/www/acme` on the
+host (set `JYOTISH_ACME_DIR` to use another folder) and redirects everything else
+to HTTPS. With the proxy running, get the first certificate and let certbot renew
+it, replacing `api.example.com` and the repository path:
+
+```bash
+sudo mkdir -p /var/www/acme
+sudo certbot certonly --webroot -w /var/www/acme -d api.example.com \
+  --deploy-hook 'cp -L /etc/letsencrypt/live/api.example.com/fullchain.pem \
+    /etc/letsencrypt/live/api.example.com/privkey.pem /srv/jyotish/deploy/certs/ \
+    && docker exec jyotish-proxy nginx -s reload'
+```
+
+The hook copies the files because the ones under `live/` are links into a folder
+the proxy cannot see. certbot's timer runs the renewal and the hook twice a day;
+`sudo certbot renew --dry-run` checks that it works.
+
+For the very first certificate, before any exists, start the proxy with a
+temporary self-signed pair in `deploy/certs/`:
+
+```bash
+openssl req -x509 -nodes -newkey rsa:2048 -days 2 -subj /CN=api.example.com \
+  -keyout deploy/certs/privkey.pem -out deploy/certs/fullchain.pem
+```
 
 ## Load test
 

@@ -9,11 +9,14 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# The ephemeris is part of the image. The running service never downloads it.
+# It comes before the engine and the data, so changing those does not
+# download it again.
+COPY scripts/fetch_ephemeris.py ./scripts/
+RUN python scripts/fetch_ephemeris.py
 COPY ephemeris.py kundli.py compatibility.py ashtakavarga.py saturn_cycles.py panchanga.py navamsha.py kp.py transits.py ./
 COPY data ./data
 COPY scripts ./scripts
-# The ephemeris is part of the image. The running service never downloads it.
-RUN python scripts/fetch_ephemeris.py
 COPY THIRD_PARTY_NOTICES.md ./
 COPY jyotish_api ./jyotish_api
 COPY mcp_servers ./mcp_servers

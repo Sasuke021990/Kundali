@@ -117,3 +117,12 @@ def test_values_are_plain_floats():
 def test_impossible_elevation_is_a_value_error(elevation_m):
     with pytest.raises(ValueError, match="Elevation must be"):
         sun_event(datetime(2026, 1, 1, tzinfo=timezone.utc), "rise", 15.4, 75.6, elevation_m)
+
+
+def test_an_out_of_range_moment_is_named_as_a_utc_date():
+    with pytest.raises(ValueError) as raised:
+        lahiri_ayanamsa(2506400.0)
+    message = str(raised.value)
+    assert "Julian" not in message
+    assert "2150-03-10" in message and "UTC" in message
+    assert "1850-01-01" in message and "2149-12-31" in message

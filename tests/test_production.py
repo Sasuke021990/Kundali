@@ -224,3 +224,30 @@ def test_a_stopped_api_is_reported_quickly():
 
 def test_the_proxy_image_is_pinned():
     assert re.search(r"JYOTISH_NGINX_IMAGE:-nginx:[a-z0-9.\-]+@sha256:[0-9a-f]{64}\}", read("deploy/compose.yml"))
+
+
+def test_the_full_image_downloads_the_ephemeris_before_copying_the_engine():
+    # A layer is rebuilt when anything copied before it changes. Only the
+    # fetch script may come before the 32 MB download.
+    lines = [line.strip() for line in read("Dockerfile").splitlines()]
+    fetch = lines.index("RUN python scripts/fetch_ephemeris.py")
+    before = [line for line in lines[:fetch] if line.startswith("COPY")]
+    assert before == ["COPY requirements.txt .", "COPY scripts/fetch_ephemeris.py ./scripts/"]
+
+
+def test_port_80_answers_the_certificate_challenge_and_redirects_the_rest():
+    text = read("deploy/nginx.conf")
+    plain = text.split("listen 443")[0]
+    # A server-level return runs before any location, so it must sit inside one.
+    challenge = re.search(r"location /\.well-known/acme-challenge/ \{(.*?)\}", plain, re.S)
+    assert challenge and "root /var/www/acme;" in challenge.group(1)
+    rest = re.search(r"location / \{(.*?)\}", plain, re.S)
+    assert rest and "return 301 https://$host$request_uri;" in rest.group(1)
+    assert plain.count("return 301") == 1
+    assert "${JYOTISH_ACME_DIR:-/var/www/acme}:/var/www/acme:ro" in read("deploy/compose.yml")
+    assert "--webroot" in read("deploy/README.md")
+
+
+def test_the_notices_name_every_package_in_the_image():
+    notices = read("THIRD_PARTY_NOTICES.md")
+    assert [name for name in pins() if name not in notices.lower()] == []
