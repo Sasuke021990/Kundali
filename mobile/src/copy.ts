@@ -52,6 +52,16 @@ export const copy = {
   reasonOrdinary: 'Nothing else applies',
   todayAddDetails: 'Save your birth details to have your own chart checked too.',
 
+  // Ashtakavarga, read as bands.
+  and: 'and',
+  chartBinduTerm: 'Bindu',
+  chartTransits: 'Crossing your chart now',
+  chartTransitsNote:
+    'The slow-moving planets, and how well your chart supports the sign each is in: {planets}.',
+  chartTransitIn: '{planet} in {sign}',
+  chartSignBindus: 'This sign has {bindus} points in your chart.',
+  chartOwnBindus: 'Its own table gives the sign {bindus}.',
+
   // Place picker.
   placeCountry: 'Country',
   placeState: 'State or region',

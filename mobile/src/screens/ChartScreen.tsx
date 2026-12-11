@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { NatalChartResult } from '../api/client';
+import type { NatalChartResult, TimingResult } from '../api/client';
 import { messageFor } from '../api/failures';
 import { AbbreviationKey } from '../charts/AbbreviationKey';
 import { AshtakavargaTable } from '../charts/AshtakavargaTable';
@@ -51,12 +51,31 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
   const [problem, setProblem] = useState<string | null>(null);
   const [notRefreshed, setNotRefreshed] = useState(false);
   const [openHouse, setOpenHouse] = useState<number | null>(null);
+  // Today saves this; the Chart tab makes no call of its own for it.
+  const [transits, setTransits] = useState<TimingResult['ashtakavarga']['transit_filter_status']>(
+    null,
+  );
 
   useEffect(() => {
     void store.getMeta(STYLE_KEY).then((saved) => {
       if (saved === 'south' || saved === 'north') setStyle(saved);
     });
   }, [store]);
+
+  useEffect(() => {
+    const profile = selected;
+    if (!profile) {
+      setTransits(null);
+      return;
+    }
+    let live = true;
+    void store.latestResult<TimingResult>(`timing:${profile.id}:`).then((kept) => {
+      if (live) setTransits(kept?.value.ashtakavarga.transit_filter_status ?? null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [store, selected]);
 
   useEffect(() => {
     let live = true;
@@ -175,7 +194,7 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
       {house ? <HouseSheet house={house} onClose={() => setOpenHouse(null)} /> : null}
 
       {chart && tab === 'ashtakavarga' ? (
-        <AshtakavargaTable ashtakavarga={chart.ashtakavarga} />
+        <AshtakavargaTable ashtakavarga={chart.ashtakavarga} transits={transits} />
       ) : null}
       {chart && tab === 'chart' ? <PlanetTable chart={chart} /> : null}
       {chart && tab !== 'ashtakavarga' ? <AbbreviationKey /> : null}
