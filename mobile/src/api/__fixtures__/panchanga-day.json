@@ -38,7 +38,7 @@
           }
         },
         "solar_day": {
-          "day_lord": "Moon (Monday)",
+          "day_lord": "MOON",
           "sunrise": "2026-12-07T06:41:07+05:30",
           "sunrise_current": "2026-12-07T06:41:07+05:30",
           "sunrise_next": "2026-12-08T06:41:41+05:30",

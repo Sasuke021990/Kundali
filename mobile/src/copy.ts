@@ -1,7 +1,12 @@
 /**
  * Every word the app shows. One place, so the wording can be checked and later
  * translated. `{name}` marks a value filled in at the point of use.
+ *
+ * The per-value sentences live in `copy/values.ts`, keyed by the contract's own
+ * unions so coverage is a compile error rather than a blank on screen. They are
+ * re-exported here, so `copy` stays one import for callers.
  */
+import { VALUE_UNKNOWN } from './copy/values';
 
 export const copy = {
   appName: 'GrahaGanita',
@@ -25,6 +30,40 @@ export const copy = {
   chartChanged: 'This chart was recalculated and some positions changed.',
   timeNote: 'This result depends on the exact birth time.',
   laterBuild: 'Arrives in a later build.',
+  valueUnknown: VALUE_UNKNOWN,
+  termHint: 'Explains this word.',
+  termClose: 'Close',
+
+  // The day's verdict, and the ladder behind it.
+  bandAvoidDeciding: 'Not a day for deciding',
+  bandMixed: 'A mixed day',
+  bandGood: 'A good day',
+  bandOrdinary: 'An ordinary day',
+  bandOrdinaryNote: 'Nothing in your chart or the day marks this one out, either way.',
+  todayWhy: 'Why?',
+  todayWhyHide: 'Hide why',
+  todayLadder: 'Checked in this order. The first one that applies decides the day.',
+  ladderYes: 'Applies',
+  ladderNo: 'No',
+  ladderDecided: 'This decided the day',
+  reasonChandrashtama: 'Moon on your eighth',
+  reasonTaraHard: 'A difficult star today',
+  reasonTaraKind: 'A favourable star today',
+  reasonWindow: 'A window running now',
+  reasonCombust: 'Mercury or the Moon in the Sun’s glare',
+  reasonOrdinary: 'Nothing else applies',
+  todayAddDetails: 'Save your birth details to have your own chart checked too.',
+
+  // Ashtakavarga, read as bands.
+  and: 'and',
+  chartBinduTerm: 'Bindu',
+  chartTransits: 'Crossing your chart now',
+  chartTransitsNote:
+    'The slow-moving planets, and how well your chart supports the sign each is in: {planets}.',
+  chartTransitIn: '{planet} in {sign}',
+  chartSignBindus: 'This sign has {bindus} points in your chart.',
+  chartOwnBindus: 'Its own table gives the sign {bindus}.',
+  todayNextChange: 'Changes on {date}, when {planet} takes over.',
 
   // Place picker.
   placeCountry: 'Country',
@@ -81,6 +120,7 @@ export const copy = {
   chartNorth: 'North Indian',
   chartSouth: 'South Indian',
   chartAscendant: 'As',
+  chartPada: 'pada',
   chartRetrograde: 'Retrograde',
   chartCombust: 'Combust',
   chartPlanets: 'Planets',
@@ -137,6 +177,41 @@ export const copy = {
 } as const;
 
 export type CopyKey = keyof typeof copy;
+
+export {
+  DAY_LORD,
+  DAY_LORD_LABEL,
+  DIGNITY,
+  KARANA,
+  NAKSHATRA,
+  PLANET,
+  POTENCY,
+  POTENCY_LABEL,
+  RISK,
+  RISK_LABEL,
+  SADE_SATI_PHASE,
+  SADE_SATI_PHASE_LABEL,
+  SIGN,
+  TARA,
+  TARA_LABEL,
+  TITHI,
+  YOGA,
+  describe,
+} from './copy/values';
+export type {
+  DayLord,
+  Dignity,
+  KaranaName,
+  NakshatraName,
+  PlanetName,
+  Potency,
+  RiskCode,
+  SadeSatiPhase,
+  SignName,
+  TaraBala,
+  TithiName,
+  YogaName,
+} from './copy/values';
 
 /** Fills `{name}` placeholders. */
 export function fill(template: string, values: Record<string, string | number>): string {

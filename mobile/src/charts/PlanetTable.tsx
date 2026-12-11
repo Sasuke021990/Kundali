@@ -4,6 +4,7 @@ import type { NatalChartResult } from '../api/client';
 import { copy } from '../copy';
 import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
+import { Term } from '../ui/Term';
 import { Text } from '../ui/Text';
 import { GRAHA_ORDER } from './model';
 
@@ -23,19 +24,17 @@ export function PlanetTable({ chart }: PlanetTableProps) {
           <View key={name} style={[styles.row, { borderBottomColor: palette.border }]}>
             <Text variant="title">{name}</Text>
             <Text>{`${planet.sign} ${planet.degree_in_sign.toFixed(2)}°`}</Text>
-            <Text tone="muted">{`${planet.nakshatra}, pada ${planet.pada}`}</Text>
+            <Text tone="muted">
+              {`${planet.nakshatra}, `}
+              <Term name="pada">{copy.chartPada}</Term>
+              {` ${planet.pada}`}
+            </Text>
             <Text tone="muted">{`House ${planet.house}`}</Text>
             <View style={styles.marks}>
               {planet.is_retrograde ? (
-                <Text variant="label" tone="accent">
-                  {copy.chartRetrograde}
-                </Text>
+                <Term name="retrograde">{copy.chartRetrograde}</Term>
               ) : null}
-              {planet.is_combust ? (
-                <Text variant="label" tone="accent">
-                  {copy.chartCombust}
-                </Text>
-              ) : null}
+              {planet.is_combust ? <Term name="combust">{copy.chartCombust}</Term> : null}
             </View>
           </View>
         );

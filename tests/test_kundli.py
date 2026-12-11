@@ -1,4 +1,5 @@
 import json
+from datetime import date, timedelta
 
 import pytest
 
@@ -47,7 +48,12 @@ def test_timing_matches_baseline(baseline):
     for case in baseline["charts"]:
         new = get_timing_telemetry(case["chart"], "2026-12-07", "09:00")
         old = case["timing"]
-        assert new["active_dasha"] == old["active_dasha"], case["id"]
+        # Compared on the keys the snapshot recorded. Every recorded value is
+        # still pinned; a key the engine gains afterwards is not a drift in
+        # what was captured, and regenerating the snapshot to admit one would
+        # re-bless every other value in it at the same time.
+        recorded = {key: new["active_dasha"][key] for key in old["active_dasha"]}
+        assert recorded == old["active_dasha"], case["id"]
         for name, record in old["transits"].items():
             got = new["transits"][name]
             assert got["sign_number"] == record["sign_number"] or near_edge(
@@ -87,3 +93,26 @@ def test_over_range_forecast_is_refused_before_any_work(baseline, monkeypatch, s
     monkeypatch.setattr(ephemeris, "sun_event", computed)
     with pytest.raises(ValueError, match="supported ephemeris range"):
         generate_forecast_window(baseline["charts"][0]["chart"], start, days=days)
+
+
+def test_a_transit_reports_whether_it_is_combust(baseline):
+    """Read from the same helper the forecast's COMBUSTION flag uses.
+
+    The day verdict on Today and the flag on a forecast row must not disagree
+    about the same date, so both ask `_combust_transit_names`.
+    """
+    chart = baseline["charts"][0]["chart"]
+    found = False
+    for offset in range(40):
+        day = (date(2026, 12, 1) + timedelta(days=offset)).isoformat()
+        transits = get_timing_telemetry(chart, day, "09:00")["transits"]
+        assert all("is_combust" in record for record in transits.values()), day
+        # The Sun cannot be lost in its own glare, and the nodes are not bodies.
+        assert [transits[name]["is_combust"] for name in ("Sun", "Rahu", "Ketu")] == [
+            False,
+            False,
+            False,
+        ], day
+        if any(record["is_combust"] for record in transits.values()):
+            found = True
+    assert found, "no combust transit in 40 days, so this window proves nothing"

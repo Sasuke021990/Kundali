@@ -131,7 +131,7 @@ def test_a_moon_on_a_nakshatra_boundary_opens_that_nakshatras_lord():
 def test_the_running_triple_agrees_with_the_table(gadag, days):
     moon, birth_utc = gadag
     target = birth_utc + timedelta(days=days)
-    triple = _calculate_vimshottari_triple(moon, birth_utc, target)
+    triple = _calculate_vimshottari_triple(moon, birth_utc, target, "UTC")
     maha = _holding(vimshottari_periods(moon, birth_utc, target), target)
     antar = _holding(maha["antardashas"], target)
     assert triple["mahadasha"] == maha["lord"]
@@ -142,13 +142,13 @@ def test_a_boundary_instant_belongs_to_the_later_period(gadag):
     moon, birth_utc = gadag
     table = vimshottari_periods(moon, birth_utc)
     boundary = table[0]["end"]
-    triple = _calculate_vimshottari_triple(moon, birth_utc, boundary)
+    triple = _calculate_vimshottari_triple(moon, birth_utc, boundary, "UTC")
     assert triple["mahadasha"] == table[1]["lord"]
 
 
 def test_the_birth_moment_itself_resolves(gadag):
     moon, birth_utc = gadag
-    triple = _calculate_vimshottari_triple(moon, birth_utc, birth_utc)
+    triple = _calculate_vimshottari_triple(moon, birth_utc, birth_utc, "UTC")
     first = vimshottari_periods(moon, birth_utc)[0]
     assert triple["mahadasha"] == first["lord"]
     assert triple["antardasha"] == _holding(first["antardashas"], birth_utc)["lord"]
@@ -164,7 +164,7 @@ def test_a_moon_one_ulp_below_a_nakshatra_boundary_still_resolves():
     for moon in (66.66666666666666, 13.333333333333332, 359.99999999999994):
         first = vimshottari_periods(moon, birth_utc)[0]
         assert first["start"] <= birth_utc < first["end"], moon
-        triple = _calculate_vimshottari_triple(moon, birth_utc, birth_utc)
+        triple = _calculate_vimshottari_triple(moon, birth_utc, birth_utc, "UTC")
         assert triple["mahadasha"] == first["lord"], moon
 
 
@@ -199,7 +199,7 @@ def test_a_pratyantardasha_boundary_belongs_to_the_later_sub_period(gadag):
     antardasha = vimshottari_periods(moon, birth_utc)[1]["antardashas"][3]
     pratyantars = _antardashas(antardasha["lord"], antardasha["start"], antardasha["end"])
     for period in pratyantars[1:]:
-        triple = _calculate_vimshottari_triple(moon, birth_utc, period["start"])
+        triple = _calculate_vimshottari_triple(moon, birth_utc, period["start"], "UTC")
         assert triple["pratyantardasha"] == period["lord"], period["start"]
 
 

@@ -7,6 +7,7 @@ response fields must be optional, so that older saved charts still pass.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import date, datetime
 from typing import Annotated, Generic, Literal, TypeVar
 from zoneinfo import ZoneInfo
@@ -14,11 +15,57 @@ from zoneinfo import ZoneInfo
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 import ephemeris
-from kundli import NAKSHATRAS, PLANET_NAMES, RASHI_NAMES
+from jyotish_api.public.codes import (
+    DAY_LORD_CODES,
+    DIGNITIES,
+    KARANA_NAMES_FULL,
+    POTENCY_CODES,
+    RISK_CODES,
+    SADE_SATI_PHASE_CODES,
+    TARA_CODES,
+    TITHI_NAMES_FULL,
+    YOGA_NAMES_FULL,
+)
+from kundli import DASHA_LEVELS, NAKSHATRAS, PLANET_NAMES, RASHI_NAMES
 
 Sign = Literal[tuple(RASHI_NAMES[number] for number in range(1, 13))]
 Nakshatra = Literal[tuple(name for name, _lord in NAKSHATRAS)]
 Planet = Literal[PLANET_NAMES]
+
+# The interpreted fields: a vocabulary the server interprets and the app has to
+# translate, rather than a fixed set of the sky's own names.
+#
+# `x-open-enum` marks them for `mobile/scripts/generate-api.mjs`, which strips
+# `enum` from exactly these on its way into the app's runtime validator. So the
+# set is closed in the generated TypeScript — a missing sentence is a compile
+# error — and open at runtime, where a value a newer server gains costs one
+# missing word instead of rejecting the whole response. `Sign`, `Nakshatra` and
+# `Planet` carry no marker and stay strictly validated.
+_OPEN_ENUM = Field(json_schema_extra={"x-open-enum": True})
+
+
+def _open(values: tuple[str, ...]):
+    """A closed set in the types, left open in the app's runtime validator."""
+    return Annotated[Literal[values], _OPEN_ENUM]
+
+
+def _coded(mapping: Mapping[str, str]):
+    """The codes a map produces, in a stable order so the schema does not churn."""
+    return _open(tuple(sorted(set(mapping.values()))))
+
+
+Dignity = _open(DIGNITIES)
+TaraBala = _coded(TARA_CODES)
+Potency = _coded(POTENCY_CODES)
+DayLord = _coded(DAY_LORD_CODES)
+SadeSatiPhase = _coded(SADE_SATI_PHASE_CODES)
+RiskCode = _open(RISK_CODES)
+TithiName = _open(TITHI_NAMES_FULL)
+YogaName = _open(YOGA_NAMES_FULL)
+KaranaName = _open(KARANA_NAMES_FULL)
+# Not marked: these three name a level of the dasha tree, not a vocabulary. The
+# tree cannot gain a level without a contract change.
+DashaLevel = Literal[DASHA_LEVELS]
 
 
 class Strict(BaseModel):
@@ -125,7 +172,7 @@ class PlanetPlacement(Strict):
     is_retrograde: bool
     is_combust: bool
     is_in_graha_yuddha: bool
-    dignity: str = Field(max_length=40)
+    dignity: Dignity
     lord_of_houses: list[House] = Field(max_length=12)
     aspected_houses: list[House] = Field(max_length=12)
 
@@ -179,7 +226,7 @@ class NatalAshtakavarga(Strict):
 class NavamshaPlacement(Strict):
     d1_sign: Sign
     d9_sign: Sign
-    d9_dignity: str = Field(max_length=40)
+    d9_dignity: Dignity
     is_vargottama: bool
     is_pushkara_navamsha: bool
     navamsha_part: int = Field(ge=1, le=9)
@@ -258,15 +305,22 @@ class CompatibilityRequest(Strict):
 # --- timing, ashtakavarga and Saturn results --------------------------------
 
 
-class TransitPotency(Strict):
+class TransitPotencyRecord(Strict):
+    """How well one slow-moving graha's current sign is supported.
+
+    A list, not a map: the engine keys it by `"Jupiter_in_Pisces"`, which
+    would leave the app parsing a key to learn whose row it is reading.
+    """
+
+    planet: Planet
     sign: Sign
     bindus: int
-    transit_potency: str
-    planet_bindus: int | None = None  # Rahu and Ketu have none
+    transit_potency: Potency
+    planet_bindus: int | None = None  # Rahu and Ketu own no sign, so have none
 
 
 class AshtakavargaResult(NatalAshtakavarga):
-    transit_filter_status: dict[str, TransitPotency] | None = None
+    transit_filter_status: list[TransitPotencyRecord] | None = None
 
 
 class SaturnAsOf(Strict):
@@ -286,7 +340,7 @@ class SadeSatiSigns(Strict):
 
 
 class SaturnPhase(Strict):
-    phase: str
+    phase: SadeSatiPhase
     sign: Sign
     start: str
     end: str
@@ -295,7 +349,7 @@ class SaturnPhase(Strict):
 class SadeSati(Strict):
     current_status: bool
     is_active: bool
-    current_phase: str | None
+    current_phase: SadeSatiPhase | None
     active_house_from_moon: House
     signs: SadeSatiSigns
     next_ingress_date: str | None
@@ -339,11 +393,22 @@ class TargetTimestamp(Strict):
     timezone: str
 
 
+class DashaPeriod(Strict):
+    """The dates a dasha runs between, in the chart's own timezone."""
+
+    start: str
+    end: str
+
+
 class ActiveDasha(Strict):
     mahadasha: Planet
     antardasha: Planet
     pratyantardasha: Planet
     active_period_string: str
+    # Additive, so neither is required: an app built against this contract
+    # keeps working against a build that predates them.
+    periods: dict[DashaLevel, DashaPeriod] | None = None
+    next_lords: dict[DashaLevel, Planet] | None = None
 
 
 class Transit(Strict):
@@ -353,6 +418,8 @@ class Transit(Strict):
     house_from_lagna: House
     house_from_moon: House
     is_retrograde: bool
+    # Within the Sun's glare today. The Sun and the nodes are never combust.
+    is_combust: bool = False
 
 
 class Transits(Strict):
@@ -369,7 +436,7 @@ class Transits(Strict):
 
 class LunarTrigger(Strict):
     transit_moon_nakshatra_index: int
-    tara_bala: str
+    tara_bala: TaraBala
     is_tara_favorable: bool
     house_from_natal_moon: House
     is_chandrashtama: bool
@@ -613,11 +680,11 @@ class SolarDay(Strict):
     sunrise_current: str
     sunrise_next: str
     sunset: str
-    day_lord: str
+    day_lord: DayLord
 
 
 class Tithi(Strict):
-    name: str
+    name: TithiName
     index: int
     is_rikta: bool
 
@@ -628,13 +695,13 @@ class NakshatraLimb(Strict):
 
 
 class Yoga(Strict):
-    name: str
+    name: YogaName
     index: int
     is_malefic: bool
 
 
 class Karana(Strict):
-    name: str
+    name: KaranaName
     index: int
     is_bhadra: bool
 
@@ -735,14 +802,25 @@ class TransitMoon(Strict):
     is_chandrashtama: bool
 
 
+class RiskFlag(Strict):
+    """One reason a day is flagged.
+
+    `planets` is empty for every flag but combustion, whose sentence names
+    the planets the Sun has swallowed.
+    """
+
+    code: RiskCode
+    planets: list[Planet] = []
+
+
 class ForecastDay(Strict):
     date: str
     active_dasha: str
     dasha_transition: bool
     transit_moon: TransitMoon
-    tara_bala: str
+    tara_bala: TaraBala
     is_favorable: bool
-    risk_flags: list[str]
+    risk_flags: list[RiskFlag]
 
 
 class ForecastResult(Strict):

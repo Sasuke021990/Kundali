@@ -294,6 +294,14 @@ export interface components {
              * @enum {string}
              */
             mahadasha: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
+            /** Next Lords */
+            next_lords?: {
+                [key: string]: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
+            } | null;
+            /** Periods */
+            periods?: {
+                [key: string]: components["schemas"]["jyotish_api__public__models__DashaPeriod__2"];
+            } | null;
             /**
              * Pratyantardasha
              * @enum {string}
@@ -323,9 +331,7 @@ export interface components {
             /** Total Bindus */
             total_bindus: number;
             /** Transit Filter Status */
-            transit_filter_status?: {
-                [key: string]: components["schemas"]["TransitPotency"];
-            } | null;
+            transit_filter_status?: components["schemas"]["TransitPotencyRecord"][] | null;
         };
         /** Ashtakoota */
         Ashtakoota: {
@@ -518,28 +524,7 @@ export interface components {
          */
         DashaMahadasha: {
             /** Antardashas */
-            antardashas: components["schemas"]["DashaPeriod"][];
-            /** End */
-            end: string;
-            /** Ended Before Birth */
-            ended_before_birth: boolean;
-            /** Is Current */
-            is_current: boolean;
-            /**
-             * Lord
-             * @enum {string}
-             */
-            lord: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
-            /** Start */
-            start: string;
-            /** Started Before Birth */
-            started_before_birth: boolean;
-        };
-        /**
-         * DashaPeriod
-         * @description One Vimshottari period, dated in the birth place's own timezone.
-         */
-        DashaPeriod: {
+            antardashas: components["schemas"]["jyotish_api__public__models__DashaPeriod__1"][];
             /** End */
             end: string;
             /** Ended Before Birth */
@@ -681,9 +666,12 @@ export interface components {
             /** Is Favorable */
             is_favorable: boolean;
             /** Risk Flags */
-            risk_flags: string[];
-            /** Tara Bala */
-            tara_bala: string;
+            risk_flags: components["schemas"]["RiskFlag"][];
+            /**
+             * Tara Bala
+             * @enum {string}
+             */
+            tara_bala: "JANMA" | "KSHEMA" | "MITRA" | "NAIDHANA" | "PARAMA_MITRA" | "PRATYAK" | "SADHANA" | "SAMPAT" | "VIPAT";
             transit_moon: components["schemas"]["TransitMoon"];
         };
         /** ForecastMetadata */
@@ -845,8 +833,11 @@ export interface components {
             index: number;
             /** Is Bhadra */
             is_bhadra: boolean;
-            /** Name */
-            name: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "Kimstughna" | "Bava" | "Balava" | "Kaulava" | "Taitila" | "Gara" | "Vanija" | "Vishti" | "Shakuni" | "Chatushpada" | "Naga";
         };
         /** KpPlanets */
         KpPlanets: {
@@ -980,8 +971,11 @@ export interface components {
             is_chandrashtama: boolean;
             /** Is Tara Favorable */
             is_tara_favorable: boolean;
-            /** Tara Bala */
-            tara_bala: string;
+            /**
+             * Tara Bala
+             * @enum {string}
+             */
+            tara_bala: "JANMA" | "KSHEMA" | "MITRA" | "NAIDHANA" | "PARAMA_MITRA" | "PRATYAK" | "SADHANA" | "SAMPAT" | "VIPAT";
             /** Transit Moon Nakshatra Index */
             transit_moon_nakshatra_index: number;
         };
@@ -1123,8 +1117,11 @@ export interface components {
              * @enum {string}
              */
             d1_sign: "Aries" | "Taurus" | "Gemini" | "Cancer" | "Leo" | "Virgo" | "Libra" | "Scorpio" | "Sagittarius" | "Capricorn" | "Aquarius" | "Pisces";
-            /** D9 Dignity */
-            d9_dignity: string;
+            /**
+             * D9 Dignity
+             * @enum {string}
+             */
+            d9_dignity: "Exalted" | "Debilitated" | "Own" | "Neutral";
             /**
              * D9 Sign
              * @enum {string}
@@ -1203,8 +1200,11 @@ export interface components {
             aspected_houses: number[];
             /** Degree In Sign */
             degree_in_sign: number;
-            /** Dignity */
-            dignity: string;
+            /**
+             * Dignity
+             * @enum {string}
+             */
+            dignity: "Exalted" | "Debilitated" | "Own" | "Neutral";
             /** House */
             house: number;
             /** Is Combust */
@@ -1275,12 +1275,31 @@ export interface components {
             /** Total */
             total?: number | null;
         };
+        /**
+         * RiskFlag
+         * @description One reason a day is flagged.
+         *
+         *     `planets` is empty for every flag but combustion, whose sentence names
+         *     the planets the Sun has swallowed.
+         */
+        RiskFlag: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "CHANDRASHTAMA" | "NAIDHANA_TARA" | "VIPAT_TARA" | "COMBUSTION";
+            /**
+             * Planets
+             * @default []
+             */
+            planets: ("Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu")[];
+        };
         /** SadeSati */
         SadeSati: {
             /** Active House From Moon */
             active_house_from_moon: number;
             /** Current Phase */
-            current_phase: string | null;
+            current_phase: ("PEAK" | "RISING" | "SETTING") | null;
             /** Current Status */
             current_status: boolean;
             /** Cycle History */
@@ -1322,8 +1341,11 @@ export interface components {
         SaturnPhase: {
             /** End */
             end: string;
-            /** Phase */
-            phase: string;
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "PEAK" | "RISING" | "SETTING";
             /**
              * Sign
              * @enum {string}
@@ -1440,8 +1462,11 @@ export interface components {
         };
         /** SolarDay */
         SolarDay: {
-            /** Day Lord */
-            day_lord: string;
+            /**
+             * Day Lord
+             * @enum {string}
+             */
+            day_lord: "JUPITER" | "MARS" | "MERCURY" | "MOON" | "SATURN" | "SUN" | "VENUS";
             /** Sunrise */
             sunrise: string;
             /** Sunrise Current */
@@ -1513,8 +1538,11 @@ export interface components {
             index: number;
             /** Is Rikta */
             is_rikta: boolean;
-            /** Name */
-            name: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "Shukla Pratipada" | "Shukla Dwitiya" | "Shukla Tritiya" | "Shukla Chaturthi" | "Shukla Panchami" | "Shukla Shashthi" | "Shukla Saptami" | "Shukla Ashtami" | "Shukla Navami" | "Shukla Dashami" | "Shukla Ekadashi" | "Shukla Dwadashi" | "Shukla Trayodashi" | "Shukla Chaturdashi" | "Purnima" | "Krishna Pratipada" | "Krishna Dwitiya" | "Krishna Tritiya" | "Krishna Chaturthi" | "Krishna Panchami" | "Krishna Shashthi" | "Krishna Saptami" | "Krishna Ashtami" | "Krishna Navami" | "Krishna Dashami" | "Krishna Ekadashi" | "Krishna Dwadashi" | "Krishna Trayodashi" | "Krishna Chaturdashi" | "Amavasya";
         };
         /** Transit */
         Transit: {
@@ -1524,6 +1552,11 @@ export interface components {
             house_from_lagna: number;
             /** House From Moon */
             house_from_moon: number;
+            /**
+             * Is Combust
+             * @default false
+             */
+            is_combust: boolean;
             /** Is Retrograde */
             is_retrograde: boolean;
             /**
@@ -1578,10 +1611,21 @@ export interface components {
             /** Stays */
             stays: components["schemas"]["TransitStay"][];
         };
-        /** TransitPotency */
-        TransitPotency: {
+        /**
+         * TransitPotencyRecord
+         * @description How well one slow-moving graha's current sign is supported.
+         *
+         *     A list, not a map: the engine keys it by `"Jupiter_in_Pisces"`, which
+         *     would leave the app parsing a key to learn whose row it is reading.
+         */
+        TransitPotencyRecord: {
             /** Bindus */
             bindus: number;
+            /**
+             * Planet
+             * @enum {string}
+             */
+            planet: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
             /** Planet Bindus */
             planet_bindus?: number | null;
             /**
@@ -1589,8 +1633,11 @@ export interface components {
              * @enum {string}
              */
             sign: "Aries" | "Taurus" | "Gemini" | "Cancer" | "Leo" | "Virgo" | "Libra" | "Scorpio" | "Sagittarius" | "Capricorn" | "Aquarius" | "Pisces";
-            /** Transit Potency */
-            transit_potency: string;
+            /**
+             * Transit Potency
+             * @enum {string}
+             */
+            transit_potency: "AVERAGE" | "BELOW_AVERAGE" | "HIGH" | "VERY_HIGH" | "WEAK";
         };
         /** TransitRequest */
         TransitRequest: {
@@ -1710,8 +1757,11 @@ export interface components {
             index: number;
             /** Is Malefic */
             is_malefic: boolean;
-            /** Name */
-            name: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "Vishkambha" | "Priti" | "Ayushman" | "Saubhagya" | "Sobhana" | "Atiganda" | "Sukarma" | "Dhriti" | "Shoola" | "Ganda" | "Vriddhi" | "Dhruva" | "Vyaghata" | "Harshana" | "Vajra" | "Siddhi" | "Vyatipata" | "Variyan" | "Parigha" | "Shiva" | "Siddha" | "Sadhya" | "Shubha" | "Shukla" | "Brahma" | "Indra" | "Vaidhriti";
         };
         /** YoniKoota */
         YoniKoota: {
@@ -1725,6 +1775,37 @@ export interface components {
             max: number;
             /** Score */
             score: number;
+        };
+        /**
+         * DashaPeriod
+         * @description One Vimshottari period, dated in the birth place's own timezone.
+         */
+        jyotish_api__public__models__DashaPeriod__1: {
+            /** End */
+            end: string;
+            /** Ended Before Birth */
+            ended_before_birth: boolean;
+            /** Is Current */
+            is_current: boolean;
+            /**
+             * Lord
+             * @enum {string}
+             */
+            lord: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
+            /** Start */
+            start: string;
+            /** Started Before Birth */
+            started_before_birth: boolean;
+        };
+        /**
+         * DashaPeriod
+         * @description The dates a dasha runs between, in the chart's own timezone.
+         */
+        jyotish_api__public__models__DashaPeriod__2: {
+            /** End */
+            end: string;
+            /** Start */
+            start: string;
         };
     };
     responses: never;

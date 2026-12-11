@@ -15,7 +15,17 @@ import type {
 } from '../../api/client';
 import type { ApiResult } from '../../api/failures';
 import type { components } from '../../api/generated/contract';
-import { copy, fill } from '../../copy';
+import {
+  copy,
+  DIGNITY,
+  fill,
+  KARANA,
+  NAKSHATRA,
+  PLANET,
+  TITHI,
+  YOGA,
+} from '../../copy';
+import { GLOSSARY } from '../../copy/glossary';
 import { describeDob, describeTime } from '../../domain/time';
 import type { Observer } from '../../domain/observer';
 import type { ConfirmedPlace, Profile, Store } from '../../store/store';
@@ -102,6 +112,9 @@ function todayApi(
     timing: async (request) => {
       timingCalls.push(request);
       return pick(timings, timingCalls.length);
+    },
+    forecast: async () => {
+      throw new Error('forecast not expected');
     },
     locate: async () => ({
       ok: true,
@@ -297,8 +310,8 @@ it('leads with the coming day while it is still before sunrise', async () => {
 
   expect(await screen.findByTestId('day-coming')).toBeTruthy();
   expect(screen.getByText(copy.beforeSunrise)).toBeTruthy();
-  // The coming day is the first thing on the page, not a footnote.
-  expect(screen.getAllByTestId(/^day-\w+$/).map((card) => card.props.testID)).toEqual([
+  // The coming day is the first of the two cards, not a footnote.
+  expect(screen.getAllByTestId(/^day-(coming|running)$/).map((card) => card.props.testID)).toEqual([
     'day-coming',
     'day-running',
   ]);
@@ -424,4 +437,139 @@ it('falls back to the last period it worked out, with its date', async () => {
   expect(
     dasha.getByText(fill(copy.chartCalculatedOn, { date: describeDob('2026-12-05') })),
   ).toBeTruthy();
+});
+
+describe('the day verdict', () => {
+  it('says what the day is for, above the detail', async () => {
+    await settled();
+    await show();
+
+    const band = within(await screen.findByTestId('day-band'));
+    expect(band.getByTestId('day-band-word')).toBeTruthy();
+    // No profile saved, so the chart rows could not be checked.
+    expect(band.getByText(copy.todayAddDetails)).toBeTruthy();
+  });
+
+  it('names the row that decided it, and shows the whole ladder on request', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await show();
+
+    const band = within(await screen.findByTestId('day-band'));
+    expect(band.queryByText(copy.todayAddDetails)).toBeNull();
+    expect(band.queryByTestId('day-band-ladder')).toBeNull();
+
+    await fireEvent.press(band.getByRole('button', { name: copy.todayWhy }));
+    const ladder = within(band.getByTestId('day-band-ladder'));
+    expect(ladder.getByText(copy.todayLadder)).toBeTruthy();
+    // Every rung the ladder could answer with a chart saved.
+    expect(ladder.getByText(copy.reasonChandrashtama)).toBeTruthy();
+    expect(ladder.getByText(copy.reasonWindow)).toBeTruthy();
+    expect(ladder.getByText(copy.reasonCombust)).toBeTruthy();
+    expect(ladder.getByText(copy.reasonOrdinary)).toBeTruthy();
+  });
+
+  it('shows the day lord as a word, never as the server’s code', async () => {
+    await settled();
+    await show();
+
+    const card = within(await screen.findByTestId('day-running'));
+    expect(card.getByText('Moon')).toBeTruthy();
+    expect(card.queryByText('MOON')).toBeNull();
+  });
+
+  it('lets the reader look up a term from the detail rows', async () => {
+    await settled();
+    await show();
+
+    // The card names the tithi twice, at sunrise and now; either will do.
+    await screen.findByTestId('day-running');
+    const section = within(screen.getByTestId('day-running-at-sunrise'));
+    await fireEvent.press(section.getByText(copy.todayTithi));
+    expect(screen.getByText(GLOSSARY.tithi.what)).toBeTruthy();
+  });
+});
+
+describe('the period card', () => {
+  it('names the chapter, its lord’s strength and the next change', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await show();
+
+    const card = within(await screen.findByTestId('dasha'));
+    // What the chapter is about, from the mahadasha lord.
+    expect(card.getByText(PLANET.Saturn)).toBeTruthy();
+    // Strong in this chart, read from the saved chart and not a new call.
+    expect(card.getByText(DIGNITY.Own)).toBeTruthy();
+    // The soonest change, with the lord that takes over.
+    const next = TIMING.active_dasha.periods!.pratyantardasha;
+    expect(
+      card.getByText(
+        fill(copy.todayNextChange, {
+          date: describeDob(next.end),
+          planet: TIMING.active_dasha.next_lords!.pratyantardasha,
+        }),
+      ),
+    ).toBeTruthy();
+  });
+
+  it('a response without period dates renders the card it always did', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    const older = {
+      ...TIMING,
+      active_dasha: {
+        active_period_string: TIMING.active_dasha.active_period_string,
+        mahadasha: TIMING.active_dasha.mahadasha,
+        antardasha: TIMING.active_dasha.antardasha,
+        pratyantardasha: TIMING.active_dasha.pratyantardasha,
+      },
+    } as TimingResult;
+    await show(todayApi([day(LIVE)], [{ ok: true, data: older, versions: VERSIONS }]));
+
+    const card = within(await screen.findByTestId('dasha'));
+    expect(card.getByText('Saturn-Moon-Saturn')).toBeTruthy();
+    expect(card.queryByText(new RegExp(copy.todayNextChange.split('{')[0].trim()))).toBeNull();
+  });
+});
+
+describe('what the values mean', () => {
+  it('says what today’s tithi, nakshatra, yoga and karana mean', async () => {
+    await settled();
+    await show();
+
+    const sunrise = within(await screen.findByTestId('day-running-at-sunrise'));
+    expect(sunrise.getByText(TITHI['Krishna Chaturdashi'])).toBeTruthy();
+    expect(sunrise.getByText(NAKSHATRA.Vishakha)).toBeTruthy();
+    expect(sunrise.getByText(YOGA.Atiganda)).toBeTruthy();
+    expect(sunrise.getByText(KARANA.Vishti)).toBeTruthy();
+  });
+
+  it('explains the window that decided the day, not whichever one it knows', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await show();
+
+    // Yamaganda is running at the test's clock, so it outranks the favourable
+    // star the fixture also carries.
+    const band = within(await screen.findByTestId('day-band'));
+    expect(band.getByText(GLOSSARY.yamaganda.why)).toBeTruthy();
+    expect(band.queryByText(GLOSSARY.rahuKaalam.why)).toBeNull();
+  });
+
+  it('marks the row that decided it, so two matching rows are not a puzzle', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await show();
+
+    const band = within(await screen.findByTestId('day-band'));
+    await fireEvent.press(band.getByRole('button', { name: copy.todayWhy }));
+
+    const window = within(band.getByTestId('day-band-rung-window'));
+    expect(window.getByText(copy.ladderDecided)).toBeTruthy();
+    // The favourable star also applies, and must not claim to have decided.
+    const kind = within(band.getByTestId('day-band-rung-taraKind'));
+    expect(kind.getByText(copy.ladderYes)).toBeTruthy();
+    expect(kind.queryByText(copy.ladderDecided)).toBeNull();
+  });
 });

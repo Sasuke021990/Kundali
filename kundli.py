@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from datetime import datetime, time, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from timezonefinder import TimezoneFinder
@@ -2073,17 +2073,50 @@ def _period_holding(
     raise ValueError("Unable to resolve a Vimshottari period for that moment.")
 
 
+DASHA_LEVELS: tuple[str, ...] = ("mahadasha", "antardasha", "pratyantardasha")
+
+
+def _following_lord(
+    periods: list[dict[str, object]],
+    current: dict[str, object],
+    fallback: str,
+) -> str:
+    """The lord of the period after ``current`` in ``periods``.
+
+    ``fallback`` is used when ``current`` is the last of its list, where what
+    follows belongs to the parent above: the next period's own lord opens it,
+    because :func:`_antardashas` always opens with its parent's lord.
+    """
+    for index, period in enumerate(periods):
+        if period["start"] == current["start"]:
+            if index + 1 < len(periods):
+                return str(periods[index + 1]["lord"])
+            return fallback
+    return fallback
+
+
 def _calculate_vimshottari_triple(
     natal_moon_deg: float,
     birth_utc: datetime,
     target_utc: datetime,
-) -> dict[str, str]:
+    timezone_name: str,
+) -> dict[str, Any]:
     """Active Mahadasha, Antardasha, and Pratyantardasha at ``target_utc``.
 
     Mahadasha and antardasha are read from :func:`vimshottari_periods`, so the
     dated table and this answer can never disagree. Pratyantardasha divides the
     antardasha the same way. Period lengths use the 365.2425-day mean tropical
     year.
+
+    Each level also reports the dates it runs between and the lord that takes
+    over next. Both come from the same table, so a date and the lord beside it
+    can never describe different periods. The lord after a level's *last*
+    sub-period belongs to the parent above, which is why it is read from the
+    table rather than by stepping one place along ``DASHA_ORDER``.
+
+    Boundaries are dated in the chart's own timezone, not UTC. A period that
+    turns over at 22:29 UTC turns over on the following day in India, and the
+    date a person is told has to be the one they would read on a calendar.
     """
     if (target_utc - birth_utc).total_seconds() < -0.0864:
         raise ValueError("Target date cannot precede birth date.")
@@ -2091,16 +2124,43 @@ def _calculate_vimshottari_triple(
     table = vimshottari_periods(natal_moon_deg, birth_utc, moment)
     md = _period_holding(table, moment)
     ad = _period_holding(md["antardashas"], moment)
-    md_lord = md["lord"]
-    ad_lord = ad["lord"]
+    md_lord = str(md["lord"])
+    ad_lord = str(ad["lord"])
     # Divided like the antardashas and read by the same half-open rule, so a
     # boundary instant opens the later pratyantardasha at every level alike.
-    pd_lord = _period_holding(_antardashas(ad_lord, ad["start"], ad["end"]), moment)["lord"]
+    pratyantardashas = _antardashas(ad_lord, ad["start"], ad["end"])
+    pd = _period_holding(pratyantardashas, moment)
+    pd_lord = str(pd["lord"])
+
+    # The caller resolves the target through _localize_birth first, so an
+    # unknown identifier has already been refused with its own message.
+    zone = ZoneInfo(timezone_name)
+
+    def day(moment: datetime) -> str:
+        return moment.astimezone(zone).strftime("%Y-%m-%d")
+
+    # Mahadashas run through DASHA_ORDER for as long as anyone lives, so the
+    # order is the right fallback for that level alone.
+    md_next = _following_lord(
+        table, md, DASHA_ORDER[(DASHA_ORDER.index(md_lord) + 1) % 9]
+    )
     return {
         "mahadasha": md_lord,
         "antardasha": ad_lord,
         "pratyantardasha": pd_lord,
         "active_period_string": f"{md_lord}-{ad_lord}-{pd_lord}",
+        "periods": {
+            "mahadasha": {"start": day(md["start"]), "end": day(md["end"])},
+            "antardasha": {"start": day(ad["start"]), "end": day(ad["end"])},
+            "pratyantardasha": {"start": day(pd["start"]), "end": day(pd["end"])},
+        },
+        "next_lords": {
+            "mahadasha": md_next,
+            "antardasha": _following_lord(md["antardashas"], ad, md_next),
+            "pratyantardasha": _following_lord(
+                pratyantardashas, pd, _following_lord(md["antardashas"], ad, md_next)
+            ),
+        },
     }
 
 
@@ -2435,7 +2495,9 @@ def get_timing_telemetry(
     target_utc = target_local.astimezone(timezone.utc)
     julian_day = ephemeris.julian_day(target_utc)
 
-    dasha = _calculate_vimshottari_triple(natal_moon_degree, birth_utc, target_utc)
+    dasha = _calculate_vimshottari_triple(
+        natal_moon_degree, birth_utc, target_utc, timezone_name
+    )
     transits: dict[str, object] = {}
     rahu_longitude: float | None = None
     moon_longitude: float | None = None
@@ -2456,6 +2518,13 @@ def get_timing_telemetry(
     transits[KETU_NAME] = _transit_record(
         KETU_NAME, ketu_longitude, None, natal_lagna_rashi, natal_moon_rashi
     )
+
+    # Read here from the same helper the forecast's COMBUSTION flag uses, so a
+    # day cannot be combust in a forecast row and clear in today's answer.
+    combust = set(_combust_transit_names(transits))
+    for name, record in transits.items():
+        if isinstance(record, dict):
+            record["is_combust"] = name in combust
 
     natal_nakshatra = int(
         math.floor((normalize_longitude(natal_moon_degree) / NAKSHATRA_SPAN) + 1e-10)

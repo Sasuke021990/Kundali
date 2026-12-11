@@ -40,6 +40,7 @@ export function fakeApi(answers: ApiResult<NatalChartResult>[]): FakeApi {
     locate: unanswered('locate'),
     timing: unanswered('timing'),
     panchanga: unanswered('panchanga'),
+    forecast: unanswered('forecast'),
   };
 }
 

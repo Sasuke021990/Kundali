@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import type { TimingResult } from '../api/client';
+import type { NatalChartResult, TimingResult } from '../api/client';
 import { messageFor, type Failure } from '../api/failures';
-import { copy, fill } from '../copy';
+import { copy, describe, fill, TARA } from '../copy';
 import { withSavedChart } from '../domain/charts';
 import {
   isObserver,
@@ -16,10 +16,12 @@ import { loadToday, nextChange, wallClock, type TodayView } from '../domain/toda
 import { PlacePicker } from '../places/PlacePicker';
 import { useAppState, useSelectedProfile, useServices } from '../services';
 import { Button } from '../ui/Button';
-import { DashaCard } from '../ui/DashaCard';
+import { DashaCard, type DashaCardProps } from '../ui/DashaCard';
 import { LocationGate } from '../ui/LocationGate';
 import { Notice } from '../ui/Notice';
+import { dayVerdict, type DayVerdict } from '../domain/dayVerdict';
 import { PanchangaCard } from '../ui/PanchangaCard';
+import { VerdictBand } from '../ui/VerdictBand';
 import { ProfileSwitcher } from '../ui/ProfileSwitcher';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
@@ -37,13 +39,7 @@ export interface TodayScreenProps {
   onAdd(): void;
 }
 
-interface Dasha {
-  name: string;
-  period: string;
-  timezone: string;
-  /** The day this was worked out, when it is not a fresh answer. */
-  savedOn: string | null;
-}
+type Dasha = DashaCardProps;
 
 const OBSERVER_KEY = 'observer';
 
@@ -56,6 +52,7 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
   const [stage, setStage] = useState<Stage>('loading');
   const [observer, setObserver] = useState<Observer | null>(null);
   const [view, setView] = useState<TodayView | null>(null);
+  const [timing, setTiming] = useState<TimingResult | null>(null);
   const [dasha, setDasha] = useState<Dasha | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -132,12 +129,14 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
     const profile = selected;
     if (!profile) {
       setDasha(null);
+      setTiming(null);
       return;
     }
     let live = true;
     void (async () => {
       // The dasha is the birth chart's own clock, not the one the reader is on.
       const birthNow = nowInZone(profile.place.timezone, new Date());
+      const saved = await store.getChart(profile.id);
       const answer = await withSavedChart(api, store, profile, (chart) =>
         api.timing({
           natal_chart: chart,
@@ -152,12 +151,24 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
           answer.versions,
           profile.id,
         );
-        if (live) setDasha(toDasha(profile.name, profile.place.timezone, answer.data, null));
+        if (live) {
+          setDasha(
+            toDasha(
+              profile.name,
+              profile.place.timezone,
+              answer.data,
+              null,
+              saved?.value ?? null,
+            ),
+          );
+          setTiming(answer.data);
+        }
         return;
       }
       const kept = await store.latestResult<TimingResult>(`timing:${profile.id}:`);
       if (!live) return;
       if (refusedBuild(answer.failure)) reportUpdateRequired();
+      setTiming(kept?.value ?? null);
       setDasha(
         kept
           ? toDasha(
@@ -165,6 +176,7 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
               profile.place.timezone,
               kept.value,
               dateInZone(kept.savedAt, profile.place.timezone),
+              saved?.value ?? null,
             )
           : null,
       );
@@ -210,6 +222,9 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
   const windows = (coming ?? running)?.inauspicious_windows ?? null;
   const active = windows ? activeWindow(windows, now) : null;
   const expired = view?.kind === 'cached' && !view.current ? view.day : null;
+  // Before sunrise the day being judged is the coming one, same as the windows.
+  const judged = coming ?? running;
+  const verdict = judged ? dayVerdict(judged, timing, now) : null;
 
   return (
     <Screen title="Today">
@@ -240,6 +255,14 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
 
       <Text tone="muted">{fill(copy.todayFor, { place: observer.label })}</Text>
 
+      {verdict ? (
+        <VerdictBand
+          verdict={verdict}
+          partial={selected === null}
+          means={verdictMeans(verdict, timing)}
+        />
+      ) : null}
+
       {view?.kind === 'live' && view.beforeSunrise ? (
         <Notice message={copy.beforeSunrise} />
       ) : null}
@@ -265,13 +288,49 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
   );
 }
 
+/**
+ * The card's content from one timing answer and the chart already on the phone.
+ *
+ * The next change is the soonest boundary ahead, which is the innermost level
+ * that reported one — a chapter nobody can plan around is not news.
+ */
 function toDasha(
   name: string,
   timezone: string,
   timing: TimingResult,
   savedOn: string | null,
+  chart: NatalChartResult | null,
 ): Dasha {
-  return { name, timezone, period: timing.active_dasha.active_period_string, savedOn };
+  const dasha = timing.active_dasha;
+  const lord = dasha.mahadasha;
+  const periods = dasha.periods ?? null;
+  const nextLords = dasha.next_lords ?? null;
+  const soonest = (['pratyantardasha', 'antardasha', 'mahadasha'] as const).find(
+    (level) => periods?.[level] !== undefined && nextLords?.[level] !== undefined,
+  );
+  return {
+    name,
+    timezone,
+    period: dasha.active_period_string,
+    savedOn,
+    lord,
+    dignity: chart?.planets[lord]?.dignity ?? null,
+    nextChange:
+      soonest && periods && nextLords
+        ? { date: periods[soonest]!.end, planet: nextLords[soonest]! }
+        : null,
+  };
+}
+
+/**
+ * What the deciding row's own value means, where there is a sentence for it.
+ *
+ * Only the star rows carry a value of their own; the rest are conditions, not
+ * vocabulary, and the glossary line already explains them.
+ */
+function verdictMeans(verdict: DayVerdict, timing: TimingResult | null): string | null {
+  if (verdict.reason !== 'tara' || !timing) return null;
+  return describe(TARA, timing.daily_lunar_trigger.tara_bala);
 }
 
 /** True when the server has told this build it is too old to talk to it. */

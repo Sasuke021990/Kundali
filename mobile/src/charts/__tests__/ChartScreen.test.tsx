@@ -2,7 +2,9 @@ import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
-import { copy, fill } from '../../copy';
+import timingFixture from '../../api/__fixtures__/timing.json';
+import type { TimingResult } from '../../api/client';
+import { copy, fill, POTENCY_LABEL } from '../../copy';
 import { dateInZone, describeDob } from '../../domain/time';
 import { ChartScreen } from '../../screens/ChartScreen';
 import type { Profile, Store } from '../../store/store';
@@ -14,6 +16,8 @@ import {
   screenApi,
   VERSIONS,
 } from '../../screens/__tests__/harness';
+
+const TIMING = timingFixture.body.result as unknown as TimingResult;
 
 let store: Store & { close(): void };
 
@@ -276,4 +280,75 @@ it('dates a kept chart by the calendar the reader is on', async () => {
   } finally {
     jest.useRealTimers();
   }
+});
+
+async function openAshtakavarga() {
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+  await screen.findByTestId('north-chart');
+  await fireEvent.press(screen.getByRole('button', { name: copy.chartTabAshtakavarga }));
+  return within(screen.getByTestId('ashtakavarga'));
+}
+
+describe('ashtakavarga in plain words', () => {
+
+  it('bands the signs the server has judged, and leaves the rest as numbers', async () => {
+    await withProfile();
+    await store.putResult('timing:asha:2026-12-07', TIMING, VERSIONS, 'asha');
+    const table = await openAshtakavarga();
+
+    // Rahu is crossing Capricorn in the fixture, so the server labelled it.
+    expect(table.getByTestId('sarva-Capricorn')).toHaveTextContent(
+      new RegExp(POTENCY_LABEL.VERY_HIGH),
+    );
+    // Nothing is crossing Aries, and the app invents no threshold of its own.
+    expect(table.getByTestId('sarva-Aries')).toHaveTextContent(/Aries\s*35/);
+    for (const label of Object.values(POTENCY_LABEL)) {
+      expect(table.getByTestId('sarva-Aries')).not.toHaveTextContent(new RegExp(label));
+    }
+  });
+
+  it('names the four planets it actually covers', async () => {
+    await withProfile();
+    await store.putResult('timing:asha:2026-12-07', TIMING, VERSIONS, 'asha');
+    const table = await openAshtakavarga();
+
+    const transits = within(table.getByTestId('sav-transits'));
+    for (const planet of ['Jupiter', 'Saturn', 'Rahu', 'Ketu']) {
+      expect(transits.getByTestId(`sav-transit-${planet}`)).toBeTruthy();
+    }
+    // Not "the major planets": the server covers these four and no others.
+    expect(transits.queryByTestId('sav-transit-Mars')).toBeNull();
+  });
+
+  it('shows a planet’s own points only where it has them', async () => {
+    await withProfile();
+    await store.putResult('timing:asha:2026-12-07', TIMING, VERSIONS, 'asha');
+    const table = await openAshtakavarga();
+
+    const transits = within(table.getByTestId('sav-transits'));
+    // Taken from the template, so it stays in step if the wording changes.
+    const ownPoints = new RegExp(copy.chartOwnBindus.split('{')[0].trim());
+    expect(transits.getByTestId('sav-transit-Jupiter')).toHaveTextContent(ownPoints);
+    // The nodes own no sign, so they contribute no table of their own.
+    expect(transits.getByTestId('sav-transit-Rahu')).not.toHaveTextContent(ownPoints);
+  });
+
+  it('with no cached timing the transit section is absent', async () => {
+    await withProfile();
+    const table = await openAshtakavarga();
+
+    expect(table.queryByTestId('sav-transits')).toBeNull();
+    expect(table.getAllByTestId(/^sarva-/)).toHaveLength(12);
+  });
+});
+
+describe('how old the crossing section is allowed to be', () => {
+  it('says the day the crossing planets were worked out', async () => {
+    await withProfile();
+    await store.putResult('timing:asha:2026-12-07', TIMING, VERSIONS, 'asha');
+    const table = await openAshtakavarga();
+
+    const transits = within(table.getByTestId('sav-transits'));
+    expect(transits.getByText(/2026|December/)).toBeTruthy();
+  });
 });

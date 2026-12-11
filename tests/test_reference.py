@@ -77,3 +77,43 @@ def test_first_mahadasha_change(case):
 
     assert lord_on(change - timedelta(days=1)) != lord
     assert lord_on(change + timedelta(days=1)) == lord
+
+
+def test_first_mahadasha_end_is_returned_as_a_date(case):
+    """The engine reports the boundary it already computes.
+
+    ``test_first_mahadasha_change`` probes either side of the change with two
+    extra telemetry calls; the date is the same fact, stated once.
+    """
+    expected, birth, chart = case
+    telemetry = get_timing_telemetry(chart, birth["dob"], birth["tob"])
+    dasha = telemetry["active_dasha"]
+    assert dasha["periods"]["mahadasha"]["end"] == expected["first_mahadasha_end"]
+    assert dasha["next_lords"]["mahadasha"] == expected["next_mahadasha_lord"]
+
+
+def test_every_level_has_a_period_inside_its_parent(case):
+    _expected, birth, chart = case
+    dasha = get_timing_telemetry(chart, birth["dob"], birth["tob"])["active_dasha"]
+    periods = dasha["periods"]
+    for level in ("mahadasha", "antardasha", "pratyantardasha"):
+        assert periods[level]["start"] <= birth["dob"] <= periods[level]["end"], level
+    assert periods["mahadasha"]["start"] <= periods["antardasha"]["start"]
+    assert periods["antardasha"]["start"] <= periods["pratyantardasha"]["start"]
+    assert periods["pratyantardasha"]["end"] <= periods["antardasha"]["end"]
+    assert periods["antardasha"]["end"] <= periods["mahadasha"]["end"]
+
+
+def test_the_next_lord_is_the_one_that_actually_follows(case):
+    """At a level's last sub-period the next lord comes from the parent above.
+
+    The antardashas of a mahadasha run the nine lords starting from the
+    mahadasha's own; after the last of them the next antardasha belongs to the
+    next mahadasha, so it is not the next entry in ``DASHA_ORDER``.
+    """
+    _expected, birth, chart = case
+    for level in ("mahadasha", "antardasha", "pratyantardasha"):
+        dasha = get_timing_telemetry(chart, birth["dob"], birth["tob"])["active_dasha"]
+        end = date.fromisoformat(dasha["periods"][level]["end"])
+        after = get_timing_telemetry(chart, (end + timedelta(days=1)).isoformat(), "12:00")
+        assert after["active_dasha"][level] == dasha["next_lords"][level], level

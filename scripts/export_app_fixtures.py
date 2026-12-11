@@ -114,6 +114,23 @@ def main() -> None:
             200,
         )
 
+        # 14 days, not the app's 90: the fixture exists to pin the shape of
+        # ForecastDay (risk flags, tara code) and the reshaped ashtakavarga,
+        # and 90 days of timeline would be a megabyte of repetition.
+        record.save(
+            "forecast",
+            client.post(
+                "/v1/forecast",
+                json={
+                    "natal_chart": natal,
+                    "start_date": "2026-12-07",
+                    "time": "09:00",
+                    "days": 14,
+                },
+            ),
+            200,
+        )
+
         here = {
             "latitude": BIRTH["latitude"],
             "longitude": BIRTH["longitude"],

@@ -38,6 +38,59 @@
             "title": "Mahadasha",
             "type": "string"
           },
+          "next_lords": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "enum": [
+                    "Sun",
+                    "Moon",
+                    "Mars",
+                    "Mercury",
+                    "Jupiter",
+                    "Venus",
+                    "Saturn",
+                    "Rahu",
+                    "Ketu"
+                  ],
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "mahadasha",
+                    "antardasha",
+                    "pratyantardasha"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Lords"
+          },
+          "periods": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/jyotish_api__public__models__DashaPeriod__2"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "mahadasha",
+                    "antardasha",
+                    "pratyantardasha"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periods"
+          },
           "pratyantardasha": {
             "enum": [
               "Sun",
@@ -136,10 +189,10 @@
           "transit_filter_status": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/TransitPotency"
+                "items": {
+                  "$ref": "#/components/schemas/TransitPotencyRecord"
                 },
-                "type": "object"
+                "type": "array"
               },
               {
                 "type": "null"
@@ -882,7 +935,7 @@
         "properties": {
           "antardashas": {
             "items": {
-              "$ref": "#/components/schemas/DashaPeriod"
+              "$ref": "#/components/schemas/jyotish_api__public__models__DashaPeriod__1"
             },
             "maxItems": 9,
             "title": "Antardashas",
@@ -934,57 +987,6 @@
           "antardashas"
         ],
         "title": "DashaMahadasha",
-        "type": "object"
-      },
-      "DashaPeriod": {
-        "additionalProperties": false,
-        "description": "One Vimshottari period, dated in the birth place's own timezone.",
-        "properties": {
-          "end": {
-            "title": "End",
-            "type": "string"
-          },
-          "ended_before_birth": {
-            "title": "Ended Before Birth",
-            "type": "boolean"
-          },
-          "is_current": {
-            "title": "Is Current",
-            "type": "boolean"
-          },
-          "lord": {
-            "enum": [
-              "Sun",
-              "Moon",
-              "Mars",
-              "Mercury",
-              "Jupiter",
-              "Venus",
-              "Saturn",
-              "Rahu",
-              "Ketu"
-            ],
-            "title": "Lord",
-            "type": "string"
-          },
-          "start": {
-            "title": "Start",
-            "type": "string"
-          },
-          "started_before_birth": {
-            "title": "Started Before Birth",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "lord",
-          "start",
-          "end",
-          "is_current",
-          "started_before_birth",
-          "ended_before_birth"
-        ],
-        "title": "DashaPeriod",
         "type": "object"
       },
       "DashaRequest": {
@@ -1348,14 +1350,26 @@
           },
           "risk_flags": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/RiskFlag"
             },
             "title": "Risk Flags",
             "type": "array"
           },
           "tara_bala": {
+            "enum": [
+              "JANMA",
+              "KSHEMA",
+              "MITRA",
+              "NAIDHANA",
+              "PARAMA_MITRA",
+              "PRATYAK",
+              "SADHANA",
+              "SAMPAT",
+              "VIPAT"
+            ],
             "title": "Tara Bala",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "transit_moon": {
             "$ref": "#/components/schemas/TransitMoon"
@@ -1881,8 +1895,22 @@
             "type": "boolean"
           },
           "name": {
+            "enum": [
+              "Kimstughna",
+              "Bava",
+              "Balava",
+              "Kaulava",
+              "Taitila",
+              "Gara",
+              "Vanija",
+              "Vishti",
+              "Shakuni",
+              "Chatushpada",
+              "Naga"
+            ],
             "title": "Name",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           }
         },
         "required": [
@@ -2371,8 +2399,20 @@
             "type": "boolean"
           },
           "tara_bala": {
+            "enum": [
+              "JANMA",
+              "KSHEMA",
+              "MITRA",
+              "NAIDHANA",
+              "PARAMA_MITRA",
+              "PRATYAK",
+              "SADHANA",
+              "SAMPAT",
+              "VIPAT"
+            ],
             "title": "Tara Bala",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "transit_moon_nakshatra_index": {
             "title": "Transit Moon Nakshatra Index",
@@ -2870,9 +2910,15 @@
             "type": "string"
           },
           "d9_dignity": {
-            "maxLength": 40,
+            "enum": [
+              "Exalted",
+              "Debilitated",
+              "Own",
+              "Neutral"
+            ],
             "title": "D9 Dignity",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "d9_sign": {
             "enum": [
@@ -3158,9 +3204,15 @@
             "type": "number"
           },
           "dignity": {
-            "maxLength": 40,
+            "enum": [
+              "Exalted",
+              "Debilitated",
+              "Own",
+              "Neutral"
+            ],
             "title": "Dignity",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "house": {
             "maximum": 12.0,
@@ -3455,6 +3507,47 @@
         "title": "ResolveResult",
         "type": "object"
       },
+      "RiskFlag": {
+        "additionalProperties": false,
+        "description": "One reason a day is flagged.\n\n`planets` is empty for every flag but combustion, whose sentence names\nthe planets the Sun has swallowed.",
+        "properties": {
+          "code": {
+            "enum": [
+              "CHANDRASHTAMA",
+              "NAIDHANA_TARA",
+              "VIPAT_TARA",
+              "COMBUSTION"
+            ],
+            "title": "Code",
+            "type": "string",
+            "x-open-enum": true
+          },
+          "planets": {
+            "default": [],
+            "items": {
+              "enum": [
+                "Sun",
+                "Moon",
+                "Mars",
+                "Mercury",
+                "Jupiter",
+                "Venus",
+                "Saturn",
+                "Rahu",
+                "Ketu"
+              ],
+              "type": "string"
+            },
+            "title": "Planets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "RiskFlag",
+        "type": "object"
+      },
       "SadeSati": {
         "additionalProperties": false,
         "properties": {
@@ -3467,7 +3560,13 @@
           "current_phase": {
             "anyOf": [
               {
-                "type": "string"
+                "enum": [
+                  "PEAK",
+                  "RISING",
+                  "SETTING"
+                ],
+                "type": "string",
+                "x-open-enum": true
               },
               {
                 "type": "null"
@@ -3622,8 +3721,14 @@
             "type": "string"
           },
           "phase": {
+            "enum": [
+              "PEAK",
+              "RISING",
+              "SETTING"
+            ],
             "title": "Phase",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "sign": {
             "enum": [
@@ -4009,8 +4114,18 @@
         "additionalProperties": false,
         "properties": {
           "day_lord": {
+            "enum": [
+              "JUPITER",
+              "MARS",
+              "MERCURY",
+              "MOON",
+              "SATURN",
+              "SUN",
+              "VENUS"
+            ],
             "title": "Day Lord",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "sunrise": {
             "title": "Sunrise",
@@ -4205,8 +4320,41 @@
             "type": "boolean"
           },
           "name": {
+            "enum": [
+              "Shukla Pratipada",
+              "Shukla Dwitiya",
+              "Shukla Tritiya",
+              "Shukla Chaturthi",
+              "Shukla Panchami",
+              "Shukla Shashthi",
+              "Shukla Saptami",
+              "Shukla Ashtami",
+              "Shukla Navami",
+              "Shukla Dashami",
+              "Shukla Ekadashi",
+              "Shukla Dwadashi",
+              "Shukla Trayodashi",
+              "Shukla Chaturdashi",
+              "Purnima",
+              "Krishna Pratipada",
+              "Krishna Dwitiya",
+              "Krishna Tritiya",
+              "Krishna Chaturthi",
+              "Krishna Panchami",
+              "Krishna Shashthi",
+              "Krishna Saptami",
+              "Krishna Ashtami",
+              "Krishna Navami",
+              "Krishna Dashami",
+              "Krishna Ekadashi",
+              "Krishna Dwadashi",
+              "Krishna Trayodashi",
+              "Krishna Chaturdashi",
+              "Amavasya"
+            ],
             "title": "Name",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           }
         },
         "required": [
@@ -4235,6 +4383,11 @@
             "minimum": 1.0,
             "title": "House From Moon",
             "type": "integer"
+          },
+          "is_combust": {
+            "default": false,
+            "title": "Is Combust",
+            "type": "boolean"
           },
           "is_retrograde": {
             "title": "Is Retrograde",
@@ -4423,12 +4576,28 @@
         "title": "TransitPlanet",
         "type": "object"
       },
-      "TransitPotency": {
+      "TransitPotencyRecord": {
         "additionalProperties": false,
+        "description": "How well one slow-moving graha's current sign is supported.\n\nA list, not a map: the engine keys it by `\"Jupiter_in_Pisces\"`, which\nwould leave the app parsing a key to learn whose row it is reading.",
         "properties": {
           "bindus": {
             "title": "Bindus",
             "type": "integer"
+          },
+          "planet": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Planet",
+            "type": "string"
           },
           "planet_bindus": {
             "anyOf": [
@@ -4460,16 +4629,25 @@
             "type": "string"
           },
           "transit_potency": {
+            "enum": [
+              "AVERAGE",
+              "BELOW_AVERAGE",
+              "HIGH",
+              "VERY_HIGH",
+              "WEAK"
+            ],
             "title": "Transit Potency",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           }
         },
         "required": [
+          "planet",
           "sign",
           "bindus",
           "transit_potency"
         ],
-        "title": "TransitPotency",
+        "title": "TransitPotencyRecord",
         "type": "object"
       },
       "TransitRequest": {
@@ -4815,8 +4993,38 @@
             "type": "boolean"
           },
           "name": {
+            "enum": [
+              "Vishkambha",
+              "Priti",
+              "Ayushman",
+              "Saubhagya",
+              "Sobhana",
+              "Atiganda",
+              "Sukarma",
+              "Dhriti",
+              "Shoola",
+              "Ganda",
+              "Vriddhi",
+              "Dhruva",
+              "Vyaghata",
+              "Harshana",
+              "Vajra",
+              "Siddhi",
+              "Vyatipata",
+              "Variyan",
+              "Parigha",
+              "Shiva",
+              "Siddha",
+              "Sadhya",
+              "Shubha",
+              "Shukla",
+              "Brahma",
+              "Indra",
+              "Vaidhriti"
+            ],
             "title": "Name",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           }
         },
         "required": [
@@ -4859,6 +5067,77 @@
           "is_hostile_pair"
         ],
         "title": "YoniKoota",
+        "type": "object"
+      },
+      "jyotish_api__public__models__DashaPeriod__1": {
+        "additionalProperties": false,
+        "description": "One Vimshottari period, dated in the birth place's own timezone.",
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "ended_before_birth": {
+            "title": "Ended Before Birth",
+            "type": "boolean"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "lord": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Lord",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "started_before_birth": {
+            "title": "Started Before Birth",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lord",
+          "start",
+          "end",
+          "is_current",
+          "started_before_birth",
+          "ended_before_birth"
+        ],
+        "title": "DashaPeriod",
+        "type": "object"
+      },
+      "jyotish_api__public__models__DashaPeriod__2": {
+        "additionalProperties": false,
+        "description": "The dates a dasha runs between, in the chart's own timezone.",
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "DashaPeriod",
         "type": "object"
       }
     },

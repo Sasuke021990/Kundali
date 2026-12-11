@@ -1,6 +1,7 @@
 import {
   Dasha,
   ErrorBody,
+  Forecast,
   Install,
   NatalChart,
   Panchanga,
@@ -14,6 +15,7 @@ import {
 import chart from '../__fixtures__/chart.json';
 import dasha from '../__fixtures__/dasha.json';
 import errorAmbiguous from '../__fixtures__/error-ambiguous.json';
+import forecast from '../__fixtures__/forecast.json';
 import errorInvalidChart from '../__fixtures__/error-invalid-chart.json';
 import errorUnauthorized from '../__fixtures__/error-unauthorized.json';
 import install from '../__fixtures__/install.json';
@@ -33,6 +35,7 @@ const SUCCESSES: [string, Validate, { body: unknown }][] = [
   ['resolve', Resolve, resolve],
   ['chart', NatalChart, chart],
   ['timing', Timing, timing],
+  ['forecast', Forecast, forecast],
   ['dasha', Dasha, dasha],
   ['panchanga-day', Panchanga, panchangaDay],
   ['panchanga-now', Panchanga, panchangaNow],
@@ -72,4 +75,59 @@ it('rejects a missing field, a bad house entry and a web page', () => {
     false,
     false,
   ]);
+});
+
+// The interpreted fields are closed in the types and open at runtime. A value
+// a newer server adds should cost one missing word, not the whole response:
+// `invalid-response` on screen would hide a chart that is otherwise fine.
+describe('interpreted fields are open at runtime', () => {
+  const timingWith = (edit: (result: Record<string, any>) => void) => {
+    const body = structuredClone(timing.body) as Record<string, any>;
+    edit(body.result);
+    return body;
+  };
+
+  it('accepts a tara code it has never seen', () => {
+    expect(Timing(timingWith((r) => (r.daily_lunar_trigger.tara_bala = 'FUTURE_CODE')))).toBe(true);
+  });
+
+  it('accepts a transit potency it has never seen', () => {
+    expect(
+      Timing(timingWith((r) => (r.ashtakavarga.transit_filter_status[0].transit_potency = 'SUPERB'))),
+    ).toBe(true);
+  });
+
+  it('accepts a dignity it has never seen', () => {
+    const body = structuredClone(chart.body) as Record<string, any>;
+    body.result.planets.Sun.dignity = 'Moolatrikona';
+    expect(NatalChart(body)).toBe(true);
+  });
+
+  it('still rejects a sign it has never seen', () => {
+    expect(Timing(timingWith((r) => (r.transits.Sun.sign = 'Ophiuchus')))).toBe(false);
+  });
+
+  it('still rejects a planet it has never seen', () => {
+    expect(Timing(timingWith((r) => (r.active_dasha.mahadasha = 'Nibiru')))).toBe(false);
+  });
+});
+
+it('a forecast day carries a risk flag as a code and the planets it names', () => {
+  const days = (forecast.body as { result: { timeline: Record<string, unknown>[] } }).result
+    .timeline;
+  const flagged = days.flatMap((day) => day.risk_flags as { code: string; planets: string[] }[]);
+
+  // The reshaped field: the server used to send a glossed English sentence.
+  expect(flagged.length).toBeGreaterThan(0);
+  for (const flag of flagged) {
+    expect(flag.code).toMatch(/^[A-Z_]+$/);
+    expect(Array.isArray(flag.planets)).toBe(true);
+  }
+});
+
+it('a forecast day carries the tara as a code, not a glossed name', () => {
+  const days = (forecast.body as { result: { timeline: { tara_bala: string }[] } }).result.timeline;
+  for (const day of days) {
+    expect(day.tara_bala).toMatch(/^[A-Z_]+$/);
+  }
 });

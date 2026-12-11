@@ -6,7 +6,9 @@ import { describeTime } from '../domain/time';
 import { wallClock, windowStatus } from '../domain/today';
 import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
+import type { GlossaryKey } from '../copy/glossary';
 import { Card } from './Card';
+import { Term } from './Term';
 import { Text } from './Text';
 
 type InauspiciousWindows = components['schemas']['InauspiciousWindows'];
@@ -17,10 +19,10 @@ export interface WindowListProps {
 }
 
 /** The three daytime windows, in the order they fall on a weekday. */
-const ORDER: [keyof InauspiciousWindows, string][] = [
-  ['rahu_kaalam', copy.todayRahu],
-  ['yamaganda', copy.todayYamaganda],
-  ['gulika_kaalam', copy.todayGulika],
+const ORDER: [keyof InauspiciousWindows, string, GlossaryKey][] = [
+  ['rahu_kaalam', copy.todayRahu, 'rahuKaalam'],
+  ['yamaganda', copy.todayYamaganda, 'yamaganda'],
+  ['gulika_kaalam', copy.todayGulika, 'gulikaKaalam'],
 ];
 
 /** The window `now` falls inside, if any. At most one is ever running. */
@@ -39,7 +41,7 @@ export function WindowList({ windows, now }: WindowListProps) {
   return (
     <Card testID="windows">
       <Text variant="title">{copy.todayWindows}</Text>
-      {ORDER.map(([key, name]) => {
+      {ORDER.map(([key, name, term]) => {
         const window = windows[key];
         const status = windowStatus(window, now);
         return (
@@ -49,7 +51,7 @@ export function WindowList({ windows, now }: WindowListProps) {
             style={[styles.row, { borderBottomColor: palette.border }]}
           >
             <View style={styles.name}>
-              <Text>{name}</Text>
+              <Term name={term}>{name}</Term>
               <Text tone="muted">
                 {fill(copy.todayWindowTimes, {
                   start: describeTime(wallClock(window.start).time),

@@ -5,6 +5,25 @@
         "active_period_string": "Saturn-Moon-Saturn",
         "antardasha": "Moon",
         "mahadasha": "Saturn",
+        "next_lords": {
+          "antardasha": "Mars",
+          "mahadasha": "Mercury",
+          "pratyantardasha": "Mercury"
+        },
+        "periods": {
+          "antardasha": {
+            "end": "2027-10-10",
+            "start": "2026-03-11"
+          },
+          "mahadasha": {
+            "end": "2034-04-07",
+            "start": "2015-04-08"
+          },
+          "pratyantardasha": {
+            "end": "2027-02-11",
+            "start": "2026-11-12"
+          }
+        },
         "pratyantardasha": "Saturn"
       },
       "ashtakavarga": {
@@ -124,36 +143,40 @@
           "Virgo": 25
         },
         "total_bindus": 337,
-        "transit_filter_status": {
-          "Jupiter_in_Leo": {
+        "transit_filter_status": [
+          {
             "bindus": 31,
+            "planet": "Jupiter",
             "planet_bindus": 4,
             "sign": "Leo",
-            "transit_potency": "Average (Benchmark)"
+            "transit_potency": "AVERAGE"
           },
-          "Ketu_in_Cancer": {
-            "bindus": 22,
-            "sign": "Cancer",
-            "transit_potency": "Weak / High Vulnerability"
-          },
-          "Rahu_in_Capricorn": {
-            "bindus": 35,
-            "sign": "Capricorn",
-            "transit_potency": "Very High (Protected)"
-          },
-          "Saturn_in_Pisces": {
+          {
             "bindus": 28,
+            "planet": "Saturn",
             "planet_bindus": 5,
             "sign": "Pisces",
-            "transit_potency": "Average (Benchmark)"
+            "transit_potency": "AVERAGE"
+          },
+          {
+            "bindus": 35,
+            "planet": "Rahu",
+            "sign": "Capricorn",
+            "transit_potency": "VERY_HIGH"
+          },
+          {
+            "bindus": 22,
+            "planet": "Ketu",
+            "sign": "Cancer",
+            "transit_potency": "WEAK"
           }
-        }
+        ]
       },
       "daily_lunar_trigger": {
         "house_from_natal_moon": 5,
         "is_chandrashtama": false,
         "is_tara_favorable": true,
-        "tara_bala": "Sampat (Wealth / Material progress)",
+        "tara_bala": "SAMPAT",
         "transit_moon_nakshatra_index": 16
       },
       "saturn_cycles": {
@@ -188,19 +211,19 @@
           "cycle_history": [
             {
               "end": "2003-04-07",
-              "phase": "Rising (12th)",
+              "phase": "RISING",
               "sign": "Taurus",
               "start": "2000-06-07"
             },
             {
               "end": "2005-05-26",
-              "phase": "Peak (1st)",
+              "phase": "PEAK",
               "sign": "Gemini",
               "start": "2002-07-23"
             },
             {
               "end": "2007-07-16",
-              "phase": "Setting (2nd)",
+              "phase": "SETTING",
               "sign": "Cancer",
               "start": "2004-09-06"
             }
@@ -229,6 +252,7 @@
           "degree_in_sign": 2.73,
           "house_from_lagna": 6,
           "house_from_moon": 3,
+          "is_combust": false,
           "is_retrograde": false,
           "sign": "Leo",
           "sign_number": 5
@@ -237,6 +261,7 @@
           "degree_in_sign": 29.92,
           "house_from_lagna": 5,
           "house_from_moon": 2,
+          "is_combust": false,
           "is_retrograde": true,
           "sign": "Cancer",
           "sign_number": 4
@@ -245,6 +270,7 @@
           "degree_in_sign": 9.86,
           "house_from_lagna": 6,
           "house_from_moon": 3,
+          "is_combust": false,
           "is_retrograde": false,
           "sign": "Leo",
           "sign_number": 5
@@ -253,6 +279,7 @@
           "degree_in_sign": 6.96,
           "house_from_lagna": 9,
           "house_from_moon": 6,
+          "is_combust": true,
           "is_retrograde": false,
           "sign": "Scorpio",
           "sign_number": 8
@@ -261,6 +288,7 @@
           "degree_in_sign": 29.88,
           "house_from_lagna": 8,
           "house_from_moon": 5,
+          "is_combust": false,
           "is_retrograde": false,
           "sign": "Libra",
           "sign_number": 7
@@ -269,6 +297,7 @@
           "degree_in_sign": 29.92,
           "house_from_lagna": 11,
           "house_from_moon": 8,
+          "is_combust": false,
           "is_retrograde": true,
           "sign": "Capricorn",
           "sign_number": 10
@@ -277,6 +306,7 @@
           "degree_in_sign": 13.71,
           "house_from_lagna": 1,
           "house_from_moon": 10,
+          "is_combust": false,
           "is_retrograde": true,
           "sign": "Pisces",
           "sign_number": 12
@@ -285,6 +315,7 @@
           "degree_in_sign": 20.79,
           "house_from_lagna": 9,
           "house_from_moon": 6,
+          "is_combust": false,
           "is_retrograde": false,
           "sign": "Scorpio",
           "sign_number": 8
@@ -293,6 +324,7 @@
           "degree_in_sign": 7.63,
           "house_from_lagna": 8,
           "house_from_moon": 5,
+          "is_combust": false,
           "is_retrograde": false,
           "sign": "Libra",
           "sign_number": 7

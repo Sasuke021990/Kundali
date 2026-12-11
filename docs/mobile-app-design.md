@@ -226,6 +226,8 @@ Further cases to handle or test:
 4. **Stage 2:** Future tab.
 5. **Stage 3:** Match, Navamsha and Ashtakavarga polish, backup and restore, accessibility, privacy policy, store submission.
 
+Plain-language readings (`docs/superpowers/specs/2026-12-09-plain-language-readings-design.md`) land across these: Phase 1 — the server's own labels as codes, a sentence for every value, the glossary, Today's day verdict, the ashtakavarga bands, the period card and the forecast cache — inside Stage 1; Phase 2, the rule engine over the five life areas, with Stage 2's Future tab.
+
 Public release only after a beta. If Stage 1 is released publicly, backup and restore move into it.
 
 ## 10. Hosting
