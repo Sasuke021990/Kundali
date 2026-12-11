@@ -19,7 +19,9 @@ import { Button } from '../ui/Button';
 import { DashaCard } from '../ui/DashaCard';
 import { LocationGate } from '../ui/LocationGate';
 import { Notice } from '../ui/Notice';
+import { dayVerdict } from '../domain/dayVerdict';
 import { PanchangaCard } from '../ui/PanchangaCard';
+import { VerdictBand } from '../ui/VerdictBand';
 import { ProfileSwitcher } from '../ui/ProfileSwitcher';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
@@ -56,6 +58,7 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
   const [stage, setStage] = useState<Stage>('loading');
   const [observer, setObserver] = useState<Observer | null>(null);
   const [view, setView] = useState<TodayView | null>(null);
+  const [timing, setTiming] = useState<TimingResult | null>(null);
   const [dasha, setDasha] = useState<Dasha | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -132,6 +135,7 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
     const profile = selected;
     if (!profile) {
       setDasha(null);
+      setTiming(null);
       return;
     }
     let live = true;
@@ -152,12 +156,16 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
           answer.versions,
           profile.id,
         );
-        if (live) setDasha(toDasha(profile.name, profile.place.timezone, answer.data, null));
+        if (live) {
+          setDasha(toDasha(profile.name, profile.place.timezone, answer.data, null));
+          setTiming(answer.data);
+        }
         return;
       }
       const kept = await store.latestResult<TimingResult>(`timing:${profile.id}:`);
       if (!live) return;
       if (refusedBuild(answer.failure)) reportUpdateRequired();
+      setTiming(kept?.value ?? null);
       setDasha(
         kept
           ? toDasha(
@@ -210,6 +218,9 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
   const windows = (coming ?? running)?.inauspicious_windows ?? null;
   const active = windows ? activeWindow(windows, now) : null;
   const expired = view?.kind === 'cached' && !view.current ? view.day : null;
+  // Before sunrise the day being judged is the coming one, same as the windows.
+  const judged = coming ?? running;
+  const verdict = judged ? dayVerdict(judged, timing, now) : null;
 
   return (
     <Screen title="Today">
@@ -239,6 +250,8 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
       {!view ? <Text tone="muted">{copy.todayLoading}</Text> : null}
 
       <Text tone="muted">{fill(copy.todayFor, { place: observer.label })}</Text>
+
+      {verdict ? <VerdictBand verdict={verdict} partial={timing === null} /> : null}
 
       {view?.kind === 'live' && view.beforeSunrise ? (
         <Notice message={copy.beforeSunrise} />

@@ -1365,6 +1365,11 @@ export interface components {
             house_from_lagna: number;
             /** House From Moon */
             house_from_moon: number;
+            /**
+             * Is Combust
+             * @default false
+             */
+            is_combust: boolean;
             /** Is Retrograde */
             is_retrograde: boolean;
             /**

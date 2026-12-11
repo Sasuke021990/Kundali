@@ -16,6 +16,7 @@ import type {
 import type { ApiResult } from '../../api/failures';
 import type { components } from '../../api/generated/contract';
 import { copy, fill } from '../../copy';
+import { GLOSSARY } from '../../copy/glossary';
 import { describeDob, describeTime } from '../../domain/time';
 import type { Observer } from '../../domain/observer';
 import type { ConfirmedPlace, Profile, Store } from '../../store/store';
@@ -297,8 +298,8 @@ it('leads with the coming day while it is still before sunrise', async () => {
 
   expect(await screen.findByTestId('day-coming')).toBeTruthy();
   expect(screen.getByText(copy.beforeSunrise)).toBeTruthy();
-  // The coming day is the first thing on the page, not a footnote.
-  expect(screen.getAllByTestId(/^day-\w+$/).map((card) => card.props.testID)).toEqual([
+  // The coming day is the first of the two cards, not a footnote.
+  expect(screen.getAllByTestId(/^day-(coming|running)$/).map((card) => card.props.testID)).toEqual([
     'day-coming',
     'day-running',
   ]);
@@ -424,4 +425,55 @@ it('falls back to the last period it worked out, with its date', async () => {
   expect(
     dasha.getByText(fill(copy.chartCalculatedOn, { date: describeDob('2026-12-05') })),
   ).toBeTruthy();
+});
+
+describe('the day verdict', () => {
+  it('says what the day is for, above the detail', async () => {
+    await settled();
+    await show();
+
+    const band = within(await screen.findByTestId('day-band'));
+    expect(band.getByTestId('day-band-word')).toBeTruthy();
+    // No profile saved, so the chart rows could not be checked.
+    expect(band.getByText(copy.todayAddDetails)).toBeTruthy();
+  });
+
+  it('names the row that decided it, and shows the whole ladder on request', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await show();
+
+    const band = within(await screen.findByTestId('day-band'));
+    expect(band.queryByText(copy.todayAddDetails)).toBeNull();
+    expect(band.queryByTestId('day-band-ladder')).toBeNull();
+
+    await fireEvent.press(band.getByRole('button', { name: copy.todayWhy }));
+    const ladder = within(band.getByTestId('day-band-ladder'));
+    expect(ladder.getByText(copy.todayLadder)).toBeTruthy();
+    // Every rung the ladder could answer with a chart saved.
+    expect(ladder.getByText(copy.reasonChandrashtama)).toBeTruthy();
+    expect(ladder.getByText(copy.reasonWindow)).toBeTruthy();
+    expect(ladder.getByText(copy.reasonCombust)).toBeTruthy();
+    expect(ladder.getByText(copy.reasonOrdinary)).toBeTruthy();
+  });
+
+  it('shows the day lord as a word, never as the server’s code', async () => {
+    await settled();
+    await show();
+
+    const card = within(await screen.findByTestId('day-running'));
+    expect(card.getByText('Moon')).toBeTruthy();
+    expect(card.queryByText('MOON')).toBeNull();
+  });
+
+  it('lets the reader look up a term from the detail rows', async () => {
+    await settled();
+    await show();
+
+    // The card names the tithi twice, at sunrise and now; either will do.
+    await screen.findByTestId('day-running');
+    const section = within(screen.getByTestId('day-running-at-sunrise'));
+    await fireEvent.press(section.getByText(copy.todayTithi));
+    expect(screen.getByText(GLOSSARY.tithi.what)).toBeTruthy();
+  });
 });

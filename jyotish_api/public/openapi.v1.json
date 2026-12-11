@@ -3924,6 +3924,11 @@
             "title": "House From Moon",
             "type": "integer"
           },
+          "is_combust": {
+            "default": false,
+            "title": "Is Combust",
+            "type": "boolean"
+          },
           "is_retrograde": {
             "title": "Is Retrograde",
             "type": "boolean"

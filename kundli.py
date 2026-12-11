@@ -2264,6 +2264,14 @@ def get_timing_telemetry(
         KETU_NAME, ketu_longitude, None, natal_lagna_rashi, natal_moon_rashi
     )
 
+    # Read from the same helper the forecast's COMBUSTION flag uses, so the two
+    # cannot disagree about the same day. The Sun and the nodes are never
+    # combust, and `_combust_transit_names` leaves them out.
+    combust = set(_combust_transit_names(transits))
+    for name, record in transits.items():
+        if isinstance(record, dict):
+            record["is_combust"] = name in combust
+
     natal_nakshatra = int(
         math.floor((normalize_longitude(natal_moon_degree) / NAKSHATRA_SPAN) + 1e-10)
     ) % 27

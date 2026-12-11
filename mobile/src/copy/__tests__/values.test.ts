@@ -1,15 +1,20 @@
 import { copy } from '../../copy';
 import {
   DAY_LORD,
+  DAY_LORD_LABEL,
   DIGNITY,
   KARANA,
   NAKSHATRA,
   PLANET,
   POTENCY,
+  POTENCY_LABEL,
   RISK,
+  RISK_LABEL,
   SADE_SATI_PHASE,
+  SADE_SATI_PHASE_LABEL,
   SIGN,
   TARA,
+  TARA_LABEL,
   TITHI,
   YOGA,
   describe as describeValue,
@@ -66,4 +71,29 @@ it('no sentence predicts illness, death or the end of a marriage', () => {
       .map(([key, sentence]) => `${name}.${key}: ${sentence}`),
   );
   expect(offenders).toEqual([]);
+});
+
+// A row value needs a word; the sentence is a tap away.
+describe('short labels', () => {
+  const LABELS: [string, Record<string, string>, Record<string, string>][] = [
+    ['day lord', DAY_LORD_LABEL, DAY_LORD],
+    ['tara', TARA_LABEL, TARA],
+    ['potency', POTENCY_LABEL, POTENCY],
+    ['sade sati phase', SADE_SATI_PHASE_LABEL, SADE_SATI_PHASE],
+    ['risk', RISK_LABEL, RISK],
+  ];
+
+  it.each(LABELS)('every %s code has a label and a sentence', (_name, labels, sentences) => {
+    expect(Object.keys(labels).sort()).toEqual(Object.keys(sentences).sort());
+  });
+
+  it.each(LABELS)('no %s label is a raw code', (_name, labels) => {
+    const shouting = Object.entries(labels).filter(([, label]) => /^[A-Z_]+$/.test(label));
+    expect(shouting).toEqual([]);
+  });
+
+  it.each(LABELS)('every %s label is short enough for a row', (_name, labels) => {
+    const long = Object.entries(labels).filter(([, label]) => label.length > 24);
+    expect(long).toEqual([]);
+  });
 });

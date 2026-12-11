@@ -1,12 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { components } from '../api/generated/contract';
-import { copy } from '../copy';
+import { copy, DAY_LORD_LABEL, describe } from '../copy';
+import type { GlossaryKey } from '../copy/glossary';
 import { describeTime } from '../domain/time';
 import { wallClock } from '../domain/today';
 import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Card } from './Card';
+import { Term } from './Term';
 import { Text } from './Text';
 
 type DailyPanchanga = components['schemas']['DailyPanchanga'];
@@ -26,18 +28,30 @@ export function PanchangaCard({ day, instant = null, heading, testID }: Panchang
   return (
     <Card testID={testID}>
       <Text variant="title">{heading}</Text>
-      <Row label={copy.todaySunrise} value={describeTime(wallClock(solar.sunrise).time)} />
-      <Row label={copy.todaySunset} value={describeTime(wallClock(solar.sunset).time)} />
-      <Row label={copy.todayDayLord} value={solar.day_lord} />
+      <Row
+        label={copy.todaySunrise}
+        term="sunrise"
+        value={describeTime(wallClock(solar.sunrise).time)}
+      />
+      <Row
+        label={copy.todaySunset}
+        term="sunset"
+        value={describeTime(wallClock(solar.sunset).time)}
+      />
+      <Row
+        label={copy.todayDayLord}
+        term="dayLord"
+        value={describe(DAY_LORD_LABEL, solar.day_lord)}
+      />
 
       <View testID={`${testID}-at-sunrise`} style={styles.section}>
         <Text variant="label" tone="muted">
           {copy.todayAtSunrise}
         </Text>
-        <Row label={copy.todayTithi} value={attributes.tithi.name} />
-        <Row label={copy.todayNakshatra} value={attributes.nakshatra.name} />
-        <Row label={copy.todayYoga} value={attributes.yoga.name} />
-        <Row label={copy.todayKarana} value={attributes.karana.name} />
+        <Row label={copy.todayTithi} term="tithi" value={attributes.tithi.name} />
+        <Row label={copy.todayNakshatra} term="nakshatra" value={attributes.nakshatra.name} />
+        <Row label={copy.todayYoga} term="yoga" value={attributes.yoga.name} />
+        <Row label={copy.todayKarana} term="karana" value={attributes.karana.name} />
       </View>
 
       {instant ? (
@@ -45,19 +59,20 @@ export function PanchangaCard({ day, instant = null, heading, testID }: Panchang
           <Text variant="label" tone="muted">
             {copy.todayNow}
           </Text>
-          <Row label={copy.todayTithi} value={instant.tithi.name} />
-          <Row label={copy.todayKarana} value={instant.karana.name} />
+          <Row label={copy.todayTithi} term="tithi" value={instant.tithi.name} />
+          <Row label={copy.todayKarana} term="karana" value={instant.karana.name} />
         </View>
       ) : null}
     </Card>
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+/** A labelled value, where the label is the word the reader can look up. */
+function Row({ label, term, value }: { label: string; term: GlossaryKey; value: string }) {
   const { palette } = useTheme();
   return (
     <View style={[styles.row, { borderBottomColor: palette.border }]}>
-      <Text tone="muted">{label}</Text>
+      <Term name={term}>{label}</Term>
       <Text>{value}</Text>
     </View>
   );

@@ -224,3 +224,54 @@ export function describe<K extends string>(table: Record<K, string>, value: stri
   const sentence = (table as Record<string, string | undefined>)[value];
   return sentence ?? VALUE_UNKNOWN;
 }
+
+/*
+ * Short names for the sets the server sends as codes.
+ *
+ * A row value needs a word, not a sentence: "Day lord: Moon", with the
+ * sentence a tap away. The sets that arrive readable already — signs,
+ * nakshatras, tithis — need no table here.
+ */
+
+export const DAY_LORD_LABEL: Record<DayLord, string> = {
+  SUN: 'Sun',
+  MOON: 'Moon',
+  MARS: 'Mars',
+  MERCURY: 'Mercury',
+  JUPITER: 'Jupiter',
+  VENUS: 'Venus',
+  SATURN: 'Saturn',
+};
+
+export const TARA_LABEL: Record<TaraBala, string> = {
+  JANMA: 'Birth star',
+  SAMPAT: 'Gain',
+  VIPAT: 'Setback',
+  KSHEMA: 'Ease',
+  PRATYAK: 'Resistance',
+  SADHANA: 'Getting things done',
+  NAIDHANA: 'Hardest',
+  MITRA: 'Friendly',
+  PARAMA_MITRA: 'Most favourable',
+};
+
+export const POTENCY_LABEL: Record<Potency, string> = {
+  VERY_HIGH: 'Very strong',
+  HIGH: 'Strong',
+  AVERAGE: 'Average',
+  BELOW_AVERAGE: 'Below average',
+  WEAK: 'Weak',
+};
+
+export const SADE_SATI_PHASE_LABEL: Record<SadeSatiPhase, string> = {
+  RISING: 'Rising',
+  PEAK: 'Peak',
+  SETTING: 'Setting',
+};
+
+export const RISK_LABEL: Record<RiskCode, string> = {
+  CHANDRASHTAMA: 'Moon on the eighth',
+  NAIDHANA_TARA: 'Hardest star',
+  VIPAT_TARA: 'Setback star',
+  COMBUSTION: 'Lost in the Sun',
+};

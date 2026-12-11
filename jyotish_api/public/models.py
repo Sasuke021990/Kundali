@@ -408,6 +408,8 @@ class Transit(Strict):
     house_from_lagna: House
     house_from_moon: House
     is_retrograde: bool
+    # Within the Sun's glare today. The Sun and the nodes are never combust.
+    is_combust: bool = False
 
 
 class Transits(Strict):
