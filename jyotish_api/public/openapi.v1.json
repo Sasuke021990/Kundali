@@ -1129,7 +1129,7 @@
           },
           "risk_flags": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/RiskFlag"
             },
             "title": "Risk Flags",
             "type": "array"
@@ -2967,6 +2967,46 @@
           }
         },
         "title": "ResolveResult",
+        "type": "object"
+      },
+      "RiskFlag": {
+        "additionalProperties": false,
+        "description": "One reason a day is flagged.\n\n`planets` is empty for every flag but combustion, whose sentence names\nthe planets the Sun has swallowed.",
+        "properties": {
+          "code": {
+            "enum": [
+              "CHANDRASHTAMA",
+              "NAIDHANA_TARA",
+              "VIPAT_TARA",
+              "COMBUSTION"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "planets": {
+            "default": [],
+            "items": {
+              "enum": [
+                "Sun",
+                "Moon",
+                "Mars",
+                "Mercury",
+                "Jupiter",
+                "Venus",
+                "Saturn",
+                "Rahu",
+                "Ketu"
+              ],
+              "type": "string"
+            },
+            "title": "Planets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "RiskFlag",
         "type": "object"
       },
       "SadeSati": {

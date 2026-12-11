@@ -18,7 +18,7 @@ has never seen.
 from __future__ import annotations
 
 import copy
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from panchanga import VARA_LORDS, YOGA_NAMES, _karana_name, _tithi_name
@@ -70,9 +70,40 @@ KARANA_NAMES_FULL: tuple[str, ...] = tuple(
 )
 YOGA_NAMES_FULL: tuple[str, ...] = tuple(YOGA_NAMES)
 
-#: Where a coded value sits in a response. ``"*"`` stands for every value of a
+#: The risk flags the engine emits, as codes. It writes them as inline
+#: strings rather than from a table, so `test_every_engine_risk_flag_has_a_code`
+#: reads `kundli.py` itself to catch a flag the engine gains.
+RISK_CODES: tuple[str, ...] = (
+    "CHANDRASHTAMA",
+    "NAIDHANA_TARA",
+    "VIPAT_TARA",
+    "COMBUSTION",
+)
+
+_COMBUST_SUFFIX = " within solar orb"
+
+
+def parse_risk_flag(text: str) -> dict[str, Any]:
+    """A risk flag as a code and the planets it names.
+
+    `"COMBUSTION (Mercury, Venus within solar orb)"` carries the planets the
+    app's sentence needs, so they travel as a field rather than being lost to
+    a bare code. Every other flag's parenthesis is a gloss, and is dropped.
+    """
+    code, _, detail = text.partition(" (")
+    planets: list[str] = []
+    if code == "COMBUSTION":
+        inner = detail.rstrip(")")
+        if inner.endswith(_COMBUST_SUFFIX):
+            inner = inner[: -len(_COMBUST_SUFFIX)]
+        planets = [name for name in (part.strip() for part in inner.split(",")) if name]
+    return {"code": code, "planets": planets}
+
+
+#: Where a coded value sits in a response. ``"*"`` stands for every key of a
 #: dict or every item of a list, so a path survives a field changing from one
-#: to the other. A path a given response does not have is skipped.
+#: to the other, and a trailing ``"*"`` rewrites a list's items in place. A
+#: path a given response does not have is skipped.
 CODED_PATHS: tuple[tuple[tuple[str, ...], Mapping[str, str]], ...] = (
     (("daily_lunar_trigger", "tara_bala"), TARA_CODES),
     (("timeline", "*", "tara_bala"), TARA_CODES),
@@ -85,38 +116,60 @@ CODED_PATHS: tuple[tuple[tuple[str, ...], Mapping[str, str]], ...] = (
     (("sade_sati", "cycle_history", "*", "phase"), SADE_SATI_PHASE_CODES),
 )
 
+#: Paths whose value is not a swap but a parse: one string becomes a structure.
+PARSED_PATHS: tuple[tuple[tuple[str, ...], Callable[[str], Any]], ...] = (
+    (("timeline", "*", "risk_flags", "*"), parse_risk_flag),
+)
 
-def _rewrite(node: Any, path: tuple[str, ...], codes: Mapping[str, str]) -> None:
+
+def _walk(node: Any, path: tuple[str, ...], convert: Callable[[Any], Any]) -> None:
+    """Apply `convert` to every leaf `path` reaches inside `node`."""
     head, rest = path[0], path[1:]
     if head == "*":
         if isinstance(node, dict):
-            children: Any = node.values()
+            keys: list[Any] = list(node)
         elif isinstance(node, list):
-            children = node
+            keys = list(range(len(node)))
         else:
             return
-        for child in children:
-            _rewrite(child, rest, codes)
+    elif isinstance(node, dict) and head in node:
+        keys = [head]
+    else:
         return
-    if not isinstance(node, dict) or head not in node:
-        return
-    if rest:
-        _rewrite(node[head], rest, codes)
-        return
-    value = node[head]
+    for key in keys:
+        if rest:
+            _walk(node[key], rest, convert)
+        else:
+            node[key] = convert(node[key])
+
+
+def _swap(codes: Mapping[str, str]) -> Callable[[Any], Any]:
     # An unmapped value passes through, and the response model then rejects it:
     # a loud failure naming the field beats a silent code the app cannot read.
-    if isinstance(value, str) and value in codes:
-        node[head] = codes[value]
+    def convert(value: Any) -> Any:
+        if isinstance(value, str) and value in codes:
+            return codes[value]
+        return value
+
+    return convert
+
+
+def _parse(parse: Callable[[str], Any]) -> Callable[[Any], Any]:
+    def convert(value: Any) -> Any:
+        return parse(value) if isinstance(value, str) else value
+
+    return convert
 
 
 def to_codes(payload: dict[str, Any]) -> dict[str, Any]:
-    """A copy of ``payload`` with every interpreted field replaced by its code.
+    """A copy of `payload` with every interpreted field replaced by its code.
 
-    Paths are explicit because field names are not unique: a place's ``name``
+    Paths are explicit because field names are not unique: a place's `name`
     is text a person typed and must survive untouched.
     """
     coded = copy.deepcopy(payload)
     for path, codes in CODED_PATHS:
-        _rewrite(coded, path, codes)
+        _walk(coded, path, _swap(codes))
+    for path, parse in PARSED_PATHS:
+        _walk(coded, path, _parse(parse))
     return coded

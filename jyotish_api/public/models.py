@@ -20,6 +20,7 @@ from jyotish_api.public.codes import (
     DIGNITIES,
     KARANA_NAMES_FULL,
     POTENCY_CODES,
+    RISK_CODES,
     SADE_SATI_PHASE_CODES,
     TARA_CODES,
     TITHI_NAMES_FULL,
@@ -45,6 +46,7 @@ TaraBala = _coded(TARA_CODES)
 Potency = _coded(POTENCY_CODES)
 DayLord = _coded(DAY_LORD_CODES)
 SadeSatiPhase = _coded(SADE_SATI_PHASE_CODES)
+RiskCode = Literal[RISK_CODES]
 TithiName = Literal[TITHI_NAMES_FULL]
 YogaName = Literal[YOGA_NAMES_FULL]
 KaranaName = Literal[KARANA_NAMES_FULL]
@@ -677,6 +679,17 @@ class TransitMoon(Strict):
     is_chandrashtama: bool
 
 
+class RiskFlag(Strict):
+    """One reason a day is flagged.
+
+    `planets` is empty for every flag but combustion, whose sentence names
+    the planets the Sun has swallowed.
+    """
+
+    code: RiskCode
+    planets: list[Planet] = []
+
+
 class ForecastDay(Strict):
     date: str
     active_dasha: str
@@ -684,7 +697,7 @@ class ForecastDay(Strict):
     transit_moon: TransitMoon
     tara_bala: TaraBala
     is_favorable: bool
-    risk_flags: list[str]
+    risk_flags: list[RiskFlag]
 
 
 class ForecastResult(Strict):

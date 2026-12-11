@@ -5,14 +5,19 @@ The app owns the words. The server says which case it is.
 
 from __future__ import annotations
 
+import pathlib
+import re
+
 import pytest
 
 from ashtakavarga import sav_potency
 from jyotish_api.public.codes import (
     DAY_LORD_CODES,
     POTENCY_CODES,
+    RISK_CODES,
     SADE_SATI_PHASE_CODES,
     TARA_CODES,
+    parse_risk_flag,
     to_codes,
 )
 from kundli import PLANET_NAMES, TARA_NAMES, planet_dignity
@@ -87,3 +92,40 @@ def test_dignity_never_leaves_the_typed_set(name):
     from jyotish_api.public.codes import DIGNITIES
 
     assert {planet_dignity(name, sign) for sign in range(1, 13)} <= set(DIGNITIES)
+
+
+def test_combustion_flag_carries_its_planets():
+    flag = parse_risk_flag("COMBUSTION (Mercury, Venus within solar orb)")
+    assert flag == {"code": "COMBUSTION", "planets": ["Mercury", "Venus"]}
+
+
+def test_a_single_combust_planet_still_comes_back_as_a_list():
+    flag = parse_risk_flag("COMBUSTION (Mercury within solar orb)")
+    assert flag == {"code": "COMBUSTION", "planets": ["Mercury"]}
+
+
+def test_plain_flag_has_no_planets():
+    assert parse_risk_flag("VIPAT_TARA (Unplanned delays / losses)") == {
+        "code": "VIPAT_TARA",
+        "planets": [],
+    }
+
+
+def test_forecast_day_flags_are_objects(client, chart):
+    body = {"natal_chart": chart, "start_date": "2026-12-08", "days": 1}
+    day = client.post("/v1/forecast", json=body).json()["result"]["timeline"][0]
+    assert day["risk_flags"], "2026-12-08 is a Vipat day; it should carry a flag"
+    assert all(isinstance(flag, dict) and "code" in flag for flag in day["risk_flags"])
+
+
+def test_every_engine_risk_flag_has_a_code():
+    """The engine writes these as inline strings, so the guard reads the source.
+
+    Without it, a flag the engine gains is parsed into a code the response
+    model rejects, and the first anyone hears of it is a 500 in production.
+    """
+    source = pathlib.Path(__file__).resolve().parents[2] / "kundli.py"
+    emitted = set(
+        re.findall(r'risk_flags\.append\(\s*f?"([A-Z_]+) \(', source.read_text(encoding="utf-8"))
+    )
+    assert emitted == set(RISK_CODES)
