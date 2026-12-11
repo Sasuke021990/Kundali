@@ -398,6 +398,9 @@ class DashaPeriod(Strict):
 
 
 class DashaMahadasha(DashaPeriod):
+    """One Vimshottari mahadasha, dated in the birth place's own timezone, with
+    the nine antardashas that fill it, opening with its own lord."""
+
     antardashas: list[DashaPeriod] = Field(max_length=9)
 
 

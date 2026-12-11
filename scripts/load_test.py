@@ -1,4 +1,4 @@
-"""Load test the public API: charts, panchangas and transit scans while forecasts run.
+"""Load test the public API: charts, panchangas, transit scans and dasha tables while forecasts run.
 
     python scripts/load_test.py --base-url http://127.0.0.1:8800 --seconds 60 --rps 10 --forecasts 2
 
@@ -21,11 +21,12 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
 # 95th percentile, in milliseconds, that a route must stay under.
-LIMITS_MS = {"panchanga": 1000.0, "chart": 3000.0, "transits": 3000.0}
+LIMITS_MS = {"panchanga": 1000.0, "chart": 3000.0, "transits": 3000.0, "dasha": 1000.0}
 PATHS = {
     "panchanga": "/v1/panchanga",
     "chart": "/v1/kundli/chart",
     "transits": "/v1/transits",
+    "dasha": "/v1/dasha",
     "forecast": "/v1/forecast",
 }
 PLACE = {"latitude": 15.4298, "longitude": 75.6297, "elevation_m": 650, "timezone": "Asia/Kolkata"}
@@ -66,6 +67,8 @@ def body_for(route: str, index: int, natal_chart: dict | None = None) -> dict:
     day = (date(2027, 1, 1) + timedelta(days=index % 700)).isoformat()
     if route == "transits":
         return {"natal_chart": natal_chart, "as_of_date": day, "stays": 4}
+    if route == "dasha":
+        return {"natal_chart": natal_chart, "as_of_date": day}
     if route == "chart":
         born = date(1970, 1, 1) + timedelta(days=index * 37 % 15000)
         return {"dob": born.isoformat(), "tob": "06:30", "place_name": "load test", **PLACE}
@@ -121,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
         for index in range(int(options.seconds * options.rps)):
             due = started + index / options.rps
             time.sleep(max(0.0, due - time.perf_counter()))
-            route = ("panchanga", "chart", "transits")[index % 3]
+            route = ("panchanga", "chart", "transits", "dasha")[index % 4]
             pool.submit(call, route, body_for(route, index, natal), due)
     done.set()
     for thread in background:

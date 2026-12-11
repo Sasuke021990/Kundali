@@ -17,12 +17,16 @@ Sections 1 to 12 are the current design. Section 13 is the history of the review
 
 ## 2. Current project (baseline)
 
+This section records the project as the design found it on 2026-12-06. Its counts
+and line references are from that day and have moved since; Stage 0 replaced Swiss
+Ephemeris with Skyfield, for example. Read the code, not these numbers.
+
 Python engine of about 8,000 lines:
 
 - `kundli.py` (2,641 lines): geocoding, timezones, ephemeris calls, PNG rendering, JSON export, dasha, gochara, forecast.
 - `compatibility.py`, `ashtakavarga.py`, `panchanga.py`, `navamsha.py`, `saturn_cycles.py`: the other features.
 - `jyotish_api/`: one FastAPI app on port 8741 with eight mounted sub-APIs and a shared `service.py`.
-- `mcp_servers/`: eleven MCP servers on ports 8742 to 8752 over the same functions.
+- `mcp_servers/`: MCP servers on ports from 8742 over the same functions.
 - `data/saturn_sign_passages.json`: precomputed Saturn ingresses, 1880 to 2180.
 
 Facts from the code that shape this design:

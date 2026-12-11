@@ -878,6 +878,7 @@
       },
       "DashaMahadasha": {
         "additionalProperties": false,
+        "description": "One Vimshottari mahadasha, dated in the birth place's own timezone, with\nthe nine antardashas that fill it, opening with its own lord.",
         "properties": {
           "antardashas": {
             "items": {
