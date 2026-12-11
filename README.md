@@ -476,3 +476,29 @@ of the birth nakshatra the Moon had already crossed, so it carries
 `started_before_birth`, as do the antardashas of it that had already passed,
 which also carry `ended_before_birth`. `/v1/timing` answers which periods run at
 one moment; this answers when each of them runs.
+
+### The transit scan
+
+`POST /v1/transits` on the public API answers when Jupiter, Saturn, Rahu, Ketu
+and Mars next occupy each sign, and so each house of the chart, however many
+years ahead that is. It takes the saved chart, an `as_of_date` and `as_of_time`
+(now when no date is given), `planets` (any of the five, all by default),
+`stays` (1 to 12 per planet, default 4) and `years` (1 to 30, default 30).
+
+Each planet carries `now`, the sign it is in at the as-of moment, and its
+`stays`: the one in progress first, then the ones after it, each with its sign,
+the house that sign is from the lagna and from the natal Moon, and its start and
+end in the birth place's timezone to the second. A stay is one occupation of a
+sign: a planet that enters a sign, turns retrograde back into the sign it left,
+and enters again is in one stay, which starts at the first crossing. During that
+dip `now` and the current stay name different signs.
+
+Nothing is reported past `years` from the as-of moment or past 2149-12-31, the end
+of the ephemeris. A planet stopped by either before filling its stays carries
+`reason_code` `YEAR_LIMIT` or `EPHEMERIS_END`, and its last stay has a null `end`.
+A stay that began before 1850 has a null `start`.
+
+Nothing is precomputed: each request walks the ephemeris in five-day steps and
+pins every crossing to under a second. A dip into the next sign that begins and
+ends inside one five-day step is not seen; it needs the planet to station within
+about 0.05° of the boundary.

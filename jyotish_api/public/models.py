@@ -407,6 +407,57 @@ class DashaResult(Strict):
     mahadashas: list[DashaMahadasha] = Field(max_length=9 * 10)
 
 
+# --- the transit scan ---------------------------------------------------------
+
+MAX_TRANSIT_STAYS = 12
+MAX_TRANSIT_YEARS = 30
+ScanPlanet = Literal["Jupiter", "Saturn", "Rahu", "Ketu", "Mars"]
+
+
+class TransitRequest(Strict):
+    natal_chart: NatalChart
+    as_of_date: str | None = Field(default=None, max_length=10)
+    as_of_time: str = Field(default="12:00", max_length=5)
+    planets: list[ScanPlanet] | None = Field(default=None, min_length=1, max_length=5)
+    stays: int = Field(default=4, ge=1, le=MAX_TRANSIT_STAYS)
+    years: int = Field(default=30, ge=1, le=MAX_TRANSIT_YEARS)
+
+
+class TransitPlace(Strict):
+    """A sign, and the whole-sign house it is from the natal lagna and Moon."""
+
+    sign: Sign
+    sign_number: SignNumber
+    house_from_lagna: House
+    house_from_moon: House
+
+
+class TransitStay(TransitPlace):
+    """One stay of a planet in a sign, dated in the birth place's own timezone.
+
+    A stay begins at the first crossing into its sign; a retrograde dip back
+    into the previous sign stays inside it.
+    """
+
+    start: str | None  # None when the stay began before 1850
+    end: str | None  # None when it ends past the wall the scan stopped at
+    is_current: bool
+
+
+class TransitPlanet(Strict):
+    planet: ScanPlanet
+    now: TransitPlace  # where the planet is at the as-of moment, dip or not
+    stays: list[TransitStay] = Field(max_length=MAX_TRANSIT_STAYS)
+    reason_code: Literal["YEAR_LIMIT", "EPHEMERIS_END"] | None
+
+
+class TransitScanResult(Strict):
+    as_of: str
+    horizon: str
+    stays_requested: int
+    planets: list[TransitPlanet] = Field(max_length=5)
+
+
 # --- compatibility ----------------------------------------------------------
 
 

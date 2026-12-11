@@ -313,6 +313,7 @@ Exaltation / debilitation: Sun Aries/Libra, Moon Taurus/Scorpio, Mars Capricorn/
 | `build_saturn_cycles(as_of_date, as_of_time, natal_chart, dob, tob, location)` | `get_saturn_cycles` |
 | `build_kp(natal_chart, dob, tob, location)` | `kp.compute_kp`, with the chart's own coordinates and timezone |
 | `build_dasha_table(natal_chart, dob, tob, location, as_of_date, as_of_time)` | `get_dasha_table` |
+| `build_transit_scan(natal_chart, dob, tob, location, as_of_date, as_of_time, planets, stays, years)` | `get_transit_scan` |
 
 Panchanga builds a natal chart only when latitude is missing, location is missing, and birth fields are present. An observer location wins.
 

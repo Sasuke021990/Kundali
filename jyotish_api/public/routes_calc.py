@@ -35,6 +35,8 @@ from jyotish_api.public.models import (
     SaturnResult,
     TimingRequest,
     TimingResult,
+    TransitRequest,
+    TransitScanResult,
 )
 from jyotish_api.public.versions import versions
 from kundli import _parse_dob, compute_chart_at, kundli_as_dict
@@ -136,6 +138,23 @@ def dasha(body: DashaRequest):
             _saved(body.natal_chart),
             as_of_date=body.as_of_date,
             as_of_time=body.as_of_time,
+        )
+
+    return _run(calculate)
+
+
+@_route("/transits", TransitScanResult)
+def transit_scan(body: TransitRequest):
+    def calculate():
+        if body.as_of_date is not None:
+            _check_target_date(body.as_of_date, body.natal_chart.metadata.dob, "as-of date")
+        return service.build_transit_scan(
+            _saved(body.natal_chart),
+            as_of_date=body.as_of_date,
+            as_of_time=body.as_of_time,
+            planets=body.planets,
+            stays=body.stays,
+            years=body.years,
         )
 
     return _run(calculate)

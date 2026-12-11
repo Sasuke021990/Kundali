@@ -259,6 +259,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/transits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transit Scan */
+        post: operations["transit_scan_v1_transits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -621,6 +638,11 @@ export interface components {
         /** Envelope[TimingResult] */
         Envelope_TimingResult_: {
             result: components["schemas"]["TimingResult"];
+            versions: components["schemas"]["Versions"];
+        };
+        /** Envelope[TransitScanResult] */
+        Envelope_TransitScanResult_: {
+            result: components["schemas"]["TransitScanResult"];
             versions: components["schemas"]["Versions"];
         };
         /** Envelope[list[StateRecord]] */
@@ -1522,6 +1544,36 @@ export interface components {
              */
             sign: "Aries" | "Taurus" | "Gemini" | "Cancer" | "Leo" | "Virgo" | "Libra" | "Scorpio" | "Sagittarius" | "Capricorn" | "Aquarius" | "Pisces";
         };
+        /**
+         * TransitPlace
+         * @description A sign, and the whole-sign house it is from the natal lagna and Moon.
+         */
+        TransitPlace: {
+            /** House From Lagna */
+            house_from_lagna: number;
+            /** House From Moon */
+            house_from_moon: number;
+            /**
+             * Sign
+             * @enum {string}
+             */
+            sign: "Aries" | "Taurus" | "Gemini" | "Cancer" | "Leo" | "Virgo" | "Libra" | "Scorpio" | "Sagittarius" | "Capricorn" | "Aquarius" | "Pisces";
+            /** Sign Number */
+            sign_number: number;
+        };
+        /** TransitPlanet */
+        TransitPlanet: {
+            now: components["schemas"]["TransitPlace"];
+            /**
+             * Planet
+             * @enum {string}
+             */
+            planet: "Jupiter" | "Saturn" | "Rahu" | "Ketu" | "Mars";
+            /** Reason Code */
+            reason_code: ("YEAR_LIMIT" | "EPHEMERIS_END") | null;
+            /** Stays */
+            stays: components["schemas"]["TransitStay"][];
+        };
         /** TransitPotency */
         TransitPotency: {
             /** Bindus */
@@ -1535,6 +1587,66 @@ export interface components {
             sign: "Aries" | "Taurus" | "Gemini" | "Cancer" | "Leo" | "Virgo" | "Libra" | "Scorpio" | "Sagittarius" | "Capricorn" | "Aquarius" | "Pisces";
             /** Transit Potency */
             transit_potency: string;
+        };
+        /** TransitRequest */
+        TransitRequest: {
+            /** As Of Date */
+            as_of_date?: string | null;
+            /**
+             * As Of Time
+             * @default 12:00
+             */
+            as_of_time: string;
+            natal_chart: components["schemas"]["NatalChart"];
+            /** Planets */
+            planets?: ("Jupiter" | "Saturn" | "Rahu" | "Ketu" | "Mars")[] | null;
+            /**
+             * Stays
+             * @default 4
+             */
+            stays: number;
+            /**
+             * Years
+             * @default 30
+             */
+            years: number;
+        };
+        /** TransitScanResult */
+        TransitScanResult: {
+            /** As Of */
+            as_of: string;
+            /** Horizon */
+            horizon: string;
+            /** Planets */
+            planets: components["schemas"]["TransitPlanet"][];
+            /** Stays Requested */
+            stays_requested: number;
+        };
+        /**
+         * TransitStay
+         * @description One stay of a planet in a sign, dated in the birth place's own timezone.
+         *
+         *     A stay begins at the first crossing into its sign; a retrograde dip back
+         *     into the previous sign stays inside it.
+         */
+        TransitStay: {
+            /** End */
+            end: string | null;
+            /** House From Lagna */
+            house_from_lagna: number;
+            /** House From Moon */
+            house_from_moon: number;
+            /** Is Current */
+            is_current: boolean;
+            /**
+             * Sign
+             * @enum {string}
+             */
+            sign: "Aries" | "Taurus" | "Gemini" | "Cancer" | "Leo" | "Virgo" | "Libra" | "Scorpio" | "Sagittarius" | "Capricorn" | "Aquarius" | "Pisces";
+            /** Sign Number */
+            sign_number: number;
+            /** Start */
+            start: string | null;
         };
         /** Transits */
         Transits: {
@@ -2651,6 +2763,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_TimingResult_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Upgrade Required */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    transit_scan_v1_transits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_TransitScanResult_"];
                 };
             };
             /** @description Bad Request */

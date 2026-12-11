@@ -16,6 +16,7 @@ from kundli import (
     get_dasha_table,
     get_kundli_json,
     get_timing_telemetry,
+    get_transit_scan,
 )
 
 
@@ -70,6 +71,22 @@ def build_dasha_table(
     """The dated Vimshottari mahadashas and antardashas of one birth."""
     chart = resolve_natal_chart(natal_chart, dob, tob, location)
     return get_dasha_table(chart, as_of_date, as_of_time)
+
+
+def build_transit_scan(
+    natal_chart: dict[str, Any] | str | None = None,
+    dob: str | None = None,
+    tob: str | None = None,
+    location: str | None = None,
+    as_of_date: str | None = None,
+    as_of_time: str = "12:00",
+    planets: list[str] | None = None,
+    stays: int = 4,
+    years: int = 30,
+) -> dict[str, Any]:
+    """When Jupiter, Saturn, Rahu, Ketu and Mars next occupy each sign."""
+    chart = resolve_natal_chart(natal_chart, dob, tob, location)
+    return get_transit_scan(chart, as_of_date, as_of_time, planets, stays, years)
 
 
 def build_forecast(
