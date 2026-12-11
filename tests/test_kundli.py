@@ -47,7 +47,12 @@ def test_timing_matches_baseline(baseline):
     for case in baseline["charts"]:
         new = get_timing_telemetry(case["chart"], "2026-12-07", "09:00")
         old = case["timing"]
-        assert new["active_dasha"] == old["active_dasha"], case["id"]
+        # Compared on the keys the snapshot recorded. Every recorded value is
+        # still pinned; a key the engine gains afterwards is not a drift in
+        # what was captured, and regenerating the snapshot to admit one would
+        # re-bless every other value in it at the same time.
+        recorded = {key: new["active_dasha"][key] for key in old["active_dasha"]}
+        assert recorded == old["active_dasha"], case["id"]
         for name, record in old["transits"].items():
             got = new["transits"][name]
             assert got["sign_number"] == record["sign_number"] or near_edge(

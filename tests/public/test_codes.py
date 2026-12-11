@@ -5,6 +5,7 @@ The app owns the words. The server says which case it is.
 
 from __future__ import annotations
 
+import json
 import pathlib
 import re
 
@@ -166,3 +167,29 @@ def test_a_response_without_transit_filter_status_is_left_alone():
     assert to_codes({"ashtakavarga": {"total_bindus": 337}}) == {
         "ashtakavarga": {"total_bindus": 337}
     }
+
+
+def test_active_dasha_reports_its_periods_and_next_lords(client, chart):
+    body = {"natal_chart": chart, "target_date": "2026-12-08"}
+    dasha = client.post("/v1/timing", json=body).json()["result"]["active_dasha"]
+    assert set(dasha["periods"]) == {"mahadasha", "antardasha", "pratyantardasha"}
+    assert dasha["periods"]["mahadasha"]["start"] < dasha["periods"]["mahadasha"]["end"]
+    assert dasha["next_lords"]["mahadasha"] in PLANET_NAMES
+
+
+def test_the_new_dasha_fields_are_optional_in_the_contract():
+    """An app built against this contract must survive a server rollback.
+
+    Both fields are additive, so nothing requires them: a client that treats
+    them as present would break against a build that predates them.
+    """
+    schema = json.loads(
+        pathlib.Path(__file__).resolve().parents[2].joinpath(
+            "jyotish_api/public/openapi.v1.json"
+        ).read_text(encoding="utf-8")
+    )
+    active_dasha = schema["components"]["schemas"]["ActiveDasha"]
+    assert {"periods", "next_lords"} <= set(active_dasha["properties"])
+    required = active_dasha.get("required", [])
+    assert "periods" not in required
+    assert "next_lords" not in required

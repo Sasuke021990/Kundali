@@ -38,6 +38,59 @@
             "title": "Mahadasha",
             "type": "string"
           },
+          "next_lords": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "enum": [
+                    "Sun",
+                    "Moon",
+                    "Mars",
+                    "Mercury",
+                    "Jupiter",
+                    "Venus",
+                    "Saturn",
+                    "Rahu",
+                    "Ketu"
+                  ],
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "mahadasha",
+                    "antardasha",
+                    "pratyantardasha"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Lords"
+          },
+          "periods": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/DashaPeriod"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "mahadasha",
+                    "antardasha",
+                    "pratyantardasha"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periods"
+          },
           "pratyantardasha": {
             "enum": [
               "Sun",
@@ -874,6 +927,26 @@
           "inauspicious_windows"
         ],
         "title": "DailyPanchanga",
+        "type": "object"
+      },
+      "DashaPeriod": {
+        "additionalProperties": false,
+        "description": "The dates a dasha runs between, in the chart's own timezone.",
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "DashaPeriod",
         "type": "object"
       },
       "Envelope_AshtakavargaResult_": {

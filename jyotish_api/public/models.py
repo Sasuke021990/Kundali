@@ -26,7 +26,7 @@ from jyotish_api.public.codes import (
     TITHI_NAMES_FULL,
     YOGA_NAMES_FULL,
 )
-from kundli import NAKSHATRAS, PLANET_NAMES, RASHI_NAMES
+from kundli import DASHA_LEVELS, NAKSHATRAS, PLANET_NAMES, RASHI_NAMES
 
 Sign = Literal[tuple(RASHI_NAMES[number] for number in range(1, 13))]
 Nakshatra = Literal[tuple(name for name, _lord in NAKSHATRAS)]
@@ -47,6 +47,7 @@ Potency = _coded(POTENCY_CODES)
 DayLord = _coded(DAY_LORD_CODES)
 SadeSatiPhase = _coded(SADE_SATI_PHASE_CODES)
 RiskCode = Literal[RISK_CODES]
+DashaLevel = Literal[DASHA_LEVELS]
 TithiName = Literal[TITHI_NAMES_FULL]
 YogaName = Literal[YOGA_NAMES_FULL]
 KaranaName = Literal[KARANA_NAMES_FULL]
@@ -367,11 +368,22 @@ class TargetTimestamp(Strict):
     timezone: str
 
 
+class DashaPeriod(Strict):
+    """The dates a dasha runs between, in the chart's own timezone."""
+
+    start: str
+    end: str
+
+
 class ActiveDasha(Strict):
     mahadasha: Planet
     antardasha: Planet
     pratyantardasha: Planet
     active_period_string: str
+    # Additive, so neither is required: an app built against this contract
+    # keeps working against a build that predates them.
+    periods: dict[DashaLevel, DashaPeriod] | None = None
+    next_lords: dict[DashaLevel, Planet] | None = None
 
 
 class Transit(Strict):

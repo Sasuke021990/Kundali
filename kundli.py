@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from datetime import datetime, time, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from timezonefinder import TimezoneFinder
@@ -1998,29 +1998,18 @@ def _walk_dasha_cycle(
     raise ValueError("Unable to resolve a Vimshottari sub-period.")
 
 
-def _calculate_vimshottari_triple(
-    natal_moon_deg: float,
-    birth_utc: datetime,
-    target_utc: datetime,
-) -> dict[str, str]:
-    """Active Mahadasha, Antardasha, and Pratyantardasha at ``target_utc``.
+def _resolve_vimshottari(
+    first_lord: str,
+    first_span_days: float,
+    balance_days: float,
+    days_elapsed: float,
+) -> dict[str, Any]:
+    """The three active lords at ``days_elapsed``, with their spans and offsets.
 
-    The birth nakshatra lord's mahadasha is already partly elapsed. Antardasha
-    and pratyantardasha are counted from that point inside the full period, not
-    restarted at birth. Period lengths use the 365.2425-day mean tropical year.
+    Pure arithmetic over the Vimshottari cycle, split out from
+    :func:`_calculate_vimshottari_triple` so the same walk can be replayed just
+    past a period's end to learn which lord actually follows it.
     """
-    moon = normalize_longitude(natal_moon_deg)
-    nak_index = int(math.floor((moon / NAKSHATRA_SPAN) + 1e-10)) % 27
-    degree_in_nakshatra = moon - (nak_index * NAKSHATRA_SPAN)
-    first_lord = DASHA_ORDER[nak_index % 9]
-    first_span_days = DASHA_YEARS[first_lord] * VIMSHOTTARI_YEAR_DAYS
-    consumed_before_birth = (degree_in_nakshatra / NAKSHATRA_SPAN) * first_span_days
-    balance_days = first_span_days - consumed_before_birth
-    days_elapsed = (target_utc - birth_utc).total_seconds() / 86400.0
-    if days_elapsed < -1e-6:
-        raise ValueError("Target date cannot precede birth date.")
-    days_elapsed = max(0.0, days_elapsed)
-
     if days_elapsed <= balance_days + 1e-6:
         md_lord = first_lord
         # Balance is the remainder at birth, so the years already lived
@@ -2050,12 +2039,92 @@ def _calculate_vimshottari_triple(
 
     ad_lord, days_into_ad = _walk_dasha_cycle(md_lord, md_elapsed, md_span_days)
     ad_span_days = _dasha_span_days(md_span_days, ad_lord)
-    pd_lord, _days_into_pd = _walk_dasha_cycle(ad_lord, days_into_ad, ad_span_days)
+    pd_lord, days_into_pd = _walk_dasha_cycle(ad_lord, days_into_ad, ad_span_days)
+    pd_span_days = _dasha_span_days(ad_span_days, pd_lord)
+    return {
+        "mahadasha": md_lord,
+        "antardasha": ad_lord,
+        "pratyantardasha": pd_lord,
+        "mahadasha_elapsed": md_elapsed,
+        "mahadasha_span": md_span_days,
+        "antardasha_elapsed": days_into_ad,
+        "antardasha_span": ad_span_days,
+        "pratyantardasha_elapsed": days_into_pd,
+        "pratyantardasha_span": pd_span_days,
+    }
+
+
+#: A moment past a boundary, small enough to stay inside the next period and
+#: well clear of the 1e-6-day tolerances the walk uses.
+_PAST_THE_BOUNDARY = 1e-3
+
+DASHA_LEVELS: tuple[str, ...] = ("mahadasha", "antardasha", "pratyantardasha")
+
+
+def _calculate_vimshottari_triple(
+    natal_moon_deg: float,
+    birth_utc: datetime,
+    target_utc: datetime,
+    timezone_name: str,
+) -> dict[str, Any]:
+    """Active Mahadasha, Antardasha, and Pratyantardasha at ``target_utc``.
+
+    The birth nakshatra lord's mahadasha is already partly elapsed. Antardasha
+    and pratyantardasha are counted from that point inside the full period, not
+    restarted at birth. Period lengths use the 365.2425-day mean tropical year.
+
+    Each level also reports the dates it runs between and the lord that takes
+    over next. The next lord is read by replaying the walk a moment past the
+    boundary rather than by stepping one place along ``DASHA_ORDER``: at a
+    level's last sub-period the lord that follows comes from the parent above,
+    which the order alone does not say.
+
+    Boundaries are dated in the chart's own timezone, not UTC. A period that
+    turns over at 22:29 UTC turns over on the following day in India, and the
+    date a person is told has to be the one they would read on a calendar.
+    """
+    moon = normalize_longitude(natal_moon_deg)
+    nak_index = int(math.floor((moon / NAKSHATRA_SPAN) + 1e-10)) % 27
+    degree_in_nakshatra = moon - (nak_index * NAKSHATRA_SPAN)
+    first_lord = DASHA_ORDER[nak_index % 9]
+    first_span_days = DASHA_YEARS[first_lord] * VIMSHOTTARI_YEAR_DAYS
+    consumed_before_birth = (degree_in_nakshatra / NAKSHATRA_SPAN) * first_span_days
+    balance_days = first_span_days - consumed_before_birth
+    days_elapsed = (target_utc - birth_utc).total_seconds() / 86400.0
+    if days_elapsed < -1e-6:
+        raise ValueError("Target date cannot precede birth date.")
+    days_elapsed = max(0.0, days_elapsed)
+
+    active = _resolve_vimshottari(first_lord, first_span_days, balance_days, days_elapsed)
+
+    # The caller resolves the target through _localize_birth first, so an
+    # unknown identifier has already been refused with its own message.
+    zone = ZoneInfo(timezone_name)
+
+    def day(offset: float) -> str:
+        return (birth_utc + timedelta(days=offset)).astimezone(zone).strftime("%Y-%m-%d")
+
+    periods: dict[str, dict[str, str]] = {}
+    next_lords: dict[str, str] = {}
+    for level in DASHA_LEVELS:
+        start = days_elapsed - float(active[f"{level}_elapsed"])
+        end = start + float(active[f"{level}_span"])
+        periods[level] = {"start": day(start), "end": day(end)}
+        following = _resolve_vimshottari(
+            first_lord, first_span_days, balance_days, end + _PAST_THE_BOUNDARY
+        )
+        next_lords[level] = str(following[level])
+
+    md_lord = str(active["mahadasha"])
+    ad_lord = str(active["antardasha"])
+    pd_lord = str(active["pratyantardasha"])
     return {
         "mahadasha": md_lord,
         "antardasha": ad_lord,
         "pratyantardasha": pd_lord,
         "active_period_string": f"{md_lord}-{ad_lord}-{pd_lord}",
+        "periods": periods,
+        "next_lords": next_lords,
     }
 
 
@@ -2171,7 +2240,9 @@ def get_timing_telemetry(
     target_utc = target_local.astimezone(timezone.utc)
     julian_day = ephemeris.julian_day(target_utc)
 
-    dasha = _calculate_vimshottari_triple(natal_moon_degree, birth_utc, target_utc)
+    dasha = _calculate_vimshottari_triple(
+        natal_moon_degree, birth_utc, target_utc, timezone_name
+    )
     transits: dict[str, object] = {}
     rahu_longitude: float | None = None
     moon_longitude: float | None = None
