@@ -1,7 +1,14 @@
 import type { ApiResult } from '../api/failures';
-import type { ForecastRequest, ForecastResult, NatalChartResult } from '../api/client';
+import type { ForecastRequest, ForecastResult } from '../api/client';
 import type { Profile, Store } from '../store/store';
 import { dateInZone } from './time';
+
+/**
+ * How many days to ask for. The server's own default is 30, which is less
+ * than the design asks of this cache, so it is always sent explicitly;
+ * `MAX_FORECAST_DAYS` on the server is the ceiling.
+ */
+export const FORECAST_DAYS = 90;
 
 export interface ForecastDeps {
   api: { forecast(request: ForecastRequest): Promise<ApiResult<ForecastResult>> };
@@ -47,8 +54,9 @@ export async function loadForecast(
   if (!chart) return null;
 
   const answer = await api.forecast({
-    natal_chart: chart.value as NatalChartResult,
+    natal_chart: chart.value,
     start_date: today,
+    days: FORECAST_DAYS,
   });
   if (!answer.ok) return null;
 

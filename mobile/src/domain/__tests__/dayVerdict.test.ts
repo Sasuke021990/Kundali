@@ -2,7 +2,7 @@ import timingFixture from '../../api/__fixtures__/timing.json';
 import dayFixture from '../../api/__fixtures__/panchanga-day.json';
 import type { PanchangaResult, TimingResult } from '../../api/client';
 import type { components } from '../../api/generated/contract';
-import { dayVerdict, glossaryFor, type DayReason } from '../dayVerdict';
+import { dayVerdict, type DayReason } from '../dayVerdict';
 
 type DailyPanchanga = components['schemas']['DailyPanchanga'];
 
@@ -133,8 +133,61 @@ it('reports the whole ladder, not only the rows above the match', () => {
   expect(verdict.reason).toBe('chandrashtama');
 });
 
-it('gives every reason but the last a term to look up', () => {
-  const keyed: DayReason[] = ['chandrashtama', 'tara', 'window', 'combust'];
-  expect(keyed.filter((reason) => !glossaryFor[reason])).toEqual([]);
-  expect(glossaryFor.ordinary).toBeUndefined();
+it('gives every rung but the last a term to look up', () => {
+  const verdict = dayVerdict(WINDOW_NOW, timingWith({ tara: 'SAMPAT' }), NOON);
+  const missing = verdict.seen.filter((rung) => rung.name !== 'ordinary' && !rung.term);
+
+  expect(missing).toEqual([]);
+  // `ordinary` is the absence of a finding; there is no word behind it.
+  expect(verdict.seen.at(-1)?.name).toBe('ordinary');
+  expect(verdict.seen.at(-1)?.term).toBeUndefined();
+});
+
+describe('what the reader is told decided the day', () => {
+  it('names each rung distinctly, so the two star rows are not a contradiction', () => {
+    const verdict = dayVerdict(WINDOW_NOW, timingWith({ tara: 'SAMPAT' }), NOON);
+    const names = verdict.seen.map((rung) => rung.name);
+
+    expect(names).toEqual(['chandrashtama', 'taraHard', 'window', 'combust', 'taraKind', 'ordinary']);
+  });
+
+  it('explains the window that is actually running, not always Rahu Kaalam', () => {
+    const yamagandaNow: DailyPanchanga = {
+      ...DAY,
+      inauspicious_windows: {
+        rahu_kaalam: { start: '2026-12-07T06:00:00+05:30', end: '2026-12-07T07:00:00+05:30' },
+        gulika_kaalam: { start: '2026-12-07T04:00:00+05:30', end: '2026-12-07T05:00:00+05:30' },
+        yamaganda: { start: '2026-12-07T11:30:00+05:30', end: '2026-12-07T13:00:00+05:30' },
+      },
+    };
+
+    const verdict = dayVerdict(yamagandaNow, timingWith({}), NOON);
+
+    expect(verdict.reason).toBe('window');
+    expect(verdict.term).toBe('yamaganda');
+    expect(verdict.seen.find((rung) => rung.name === 'window')?.term).toBe('yamaganda');
+  });
+
+  it('carries Rahu Kaalam when that is the window running', () => {
+    const verdict = dayVerdict(WINDOW_NOW, timingWith({}), NOON);
+    expect(verdict.term).toBe('rahuKaalam');
+  });
+
+  it('does not report a combustion it could not check', () => {
+    // A timing answer cached by a build from before the server sent the field.
+    const older = {
+      ...TIMING,
+      transits: Object.fromEntries(
+        Object.entries(TIMING.transits).map(([name, record]) => {
+          const { is_combust: _dropped, ...rest } = record as Record<string, unknown>;
+          return [name, rest];
+        }),
+      ) as TimingResult['transits'],
+      daily_lunar_trigger: { ...TIMING.daily_lunar_trigger, tara_bala: 'MITRA' },
+    } as TimingResult;
+
+    const verdict = dayVerdict(QUIET_DAY, older, NOON);
+
+    expect(verdict.seen.map((rung) => rung.reason)).not.toContain('combust');
+  });
 });

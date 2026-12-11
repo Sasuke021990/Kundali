@@ -393,10 +393,23 @@ older builds.
 **The closed sets are enforced in the TypeScript types only. The runtime schema
 stays permissive for them.** Coverage is still provable at compile time, which
 is all goal 7 asks, and a future wording change in the engine can never brick an
-installed app or reject an old saved chart. No `JYOTISH_MIN_APP_VERSION` bump is
-needed and C7 is not violated in substance. The generator must therefore emit
+installed app or reject an old saved chart. The generator must therefore emit
 union types without adding `enum` to the validator for these fields — a
 generator change, and the one piece of this that needs care.
+
+**That argument covers the enums only, and C7 *is* broken by changes 1, 2 and
+4.** Reshaping a field — `risk_flags` from a string to an object,
+`transit_filter_status` from a map to a list — is not something a permissive
+enum helps with: a build already on a phone compiled a validator that requires
+the old shape there, so it rejects the whole envelope and shows
+`invalid-response` for an otherwise fine answer. Two things keep the cost at
+nothing in practice: the floor defaults to `0.0.0` and the app is not released,
+so the only builds in the world are our own. The deploy that carries these
+changes raises `JYOTISH_MIN_APP_VERSION` to the build that ships with them.
+C7's third clause — CI tests against released schemas — does not exist yet;
+`tests/public/test_schema.py` only checks that the committed copy was
+regenerated, so nothing in the suite can notice a non-additive change. Until it
+does, a reshape is caught by review alone.
 
 ## 8. Phases
 

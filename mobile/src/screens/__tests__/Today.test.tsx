@@ -15,7 +15,16 @@ import type {
 } from '../../api/client';
 import type { ApiResult } from '../../api/failures';
 import type { components } from '../../api/generated/contract';
-import { copy, DIGNITY, fill, PLANET } from '../../copy';
+import {
+  copy,
+  DIGNITY,
+  fill,
+  KARANA,
+  NAKSHATRA,
+  PLANET,
+  TITHI,
+  YOGA,
+} from '../../copy';
 import { GLOSSARY } from '../../copy/glossary';
 import { describeDob, describeTime } from '../../domain/time';
 import type { Observer } from '../../domain/observer';
@@ -521,5 +530,46 @@ describe('the period card', () => {
     const card = within(await screen.findByTestId('dasha'));
     expect(card.getByText('Saturn-Moon-Saturn')).toBeTruthy();
     expect(card.queryByText(new RegExp(copy.todayNextChange.split('{')[0].trim()))).toBeNull();
+  });
+});
+
+describe('what the values mean', () => {
+  it('says what today’s tithi, nakshatra, yoga and karana mean', async () => {
+    await settled();
+    await show();
+
+    const sunrise = within(await screen.findByTestId('day-running-at-sunrise'));
+    expect(sunrise.getByText(TITHI['Krishna Chaturdashi'])).toBeTruthy();
+    expect(sunrise.getByText(NAKSHATRA.Vishakha)).toBeTruthy();
+    expect(sunrise.getByText(YOGA.Atiganda)).toBeTruthy();
+    expect(sunrise.getByText(KARANA.Vishti)).toBeTruthy();
+  });
+
+  it('explains the window that decided the day, not whichever one it knows', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await show();
+
+    // Yamaganda is running at the test's clock, so it outranks the favourable
+    // star the fixture also carries.
+    const band = within(await screen.findByTestId('day-band'));
+    expect(band.getByText(GLOSSARY.yamaganda.why)).toBeTruthy();
+    expect(band.queryByText(GLOSSARY.rahuKaalam.why)).toBeNull();
+  });
+
+  it('marks the row that decided it, so two matching rows are not a puzzle', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await show();
+
+    const band = within(await screen.findByTestId('day-band'));
+    await fireEvent.press(band.getByRole('button', { name: copy.todayWhy }));
+
+    const window = within(band.getByTestId('day-band-rung-window'));
+    expect(window.getByText(copy.ladderDecided)).toBeTruthy();
+    // The favourable star also applies, and must not claim to have decided.
+    const kind = within(band.getByTestId('day-band-rung-taraKind'));
+    expect(kind.getByText(copy.ladderYes)).toBeTruthy();
+    expect(kind.queryByText(copy.ladderDecided)).toBeNull();
   });
 });

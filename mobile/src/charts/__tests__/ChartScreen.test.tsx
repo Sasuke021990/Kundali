@@ -281,13 +281,14 @@ it('dates a kept chart by the calendar the reader is on', async () => {
   }
 });
 
+async function openAshtakavarga() {
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+  await screen.findByTestId('north-chart');
+  await fireEvent.press(screen.getByRole('button', { name: copy.chartTabAshtakavarga }));
+  return within(screen.getByTestId('ashtakavarga'));
+}
+
 describe('ashtakavarga in plain words', () => {
-  async function openAshtakavarga() {
-    await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
-    await screen.findByTestId('north-chart');
-    await fireEvent.press(screen.getByRole('button', { name: copy.chartTabAshtakavarga }));
-    return within(screen.getByTestId('ashtakavarga'));
-  }
 
   it('bands the signs the server has judged, and leaves the rest as numbers', async () => {
     await withProfile();
@@ -337,5 +338,16 @@ describe('ashtakavarga in plain words', () => {
 
     expect(table.queryByTestId('sav-transits')).toBeNull();
     expect(table.getAllByTestId(/^sarva-/)).toHaveLength(12);
+  });
+});
+
+describe('how old the crossing section is allowed to be', () => {
+  it('says the day the crossing planets were worked out', async () => {
+    await withProfile();
+    await store.putResult('timing:asha:2026-12-07', TIMING, VERSIONS, 'asha');
+    const table = await openAshtakavarga();
+
+    const transits = within(table.getByTestId('sav-transits'));
+    expect(transits.getByText(/2026|December/)).toBeTruthy();
   });
 });

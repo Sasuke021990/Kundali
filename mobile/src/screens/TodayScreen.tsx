@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 
 import type { NatalChartResult, TimingResult } from '../api/client';
 import { messageFor, type Failure } from '../api/failures';
-import { copy, fill } from '../copy';
+import { copy, describe, fill, TARA } from '../copy';
 import { withSavedChart } from '../domain/charts';
 import {
   isObserver,
@@ -19,7 +19,7 @@ import { Button } from '../ui/Button';
 import { DashaCard, type DashaCardProps } from '../ui/DashaCard';
 import { LocationGate } from '../ui/LocationGate';
 import { Notice } from '../ui/Notice';
-import { dayVerdict } from '../domain/dayVerdict';
+import { dayVerdict, type DayVerdict } from '../domain/dayVerdict';
 import { PanchangaCard } from '../ui/PanchangaCard';
 import { VerdictBand } from '../ui/VerdictBand';
 import { ProfileSwitcher } from '../ui/ProfileSwitcher';
@@ -255,7 +255,13 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
 
       <Text tone="muted">{fill(copy.todayFor, { place: observer.label })}</Text>
 
-      {verdict ? <VerdictBand verdict={verdict} partial={timing === null} /> : null}
+      {verdict ? (
+        <VerdictBand
+          verdict={verdict}
+          partial={selected === null}
+          means={verdictMeans(verdict, timing)}
+        />
+      ) : null}
 
       {view?.kind === 'live' && view.beforeSunrise ? (
         <Notice message={copy.beforeSunrise} />
@@ -314,6 +320,17 @@ function toDasha(
         ? { date: periods[soonest]!.end, planet: nextLords[soonest]! }
         : null,
   };
+}
+
+/**
+ * What the deciding row's own value means, where there is a sentence for it.
+ *
+ * Only the star rows carry a value of their own; the rest are conditions, not
+ * vocabulary, and the glossary line already explains them.
+ */
+function verdictMeans(verdict: DayVerdict, timing: TimingResult | null): string | null {
+  if (verdict.reason !== 'tara' || !timing) return null;
+  return describe(TARA, timing.daily_lunar_trigger.tara_bala);
 }
 
 /** True when the server has told this build it is too old to talk to it. */

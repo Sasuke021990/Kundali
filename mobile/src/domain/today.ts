@@ -153,3 +153,18 @@ export function nextChange(view: TodayView, now: Date, timezone: string): Date |
   ].filter((edge) => edge > at);
   return edges.length ? new Date(Math.min(...edges)) : null;
 }
+
+/**
+ * How long a saved transit reading may still be described as "now".
+ *
+ * The slow planets move a sign in months, so a week is well inside a change;
+ * past that the app cannot promise the sign it saved is the sign today.
+ */
+export const TRANSIT_FRESH_DAYS = 7;
+
+/** True when a reading saved at `savedAt` may still be presented as current. */
+export function transitsStillCurrent(savedAt: string, now: Date): boolean {
+  const age = now.getTime() - new Date(savedAt).getTime();
+  // A reading from the future is a clock the app cannot vouch for either.
+  return age >= 0 && age <= TRANSIT_FRESH_DAYS * 86400000;
+}

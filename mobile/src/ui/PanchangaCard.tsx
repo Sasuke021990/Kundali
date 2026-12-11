@@ -1,7 +1,16 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { components } from '../api/generated/contract';
-import { copy, DAY_LORD_LABEL, describe } from '../copy';
+import {
+  copy,
+  DAY_LORD,
+  DAY_LORD_LABEL,
+  describe,
+  KARANA,
+  NAKSHATRA,
+  TITHI,
+  YOGA,
+} from '../copy';
 import type { GlossaryKey } from '../copy/glossary';
 import { describeTime } from '../domain/time';
 import { wallClock } from '../domain/today';
@@ -42,16 +51,37 @@ export function PanchangaCard({ day, instant = null, heading, testID }: Panchang
         label={copy.todayDayLord}
         term="dayLord"
         value={describe(DAY_LORD_LABEL, solar.day_lord)}
+        means={describe(DAY_LORD, solar.day_lord)}
       />
 
       <View testID={`${testID}-at-sunrise`} style={styles.section}>
         <Text variant="label" tone="muted">
           {copy.todayAtSunrise}
         </Text>
-        <Row label={copy.todayTithi} term="tithi" value={attributes.tithi.name} />
-        <Row label={copy.todayNakshatra} term="nakshatra" value={attributes.nakshatra.name} />
-        <Row label={copy.todayYoga} term="yoga" value={attributes.yoga.name} />
-        <Row label={copy.todayKarana} term="karana" value={attributes.karana.name} />
+        <Row
+          label={copy.todayTithi}
+          term="tithi"
+          value={attributes.tithi.name}
+          means={describe(TITHI, attributes.tithi.name)}
+        />
+        <Row
+          label={copy.todayNakshatra}
+          term="nakshatra"
+          value={attributes.nakshatra.name}
+          means={describe(NAKSHATRA, attributes.nakshatra.name)}
+        />
+        <Row
+          label={copy.todayYoga}
+          term="yoga"
+          value={attributes.yoga.name}
+          means={describe(YOGA, attributes.yoga.name)}
+        />
+        <Row
+          label={copy.todayKarana}
+          term="karana"
+          value={attributes.karana.name}
+          means={describe(KARANA, attributes.karana.name)}
+        />
       </View>
 
       {instant ? (
@@ -67,13 +97,32 @@ export function PanchangaCard({ day, instant = null, heading, testID }: Panchang
   );
 }
 
-/** A labelled value, where the label is the word the reader can look up. */
-function Row({ label, term, value }: { label: string; term: GlossaryKey; value: string }) {
+/**
+ * A labelled value, what that value means, and the word to look up.
+ *
+ * The sentence is the point of the row: a reader who is told "Tithi — Krishna
+ * Chaturdashi" and nothing else has learnt nothing. The label explains the
+ * kind of thing; the sentence explains this particular one.
+ */
+function Row({
+  label,
+  term,
+  value,
+  means = null,
+}: {
+  label: string;
+  term: GlossaryKey;
+  value: string;
+  means?: string | null;
+}) {
   const { palette } = useTheme();
   return (
     <View style={[styles.row, { borderBottomColor: palette.border }]}>
-      <Term name={term}>{label}</Term>
-      <Text>{value}</Text>
+      <View style={styles.line}>
+        <Term name={term}>{label}</Term>
+        <Text>{value}</Text>
+      </View>
+      {means ? <Text tone="muted">{means}</Text> : null}
     </View>
   );
 }
@@ -81,10 +130,14 @@ function Row({ label, term, value }: { label: string; term: GlossaryKey; value: 
 const styles = StyleSheet.create({
   section: { gap: space.xs, paddingTop: space.sm },
   row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: space.md,
+    gap: 2,
     paddingVertical: space.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  line: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: space.md,
   },
 });

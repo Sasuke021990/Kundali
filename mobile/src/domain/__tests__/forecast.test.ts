@@ -3,7 +3,7 @@ import type { ApiResult } from '../../api/failures';
 import { migrate } from '../../store/migrations';
 import { createStore, type Profile, type Store } from '../../store/store';
 import { nodeDb } from '../../store/__tests__/nodeDb';
-import { cacheKey, covers, loadForecast, type ForecastDeps } from '../forecast';
+import { cacheKey, covers, FORECAST_DAYS, loadForecast, type ForecastDeps } from '../forecast';
 import { CHART, VERSIONS } from './fakeApi';
 
 const PROFILE: Profile = {
@@ -163,5 +163,33 @@ it('ignores another profile’s forecast', async () => {
 
   await loadForecast(deps(api), PROFILE, new Date('2026-12-11T06:00:00Z'));
 
+  expect(api.calls).toHaveLength(1);
+});
+
+it('asks for the whole span the design names, not the server’s default', async () => {
+  const api = countingApi((request) => ({
+    ok: true,
+    data: forecastFrom(request.start_date, request.days ?? 30),
+    versions: VERSIONS,
+  }));
+
+  await loadForecast(deps(api), PROFILE, new Date('2026-12-11T06:00:00Z'));
+
+  expect(api.calls[0]!.days).toBe(FORECAST_DAYS);
+  expect(FORECAST_DAYS).toBe(90);
+});
+
+it('keeps the whole span it asked for, so tomorrow needs no call', async () => {
+  const api = countingApi((request) => ({
+    ok: true,
+    data: forecastFrom(request.start_date, request.days ?? 30),
+    versions: VERSIONS,
+  }));
+
+  await loadForecast(deps(api), PROFILE, new Date('2026-12-11T06:00:00Z'));
+  // Day 45 of the span: inside 90 days, outside the server's default 30.
+  const got = await loadForecast(deps(api), PROFILE, new Date('2027-01-25T06:00:00Z'));
+
+  expect(got).not.toBeNull();
   expect(api.calls).toHaveLength(1);
 });

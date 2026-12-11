@@ -8,7 +8,7 @@ import { migrate } from '../../store/migrations';
 import { createStore, type Store } from '../../store/store';
 import { nodeDb } from '../../store/__tests__/nodeDb';
 import type { Observer } from '../observer';
-import { loadToday, nextChange, wallClock, windowStatus } from '../today';
+import { loadToday, nextChange, transitsStillCurrent, wallClock, windowStatus } from '../today';
 import { VERSIONS } from './fakeApi';
 
 type DailyPanchanga = components['schemas']['DailyPanchanga'];
@@ -288,4 +288,24 @@ it('still says the day changes at sunrise when the coming day cannot be had', as
   );
 
   expect(view).toMatchObject({ kind: 'live', beforeSunrise: true, coming: null });
+});
+
+describe('whether a saved reading can still be called "now"', () => {
+  const now = new Date('2026-12-11T06:00:00Z');
+
+  it('accepts a reading worked out today', () => {
+    expect(transitsStillCurrent('2026-12-11T05:00:00.000Z', now)).toBe(true);
+  });
+
+  it('accepts one from a few days ago', () => {
+    expect(transitsStillCurrent('2026-12-06T05:00:00.000Z', now)).toBe(true);
+  });
+
+  it('refuses one old enough for a planet to have changed sign', () => {
+    expect(transitsStillCurrent('2026-03-01T05:00:00.000Z', now)).toBe(false);
+  });
+
+  it('refuses one from the future, which it cannot vouch for', () => {
+    expect(transitsStillCurrent('2027-01-01T05:00:00.000Z', now)).toBe(false);
+  });
 });

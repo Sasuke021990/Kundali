@@ -14,6 +14,7 @@ import { SouthIndianChart } from '../charts/SouthIndianChart';
 import { copy, fill } from '../copy';
 import { isStale, refreshChart } from '../domain/charts';
 import { dateInZone, describeDob } from '../domain/time';
+import { transitsStillCurrent } from '../domain/today';
 import { useAppState, useSelectedProfile, useServices } from '../services';
 import { space } from '../theme/tokens';
 import { Button } from '../ui/Button';
@@ -35,6 +36,12 @@ export interface ChartScreenProps {
 const DEFAULT_SIZE = 320;
 const STYLE_KEY = 'chart_style';
 
+/** The crossing planets Today saved, and the day they were worked out. */
+interface Crossing {
+  rows: NonNullable<TimingResult['ashtakavarga']['transit_filter_status']>;
+  savedOn: string;
+}
+
 interface Loaded {
   chart: NatalChartResult;
   savedAt: string;
@@ -52,9 +59,7 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
   const [notRefreshed, setNotRefreshed] = useState(false);
   const [openHouse, setOpenHouse] = useState<number | null>(null);
   // Today saves this; the Chart tab makes no call of its own for it.
-  const [transits, setTransits] = useState<TimingResult['ashtakavarga']['transit_filter_status']>(
-    null,
-  );
+  const [transits, setTransits] = useState<Crossing | null>(null);
 
   useEffect(() => {
     void store.getMeta(STYLE_KEY).then((saved) => {
@@ -70,7 +75,14 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
     }
     let live = true;
     void store.latestResult<TimingResult>(`timing:${profile.id}:`).then((kept) => {
-      if (live) setTransits(kept?.value.ashtakavarga.transit_filter_status ?? null);
+      if (!live) return;
+      const rows = kept?.value.ashtakavarga.transit_filter_status ?? null;
+      // Too old to call "now": a slow planet may have changed sign since.
+      if (!kept || !rows || !transitsStillCurrent(kept.savedAt, new Date())) {
+        setTransits(null);
+        return;
+      }
+      setTransits({ rows, savedOn: dateInZone(kept.savedAt, profile.place.timezone) });
     });
     return () => {
       live = false;
@@ -194,7 +206,11 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
       {house ? <HouseSheet house={house} onClose={() => setOpenHouse(null)} /> : null}
 
       {chart && tab === 'ashtakavarga' ? (
-        <AshtakavargaTable ashtakavarga={chart.ashtakavarga} transits={transits} />
+        <AshtakavargaTable
+          ashtakavarga={chart.ashtakavarga}
+          transits={transits?.rows ?? null}
+          transitsOn={transits?.savedOn ?? null}
+        />
       ) : null}
       {chart && tab === 'chart' ? <PlanetTable chart={chart} /> : null}
       {chart && tab !== 'ashtakavarga' ? <AbbreviationKey /> : null}

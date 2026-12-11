@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { NatalChartResult, TimingResult } from '../api/client';
 import { copy, describe, fill, POTENCY, POTENCY_LABEL } from '../copy';
+import { describeDob } from '../domain/time';
 import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Term } from '../ui/Term';
@@ -17,6 +18,8 @@ export interface AshtakavargaTableProps {
    * has been saved — the Chart tab makes no call of its own for it.
    */
   transits?: TransitRow[] | null;
+  /** The day those rows were worked out: `YYYY-MM-DD`. */
+  transitsOn?: string | null;
 }
 
 /** Lists the planets a row covers as prose: "Jupiter, Saturn, Rahu and Ketu". */
@@ -33,7 +36,11 @@ function listPlanets(rows: TransitRow[]): string {
  * slow planets are crossing. The app works out no threshold of its own, so
  * every other sign stays a number against the benchmark.
  */
-export function AshtakavargaTable({ ashtakavarga, transits = null }: AshtakavargaTableProps) {
+export function AshtakavargaTable({
+  ashtakavarga,
+  transits = null,
+  transitsOn = null,
+}: AshtakavargaTableProps) {
   const { palette } = useTheme();
   const tables = ashtakavarga.bhinnashtakavarga;
   const givers = (Object.keys(tables) as (keyof typeof tables)[]).sort();
@@ -73,6 +80,11 @@ export function AshtakavargaTable({ ashtakavarga, transits = null }: Ashtakavarg
         <View testID="sav-transits" style={styles.table}>
           <Text variant="title">{copy.chartTransits}</Text>
           <Text tone="muted">{fill(copy.chartTransitsNote, { planets: listPlanets(rows) })}</Text>
+          {transitsOn ? (
+            <Text tone="muted">
+              {fill(copy.chartCalculatedOn, { date: describeDob(transitsOn) })}
+            </Text>
+          ) : null}
           {rows.map((row) => (
             <View
               key={row.planet}

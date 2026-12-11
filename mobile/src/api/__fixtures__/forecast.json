@@ -1,0 +1,603 @@
+{
+  "body": {
+    "result": {
+      "ashtakavarga": {
+        "benchmark": 28,
+        "bhinnashtakavarga": {
+          "Jupiter": {
+            "Aquarius": 3,
+            "Aries": 6,
+            "Cancer": 6,
+            "Capricorn": 5,
+            "Gemini": 5,
+            "Leo": 4,
+            "Libra": 4,
+            "Pisces": 5,
+            "Sagittarius": 7,
+            "Scorpio": 4,
+            "Taurus": 3,
+            "Virgo": 4
+          },
+          "Mars": {
+            "Aquarius": 2,
+            "Aries": 4,
+            "Cancer": 4,
+            "Capricorn": 5,
+            "Gemini": 1,
+            "Leo": 6,
+            "Libra": 2,
+            "Pisces": 2,
+            "Sagittarius": 3,
+            "Scorpio": 4,
+            "Taurus": 3,
+            "Virgo": 3
+          },
+          "Mercury": {
+            "Aquarius": 6,
+            "Aries": 7,
+            "Cancer": 4,
+            "Capricorn": 7,
+            "Gemini": 3,
+            "Leo": 5,
+            "Libra": 4,
+            "Pisces": 3,
+            "Sagittarius": 3,
+            "Scorpio": 5,
+            "Taurus": 2,
+            "Virgo": 5
+          },
+          "Moon": {
+            "Aquarius": 2,
+            "Aries": 4,
+            "Cancer": 2,
+            "Capricorn": 4,
+            "Gemini": 6,
+            "Leo": 5,
+            "Libra": 4,
+            "Pisces": 4,
+            "Sagittarius": 5,
+            "Scorpio": 5,
+            "Taurus": 5,
+            "Virgo": 3
+          },
+          "Saturn": {
+            "Aquarius": 1,
+            "Aries": 3,
+            "Cancer": 1,
+            "Capricorn": 4,
+            "Gemini": 4,
+            "Leo": 2,
+            "Libra": 3,
+            "Pisces": 5,
+            "Sagittarius": 5,
+            "Scorpio": 5,
+            "Taurus": 4,
+            "Virgo": 2
+          },
+          "Sun": {
+            "Aquarius": 5,
+            "Aries": 5,
+            "Cancer": 3,
+            "Capricorn": 6,
+            "Gemini": 3,
+            "Leo": 6,
+            "Libra": 4,
+            "Pisces": 3,
+            "Sagittarius": 3,
+            "Scorpio": 5,
+            "Taurus": 1,
+            "Virgo": 4
+          },
+          "Venus": {
+            "Aquarius": 5,
+            "Aries": 6,
+            "Cancer": 2,
+            "Capricorn": 4,
+            "Gemini": 5,
+            "Leo": 3,
+            "Libra": 6,
+            "Pisces": 5,
+            "Sagittarius": 4,
+            "Scorpio": 4,
+            "Taurus": 3,
+            "Virgo": 5
+          }
+        },
+        "sarvashtakavarga": {
+          "Aquarius": 24,
+          "Aries": 35,
+          "Cancer": 22,
+          "Capricorn": 35,
+          "Gemini": 27,
+          "Leo": 31,
+          "Libra": 27,
+          "Pisces": 27,
+          "Sagittarius": 30,
+          "Scorpio": 32,
+          "Taurus": 21,
+          "Virgo": 26
+        },
+        "total_bindus": 337,
+        "transit_filter_status": [
+          {
+            "bindus": 31,
+            "planet": "Jupiter",
+            "planet_bindus": 4,
+            "sign": "Leo",
+            "transit_potency": "AVERAGE"
+          },
+          {
+            "bindus": 27,
+            "planet": "Saturn",
+            "planet_bindus": 5,
+            "sign": "Pisces",
+            "transit_potency": "BELOW_AVERAGE"
+          },
+          {
+            "bindus": 35,
+            "planet": "Rahu",
+            "sign": "Capricorn",
+            "transit_potency": "VERY_HIGH"
+          },
+          {
+            "bindus": 22,
+            "planet": "Ketu",
+            "sign": "Cancer",
+            "transit_potency": "WEAK"
+          }
+        ]
+      },
+      "critical_windows": {
+        "chandrashtama_dates": [
+          "2026-12-13",
+          "2026-12-14"
+        ],
+        "combustion_dates": [
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20"
+        ],
+        "friction_dates": [
+          "2026-12-08",
+          "2026-12-12",
+          "2026-12-18"
+        ],
+        "peak_execution_dates": [
+          "2026-12-11"
+        ]
+      },
+      "major_transits": {
+        "as_of": "2026-12-07",
+        "planets": {
+          "Jupiter": {
+            "is_retrograde": false,
+            "sign": "Leo",
+            "sign_number": 5
+          },
+          "Ketu": {
+            "is_retrograde": true,
+            "sign": "Cancer",
+            "sign_number": 4
+          },
+          "Rahu": {
+            "is_retrograde": true,
+            "sign": "Capricorn",
+            "sign_number": 10
+          },
+          "Saturn": {
+            "is_retrograde": true,
+            "sign": "Pisces",
+            "sign_number": 12
+          }
+        },
+        "sign_changes": []
+      },
+      "metadata": {
+        "forecast_start": "2026-12-07",
+        "native_dob": "1990-04-02",
+        "native_lagna": "Pisces",
+        "time": "09:00",
+        "total_days": 14
+      },
+      "saturn_cycles": {
+        "as_of": {
+          "local": "2026-12-07T09:00:00+05:30",
+          "timezone": "Asia/Kolkata"
+        },
+        "ashtama_shani": {
+          "current_status": false,
+          "is_active": false,
+          "next_ingress_date": "2049-03-06",
+          "next_occurrence": "2049-03-06",
+          "sign": "Capricorn"
+        },
+        "kantaka_shani": {
+          "current_status": false,
+          "from_lagna": false,
+          "from_moon": false,
+          "house_from_lagna": 1,
+          "house_from_moon": 10,
+          "is_active": false,
+          "lagna_kantaka_sign": "Gemini",
+          "moon_kantaka_sign": "Virgo",
+          "next_ingress_date": "2032-05-31",
+          "next_occurrence": "2032-05-31",
+          "sign": "Pisces"
+        },
+        "sade_sati": {
+          "active_house_from_moon": 10,
+          "current_phase": null,
+          "current_status": false,
+          "cycle_history": [
+            {
+              "end": "2003-04-07",
+              "phase": "RISING",
+              "sign": "Taurus",
+              "start": "2000-06-07"
+            },
+            {
+              "end": "2005-05-26",
+              "phase": "PEAK",
+              "sign": "Gemini",
+              "start": "2002-07-23"
+            },
+            {
+              "end": "2007-07-16",
+              "phase": "SETTING",
+              "sign": "Cancer",
+              "start": "2004-09-06"
+            }
+          ],
+          "is_active": false,
+          "next_cycle_start": "2029-08-08",
+          "next_ingress_date": "2029-08-08",
+          "signs": {
+            "peak": "Gemini",
+            "rising": "Taurus",
+            "setting": "Cancer"
+          }
+        },
+        "saturn": {
+          "sign": "Pisces",
+          "sign_number": 12
+        }
+      },
+      "timeline": [
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-07",
+          "is_favorable": true,
+          "risk_flags": [
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "SAMPAT",
+          "transit_moon": {
+            "house_from_lagna": 8,
+            "house_from_moon": 5,
+            "is_chandrashtama": false,
+            "sign": "Libra"
+          }
+        },
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-08",
+          "is_favorable": false,
+          "risk_flags": [
+            {
+              "code": "VIPAT_TARA",
+              "planets": []
+            },
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Moon",
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "VIPAT",
+          "transit_moon": {
+            "house_from_lagna": 9,
+            "house_from_moon": 6,
+            "is_chandrashtama": false,
+            "sign": "Scorpio"
+          }
+        },
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-09",
+          "is_favorable": true,
+          "risk_flags": [
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Moon",
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "KSHEMA",
+          "transit_moon": {
+            "house_from_lagna": 9,
+            "house_from_moon": 6,
+            "is_chandrashtama": false,
+            "sign": "Scorpio"
+          }
+        },
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-10",
+          "is_favorable": false,
+          "risk_flags": [
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "PRATYAK",
+          "transit_moon": {
+            "house_from_lagna": 10,
+            "house_from_moon": 7,
+            "is_chandrashtama": false,
+            "sign": "Sagittarius"
+          }
+        },
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-11",
+          "is_favorable": true,
+          "risk_flags": [
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "SADHANA",
+          "transit_moon": {
+            "house_from_lagna": 10,
+            "house_from_moon": 7,
+            "is_chandrashtama": false,
+            "sign": "Sagittarius"
+          }
+        },
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-12",
+          "is_favorable": false,
+          "risk_flags": [
+            {
+              "code": "NAIDHANA_TARA",
+              "planets": []
+            },
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "NAIDHANA",
+          "transit_moon": {
+            "house_from_lagna": 10,
+            "house_from_moon": 7,
+            "is_chandrashtama": false,
+            "sign": "Sagittarius"
+          }
+        },
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-13",
+          "is_favorable": false,
+          "risk_flags": [
+            {
+              "code": "CHANDRASHTAMA",
+              "planets": []
+            },
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "MITRA",
+          "transit_moon": {
+            "house_from_lagna": 11,
+            "house_from_moon": 8,
+            "is_chandrashtama": true,
+            "sign": "Capricorn"
+          }
+        },
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-14",
+          "is_favorable": false,
+          "risk_flags": [
+            {
+              "code": "CHANDRASHTAMA",
+              "planets": []
+            },
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "MITRA",
+          "transit_moon": {
+            "house_from_lagna": 11,
+            "house_from_moon": 8,
+            "is_chandrashtama": true,
+            "sign": "Capricorn"
+          }
+        },
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-15",
+          "is_favorable": true,
+          "risk_flags": [
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "PARAMA_MITRA",
+          "transit_moon": {
+            "house_from_lagna": 12,
+            "house_from_moon": 9,
+            "is_chandrashtama": false,
+            "sign": "Aquarius"
+          }
+        },
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-16",
+          "is_favorable": false,
+          "risk_flags": [
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "JANMA",
+          "transit_moon": {
+            "house_from_lagna": 12,
+            "house_from_moon": 9,
+            "is_chandrashtama": false,
+            "sign": "Aquarius"
+          }
+        },
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-17",
+          "is_favorable": true,
+          "risk_flags": [
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "SAMPAT",
+          "transit_moon": {
+            "house_from_lagna": 12,
+            "house_from_moon": 9,
+            "is_chandrashtama": false,
+            "sign": "Aquarius"
+          }
+        },
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-18",
+          "is_favorable": false,
+          "risk_flags": [
+            {
+              "code": "VIPAT_TARA",
+              "planets": []
+            },
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "VIPAT",
+          "transit_moon": {
+            "house_from_lagna": 1,
+            "house_from_moon": 10,
+            "is_chandrashtama": false,
+            "sign": "Pisces"
+          }
+        },
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-19",
+          "is_favorable": true,
+          "risk_flags": [
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "KSHEMA",
+          "transit_moon": {
+            "house_from_lagna": 1,
+            "house_from_moon": 10,
+            "is_chandrashtama": false,
+            "sign": "Pisces"
+          }
+        },
+        {
+          "active_dasha": "Saturn-Moon-Saturn",
+          "dasha_transition": false,
+          "date": "2026-12-20",
+          "is_favorable": false,
+          "risk_flags": [
+            {
+              "code": "COMBUSTION",
+              "planets": [
+                "Mercury"
+              ]
+            }
+          ],
+          "tara_bala": "PRATYAK",
+          "transit_moon": {
+            "house_from_lagna": 2,
+            "house_from_moon": 11,
+            "is_chandrashtama": false,
+            "sign": "Aries"
+          }
+        }
+      ]
+    },
+    "versions": {
+      "api": "1",
+      "engine": "1.0.0",
+      "ephemeris": "de440s",
+      "tzdata": "2026.6"
+    }
+  },
+  "status": 200
+}

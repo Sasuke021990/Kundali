@@ -1,5 +1,6 @@
 import {
   ErrorBody,
+  Forecast,
   Install,
   NatalChart,
   Panchanga,
@@ -12,6 +13,7 @@ import {
 
 import chart from '../__fixtures__/chart.json';
 import errorAmbiguous from '../__fixtures__/error-ambiguous.json';
+import forecast from '../__fixtures__/forecast.json';
 import errorInvalidChart from '../__fixtures__/error-invalid-chart.json';
 import errorUnauthorized from '../__fixtures__/error-unauthorized.json';
 import install from '../__fixtures__/install.json';
@@ -31,6 +33,7 @@ const SUCCESSES: [string, Validate, { body: unknown }][] = [
   ['resolve', Resolve, resolve],
   ['chart', NatalChart, chart],
   ['timing', Timing, timing],
+  ['forecast', Forecast, forecast],
   ['panchanga-day', Panchanga, panchangaDay],
   ['panchanga-now', Panchanga, panchangaNow],
   ['panchanga-no-sunrise', Panchanga, panchangaNoSunrise],
@@ -104,4 +107,24 @@ describe('interpreted fields are open at runtime', () => {
   it('still rejects a planet it has never seen', () => {
     expect(Timing(timingWith((r) => (r.active_dasha.mahadasha = 'Nibiru')))).toBe(false);
   });
+});
+
+it('a forecast day carries a risk flag as a code and the planets it names', () => {
+  const days = (forecast.body as { result: { timeline: Record<string, unknown>[] } }).result
+    .timeline;
+  const flagged = days.flatMap((day) => day.risk_flags as { code: string; planets: string[] }[]);
+
+  // The reshaped field: the server used to send a glossed English sentence.
+  expect(flagged.length).toBeGreaterThan(0);
+  for (const flag of flagged) {
+    expect(flag.code).toMatch(/^[A-Z_]+$/);
+    expect(Array.isArray(flag.planets)).toBe(true);
+  }
+});
+
+it('a forecast day carries the tara as a code, not a glossed name', () => {
+  const days = (forecast.body as { result: { timeline: { tara_bala: string }[] } }).result.timeline;
+  for (const day of days) {
+    expect(day.tara_bala).toMatch(/^[A-Z_]+$/);
+  }
 });
