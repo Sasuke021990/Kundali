@@ -125,6 +125,12 @@ class ChartRequest(Strict):
 class KpRequest(ChartRequest):
     """The same birth a chart takes. KP reads it in its own zodiac and houses."""
 
+    place_name: str = Field(
+        default="",
+        max_length=200,
+        description="Accepted so the chart's request can be sent unchanged; not used.",
+    )
+
 
 # --- the natal chart --------------------------------------------------------
 
@@ -745,9 +751,20 @@ class DailyPanchanga(Strict):
     instant: Instant | None = None  # only when at_time was sent
 
 
+class PolarAttributes(Strict):
+    """The limbs on a day without sunrise, read at the asked time or local noon."""
+
+    local: str
+    tithi: Tithi
+    nakshatra: NakshatraLimb
+    yoga: Yoga
+    karana: Karana
+
+
 class PanchangaResult(Strict):
     place: PanchangaPlace
     daily_panchanga: DailyPanchanga | None
+    polar_attributes: PolarAttributes | None
     reason_code: Literal["NO_SUNRISE"] | None
     elevation_assumed: bool
 

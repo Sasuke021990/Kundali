@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from kundli import AmbiguousTimeError, NonexistentTimeError
 
 INTERNAL_MESSAGE = "Something went wrong."
+UNAVAILABLE_MESSAGE = "The service is not ready. Try again later."
 
 
 class ApiError(Exception):
