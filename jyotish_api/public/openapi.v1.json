@@ -876,6 +876,176 @@
         "title": "DailyPanchanga",
         "type": "object"
       },
+      "DashaMahadasha": {
+        "additionalProperties": false,
+        "properties": {
+          "antardashas": {
+            "items": {
+              "$ref": "#/components/schemas/DashaPeriod"
+            },
+            "maxItems": 9,
+            "title": "Antardashas",
+            "type": "array"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "ended_before_birth": {
+            "title": "Ended Before Birth",
+            "type": "boolean"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "lord": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Lord",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "started_before_birth": {
+            "title": "Started Before Birth",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lord",
+          "start",
+          "end",
+          "is_current",
+          "started_before_birth",
+          "ended_before_birth",
+          "antardashas"
+        ],
+        "title": "DashaMahadasha",
+        "type": "object"
+      },
+      "DashaPeriod": {
+        "additionalProperties": false,
+        "description": "One Vimshottari period, dated in the birth place's own timezone.",
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "ended_before_birth": {
+            "title": "Ended Before Birth",
+            "type": "boolean"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "lord": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Lord",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "started_before_birth": {
+            "title": "Started Before Birth",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lord",
+          "start",
+          "end",
+          "is_current",
+          "started_before_birth",
+          "ended_before_birth"
+        ],
+        "title": "DashaPeriod",
+        "type": "object"
+      },
+      "DashaRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of_date": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of Date"
+          },
+          "as_of_time": {
+            "default": "12:00",
+            "maxLength": 5,
+            "title": "As Of Time",
+            "type": "string"
+          },
+          "natal_chart": {
+            "$ref": "#/components/schemas/NatalChart"
+          }
+        },
+        "required": [
+          "natal_chart"
+        ],
+        "title": "DashaRequest",
+        "type": "object"
+      },
+      "DashaResult": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "mahadashas": {
+            "items": {
+              "$ref": "#/components/schemas/DashaMahadasha"
+            },
+            "maxItems": 90,
+            "title": "Mahadashas",
+            "type": "array"
+          },
+          "system": {
+            "const": "Vimshottari",
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "required": [
+          "system",
+          "as_of",
+          "mahadashas"
+        ],
+        "title": "DashaResult",
+        "type": "object"
+      },
       "Envelope_AshtakavargaResult_": {
         "properties": {
           "result": {
@@ -906,6 +1076,22 @@
           "versions"
         ],
         "title": "Envelope[CompatibilityResult]",
+        "type": "object"
+      },
+      "Envelope_DashaResult_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/DashaResult"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[DashaResult]",
         "type": "object"
       },
       "Envelope_ForecastResult_": {
@@ -1066,6 +1252,22 @@
           "versions"
         ],
         "title": "Envelope[TimingResult]",
+        "type": "object"
+      },
+      "Envelope_TransitScanResult_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/TransitScanResult"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[TransitScanResult]",
         "type": "object"
       },
       "Envelope_list_StateRecord__": {
@@ -4120,6 +4322,106 @@
         "title": "TransitMoon",
         "type": "object"
       },
+      "TransitPlace": {
+        "additionalProperties": false,
+        "description": "A sign, and the whole-sign house it is from the natal lagna and Moon.",
+        "properties": {
+          "house_from_lagna": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Lagna",
+            "type": "integer"
+          },
+          "house_from_moon": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Moon",
+            "type": "integer"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "sign_number": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sign Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sign",
+          "sign_number",
+          "house_from_lagna",
+          "house_from_moon"
+        ],
+        "title": "TransitPlace",
+        "type": "object"
+      },
+      "TransitPlanet": {
+        "additionalProperties": false,
+        "properties": {
+          "now": {
+            "$ref": "#/components/schemas/TransitPlace"
+          },
+          "planet": {
+            "enum": [
+              "Jupiter",
+              "Saturn",
+              "Rahu",
+              "Ketu",
+              "Mars"
+            ],
+            "title": "Planet",
+            "type": "string"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YEAR_LIMIT",
+                  "EPHEMERIS_END"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "stays": {
+            "items": {
+              "$ref": "#/components/schemas/TransitStay"
+            },
+            "maxItems": 12,
+            "title": "Stays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "planet",
+          "now",
+          "stays",
+          "reason_code"
+        ],
+        "title": "TransitPlanet",
+        "type": "object"
+      },
       "TransitPotency": {
         "additionalProperties": false,
         "properties": {
@@ -4167,6 +4469,186 @@
           "transit_potency"
         ],
         "title": "TransitPotency",
+        "type": "object"
+      },
+      "TransitRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of_date": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of Date"
+          },
+          "as_of_time": {
+            "default": "12:00",
+            "maxLength": 5,
+            "title": "As Of Time",
+            "type": "string"
+          },
+          "natal_chart": {
+            "$ref": "#/components/schemas/NatalChart"
+          },
+          "planets": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "Jupiter",
+                    "Saturn",
+                    "Rahu",
+                    "Ketu",
+                    "Mars"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planets"
+          },
+          "stays": {
+            "default": 4,
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Stays",
+            "type": "integer"
+          },
+          "years": {
+            "default": 30,
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Years",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "natal_chart"
+        ],
+        "title": "TransitRequest",
+        "type": "object"
+      },
+      "TransitScanResult": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "string"
+          },
+          "planets": {
+            "items": {
+              "$ref": "#/components/schemas/TransitPlanet"
+            },
+            "maxItems": 5,
+            "title": "Planets",
+            "type": "array"
+          },
+          "stays_requested": {
+            "title": "Stays Requested",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "as_of",
+          "horizon",
+          "stays_requested",
+          "planets"
+        ],
+        "title": "TransitScanResult",
+        "type": "object"
+      },
+      "TransitStay": {
+        "additionalProperties": false,
+        "description": "One stay of a planet in a sign, dated in the birth place's own timezone.\n\nA stay begins at the first crossing into its sign; a retrograde dip back\ninto the previous sign stays inside it.",
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "house_from_lagna": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Lagna",
+            "type": "integer"
+          },
+          "house_from_moon": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Moon",
+            "type": "integer"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "sign_number": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sign Number",
+            "type": "integer"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "required": [
+          "sign",
+          "sign_number",
+          "house_from_lagna",
+          "house_from_moon",
+          "start",
+          "end",
+          "is_current"
+        ],
+        "title": "TransitStay",
         "type": "object"
       },
       "Transits": {
@@ -4598,6 +5080,99 @@
           }
         ],
         "summary": "Compatibility"
+      }
+    },
+    "/v1/dasha": {
+      "post": {
+        "operationId": "dasha_v1_dasha_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_DashaResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
+        "summary": "Dasha"
       }
     },
     "/v1/forecast": {
@@ -5588,6 +6163,99 @@
           }
         ],
         "summary": "Timing"
+      }
+    },
+    "/v1/transits": {
+      "post": {
+        "operationId": "transit_scan_v1_transits_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_TransitScanResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
+        "summary": "Transit Scan"
       }
     }
   }

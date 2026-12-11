@@ -41,7 +41,6 @@ SADE_SATI_PHASES = {
 }
 # Retrograde re-entry of the same sign stays inside one passage.
 _MERGE_GAP_DAYS = 400.0
-_STEP_DAYS = 5.0
 
 
 def _require(chart: dict[str, object], path: str) -> object:
@@ -53,51 +52,20 @@ def _require(chart: dict[str, object], path: str) -> object:
     return current
 
 
-def _sign_index(longitude: float) -> int:
-    return int(longitude % 360.0 // 30.0) + 1
-
-
 def _house_from(origin: int, sign: int) -> int:
     return ((sign - origin) % 12) + 1
 
 
-def _saturn_sign(julian_day: float) -> int:
-    longitude, _speed = ephemeris.sidereal_position(julian_day, "Saturn")
-    return _sign_index(longitude)
-
-
-def _bisect_ingress(before: float, after: float, new_sign: int) -> float:
-    lo, hi = before, after
-    for _ in range(48):
-        mid = (lo + hi) / 2.0
-        if _saturn_sign(mid) == new_sign:
-            hi = mid
-        else:
-            lo = mid
-    return hi
-
-
-def _ingresses(start_jd: float, end_jd: float) -> list[tuple[float, int]]:
-    cursor = start_jd
-    sign = _saturn_sign(cursor)
-    changes = [(cursor, sign)]
-    while cursor < end_jd:
-        nxt = min(end_jd, cursor + _STEP_DAYS)
-        nxt_sign = _saturn_sign(nxt)
-        if nxt_sign != sign:
-            crossed = _bisect_ingress(cursor, nxt, nxt_sign)
-            changes.append((crossed, nxt_sign))
-            sign = nxt_sign
-            cursor = crossed
-        else:
-            cursor = nxt
-    return changes
-
-
 def write_passage_table(path: Path = _TABLE_PATH) -> None:
-    """Rebuild the checked-in Lahiri Saturn table. Not used by API requests."""
-    changes = _ingresses(
-        ephemeris.julian_day(_TABLE_START), ephemeris.julian_day(_TABLE_END)
+    """Rebuild the checked-in Lahiri Saturn table. Not used by API requests.
+
+    The crossings come from :mod:`transits`, the project's one ingress search.
+    It imports :mod:`kundli`, which imports this module, hence the late import.
+    """
+    import transits
+
+    changes = transits.sign_crossings(
+        "Saturn", ephemeris.julian_day(_TABLE_START), ephemeris.julian_day(_TABLE_END)
     )
     raw: list[dict[str, str | int]] = []
     for index, (start, sign) in enumerate(changes):

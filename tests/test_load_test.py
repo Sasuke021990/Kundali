@@ -71,9 +71,10 @@ def test_percentile_is_nearest_rank():
 
 
 def test_slow_routes_fail_at_the_limit_not_below_it():
-    assert load.judge({"panchanga": [999.0], "chart": [2999.0]}, {}) == 0
-    assert load.judge({"panchanga": [1000.0], "chart": [10.0]}, {}) == 1
-    assert load.judge({"panchanga": [10.0], "chart": [3000.0]}, {}) == 1
+    assert load.judge({"panchanga": [999.0], "chart": [2999.0], "transits": [2999.0]}, {}) == 0
+    assert load.judge({"panchanga": [1000.0], "chart": [10.0], "transits": [10.0]}, {}) == 1
+    assert load.judge({"panchanga": [10.0], "chart": [3000.0], "transits": [10.0]}, {}) == 1
+    assert load.judge({"panchanga": [10.0], "chart": [10.0], "transits": [3000.0]}, {}) == 1
 
 
 def test_a_route_that_was_never_measured_fails():
@@ -83,8 +84,9 @@ def test_a_route_that_was_never_measured_fails():
 def test_a_healthy_server_passes_and_gets_the_whole_mix(stub, capsys):
     url, seen = stub()
     assert run(url) == 0
-    assert seen.count("/v1/panchanga") == 5
-    assert seen.count("/v1/kundli/chart") >= 5
+    assert seen.count("/v1/panchanga") == 4
+    assert seen.count("/v1/kundli/chart") >= 4
+    assert seen.count("/v1/transits") == 3
     assert "/v1/forecast" in seen
     assert "p95" in capsys.readouterr().out
 

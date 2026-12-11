@@ -9,7 +9,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY ephemeris.py kundli.py compatibility.py ashtakavarga.py saturn_cycles.py panchanga.py navamsha.py kp.py ./
+COPY ephemeris.py kundli.py compatibility.py ashtakavarga.py saturn_cycles.py panchanga.py navamsha.py kp.py transits.py ./
 COPY data ./data
 COPY scripts ./scripts
 # The ephemeris is part of the image. The running service never downloads it.
@@ -18,5 +18,5 @@ COPY THIRD_PARTY_NOTICES.md ./
 COPY jyotish_api ./jyotish_api
 COPY mcp_servers ./mcp_servers
 
-EXPOSE 8741 8742 8743 8744 8745 8746 8747 8748 8749 8750
+EXPOSE 8741 8742 8743 8744 8745 8746 8747 8748 8749 8750 8751 8752
 CMD ["python", "-m", "jyotish_api.serve_all"]

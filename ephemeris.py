@@ -167,21 +167,25 @@ class _MeanEclipticOfDate:
         return mxm(rot_x(-obliquity), mxm(compute_precession(moment.tdb), ICRS_to_J2000))
 
 
-def _sidereal(jd_uts: Sequence[float], bodies: Sequence[str]):
+def _sidereal(jd_uts: Sequence[float], bodies: Sequence[str], *, with_speed: bool = True):
     """Longitude and speed arrays for several instants at once.
 
     One array call costs little more than one instant, so everything that can
-    be asked for together is.
+    be asked for together is. Without ``with_speed`` the speed is ``None`` and
+    only the instants themselves are computed.
     """
     instants = np.asarray(jd_uts, dtype=float)
-    samples = np.concatenate(
-        [instants, instants - _SPEED_STEP_DAYS, instants + _SPEED_STEP_DAYS]
-    )
+    if with_speed:
+        samples = np.concatenate(
+            [instants, instants - _SPEED_STEP_DAYS, instants + _SPEED_STEP_DAYS]
+        )
+    else:
+        samples = instants
     timescale, kernel = _load()
     moment = timescale.ut1_jd(samples)
     centuries = (moment.tt - _J2000_JD) / 36525.0
     ayanamsa = _ayanamsa(centuries)
-    earth = kernel["earth"].at(moment)
+    earth = kernel["earth"].at(moment) if any(body != "Rahu" for body in bodies) else None
 
     results = {}
     for body in bodies:
@@ -190,7 +194,11 @@ def _sidereal(jd_uts: Sequence[float], bodies: Sequence[str]):
         else:
             apparent = earth.observe(kernel[_TARGETS[body]]).apparent()
             longitude = apparent.frame_latlon(_MeanEclipticOfDate)[1].degrees
-        now, before, after = np.split((longitude - ayanamsa) % 360.0, 3)
+        sidereal = (longitude - ayanamsa) % 360.0
+        if not with_speed:
+            results[body] = (sidereal, None)
+            continue
+        now, before, after = np.split(sidereal, 3)
         moved = (after - before + 180.0) % 360.0 - 180.0
         results[body] = (now, moved / (2.0 * _SPEED_STEP_DAYS))
     return results
@@ -411,3 +419,18 @@ def sidereal_position(jd_ut: float, body: str) -> tuple[float, float]:
         return ready
     longitudes, speeds = _sidereal([jd_ut], (body,))[body]
     return float(longitudes[0]), float(speeds[0])
+
+
+def sidereal_longitudes(jd_uts: Sequence[float], body: str) -> list[float]:
+    """One graha's sidereal longitudes at many instants, in one array call.
+
+    No speeds, so a third of the work of the prepared batch, and one body
+    rather than all nine. For walks that only need the sign at each step.
+    """
+    if body not in BODIES:
+        raise EphemerisError(f"Unknown body: {body!r}.")
+    for jd_ut in jd_uts:
+        _check_range(jd_ut)
+    if not len(jd_uts):
+        return []
+    return _sidereal(jd_uts, (body,), with_speed=False)[body][0].tolist()
