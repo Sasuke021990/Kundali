@@ -1,7 +1,12 @@
 /**
  * Every word the app shows. One place, so the wording can be checked and later
  * translated. `{name}` marks a value filled in at the point of use.
+ *
+ * The per-value sentences live in `copy/values.ts`, keyed by the contract's own
+ * unions so coverage is a compile error rather than a blank on screen. They are
+ * re-exported here, so `copy` stays one import for callers.
  */
+import { VALUE_UNKNOWN } from './copy/values';
 
 export const copy = {
   appName: 'GrahaGanita',
@@ -25,6 +30,7 @@ export const copy = {
   chartChanged: 'This chart was recalculated and some positions changed.',
   timeNote: 'This result depends on the exact birth time.',
   laterBuild: 'Arrives in a later build.',
+  valueUnknown: VALUE_UNKNOWN,
 
   // Place picker.
   placeCountry: 'Country',
@@ -137,6 +143,36 @@ export const copy = {
 } as const;
 
 export type CopyKey = keyof typeof copy;
+
+export {
+  DAY_LORD,
+  DIGNITY,
+  KARANA,
+  NAKSHATRA,
+  PLANET,
+  POTENCY,
+  RISK,
+  SADE_SATI_PHASE,
+  SIGN,
+  TARA,
+  TITHI,
+  YOGA,
+  describe,
+} from './copy/values';
+export type {
+  DayLord,
+  Dignity,
+  KaranaName,
+  NakshatraName,
+  PlanetName,
+  Potency,
+  RiskCode,
+  SadeSatiPhase,
+  SignName,
+  TaraBala,
+  TithiName,
+  YogaName,
+} from './copy/values';
 
 /** Fills `{name}` placeholders. */
 export function fill(template: string, values: Record<string, string | number>): string {

@@ -1,0 +1,226 @@
+/**
+ * A sentence for every value the server can send back.
+ *
+ * The server names the case; the app owns the words. Each table is keyed by a
+ * union taken from the contract, so a value the server adds is a compile error
+ * here rather than a blank on screen — and `describe` covers the one case the
+ * types cannot, a newer server sending a code this build has never seen.
+ *
+ * One plain sentence each. No Sanskrit beyond the term itself, and nothing here
+ * states a consequence for illness, death, lifespan, divorce or fertility.
+ */
+import type { components } from '../api/generated/contract';
+
+type Schemas = components['schemas'];
+
+export type TithiName = Schemas['Tithi']['name'];
+export type NakshatraName = Schemas['NakshatraLimb']['name'];
+export type YogaName = Schemas['Yoga']['name'];
+export type KaranaName = Schemas['Karana']['name'];
+export type DayLord = Schemas['SolarDay']['day_lord'];
+export type Dignity = Schemas['PlanetPlacement']['dignity'];
+export type TaraBala = Schemas['LunarTrigger']['tara_bala'];
+export type Potency = Schemas['TransitPotencyRecord']['transit_potency'];
+export type SadeSatiPhase = NonNullable<Schemas['SadeSati']['current_phase']>;
+export type SignName = Schemas['Transit']['sign'];
+export type PlanetName = Schemas['ActiveDasha']['mahadasha'];
+export type RiskCode = Schemas['RiskFlag']['code'];
+
+/** Shown in place of a sentence this build does not have. */
+export const VALUE_UNKNOWN = 'We don’t have a description for this yet.';
+
+export const TITHI: Record<TithiName, string> = {
+  'Shukla Pratipada': 'The first day of the bright half, when the Moon begins to fill again. A day for starting things rather than finishing them.',
+  'Shukla Dwitiya': 'The Moon is growing and steady. Good for laying foundations and making first approaches.',
+  'Shukla Tritiya': 'A day of easy momentum, traditionally favoured for anything you want to last.',
+  'Shukla Chaturthi': 'A day that resists new beginnings. Clear obstacles and finish old business instead.',
+  'Shukla Panchami': 'Bright and productive. Learning, money matters and agreements go well.',
+  'Shukla Shashthi': 'Energy runs high and arguments come easily. Good for contests, less good for negotiations.',
+  'Shukla Saptami': 'Balanced and forward-moving. A reliable day for travel and ordinary work.',
+  'Shukla Ashtami': 'The Moon is half full and the day feels divided. Avoid committing to anything you cannot revisit.',
+  'Shukla Navami': 'Forceful and impatient. Push on work already under way rather than opening something new.',
+  'Shukla Dashami': 'Settled and favourable. One of the better days for signing, buying and formal steps.',
+  'Shukla Ekadashi': 'A traditional day of restraint and clear thinking. Suited to planning and quiet work.',
+  'Shukla Dwadashi': 'Generous and outward-facing. Good for giving, hosting and repairing relations.',
+  'Shukla Trayodashi': 'Quick and persuasive. Useful for conversations that need to move.',
+  'Shukla Chaturdashi': 'Restless just before the full Moon. Keep decisions small.',
+  Purnima: 'The full Moon. Feelings run loud and clear; good for completing things, poor for first judgements.',
+  'Krishna Pratipada': 'The first day of the dark half. The Moon starts to empty, and so does momentum.',
+  'Krishna Dwitiya': 'A quiet, workable day. Continue rather than launch.',
+  'Krishna Tritiya': 'Steady and unremarkable. Routine work goes through.',
+  'Krishna Chaturthi': 'Friction and delay. Finish and clear instead of beginning.',
+  'Krishna Panchami': 'Practical and clear-headed. Good for accounts and tidying up.',
+  'Krishna Shashthi': 'Tempers are short. Keep difficult conversations for another day.',
+  'Krishna Saptami': 'Even and undemanding. Travel and ordinary errands are fine.',
+  'Krishna Ashtami': 'A testing day with a divided feel. Decisions made now tend to be revisited.',
+  'Krishna Navami': 'Harsh and impatient. Guard against acting on irritation.',
+  'Krishna Dashami': 'Workable and fair. Formal matters can proceed.',
+  'Krishna Ekadashi': 'A day for restraint, reflection and clearing the decks.',
+  'Krishna Dwadashi': 'Letting go comes more easily than taking on.',
+  'Krishna Trayodashi': 'Nervy and talkative. Good for loose ends, not for commitments.',
+  'Krishna Chaturdashi': 'The darkest stretch before the new Moon. Rest and finish; start nothing.',
+  Amavasya: 'The new Moon. Traditionally a day for remembrance and rest, not for launches or decisions.',
+};
+
+export const NAKSHATRA: Record<NakshatraName, string> = {
+  Ashwini: 'Quick, restless and healing. Favours journeys, fresh starts and anything that needs speed.',
+  Bharani: 'Bearing and enduring. Favours seeing a hard thing through to its end.',
+  Krittika: 'Sharp and cutting through. Favours criticism, cooking, surgery of the plan rather than the body.',
+  Rohini: 'Growing and fertile. One of the best for planting, building and buying things meant to last.',
+  Mrigashira: 'Searching and curious. Favours looking for something — a place, a fact, a person.',
+  Ardra: 'Stormy and unsettling. Change arrives whether or not it was asked for.',
+  Punarvasu: 'Returning and restoring. Favours second attempts and coming home.',
+  Pushya: 'Nourishing and steady. Widely held to be the most reliable of all for ordinary good work.',
+  Ashlesha: 'Coiling and holding on. Favours strategy and quiet influence over open moves.',
+  Magha: 'Ancestral and authoritative. Favours formal occasions and matters of standing.',
+  'Purva Phalguni': 'Easy and pleasure-seeking. Favours celebration, courtship and rest.',
+  'Uttara Phalguni': 'Companionable and dependable. Favours marriage, partnership and contracts.',
+  Hasta: 'Skilled with the hands. Favours craft, detail and anything that must be made well.',
+  Chitra: 'Bright and designing. Favours building, decoration and work that will be looked at.',
+  Swati: 'Independent and moving. Favours trade, travel and going it alone.',
+  Vishakha: 'Determined and competitive. Favours a push towards a goal already chosen.',
+  Anuradha: 'Friendly and organising. Favours working with others towards something shared.',
+  Jyeshtha: 'Senior and protective. Favours taking charge, and resists being managed.',
+  Mula: 'Digging to the root. Favours investigation and undoing; hard on anything newly planted.',
+  'Purva Ashadha': 'Unbeaten and persuasive. Favours argument, water and declarations.',
+  'Uttara Ashadha': 'Steady and victorious. Favours long campaigns and permanent arrangements.',
+  Shravana: 'Listening and learning. Favours study, instruction and hearing people out.',
+  Dhanishta: 'Rhythmic and prosperous. Favours music, measurement and money.',
+  Shatabhisha: 'Many remedies. Favours medicine, research and fixing what others could not.',
+  'Purva Bhadrapada': 'Severe and penetrating. Favours plain speaking and giving things up.',
+  'Uttara Bhadrapada': 'Deep and settling. Favours quiet depth, charity and water.',
+  Revati: 'Wealthy and kind. Favours endings that are also safe arrivals.',
+};
+
+export const YOGA: Record<YogaName, string> = {
+  Vishkambha: 'Supported but obstructed. Progress comes against resistance.',
+  Priti: 'Affectionate and agreeable. People meet you halfway.',
+  Ayushman: 'Long-lasting. Favours arrangements meant to endure.',
+  Saubhagya: 'Fortunate and well-timed. Favours anything you want to go smoothly.',
+  Sobhana: 'Attractive and well-received. Favours being seen.',
+  Atiganda: 'Obstructed. Expect delay and plan for it.',
+  Sukarma: 'Good work done well. Favours effort that will be judged.',
+  Dhriti: 'Steady and patient. Favours holding a course.',
+  Shoola: 'Sharp and quarrelsome. Keep away from disputes.',
+  Ganda: 'Knotted. Small complications multiply.',
+  Vriddhi: 'Increasing. Whatever starts now tends to grow.',
+  Dhruva: 'Fixed and firm. Favours permanent decisions.',
+  Vyaghata: 'Striking and disruptive. Guard against accidents and abrupt reversals.',
+  Harshana: 'Cheerful and energising. Favours gatherings and good news.',
+  Vajra: 'Hard and forceful. Strong for a push, poor for delicacy.',
+  Siddhi: 'Accomplishing. One of the best for finishing what matters.',
+  Vyatipata: 'Calamitous. The least favoured; postpone anything important.',
+  Variyan: 'Comfortable and generous. Favours ease and hospitality.',
+  Parigha: 'Barred. Obstacles sit directly in the way.',
+  Shiva: 'Auspicious and calming. Favours worship, study and peace-making.',
+  Siddha: 'Already achieved. Favours a clean completion.',
+  Sadhya: 'Attainable. The goal is in reach with ordinary effort.',
+  Shubha: 'Simply favourable. A good day for most things.',
+  Shukla: 'Bright and clear. Favours plain dealing.',
+  Brahma: 'Creative and expansive. Favours founding and teaching.',
+  Indra: 'Commanding and prosperous. Favours leadership and public steps.',
+  Vaidhriti: 'Pulling apart. Avoid anything that needs agreement to hold.',
+};
+
+export const KARANA: Record<KaranaName, string> = {
+  Kimstughna: 'The first and fixed one. Favours small beginnings and nothing large.',
+  Bava: 'Favourable. Good for starting work of most kinds.',
+  Balava: 'Favourable and energetic. Good for effort that needs strength.',
+  Kaulava: 'Favourable and sociable. Good for friendship and partnership.',
+  Taitila: 'Favourable and gentle. Good for comfort, trade and ornament.',
+  Gara: 'Favourable and slow. Good for farming, building and anything patient.',
+  Vanija: 'Favourable for trade. Good for buying, selling and bargaining.',
+  Vishti: 'Also called Bhadra, and traditionally avoided. Postpone anything auspicious.',
+  Shakuni: 'Fixed and awkward. Suited to medicine and to undoing, not to starting.',
+  Chatushpada: 'Fixed and settled. Suited to animals, land and formal rites.',
+  Naga: 'Fixed and watchful. Suited to caution, not to new ventures.',
+};
+
+export const DAY_LORD: Record<DayLord, string> = {
+  SUN: 'Sunday, ruled by the Sun. Authority, health and matters of standing.',
+  MOON: 'Monday, ruled by the Moon. Home, feelings, water and the mind.',
+  MARS: 'Tuesday, ruled by Mars. Energy, contest, tools and courage.',
+  MERCURY: 'Wednesday, ruled by Mercury. Talking, writing, trade and study.',
+  JUPITER: 'Thursday, ruled by Jupiter. Teaching, advice, growth and ceremony.',
+  VENUS: 'Friday, ruled by Venus. Comfort, art, partnership and money.',
+  SATURN: 'Saturday, ruled by Saturn. Discipline, labour, repair and endings.',
+};
+
+export const DIGNITY: Record<Dignity, string> = {
+  Exalted: 'In its strongest sign. The planet gives its best here.',
+  Debilitated: 'In its weakest sign. The planet works, but against the grain.',
+  Own: 'In a sign it rules. Comfortable and effective.',
+  Neutral: 'In an ordinary sign for it. Neither helped nor hindered.',
+};
+
+export const TARA: Record<TaraBala, string> = {
+  JANMA: 'The birth star itself. You are more exposed than usual, so keep the day simple.',
+  SAMPAT: 'A day that tends to bring in rather than take away. Good for money and material steps.',
+  VIPAT: 'A day of unplanned setbacks. Leave room in the schedule and avoid risk.',
+  KSHEMA: 'A comfortable, protected day. Routine things go smoothly.',
+  PRATYAK: 'A day that pushes back. Expect to repeat yourself and meet resistance.',
+  SADHANA: 'A day for getting things done. The best of the nine for execution.',
+  NAIDHANA: 'The hardest of the nine. Postpone anything that matters and avoid confrontation.',
+  MITRA: 'A friendly day. Co-operation and help come easily.',
+  PARAMA_MITRA: 'The most favourable of the nine. Good for asking, launching and meeting people.',
+};
+
+export const POTENCY: Record<Potency, string> = {
+  VERY_HIGH: 'This sign is very strongly supported in your chart. A planet crossing it has little to work against.',
+  HIGH: 'This sign is well supported in your chart. A planet crossing it is held up rather than held back.',
+  AVERAGE: 'This sign sits at the usual level of support. Nothing is amplified either way.',
+  BELOW_AVERAGE: 'This sign has less support than usual in your chart. Expect a planet crossing it to feel heavier.',
+  WEAK: 'This sign has little support in your chart. A planet crossing it is at its least cushioned.',
+};
+
+export const SADE_SATI_PHASE: Record<SadeSatiPhase, string> = {
+  RISING: 'The first of the three phases, as Saturn enters the sign before your Moon. Pressure builds and obligations gather.',
+  PEAK: 'The middle phase, with Saturn on your Moon itself. The most demanding stretch, and the one that asks for patience.',
+  SETTING: 'The last phase, with Saturn in the sign after your Moon. The weight eases and what was learned stays.',
+};
+
+export const SIGN: Record<SignName, string> = {
+  Aries: 'A fire sign ruled by Mars. Direct, quick to start, impatient with detail.',
+  Taurus: 'An earth sign ruled by Venus. Steady, comfort-loving, slow to change.',
+  Gemini: 'An air sign ruled by Mercury. Talkative, adaptable, easily diverted.',
+  Cancer: 'A water sign ruled by the Moon. Protective, attached to home, guided by feeling.',
+  Leo: 'A fire sign ruled by the Sun. Proud, generous, needs to be seen.',
+  Virgo: 'An earth sign ruled by Mercury. Precise, useful, hard on itself.',
+  Libra: 'An air sign ruled by Venus. Fair-minded, sociable, slow to decide alone.',
+  Scorpio: 'A water sign ruled by Mars. Intense, private, holds on.',
+  Sagittarius: 'A fire sign ruled by Jupiter. Broad-minded, blunt, dislikes being fenced in.',
+  Capricorn: 'An earth sign ruled by Saturn. Disciplined, ambitious, patient with the long way round.',
+  Aquarius: 'An air sign ruled by Saturn. Independent, systematic, keeps its distance.',
+  Pisces: 'A water sign ruled by Jupiter. Imaginative, obliging, dislikes hard edges.',
+};
+
+export const PLANET: Record<PlanetName, string> = {
+  Sun: 'Standing, authority, the father, and how you are recognised.',
+  Moon: 'Mind, mood, the mother, and what makes you feel safe.',
+  Mars: 'Energy, courage, siblings, tools, and how you fight.',
+  Mercury: 'Speech, writing, trade, calculation, and how you learn.',
+  Jupiter: 'Teaching, advice, growth, children, and what you believe.',
+  Venus: 'Comfort, art, partnership, money, and what you enjoy.',
+  Saturn: 'Work, delay, discipline, repair, and what you must earn slowly.',
+  Rahu: 'Appetite and ambition — the pull towards what you do not yet have.',
+  Ketu: 'Detachment and old skill — the push away from what you have already finished.',
+};
+
+export const RISK: Record<RiskCode, string> = {
+  CHANDRASHTAMA: 'The Moon is passing the eighth sign from your birth Moon. Judgement is less reliable today, so avoid deciding anything you cannot revisit.',
+  NAIDHANA_TARA: 'Today falls on the hardest of the nine stars counted from your birth star. Postpone anything that matters.',
+  VIPAT_TARA: 'Today falls on the setback star counted from your birth star. Expect delays and leave room in the schedule.',
+  COMBUSTION: 'A planet is too close to the Sun to act clearly. What it governs is muffled until it separates.',
+};
+
+/**
+ * The sentence for `value`, or the fallback when this build has no entry.
+ *
+ * The `Record` types make a missing value a compile error, so this only fires
+ * for a code a newer server sent that this build has never seen. It never
+ * shows the code itself: a reader learns nothing from `FUTURE_CODE`.
+ */
+export function describe<K extends string>(table: Record<K, string>, value: string): string {
+  const sentence = (table as Record<string, string | undefined>)[value];
+  return sentence ?? VALUE_UNKNOWN;
+}
