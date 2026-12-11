@@ -98,7 +98,7 @@ def test_an_unknown_body_is_refused():
 
 def test_a_retrograde_dip_is_one_stay_whose_start_is_the_first_crossing():
     crossings = transits.sign_crossings("Mars", _jd(MARS_LOOP[0]), _jd(MARS_LOOP[1]))
-    stays = transits.merge_stays(crossings)
+    stays = transits.merge_stays(crossings, "Mars")
     signs = [row["sign"] for row in stays]
     assert len(signs) == len(set(signs))
     raw = [sign for _jd_, sign in crossings[1:]]
@@ -116,7 +116,8 @@ def test_saturn_stays_match_the_merged_committed_table():
     stays = transits.merge_stays(
         transits.sign_crossings(
             "Saturn", _jd("1985-01-01T00:00:00+00:00"), _jd("2030-01-01T00:00:00+00:00")
-        )
+        ),
+        "Saturn",
     )
     for passage in merged:
         starts = [
@@ -195,7 +196,8 @@ def test_a_budget_too_small_for_the_stay_raises(monkeypatch):
 def test_no_stay_in_1850_to_2149_outlasts_its_backward_budget(planet):
     # The backward search finds the stay in progress only if no stay is longer.
     stays = transits.merge_stays(
-        transits.sign_crossings(planet, transits._FIRST_JD + 1.0, transits._WALL_JD - 1.0)
+        transits.sign_crossings(planet, transits._FIRST_JD + 1.0, transits._WALL_JD - 1.0),
+        planet,
     )[1:-1]
     longest = max(row["end_jd"] - row["start_jd"] for row in stays)
     assert longest < transits.LONGEST_STAY_DAYS[planet]
@@ -321,3 +323,51 @@ def test_sign_changes_come_in_time_order_with_four_keys(gadag):
     assert [row["planet"] for row in rows] == ["Jupiter", "Rahu", "Ketu"]
     assert [row["date"] for row in rows] == sorted(row["date"] for row in rows)
     assert all(set(row) == {"date", "planet", "from_sign", "to_sign"} for row in rows)
+
+
+# --- review fixes --------------------------------------------------------------
+
+
+def test_saturn_in_leo_in_september_2008_is_in_its_leo_stay():
+    # The backward walk from here starts between Saturn's first entry into Leo
+    # and its retrograde dip back into Cancer.
+    as_of = _jd("2008-09-09T00:00:00+00:00")
+    end, _wall = transits.horizon(as_of, 30)
+    rows, _truncated = transits.planet_stays("Saturn", as_of, end, 2)
+    assert transits.sign_at(as_of, "Saturn") == 5
+    assert [row["sign"] for row in rows] == [5, 6]
+
+
+def test_jupiter_in_august_2020_is_in_its_capricorn_stay():
+    as_of = _jd("2020-08-22T00:00:00+00:00")
+    end, _wall = transits.horizon(as_of, 30)
+    rows, _truncated = transits.planet_stays("Jupiter", as_of, end, 3)
+    assert [row["sign"] for row in rows] == [10, 11, 12]
+    assert ephemeris.datetime_from_julian_day(rows[0]["start_jd"]).isoformat()[:7] == "2020-03"
+
+
+@pytest.mark.parametrize("planet", ["Jupiter", "Saturn", "Mars"])
+def test_stays_do_not_depend_on_where_the_walk_starts(planet):
+    # Every as-of date must see the stays one long walk sees.
+    reference = transits.merge_stays(
+        transits.sign_crossings(planet, transits._FIRST_JD + 1.0, transits._WALL_JD - 1.0),
+        planet,
+    )[1:]
+    step = {"Jupiter": 151.0, "Saturn": 151.0, "Mars": 131.0}[planet]
+    first, last = ("1990", "2060") if planet == "Mars" else ("1950", "2100")
+    as_of = _jd(f"{first}-01-01T00:00:00+00:00")
+    stop = _jd(f"{last}-01-01T00:00:00+00:00")
+    while as_of < stop:
+        end, _wall = transits.horizon(as_of, 30)
+        rows, _truncated = transits.planet_stays(planet, as_of, end, 2)
+        index = next(
+            i for i, row in enumerate(reference) if row["start_jd"] <= as_of < row["end_jd"]
+        )
+        expected = [(row["sign"], row["start_jd"]) for row in reference[index:index + 2]]
+        got = [(row["sign"], row["start_jd"]) for row in rows]
+        assert [sign for sign, _start in got] == [sign for sign, _start in expected], (
+            ephemeris.datetime_from_julian_day(as_of).date()
+        )
+        for (_sign, start), (_ref_sign, ref_start) in zip(got, expected):
+            assert abs(start - ref_start) * 86400.0 <= 1.0, ephemeris.datetime_from_julian_day(as_of).date()
+        as_of += step

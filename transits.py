@@ -24,8 +24,9 @@ from kundli import longitude_to_rashi
 SCAN_PLANETS: tuple[str, ...] = ("Jupiter", "Saturn", "Rahu", "Ketu", "Mars")
 STEP_DAYS = 5.0
 HALVINGS = 20
-# A planet back in a sign it left this recently came back by retrograde.
-MERGE_GAP_DAYS = 400.0
+# The way each planet moves through the signs over a whole retrograde loop:
+# forward, except the nodes, which always move backward.
+_DIRECTION: dict[str, int] = {"Rahu": -1, "Ketu": -1}
 
 MAX_STAYS = 12
 MAX_YEARS = 30
@@ -97,26 +98,29 @@ def sign_crossings(planet: str, start_jd: float, end_jd: float) -> list[tuple[fl
     return [(start_jd, signs[0])] + [(high, sign) for _low, high, sign in brackets]
 
 
-def merge_stays(crossings: list[tuple[float, int]]) -> list[dict[str, object]]:
-    """Fold the crossings into stays, one row per unbroken stay in a sign.
+def _next_sign(sign: int, planet: str) -> int:
+    """The sign ``planet`` moves on to from ``sign``."""
+    return ((sign - 1 + _DIRECTION.get(planet, 1)) % 12) + 1
+
+
+def merge_stays(crossings: list[tuple[float, int]], planet: str) -> list[dict[str, object]]:
+    """Fold ``planet``'s crossings into stays, one row per stay in a sign.
 
     A retrograde loop crosses one boundary three times: into the new sign,
     back into the sign it left, and into the new sign again. That is one stay
     in the new sign, starting at the first crossing; the dip back is inside it.
-    A planet returns to the sign it came from only by retrograde, and the
-    400-day rule ``saturn_cycles`` uses keeps the fold to such returns. The last
+    So a stay begins only where the planet moves on to the next sign in its
+    own direction, and every other crossing is a dip or the re-entry after
+    one. Deciding by direction rather than by the crossings before it, the fold
+    gives the same stays wherever the walk starts, even inside a loop. The last
     row's ``end_jd`` is ``None``: the walk ended inside it.
     """
     rows: list[dict[str, object]] = []
     for jd, sign in crossings:
         if rows:
-            current = rows[-1]
-            if sign == current["sign"]:
-                continue  # back from a dip: the stay goes on
-            came_from = rows[-2]["sign"] if len(rows) > 1 else None
-            if sign == came_from and jd - float(current["start_jd"]) <= MERGE_GAP_DAYS:
-                continue  # a dip back into the sign just left
-            current["end_jd"] = jd
+            if sign != _next_sign(int(rows[-1]["sign"]), planet):
+                continue  # a retrograde dip, or the re-entry after one
+            rows[-1]["end_jd"] = jd
         rows.append({"sign": sign, "start_jd": jd, "end_jd": None})
     return rows
 
@@ -150,7 +154,7 @@ def planet_stays(
     span = count * budget
     end = min(as_of_jd + span, horizon_jd)
     while True:
-        stays = merge_stays(sign_crossings(planet, floor, end))
+        stays = merge_stays(sign_crossings(planet, floor, end), planet)
         holding = next(
             index
             for index, row in enumerate(stays)
