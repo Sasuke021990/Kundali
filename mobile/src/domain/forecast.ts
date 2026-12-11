@@ -25,8 +25,14 @@ export function cacheKey(profileId: string, startDate: string): string {
  *
  * Read from the timeline rather than counted from the metadata: a server that
  * trimmed a day is believed over arithmetic about what it meant to send.
+ *
+ * The span must also extend past `on`. A forecast whose last day is the day
+ * asked about has nothing left to say about what is coming, which is what the
+ * area markers read it for, so it counts as exhausted rather than current.
  */
 export function covers(saved: ForecastResult, on: string): boolean {
+  const last = saved.timeline[saved.timeline.length - 1];
+  if (!last || last.date <= on) return false;
   return saved.timeline.some((day) => day.date === on);
 }
 

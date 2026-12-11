@@ -69,16 +69,55 @@ function bySign<T>(fill: T, patch?: Partial<Record<SignName, T>>): Record<SignNa
   return out;
 }
 
+/**
+ * `lordOf` and `housesRuledBy` are one fact read two ways, so patching either
+ * derives the other. A helper that let them disagree would build charts no
+ * engine can produce, and a rule reading the other direction would see nothing.
+ */
+function rulership(patch: FactsPatch): {
+  lordOf: Record<HouseNumber, PlanetName>;
+  housesRuledBy: Record<PlanetName, HouseNumber[]>;
+} {
+  const lordOf = {} as Record<HouseNumber, PlanetName>;
+  const housesRuledBy = byPlanet<HouseNumber[]>([]);
+  for (const planet of PLANETS) housesRuledBy[planet] = [];
+
+  if (patch.housesRuledBy) {
+    for (const [name, houses] of Object.entries(patch.housesRuledBy)) {
+      housesRuledBy[name as PlanetName] = [...(houses ?? [])];
+      for (const house of houses ?? []) lordOf[house] = name as PlanetName;
+    }
+  }
+  if (patch.lordOf) {
+    for (const [house, planet] of Object.entries(patch.lordOf)) {
+      if (!planet) continue;
+      const number = Number(house) as HouseNumber;
+      lordOf[number] = planet;
+      if (!housesRuledBy[planet].includes(number)) housesRuledBy[planet].push(number);
+    }
+  }
+  // Any house left over gets a lord that rules nothing else, so no single
+  // planet accidentally rules the whole chart.
+  for (const house of HOUSE_NUMBERS) {
+    if (lordOf[house]) continue;
+    const planet = PLANETS[(house - 1) % PLANETS.length];
+    lordOf[house] = planet;
+    if (!housesRuledBy[planet].includes(house)) housesRuledBy[planet].push(house);
+  }
+  return { lordOf, housesRuledBy };
+}
+
 /** Everything quiet unless the patch says otherwise. */
 export function factsWith(patch: FactsPatch = {}): ChartFacts {
   const signOfHouse = byHouse<SignName>(() => 'Aries', patch.signOfHouse);
   for (const house of HOUSE_NUMBERS) {
     if (!patch.signOfHouse?.[house]) signOfHouse[house] = SIGNS[(house - 1) % 12];
   }
+  const { lordOf, housesRuledBy } = rulership(patch);
   return {
     occupants: byHouse<PlanetName[]>(() => [], patch.occupants),
-    lordOf: byHouse<PlanetName>(() => 'Sun', patch.lordOf),
-    housesRuledBy: byPlanet<HouseNumber[]>([], patch.housesRuledBy),
+    lordOf,
+    housesRuledBy,
     aspectsOnto: byHouse<PlanetName[]>(() => [], patch.aspectsOnto),
     dignity: byPlanet<Dignity>('Neutral', patch.dignity),
     d9Dignity: byPlanet<Dignity>('Neutral', patch.d9Dignity),
