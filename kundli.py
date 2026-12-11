@@ -2533,7 +2533,10 @@ def generate_forecast_window(
     execution day when Tara is Sadhana and the Moon is not in Chandrashtama.
     ``dasha_transition`` is true only when the mahadasha-antardasha-pratyantardasha
     string differs from the previous civil day. Jupiter, Saturn, Rahu, and Ketu
-    signs are summarized once for a month-scale reading. Each row also carries
+    signs are summarized once for a month-scale reading. Their sign changes come
+    from the search in :mod:`transits`, the one ``/v1/transits`` uses, so each is
+    dated the day it happens in the chart's zone, and one that falls between two
+    daily samples is not missed. Each row also carries
     ``daily_panchanga`` for the natal place: topocentric sunrise, the five limbs
     at sunrise, and Rahu, Yamaganda, and Gulika.
     """
@@ -2557,6 +2560,7 @@ def generate_forecast_window(
         )
 
     from panchanga import get_daily_panchanga, limb_instants
+    import transits as transit_search
 
     chart = _load_natal_chart(natal_chart)
     native_dob = _chart_text(chart, "metadata.dob")
@@ -2582,8 +2586,6 @@ def generate_forecast_window(
     combustion_days: list[str] = []
     major_names = ("Jupiter", "Saturn", "Rahu", "Ketu")
     major_at_start: dict[str, object] = {}
-    sign_changes: list[dict[str, str]] = []
-    previous_signs: dict[str, str] = {}
     natal_ashtakavarga: object | None = None
 
     # Every instant the loop will ask about, so they are computed together.
@@ -2597,6 +2599,23 @@ def generate_forecast_window(
             )
         )
         for offset in range(days)
+    ]
+    # Sign changes come from the transit search, from the first sample to the
+    # last, each dated the day it happens in the chart's own zone.
+    zone = ZoneInfo(observer_zone)
+    found: list[tuple[float, int, str, str, str]] = []
+    for order, name in enumerate(major_names):
+        crossings = transit_search.sign_crossings(name, instants[0], instants[days - 1])
+        for (_before, left), (moment, entered) in zip(crossings, crossings[1:]):
+            found.append((moment, order, name, RASHI_NAMES[left], RASHI_NAMES[entered]))
+    sign_changes = [
+        {
+            "date": ephemeris.datetime_from_julian_day(moment).astimezone(zone).date().isoformat(),
+            "planet": name,
+            "from_sign": left,
+            "to_sign": entered,
+        }
+        for moment, _order, name, left, entered in sorted(found)
     ]
     if include_panchanga:
         instants += limb_instants(
@@ -2644,29 +2663,17 @@ def generate_forecast_window(
                 risk_flags.append(f"COMBUSTION ({names} within solar orb)")
                 combustion_days.append(current_date)
 
-            for name in major_names:
-                record = transits[name]
-                if not isinstance(record, dict):
-                    raise ValueError(f"Timing telemetry for {current_date} is missing {name}.")
-                sign = str(record["sign"])
-                if offset == 0:
-                    natal_ashtakavarga = daily.get("ashtakavarga")
+            if offset == 0:
+                natal_ashtakavarga = daily.get("ashtakavarga")
+                for name in major_names:
+                    record = transits[name]
+                    if not isinstance(record, dict):
+                        raise ValueError(f"Timing telemetry for {current_date} is missing {name}.")
                     major_at_start[name] = {
-                        "sign": sign,
+                        "sign": str(record["sign"]),
                         "sign_number": int(record["sign_number"]),
                         "is_retrograde": bool(record["is_retrograde"]),
                     }
-                    previous_signs[name] = sign
-                elif previous_signs[name] != sign:
-                    sign_changes.append(
-                        {
-                            "date": current_date,
-                            "planet": name,
-                            "from_sign": previous_signs[name],
-                            "to_sign": sign,
-                        }
-                    )
-                    previous_signs[name] = sign
 
             row: dict[str, object] = (
                 {

@@ -507,4 +507,5 @@ A stay that began before 1850 has a null `start`.
 Nothing is precomputed: each request walks the ephemeris in five-day steps and
 pins every crossing to under a second. A dip into the next sign that begins and
 ends inside one five-day step is not seen; it needs the planet to station within
-about 0.05° of the boundary.
+about 0.05° of the boundary. `/v1/forecast` reads its `sign_changes` from the same
+search, so the two never name different days for one ingress.

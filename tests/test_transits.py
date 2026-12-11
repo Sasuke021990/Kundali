@@ -285,3 +285,39 @@ def test_the_counts_and_the_planets_are_bounded(gadag):
         kundli.get_transit_scan(gadag, "2026-12-09", years=31)
     with pytest.raises(ValueError, match="Jupiter, Saturn, Rahu, Ketu and Mars"):
         kundli.get_transit_scan(gadag, "2026-12-09", planets=["Moon"])
+
+
+# --- one source for sign changes ---------------------------------------------
+
+# Jupiter enters Leo at 12:02 IST on 2026-10-31, its first entry, after the
+# forecast's 09:00 sample: the day-by-day comparison dated it 2026-11-01.
+INGRESS_WINDOW = "2026-10-01"
+# Three days in which none of Jupiter, Saturn, Rahu and Ketu changes sign.
+QUIET_WINDOW = "2027-02-01"
+
+
+def test_the_forecast_and_the_scan_name_the_same_day_for_an_ingress(gadag):
+    forecast = kundli.generate_forecast_window(gadag, INGRESS_WINDOW, days=90, include_panchanga=False)
+    change = next(
+        row for row in forecast["major_transits"]["sign_changes"] if row["planet"] == "Jupiter"
+    )
+    scan = kundli.get_transit_scan(
+        gadag, INGRESS_WINDOW, as_of_time="09:00", planets=["Jupiter"], stays=2
+    )
+    current, following = scan["planets"][0]["stays"]
+    assert change["date"] == following["start"][:10] == "2026-10-31"
+    assert (current["sign"], following["sign"]) == (change["from_sign"], change["to_sign"])
+
+
+def test_a_quiet_window_lists_no_sign_change(gadag):
+    forecast = kundli.generate_forecast_window(gadag, QUIET_WINDOW, days=3, include_panchanga=False)
+    assert forecast["major_transits"]["sign_changes"] == []
+
+
+def test_sign_changes_come_in_time_order_with_four_keys(gadag):
+    forecast = kundli.generate_forecast_window(gadag, INGRESS_WINDOW, days=90, include_panchanga=False)
+    rows = forecast["major_transits"]["sign_changes"]
+    # Rahu and Ketu cross together; ties keep the forecast's own planet order.
+    assert [row["planet"] for row in rows] == ["Jupiter", "Rahu", "Ketu"]
+    assert [row["date"] for row in rows] == sorted(row["date"] for row in rows)
+    assert all(set(row) == {"date", "planet", "from_sign", "to_sign"} for row in rows)
