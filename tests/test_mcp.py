@@ -112,6 +112,11 @@ def test_tool_answers(chart, tool, arguments):
             "Stays must be an integer from 1 to 12.",
         ),
         (
+            "get_transit_scan",
+            lambda c: {"natal_chart": c, "as_of_date": "2150-01-02"},
+            "The as-of date must be from the birth date to 2149-12-31.",
+        ),
+        (
             "get_saturn_cycles",
             lambda c: {"as_of_date": "nope", "natal_chart": c},
             "As-of date must be YYYY-MM-DD and time HH:MM.",

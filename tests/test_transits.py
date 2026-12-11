@@ -371,3 +371,53 @@ def test_stays_do_not_depend_on_where_the_walk_starts(planet):
         for (_sign, start), (_ref_sign, ref_start) in zip(got, expected):
             assert abs(start - ref_start) * 86400.0 <= 1.0, ephemeris.datetime_from_julian_day(as_of).date()
         as_of += step
+
+
+# --- the review's minor findings ----------------------------------------------
+
+
+def test_an_as_of_before_1850_is_refused():
+    as_of = transits._FIRST_JD - 0.1
+    with pytest.raises(ValueError, match="1850-01-01"):
+        transits.planet_stays("Saturn", as_of, as_of + 400.0, 2)
+
+
+def test_a_scan_dated_before_1850_utc_is_refused_not_a_crash(gadag):
+    born_1850 = json.loads(json.dumps(gadag))
+    born_1850["metadata"]["dob"] = "1850-01-01"
+    # 03:00 in Kolkata on 1850-01-01 is still 1849 in UTC.
+    with pytest.raises(ValueError, match="1850-01-01"):
+        kundli.get_transit_scan(born_1850, "1850-01-01", as_of_time="03:00")
+
+
+def test_a_scan_dated_after_2149_is_refused(gadag):
+    with pytest.raises(ValueError, match="2149-12-31"):
+        kundli.get_transit_scan(gadag, "2150-01-02")
+
+
+def test_an_as_of_on_an_ingress_near_1850_is_in_the_new_sign():
+    # Near 1850 the backward walk is cut short, so the as-of instant is not one
+    # of its five-day steps unless the search puts it there.
+    stays = transits.merge_stays(
+        transits.sign_crossings("Mars", transits._FIRST_JD + 1.234567, transits._FIRST_JD + 550.0), "Mars"
+    )
+    assert len(stays) > 6
+    for stay in stays[2:]:
+        start = stay["start_jd"]
+        end, _wall = transits.horizon(start, 5)
+        rows, _truncated = transits.planet_stays("Mars", start, end, 1)
+        # Found on another grid, the start may differ by a fraction of a second,
+        # but it never falls after the as-of instant.
+        assert rows[0]["sign"] == stay["sign"], ephemeris.datetime_from_julian_day(start)
+        assert 0.0 <= (start - rows[0]["start_jd"]) * 86400.0 < 1.0
+
+
+def test_a_floor_inside_the_current_stays_own_dip_raises(monkeypatch):
+    # Jupiter enters Leo 2026-10-31, dips back into Cancer 2027-01-24 and
+    # re-enters Leo 2027-06-25. A backward walk that starts inside the dip would
+    # report the re-entry as the start of the Leo stay.
+    monkeypatch.setitem(transits.LONGEST_STAY_DAYS, "Jupiter", 61.0)
+    as_of = _jd("2027-08-01T00:00:00+00:00")
+    end, _wall = transits.horizon(as_of, 5)
+    with pytest.raises(ValueError, match="Jupiter"):
+        transits.planet_stays("Jupiter", as_of, end, 2)
