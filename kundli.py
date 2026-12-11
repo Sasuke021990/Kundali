@@ -2371,6 +2371,10 @@ def get_transit_scan(
         as_of_local = _localize_birth(as_of_date, as_of_time, timezone_name, moment="target")
         if as_of_local.date() < birth_date:
             raise ValueError("The as-of date cannot precede the birth date.")
+        if as_of_local.date() > ephemeris.LAST_DATE:
+            raise ValueError(
+                f"The as-of date must be from the birth date to {ephemeris.LAST_DATE}."
+            )
         as_of_utc = as_of_local.astimezone(timezone.utc)
 
     def stamp(jd_ut: float | None) -> str | None:
@@ -2536,7 +2540,9 @@ def generate_forecast_window(
     signs are summarized once for a month-scale reading. Their sign changes come
     from the search in :mod:`transits`, the one ``/v1/transits`` uses, so each is
     dated the day it happens in the chart's zone, and one that falls between two
-    daily samples is not missed. Each row also carries
+    daily samples is not missed. The search runs from the first day's sample to
+    the last day's, so a change later on the last day than ``time_str`` is left
+    to the next window. Each row also carries
     ``daily_panchanga`` for the natal place: topocentric sunrise, the five limbs
     at sunrise, and Rahu, Yamaganda, and Gulika.
     """

@@ -68,18 +68,24 @@ def sign_at(jd_ut: float, planet: str) -> int:
     return longitude_to_rashi(longitude + shift)
 
 
-def sign_crossings(planet: str, start_jd: float, end_jd: float) -> list[tuple[float, int]]:
+def sign_crossings(
+    planet: str, start_jd: float, end_jd: float, through: float | None = None
+) -> list[tuple[float, int]]:
     """Every sign ``planet`` enters between ``start_jd`` and ``end_jd``.
 
     The first element is ``(start_jd, sign at start_jd)``. Each later one is
     the first instant in a new sign, to under half a second, and that sign.
     A retrograde return is a crossing like any other; merging is the caller's.
+    ``through``, if given, is made one of the samples, so a crossing exactly
+    there is reported at that instant and never after it.
     """
     body, shift = _body(planet)
     steps = max(0, int(math.floor((end_jd - start_jd) / STEP_DAYS)))
     grid = [start_jd + index * STEP_DAYS for index in range(steps + 1)]
     if grid[-1] < end_jd:
         grid.append(end_jd)
+    if through is not None and start_jd < through < end_jd and through not in grid:
+        grid = sorted([*grid, through])
     signs = _signs(ephemeris.sidereal_longitudes(grid, body), shift)
 
     brackets = [
@@ -148,13 +154,24 @@ def planet_stays(
     the stay began before 1850; the last row's ``end_jd`` is ``None`` only when
     the horizon came first. Periods are half-open, so an as-of instant on a
     crossing is already in the new sign.
+
+    The walk starts two of the planet's longest stays back. The first row it
+    sees may be cut by that start, or be the tail of a retrograde dip, so the
+    stay in progress is trusted only with a whole stay before it. Without one,
+    and with 1850 not reached, the search was too short and this raises rather
+    than report a later start than the true one.
     """
+    if as_of_jd < _FIRST_JD:
+        raise ValueError(
+            f"The transit scan starts at {ephemeris.FIRST_DATE}T00:00 UTC; "
+            "the as-of moment is earlier."
+        )
     budget = LONGEST_STAY_DAYS[planet]
-    floor = max(as_of_jd - budget, _FIRST_JD)
+    floor = max(as_of_jd - 2.0 * budget, _FIRST_JD)
     span = count * budget
     end = min(as_of_jd + span, horizon_jd)
     while True:
-        stays = merge_stays(sign_crossings(planet, floor, end), planet)
+        stays = merge_stays(sign_crossings(planet, floor, end, through=as_of_jd), planet)
         holding = next(
             index
             for index, row in enumerate(stays)
@@ -167,12 +184,13 @@ def planet_stays(
         end = min(end + span, horizon_jd)
 
     start = following[0]["start_jd"]
+    if floor != _FIRST_JD and holding < 2:
+        raise ValueError(
+            f"{planet} shows no whole stay in the {2.0 * budget:g} days before the "
+            "stay in progress, more than twice its longest stay: the backward search "
+            "is too short."
+        )
     if start == floor:
-        if floor != _FIRST_JD:
-            raise ValueError(
-                f"{planet} made no sign change in the {budget:g} days before the as-of "
-                "date, more than its longest stay: the backward search is too short."
-            )
         start = None
     truncated = len(complete) < count
     chosen = complete[:count] if not truncated else following[:count]
