@@ -9,7 +9,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY ephemeris.py kundli.py compatibility.py ashtakavarga.py saturn_cycles.py panchanga.py navamsha.py kp.py ./
+COPY ephemeris.py kundli.py compatibility.py ashtakavarga.py saturn_cycles.py panchanga.py navamsha.py kp.py transits.py ./
 COPY data ./data
 COPY scripts ./scripts
 # The ephemeris is part of the image. The running service never downloads it.

@@ -7,6 +7,8 @@
 !saturn_cycles.py
 !panchanga.py
 !navamsha.py
+!kp.py
+!transits.py
 !jyotish_api
 !data/de440s.bsp
 !data/saturn_sign_passages.json

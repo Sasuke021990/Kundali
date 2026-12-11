@@ -14,7 +14,7 @@ RUN pip install --no-cache-dir -r requirements-public.txt \
     && useradd --system --uid 10001 jyotish \
     && install -d -o jyotish /var/lib/jyotish
 
-COPY ephemeris.py kundli.py compatibility.py ashtakavarga.py saturn_cycles.py panchanga.py navamsha.py kp.py ./
+COPY ephemeris.py kundli.py compatibility.py ashtakavarga.py saturn_cycles.py panchanga.py navamsha.py kp.py transits.py ./
 COPY jyotish_api/__init__.py jyotish_api/service.py ./jyotish_api/
 COPY jyotish_api/public ./jyotish_api/public
 COPY data/de440s.bsp data/saturn_sign_passages.json data/places.sqlite ./data/
