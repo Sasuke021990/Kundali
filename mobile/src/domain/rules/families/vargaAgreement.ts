@@ -57,6 +57,7 @@ export const vargaAgreement: Family = (house: HouseNumber): Rule[] => {
           applies: (facts) =>
             dependsOn(facts, house, planet) && agreementOf(facts, planet) === key,
           sentence: `varga-${house}-${key}`,
+          values: { planet },
           explain: EXPLAINS[key],
         });
       }

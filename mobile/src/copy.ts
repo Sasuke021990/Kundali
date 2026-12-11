@@ -174,6 +174,30 @@ export const copy = {
   serviceDown: 'The service is not answering. Try again.',
   serviceBusy: 'Service busy, try again in {seconds} seconds.',
   updateRequired: 'Update the app to continue. Your saved charts are still here.',
+  // The Areas section.
+  chartTabAreas: 'Areas',
+  areaSelf: 'Self and vitality',
+  areaMoney: 'Money and income',
+  areaHome: 'Home and family',
+  areaCareer: 'Career and standing',
+  areaPartnership: 'Partnership',
+  areaStrong: 'Strongly supported',
+  areaFavourable: 'Favourable',
+  areaDivided: 'Divided',
+  areaStrain: 'Under strain',
+  areaQuiet: 'Nothing notable',
+  areaQuietNote: 'No rule in your chart speaks either way about this one.',
+  areaRank: '{n} of {of}',
+  areaBasedOn: 'Based on {n} rules',
+  areaSupporting: 'What supports it',
+  areaOpposing: 'What works against it',
+  areaDividedNote: 'Your chart is split on this one, so both sides are printed rather than one verdict.',
+  areaLiveNow: 'Active now',
+  areaLiveSubPeriod: 'Active this sub-period',
+  areaComingTransit: 'From {date}, {planet} moves into this part of your chart.',
+  areaComingPeriod: 'From {date}, this part of your chart comes under {planet}.',
+  areaNoProfile: 'Save your birth details to see how your chart reads.',
+
 } as const;
 
 export type CopyKey = keyof typeof copy;

@@ -26,6 +26,7 @@ export const aspects: Family = (house: HouseNumber): Rule[] => {
           applies: (facts) =>
             facts.aspectsOnto[house].includes(planet) && facts.dignity[planet] === dignity,
           sentence: `aspect-${house}-${dignity}`,
+          values: { planet },
           explain: 'aspect',
         });
       }

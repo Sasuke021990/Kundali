@@ -29,6 +29,7 @@ export const signBand: Family = (house: HouseNumber): Rule[] => {
         direction: direction as Direction,
         applies: (facts) => facts.bandOfSign[facts.signOfHouse[house]] === band,
         sentence: `sign-band-${house}-${band}`,
+        values: {},
         explain: 'bindu',
       });
     }

@@ -21,6 +21,7 @@ export const occupantAfflicted: Family = (house: HouseNumber): Rule[] => {
         direction: 'against',
         applies: (facts) => facts.occupants[house].includes(planet) && facts.combust[planet],
         sentence: `occupant-combust-${house}`,
+        values: { planet },
         explain: 'combust',
       });
       rules.push({
@@ -30,6 +31,7 @@ export const occupantAfflicted: Family = (house: HouseNumber): Rule[] => {
         direction: 'against',
         applies: (facts) => facts.occupants[house].includes(planet) && facts.retrograde[planet],
         sentence: `occupant-retrograde-${house}`,
+        values: { planet },
         explain: 'retrograde',
       });
     }

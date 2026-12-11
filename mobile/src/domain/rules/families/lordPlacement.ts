@@ -37,6 +37,7 @@ export const lordPlacement: Family = (house: HouseNumber): Rule[] => {
           return Boolean(lord) && facts.occupants[destination].includes(lord);
         },
         sentence: `lord-placement-${house}-${destination}`,
+        values: {},
         explain: 'house',
       });
     }

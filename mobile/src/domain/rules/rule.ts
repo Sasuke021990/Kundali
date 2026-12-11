@@ -35,6 +35,11 @@ export interface Rule {
   applies(facts: ChartFacts): boolean;
   /** A key into `RULE_COPY`. The sentence itself lives there, whole. */
   sentence: string;
+  /**
+   * What the sentence's placeholders stand for - `{planet}` and nothing else so
+   * far. Empty where the sentence names no value, as in families 4 and 8.
+   */
+  values: Record<string, string>;
   explain: GlossaryKey;
 }
 

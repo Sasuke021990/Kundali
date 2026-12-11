@@ -33,6 +33,7 @@ export const together: Family = (house: HouseNumber): Rule[] => {
         );
       },
       sentence: `together-${house}-strong`,
+      values: {},
       explain: 'house',
     });
     rules.push({
@@ -48,6 +49,7 @@ export const together: Family = (house: HouseNumber): Rule[] => {
         );
       },
       sentence: `together-${house}-weak`,
+      values: {},
       explain: 'house',
     });
   }

@@ -43,6 +43,7 @@ export const periodLord: Family = (house: HouseNumber): Rule[] => {
                 tied(facts, house, planet, tie) &&
                 directionOf(facts.dignity[planet as never]) === direction,
               sentence: `period-${level}-${tie}-${house}`,
+              values: { planet },
               explain: level,
             });
           }

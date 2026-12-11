@@ -10,6 +10,7 @@ import { HouseSheet } from '../charts/HouseSheet';
 import { chartModel, type ChartHouse, type Division } from '../charts/model';
 import { NorthIndianChart } from '../charts/NorthIndianChart';
 import { PlanetTable } from '../charts/PlanetTable';
+import { AreasScreen } from './AreasScreen';
 import { SouthIndianChart } from '../charts/SouthIndianChart';
 import { copy, fill } from '../copy';
 import { isStale, refreshChart } from '../domain/charts';
@@ -25,7 +26,7 @@ import { Text } from '../ui/Text';
 import { UpdateBanner } from '../ui/UpdateBanner';
 
 export type ChartStyle = 'north' | 'south';
-type Tab = 'chart' | 'navamsha' | 'ashtakavarga';
+type Tab = 'chart' | 'navamsha' | 'ashtakavarga' | 'areas';
 
 export interface ChartScreenProps {
   onAdd(): void;
@@ -60,6 +61,9 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
   const [openHouse, setOpenHouse] = useState<number | null>(null);
   // Today saves this; the Chart tab makes no call of its own for it.
   const [transits, setTransits] = useState<Crossing | null>(null);
+  // The same saved answer, kept whole: the period lords are good for years
+  // even once the crossing planets below are too old to call "now".
+  const [timing, setTiming] = useState<TimingResult | null>(null);
 
   useEffect(() => {
     void store.getMeta(STYLE_KEY).then((saved) => {
@@ -71,11 +75,13 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
     const profile = selected;
     if (!profile) {
       setTransits(null);
+      setTiming(null);
       return;
     }
     let live = true;
     void store.latestResult<TimingResult>(`timing:${profile.id}:`).then((kept) => {
       if (!live) return;
+      setTiming(kept?.value ?? null);
       const rows = kept?.value.ashtakavarga.transit_filter_status ?? null;
       // Too old to call "now": a slow planet may have changed sign since.
       if (!kept || !rows || !transitsStillCurrent(kept.savedAt, new Date())) {
@@ -213,6 +219,9 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
         />
       ) : null}
       {chart && tab === 'chart' ? <PlanetTable chart={chart} /> : null}
+      {chart && selected && tab === 'areas' ? (
+        <AreasScreen profile={selected} chart={chart} timing={timing} />
+      ) : null}
       {chart && tab !== 'ashtakavarga' ? <AbbreviationKey /> : null}
     </Screen>
   );
@@ -223,6 +232,7 @@ function Tabs({ tab, onChange }: { tab: Tab; onChange(next: Tab): void }) {
     ['chart', copy.chartTabChart],
     ['navamsha', copy.chartTabNavamsha],
     ['ashtakavarga', copy.chartTabAshtakavarga],
+    ['areas', copy.chartTabAreas],
   ];
   return (
     <>

@@ -20,6 +20,7 @@ export const occupantDignity: Family = (house: HouseNumber): Rule[] => {
           applies: (facts) =>
             facts.occupants[house].includes(planet) && facts.dignity[planet] === dignity,
           sentence: `occupant-dignity-${house}-${dignity}`,
+          values: { planet },
           explain: dignity === 'Exalted' ? 'exalted' : dignity === 'Own' ? 'ownSign' : 'debilitated',
         });
       }
