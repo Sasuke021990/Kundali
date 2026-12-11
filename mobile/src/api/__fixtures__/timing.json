@@ -142,6 +142,20 @@
           "Taurus": 22,
           "Virgo": 25
         },
+        "sav_potency": {
+          "Aquarius": "WEAK",
+          "Aries": "VERY_HIGH",
+          "Cancer": "WEAK",
+          "Capricorn": "VERY_HIGH",
+          "Gemini": "BELOW_AVERAGE",
+          "Leo": "AVERAGE",
+          "Libra": "BELOW_AVERAGE",
+          "Pisces": "AVERAGE",
+          "Sagittarius": "AVERAGE",
+          "Scorpio": "HIGH",
+          "Taurus": "WEAK",
+          "Virgo": "BELOW_AVERAGE"
+        },
         "total_bindus": 337,
         "transit_filter_status": [
           {

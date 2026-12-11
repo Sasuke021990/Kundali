@@ -108,6 +108,8 @@ CODED_PATHS: tuple[tuple[tuple[str, ...], Mapping[str, str]], ...] = (
     (("daily_lunar_trigger", "tara_bala"), TARA_CODES),
     (("timeline", "*", "tara_bala"), TARA_CODES),
     (("daily_panchanga", "solar_day", "day_lord"), DAY_LORD_CODES),
+    (("ashtakavarga", "sav_potency", "*"), POTENCY_CODES),
+    (("sav_potency", "*"), POTENCY_CODES),
     (("ashtakavarga", "transit_filter_status", "*", "transit_potency"), POTENCY_CODES),
     (("transit_filter_status", "*", "transit_potency"), POTENCY_CODES),
     (("saturn_cycles", "sade_sati", "current_phase"), SADE_SATI_PHASE_CODES),

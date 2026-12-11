@@ -328,6 +328,10 @@ export interface components {
             sarvashtakavarga: {
                 [key: string]: number;
             };
+            /** Sav Potency */
+            sav_potency: {
+                [key: string]: "AVERAGE" | "BELOW_AVERAGE" | "HIGH" | "VERY_HIGH" | "WEAK";
+            };
             /** Total Bindus */
             total_bindus: number;
             /** Transit Filter Status */
@@ -1070,6 +1074,10 @@ export interface components {
             /** Sarvashtakavarga */
             sarvashtakavarga: {
                 [key: string]: number;
+            };
+            /** Sav Potency */
+            sav_potency: {
+                [key: string]: "AVERAGE" | "BELOW_AVERAGE" | "HIGH" | "VERY_HIGH" | "WEAK";
             };
             /** Total Bindus */
             total_bindus: number;

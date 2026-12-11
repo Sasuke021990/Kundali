@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
 from jyotish_api.public.app import create_app
+from jyotish_api.public.codes import to_codes
 from jyotish_api.public.settings import Settings
 from jyotish_api.public.tokens import issue
 from kundli import compute_chart_at, kundli_as_dict
@@ -73,7 +74,12 @@ def chart_request(case: dict) -> dict:
 
 
 def engine_chart(request: dict) -> dict:
-    return kundli_as_dict(
+    """What the chart route answers: the engine's chart with its interpreted fields coded.
+
+    Every fixture built on this is posted back as a `natal_chart`, and the app only
+    ever has the coded chart to send, so this is the shape the request models type.
+    """
+    return to_codes(kundli_as_dict(
         compute_chart_at(
             request["dob"],
             request["tob"],
@@ -83,7 +89,7 @@ def engine_chart(request: dict) -> dict:
             elevation_m=request["elevation_m"],
             place_name=request["place_name"],
         )
-    )
+    ))
 
 
 @pytest.fixture

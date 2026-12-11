@@ -55,6 +55,14 @@ def test_transit_potency_is_a_code(client, chart):
     assert all(value == value.upper() for value in values)
 
 
+def test_every_sign_band_is_a_code(chart):
+    bands = chart["ashtakavarga"]["sav_potency"]
+    assert len(bands) == 12
+    values = set(bands.values())
+    assert values <= set(POTENCY_CODES.values())
+    assert all(value == value.upper() for value in values)
+
+
 def test_sade_sati_phase_is_a_code(client, chart):
     body = {"natal_chart": chart, "as_of_date": "2003-01-01"}
     data = client.post("/v1/saturn-cycles", json=body).json()["result"]

@@ -204,6 +204,7 @@ def _all_twelve(value: dict) -> dict:
 HouseKey = Literal[tuple(str(number) for number in range(1, 13))]
 Houses = Annotated[dict[HouseKey, HouseRecord], AfterValidator(_all_twelve)]
 SignCounts = Annotated[dict[Sign, Bindus], AfterValidator(_all_twelve)]
+SignBands = Annotated[dict[Sign, Potency], AfterValidator(_all_twelve)]
 
 
 class BinnaTables(Strict):
@@ -218,6 +219,8 @@ class BinnaTables(Strict):
 
 class NatalAshtakavarga(Strict):
     sarvashtakavarga: SignCounts
+    #: The engine's own word for each sign's total, so the app bands nothing itself.
+    sav_potency: SignBands
     bhinnashtakavarga: BinnaTables
     total_bindus: int
     benchmark: int
