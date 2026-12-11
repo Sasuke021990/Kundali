@@ -167,6 +167,13 @@ print(chart["navamsha_d9"]["planets"]["Jupiter"])
 
 The mobile app talks to `jyotish_api/public`: versioned `/v1` routes with install tokens, rate limits, a local place database and no outside lookups. It has its own image (`Dockerfile.public`) and deployment notes in [deploy/README.md](deploy/README.md). The contract is `jyotish_api/public/openapi.v1.json`.
 
+A few answers differ from the local HTTP APIs below:
+
+- On a day the Sun does not rise or set, `/v1/panchanga` answers 200 with `daily_panchanga` null and `reason_code` `NO_SUNRISE`. `polar_attributes` still gives the tithi, nakshatra, yoga and karana, read at `at_time` or, without one, at local noon; its `local` field names the moment used.
+- A saved chart whose birth date is outside 1900-01-01 to today was not made by `/v1/kundli/chart`, and is refused with `INVALID_CHART`.
+- When `JYOTISH_MIN_APP_VERSION` is set, every `/v1` request must carry an `X-App-Version` header; without it the answer is 400 `INVALID_INPUT`.
+- If `data/de440s.bsp` is missing, calculations answer 503 `UNAVAILABLE` and the server logs `EphemerisUnavailableError`.
+
 The HTTP APIs and MCP servers below have no authentication or limits. Run them on your own machine; do not publish them.
 
 ## HTTP APIs and MCP servers

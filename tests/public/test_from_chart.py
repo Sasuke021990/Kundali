@@ -139,3 +139,21 @@ def test_chart_saved_without_the_newer_fields_still_works(client, chart):
     del older["metadata"]["coordinates"]["elevation_m"]
     response = client.post("/v1/saturn-cycles", json={"natal_chart": older, "as_of_date": "2026-12-07"})
     assert response.status_code == 200
+
+
+@pytest.mark.parametrize("dob", ["2149-12-31", "1899-12-31"])
+@pytest.mark.parametrize(
+    "path,extra",
+    [
+        ("/v1/timing", {"target_date": "2149-12-31"}),
+        ("/v1/ashtakavarga", {}),
+        ("/v1/dasha", {}),
+    ],
+)
+def test_a_saved_chart_dated_where_no_chart_is_made_is_an_invalid_chart(client, chart, dob, path, extra):
+    # The chart route makes charts from 1900 to today, so a saved chart with
+    # any other birth date was never made here.
+    forged = copy.deepcopy(chart)
+    forged["metadata"]["dob"] = dob
+    response = client.post(path, json={"natal_chart": forged, **extra})
+    assert (response.status_code, response.json()["error"]["code"]) == (400, "INVALID_CHART")

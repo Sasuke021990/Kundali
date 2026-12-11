@@ -61,3 +61,10 @@ def test_kp_rejects_a_birth_before_1900(client, gadag_request):
 def test_kp_rejects_an_unknown_field(client, gadag_request):
     response = post(client, {**gadag_request, "house_system": "Koch"})
     assert (response.status_code, response.json()["error"]["code"]) == (400, "INVALID_INPUT")
+
+
+def test_the_contract_says_kp_does_not_use_the_place_name():
+    from jyotish_api.public.models import KpRequest
+
+    described = KpRequest.model_json_schema()["properties"]["place_name"].get("description", "")
+    assert "not used" in described

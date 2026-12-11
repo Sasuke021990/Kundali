@@ -134,3 +134,24 @@ def test_forecast_says_busy_when_all_slots_are_taken(client_one_slot, chart, mon
 def test_a_failed_forecast_frees_its_slot(client_one_slot, chart):
     assert forecast(client_one_slot, chart, time="9am").status_code == 400
     assert forecast(client_one_slot, chart, days=1).status_code == 200
+
+
+@pytest.mark.parametrize("at_time,clock", [(None, "12:00:00"), ("03:30", "03:30:00")])
+def test_a_day_without_sunrise_still_names_its_limbs(client, at_time, clock):
+    # Without a sunrise there is no sunrise moment to read the limbs at, so
+    # they are read at the asked time, or at local noon.
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    import panchanga as engine
+
+    result = panchanga(client, date="2026-12-21", at_time=at_time, **SVALBARD).json()["result"]
+    moment = datetime.fromisoformat(f"2026-12-21T{clock}").replace(tzinfo=ZoneInfo("Arctic/Longyearbyen"))
+    expected = to_codes(engine._limbs(moment))
+    polar = result["polar_attributes"]
+    assert polar["local"] == "2026-12-21T" + clock + "+01:00"
+    assert {key: polar[key] for key in ("tithi", "nakshatra", "yoga", "karana")} == expected
+
+
+def test_a_day_with_sunrise_has_no_polar_attributes(client):
+    assert panchanga(client, date="2026-12-07", **GADAG).json()["result"]["polar_attributes"] is None

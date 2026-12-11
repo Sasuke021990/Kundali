@@ -234,6 +234,19 @@ def _limbs(moment: datetime) -> dict[str, object]:
     }
 
 
+def limbs_without_sunrise(date: str, at_time: str | None, timezone_name: str) -> dict[str, object]:
+    """The limbs on a day the Sun does not rise, read at ``at_time`` or local noon.
+
+    The daily panchanga reads them at sunrise. With no sunrise there is no
+    such moment, so this names the moment it used in ``local``.
+    """
+    zone = ZoneInfo(timezone_name)
+    civil = datetime.strptime(date, "%Y-%m-%d")
+    clock = datetime.strptime(at_time or "12:00", "%H:%M:%S" if at_time and at_time.count(":") == 2 else "%H:%M")
+    moment = civil.replace(hour=clock.hour, minute=clock.minute, second=clock.second, tzinfo=zone)
+    return {"local": _iso(moment), **_limbs(moment)}
+
+
 def _resolve_place(
     location: str | None,
     latitude: float | None,

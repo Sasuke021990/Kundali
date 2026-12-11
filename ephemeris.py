@@ -91,9 +91,14 @@ def _load():
 
 def _check_range(jd_ut: float) -> None:
     if not _FIRST_JD <= jd_ut <= _LAST_JD + _END_MARGIN_DAYS:
+        try:
+            moment = f"{datetime_from_julian_day(jd_ut):%Y-%m-%d %H:%M} UTC"
+        except OverflowError:
+            moment = "That moment"
         raise EphemerisError(
-            f"Julian day {jd_ut:.1f} is outside the supported ephemeris range "
-            "1850-01-01 to 2150-01-01."
+            f"{moment} is outside the supported ephemeris range, {FIRST_DATE} to "
+            f"{LAST_DATE}. The range is counted in UTC, so near either end the "
+            "local date can differ by a day."
         )
 
 

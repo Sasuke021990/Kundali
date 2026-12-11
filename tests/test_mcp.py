@@ -88,7 +88,7 @@ def test_tool_answers(chart, tool, arguments):
         (
             "get_timing_telemetry",
             lambda c: {"target_date": "2200-01-01", "natal_chart": c},
-            "outside the supported ephemeris range 1850-01-01 to 2150-01-01.",
+            "outside the supported ephemeris range, 1850-01-01 to 2149-12-31.",
         ),
         (
             "generate_forecast_window",
