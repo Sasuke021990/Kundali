@@ -1,0 +1,177 @@
+/**
+ * Every term the app shows, explained twice: what it is, and why it is on the
+ * screen you are looking at.
+ *
+ * Two halves because one without the other leaves the reader stuck. "A tithi
+ * is a lunar day" tells them what the word means and not why the app brought
+ * it up; "it decides whether today suits a new start" is useless if they do
+ * not know what it is.
+ *
+ * Bounded by what the app renders — a word on screen with no entry here is a
+ * word the reader cannot look up. Phase 2's rules point at these same keys, so
+ * each term is written once and reached from wherever it appears.
+ */
+
+export interface GlossaryEntry {
+  /** What the word means, in one sentence. */
+  what: string;
+  /** Why the app is showing it to you. */
+  why: string;
+}
+
+export const GLOSSARY = {
+  tithi: {
+    what: 'A lunar day: one of thirty steps the Moon takes as it moves away from the Sun and back again.',
+    why: 'Each step has its own character, so the tithi is the first thing traditional timing looks at when judging a day.',
+  },
+  nakshatra: {
+    what: 'One of twenty-seven segments of the sky, each about thirteen degrees wide, that the Moon passes through in a month.',
+    why: 'The nakshatra the Moon is in colours the day, and the one it was in at your birth anchors most of your timing.',
+  },
+  yoga: {
+    what: 'One of twenty-seven combinations of where the Sun and Moon are, counted together.',
+    why: 'A few of the twenty-seven are traditionally avoided outright, so it is worth a glance before fixing a date.',
+  },
+  karana: {
+    what: 'A half-tithi: one of eleven names that repeat through the lunar month.',
+    why: 'One of the eleven, Vishti, is widely avoided for anything auspicious, which is the main reason it is shown.',
+  },
+  dasha: {
+    what: 'A period of years governed by one planet, from a cycle of nine that runs for 120 years in all.',
+    why: 'It is the clock of the chart: the same birth chart reads differently depending on whose period you are in.',
+  },
+  mahadasha: {
+    what: 'The outermost dasha, lasting from six to twenty years depending on the planet.',
+    why: 'It sets the theme of a long stretch of life, so it is the backdrop everything else is read against.',
+  },
+  antardasha: {
+    what: 'A sub-period inside a mahadasha, usually some months to a few years.',
+    why: 'It narrows the mahadasha down to something you can plan around.',
+  },
+  pratyantardasha: {
+    what: 'A sub-period inside an antardasha, usually weeks to a few months.',
+    why: 'It is the finest of the three levels, and the one that lines up with what a given month feels like.',
+  },
+  bindu: {
+    what: 'A point of support a planet gives to a sign, counted on a scale from zero to eight.',
+    why: 'Added up across the chart, bindus say which signs are well supported for you, and so how a planet crossing them is likely to behave.',
+  },
+  benchmark: {
+    what: 'The average total: twenty-eight points across the whole chart.',
+    why: 'A sign at twenty-eight is ordinary. Comparing against it is what makes a count mean anything.',
+  },
+  exalted: {
+    what: 'A planet in the sign where it is traditionally strongest.',
+    why: 'It tells you the planet is giving its best, which matters when its period arrives.',
+  },
+  ownSign: {
+    what: 'A planet in a sign it rules.',
+    why: 'It is at home, so what it governs tends to run comfortably.',
+  },
+  debilitated: {
+    what: 'A planet in the sign opposite its strongest, where it is traditionally weakest.',
+    why: 'The planet still acts, but against the grain — useful to know before relying on it.',
+  },
+  combust: {
+    what: 'A planet so close to the Sun from our view that it is lost in the glare.',
+    why: 'What that planet governs is muffled while it lasts, which is often a reason to wait.',
+  },
+  retrograde: {
+    what: 'A planet that appears to move backwards against the stars for a while.',
+    why: 'Matters it governs tend to revisit old ground rather than break new, so it affects timing.',
+  },
+  vargottama: {
+    what: 'A planet in the same sign in both the birth chart and the ninth-part chart.',
+    why: 'Agreement between the two charts is rare and strengthens whatever that planet stands for.',
+  },
+  lagna: {
+    what: 'The sign rising on the eastern horizon at the moment of birth, also called the ascendant.',
+    why: 'Houses are counted from it, so the whole chart is laid out relative to the lagna.',
+  },
+  house: {
+    what: 'One of twelve divisions of the chart, counted from the lagna, each covering a part of life.',
+    why: 'A planet is read by the house it sits in, which is how a position becomes a statement about something.',
+  },
+  aspect: {
+    what: 'The influence a planet casts on another sign or planet at a particular distance from it.',
+    why: 'It is how planets reach across the chart, so two things far apart can still bear on each other.',
+  },
+  rahuKaalam: {
+    what: 'An inauspicious stretch of about ninety minutes, at a different time each day of the week.',
+    why: 'It is traditionally avoided for starting anything new, which is why the app marks it out.',
+  },
+  gulikaKaalam: {
+    what: 'Another daily stretch counted the same way as Rahu Kaalam, from a different part of the day.',
+    why: 'Also avoided for beginnings, though it is treated as the milder of the two.',
+  },
+  yamaganda: {
+    what: 'A third inauspicious daily stretch, again an eighth of the time between sunrise and sunset.',
+    why: 'Shown alongside the other two so a whole day can be read at a glance.',
+  },
+  chandrashtama: {
+    what: 'A day when the Moon is passing the eighth sign counted from the sign your Moon was in at birth.',
+    why: 'Judgement is traditionally held to be least reliable on these days, so the app says so plainly.',
+  },
+  taraBala: {
+    what: 'The strength of today counted as one of nine stars from your birth nakshatra.',
+    why: 'It is the quickest read on whether a particular day is working with you or against you.',
+  },
+  sadeSati: {
+    what: 'The roughly seven-and-a-half years Saturn spends crossing the sign before your Moon, your Moon, and the sign after.',
+    why: 'It is the longest pressure a chart reports, and knowing which phase you are in explains a great deal.',
+  },
+  ashtamaShani: {
+    what: 'Saturn transiting the eighth sign from the sign your Moon was in at birth.',
+    why: 'A separate stretch of Saturn pressure from Sade Sati, shown so the two are not confused.',
+  },
+  kantakaShani: {
+    what: 'Saturn transiting the fourth or the seventh sign from your birth Moon.',
+    why: 'Another named Saturn transit, traditionally felt at home and in partnership.',
+  },
+  navamsha: {
+    what: 'A chart built by dividing each sign into nine parts, also called D9.',
+    why: 'It is the standard second opinion: a planet strong in the birth chart but weak here is not as strong as it looks.',
+  },
+  d1: {
+    what: 'The birth chart itself, with each planet in the sign it actually occupies.',
+    why: 'It is the main chart, and the one every other division is compared against.',
+  },
+  d9: {
+    what: 'The ninth-part chart, the same thing as navamsha.',
+    why: 'Named this way because it is the ninth division; it is shown next to D1 so the two can be read together.',
+  },
+  ayanamsa: {
+    what: 'The gap between the zodiac measured from the stars and the zodiac measured from the equinox, currently about twenty-four degrees.',
+    why: 'Indian astrology uses the star-based zodiac, so this correction is what makes the positions here Indian rather than Western.',
+  },
+  pada: {
+    what: 'A quarter of a nakshatra, about three and a quarter degrees wide.',
+    why: 'It is the finest subdivision the app reports, and it is what decides some of the finer judgements.',
+  },
+  solarDay: {
+    what: 'The day as traditional reckoning counts it: from one sunrise to the next, not from midnight.',
+    why: 'It is why the app can show you yesterday’s date before dawn, and it is the correct reading.',
+  },
+  dayLord: {
+    what: 'The planet that rules the weekday — the Moon on Monday, Mars on Tuesday, and so on.',
+    why: 'It tilts the day towards what that planet governs, and it is the simplest piece of timing there is.',
+  },
+  rikta: {
+    what: 'The fourth, ninth and fourteenth tithis of each half-month, named for being empty.',
+    why: 'They are traditionally avoided for beginnings, so the app flags them rather than leaving you to count.',
+  },
+  bhadra: {
+    what: 'The other name for the karana called Vishti.',
+    why: 'Both names are in common use, so the app notes it to save confusion.',
+  },
+  sunrise: {
+    what: 'The moment the Sun’s upper edge clears the horizon where you are, adjusted for height above sea level.',
+    why: 'The traditional day begins here, and every daily window is measured from it.',
+  },
+  sunset: {
+    what: 'The moment the Sun’s upper edge drops below the horizon where you are.',
+    why: 'Together with sunrise it fixes the length of the day the inauspicious windows are cut from.',
+  },
+} as const satisfies Record<string, GlossaryEntry>;
+
+export type GlossaryKey = keyof typeof GLOSSARY;

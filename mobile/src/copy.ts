@@ -31,6 +31,8 @@ export const copy = {
   timeNote: 'This result depends on the exact birth time.',
   laterBuild: 'Arrives in a later build.',
   valueUnknown: VALUE_UNKNOWN,
+  termHint: 'Explains this word.',
+  termClose: 'Close',
 
   // Place picker.
   placeCountry: 'Country',
