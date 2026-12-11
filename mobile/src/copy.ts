@@ -61,6 +61,7 @@ export const copy = {
   chartTransitIn: '{planet} in {sign}',
   chartSignBindus: 'This sign has {bindus} points in your chart.',
   chartOwnBindus: 'Its own table gives the sign {bindus}.',
+  todayNextChange: 'Changes on {date}, when {planet} takes over.',
 
   // Place picker.
   placeCountry: 'Country',

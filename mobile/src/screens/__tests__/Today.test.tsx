@@ -15,7 +15,7 @@ import type {
 } from '../../api/client';
 import type { ApiResult } from '../../api/failures';
 import type { components } from '../../api/generated/contract';
-import { copy, fill } from '../../copy';
+import { copy, DIGNITY, fill, PLANET } from '../../copy';
 import { GLOSSARY } from '../../copy/glossary';
 import { describeDob, describeTime } from '../../domain/time';
 import type { Observer } from '../../domain/observer';
@@ -475,5 +475,48 @@ describe('the day verdict', () => {
     const section = within(screen.getByTestId('day-running-at-sunrise'));
     await fireEvent.press(section.getByText(copy.todayTithi));
     expect(screen.getByText(GLOSSARY.tithi.what)).toBeTruthy();
+  });
+});
+
+describe('the period card', () => {
+  it('names the chapter, its lord’s strength and the next change', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await show();
+
+    const card = within(await screen.findByTestId('dasha'));
+    // What the chapter is about, from the mahadasha lord.
+    expect(card.getByText(PLANET.Saturn)).toBeTruthy();
+    // Strong in this chart, read from the saved chart and not a new call.
+    expect(card.getByText(DIGNITY.Own)).toBeTruthy();
+    // The soonest change, with the lord that takes over.
+    const next = TIMING.active_dasha.periods!.pratyantardasha;
+    expect(
+      card.getByText(
+        fill(copy.todayNextChange, {
+          date: describeDob(next.end),
+          planet: TIMING.active_dasha.next_lords!.pratyantardasha,
+        }),
+      ),
+    ).toBeTruthy();
+  });
+
+  it('a response without period dates renders the card it always did', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    const older = {
+      ...TIMING,
+      active_dasha: {
+        active_period_string: TIMING.active_dasha.active_period_string,
+        mahadasha: TIMING.active_dasha.mahadasha,
+        antardasha: TIMING.active_dasha.antardasha,
+        pratyantardasha: TIMING.active_dasha.pratyantardasha,
+      },
+    } as TimingResult;
+    await show(todayApi([day(LIVE)], [{ ok: true, data: older, versions: VERSIONS }]));
+
+    const card = within(await screen.findByTestId('dasha'));
+    expect(card.getByText('Saturn-Moon-Saturn')).toBeTruthy();
+    expect(card.queryByText(new RegExp(copy.todayNextChange.split('{')[0].trim()))).toBeNull();
   });
 });
