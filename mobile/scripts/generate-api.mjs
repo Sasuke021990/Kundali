@@ -55,6 +55,26 @@ function openClosedObjects(node) {
   for (const value of Object.values(node)) openClosedObjects(value);
 }
 
+/**
+ * Drops `enum` wherever the server marked the set `x-open-enum`: the fields it
+ * interprets for us, where a value a newer server adds should cost one missing
+ * word rather than rejecting the whole response. `type: "string"` stays, so the
+ * field is still a string.
+ *
+ * Only there. `Sign`, `Nakshatra` and `Planet` name the sky, carry no marker,
+ * and stay strictly validated. The types keep every enum either way, so a code
+ * with no sentence is still a compile error.
+ */
+function openOpenEnums(node) {
+  if (Array.isArray(node)) {
+    node.forEach(openOpenEnums);
+    return;
+  }
+  if (!node || typeof node !== 'object') return;
+  if (node['x-open-enum'] === true) delete node.enum;
+  for (const value of Object.values(node)) openOpenEnums(value);
+}
+
 function writeTypes() {
   // Through a shell, because Node refuses to spawn npx.cmd directly on Windows.
   // Every part of this command comes from this file or from __dirname, never
@@ -73,6 +93,7 @@ function writeTypes() {
 function writeValidators() {
   const document = JSON.parse(readFileSync(SCHEMA_PATH, 'utf8'));
   openClosedObjects(document);
+  openOpenEnums(document);
 
   // The whole document is registered under one id, because every $ref in it
   // points at #/components/schemas/...

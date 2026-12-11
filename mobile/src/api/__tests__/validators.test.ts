@@ -70,3 +70,38 @@ it('rejects a missing field, a bad house entry and a web page', () => {
     false,
   ]);
 });
+
+// The interpreted fields are closed in the types and open at runtime. A value
+// a newer server adds should cost one missing word, not the whole response:
+// `invalid-response` on screen would hide a chart that is otherwise fine.
+describe('interpreted fields are open at runtime', () => {
+  const timingWith = (edit: (result: Record<string, any>) => void) => {
+    const body = structuredClone(timing.body) as Record<string, any>;
+    edit(body.result);
+    return body;
+  };
+
+  it('accepts a tara code it has never seen', () => {
+    expect(Timing(timingWith((r) => (r.daily_lunar_trigger.tara_bala = 'FUTURE_CODE')))).toBe(true);
+  });
+
+  it('accepts a transit potency it has never seen', () => {
+    expect(
+      Timing(timingWith((r) => (r.ashtakavarga.transit_filter_status[0].transit_potency = 'SUPERB'))),
+    ).toBe(true);
+  });
+
+  it('accepts a dignity it has never seen', () => {
+    const body = structuredClone(chart.body) as Record<string, any>;
+    body.result.planets.Sun.dignity = 'Moolatrikona';
+    expect(NatalChart(body)).toBe(true);
+  });
+
+  it('still rejects a sign it has never seen', () => {
+    expect(Timing(timingWith((r) => (r.transits.Sun.sign = 'Ophiuchus')))).toBe(false);
+  });
+
+  it('still rejects a planet it has never seen', () => {
+    expect(Timing(timingWith((r) => (r.active_dasha.mahadasha = 'Nibiru')))).toBe(false);
+  });
+});

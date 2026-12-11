@@ -32,25 +32,40 @@ Sign = Literal[tuple(RASHI_NAMES[number] for number in range(1, 13))]
 Nakshatra = Literal[tuple(name for name, _lord in NAKSHATRAS)]
 Planet = Literal[PLANET_NAMES]
 
-# The interpreted fields. Sorted, so regenerating the schema does not reorder
-# it. These are closed in the generated TypeScript and left open in the app's
-# runtime validator, so a value a newer server gains costs a missing word
-# rather than a rejected response.
+# The interpreted fields: a vocabulary the server interprets and the app has to
+# translate, rather than a fixed set of the sky's own names.
+#
+# `x-open-enum` marks them for `mobile/scripts/generate-api.mjs`, which strips
+# `enum` from exactly these on its way into the app's runtime validator. So the
+# set is closed in the generated TypeScript — a missing sentence is a compile
+# error — and open at runtime, where a value a newer server gains costs one
+# missing word instead of rejecting the whole response. `Sign`, `Nakshatra` and
+# `Planet` carry no marker and stay strictly validated.
+_OPEN_ENUM = Field(json_schema_extra={"x-open-enum": True})
+
+
+def _open(values: tuple[str, ...]):
+    """A closed set in the types, left open in the app's runtime validator."""
+    return Annotated[Literal[values], _OPEN_ENUM]
+
+
 def _coded(mapping: Mapping[str, str]):
-    """The codes a map produces, as a `Literal`, in a stable order."""
-    return Literal[tuple(sorted(set(mapping.values())))]
+    """The codes a map produces, in a stable order so the schema does not churn."""
+    return _open(tuple(sorted(set(mapping.values()))))
 
 
-Dignity = Literal[DIGNITIES]
+Dignity = _open(DIGNITIES)
 TaraBala = _coded(TARA_CODES)
 Potency = _coded(POTENCY_CODES)
 DayLord = _coded(DAY_LORD_CODES)
 SadeSatiPhase = _coded(SADE_SATI_PHASE_CODES)
-RiskCode = Literal[RISK_CODES]
+RiskCode = _open(RISK_CODES)
+TithiName = _open(TITHI_NAMES_FULL)
+YogaName = _open(YOGA_NAMES_FULL)
+KaranaName = _open(KARANA_NAMES_FULL)
+# Not marked: these three name a level of the dasha tree, not a vocabulary. The
+# tree cannot gain a level without a contract change.
 DashaLevel = Literal[DASHA_LEVELS]
-TithiName = Literal[TITHI_NAMES_FULL]
-YogaName = Literal[YOGA_NAMES_FULL]
-KaranaName = Literal[KARANA_NAMES_FULL]
 
 
 class Strict(BaseModel):

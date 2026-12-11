@@ -1220,7 +1220,8 @@
               "VIPAT"
             ],
             "title": "Tara Bala",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "transit_moon": {
             "$ref": "#/components/schemas/TransitMoon"
@@ -1760,7 +1761,8 @@
               "Naga"
             ],
             "title": "Name",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           }
         },
         "required": [
@@ -1949,7 +1951,8 @@
               "VIPAT"
             ],
             "title": "Tara Bala",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "transit_moon_nakshatra_index": {
             "title": "Transit Moon Nakshatra Index",
@@ -2454,7 +2457,8 @@
               "Neutral"
             ],
             "title": "D9 Dignity",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "d9_sign": {
             "enum": [
@@ -2747,7 +2751,8 @@
               "Neutral"
             ],
             "title": "Dignity",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "house": {
             "maximum": 12.0,
@@ -3054,7 +3059,8 @@
               "COMBUSTION"
             ],
             "title": "Code",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "planets": {
             "default": [],
@@ -3099,7 +3105,8 @@
                   "RISING",
                   "SETTING"
                 ],
-                "type": "string"
+                "type": "string",
+                "x-open-enum": true
               },
               {
                 "type": "null"
@@ -3260,7 +3267,8 @@
               "SETTING"
             ],
             "title": "Phase",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "sign": {
             "enum": [
@@ -3656,7 +3664,8 @@
               "VENUS"
             ],
             "title": "Day Lord",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "sunrise": {
             "title": "Sunrise",
@@ -3884,7 +3893,8 @@
               "Amavasya"
             ],
             "title": "Name",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           }
         },
         "required": [
@@ -4062,7 +4072,8 @@
               "WEAK"
             ],
             "title": "Transit Potency",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           }
         },
         "required": [
@@ -4267,7 +4278,8 @@
               "Vaidhriti"
             ],
             "title": "Name",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           }
         },
         "required": [
