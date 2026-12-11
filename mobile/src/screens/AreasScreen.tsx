@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import type { ForecastResult, NatalChartResult, TimingResult } from '../api/client';
 import { copy } from '../copy';
 import { loadForecast } from '../domain/forecast';
+import { dateInZone } from '../domain/time';
 import { AREA_ORDER } from '../domain/rules/areas';
 import { chartFacts } from '../domain/rules/facts';
 import { comingMarkers, liveMarker } from '../domain/rules/markers';
@@ -34,6 +35,10 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
 
   const facts = useMemo(() => chartFacts(chart, timing), [chart, timing]);
 
+  // The birth place's own date, not the device's: at 19:30 UTC it is already
+  // tomorrow in Asia/Kolkata, and a marker is dropped by comparing dates.
+  const today = dateInZone(new Date().toISOString(), profile.place.timezone);
+
   useEffect(() => {
     let live = true;
     void loadForecast({ api, store }, profile, new Date()).then((answer) => {
@@ -59,7 +64,7 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
           rank={index + 1}
           of={ranked.length}
           live={liveMarker(verdict.area, facts)}
-          coming={comingMarkers(verdict.area, facts, forecast)}
+          coming={comingMarkers(verdict.area, facts, forecast, today)}
         />
       ))}
     </View>

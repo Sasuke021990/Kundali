@@ -1,6 +1,7 @@
 import chartFixture from '../../../api/__fixtures__/chart.json';
 import timingFixture from '../../../api/__fixtures__/timing.json';
 import type { NatalChartResult, TimingResult } from '../../../api/client';
+import { signBand } from '../families/signBand';
 import { chartFacts, HOUSE_NUMBERS } from '../facts';
 
 const CHART = chartFixture.body.result as unknown as NatalChartResult;
@@ -69,5 +70,18 @@ describe('the facts a chart states', () => {
     expect(Object.keys(facts.bandOfSign)).toHaveLength(12);
     expect(facts.bandOfSign.Aries).toBe(CHART.ashtakavarga.sav_potency.Aries);
     expect(facts.bindusBySign.Aries).toBe(CHART.ashtakavarga.sarvashtakavarga.Aries);
+  });
+
+  it('survives a chart saved before the server banded every sign', () => {
+    // An install that predates this field has such a chart in its store, and it
+    // is rendered before any refresh reaches a server - offline, that is all
+    // there is. A missing band must make the rules quieter, never throw.
+    const old = {
+      ...CHART,
+      ashtakavarga: { ...CHART.ashtakavarga, sav_potency: undefined },
+    } as unknown as NatalChartResult;
+    const facts = chartFacts(old, TIMING);
+    expect(facts.bandOfSign).toEqual({});
+    expect(signBand(1).filter((rule) => rule.applies(facts))).toEqual([]);
   });
 });

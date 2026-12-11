@@ -32,9 +32,10 @@ function listPlanets(rows: TransitRow[]): string {
 /**
  * Points by sign, and what each planet contributes.
  *
- * A sign is banded only where the server has judged it — the four signs the
- * slow planets are crossing. The app works out no threshold of its own, so
- * every other sign stays a number against the benchmark.
+ * Every sign carries the server's own word for its Sarvashtakavarga, so a
+ * reader never meets a bare number. The app works out no threshold of its own:
+ * where a chart was saved before the server sent those words, the row says it
+ * has no description rather than inventing one.
  */
 export function AshtakavargaTable({
   ashtakavarga,
@@ -57,7 +58,7 @@ export function AshtakavargaTable({
           <Text>{sign}</Text>
           <View style={styles.value}>
             <Text>{String(ashtakavarga.sarvashtakavarga[sign] ?? 0)}</Text>
-            <Text tone="muted">{describe(POTENCY_LABEL, ashtakavarga.sav_potency[sign])}</Text>
+            <Text tone="muted">{describe(POTENCY_LABEL, ashtakavarga.sav_potency?.[sign] ?? '')}</Text>
           </View>
         </View>
       ))}

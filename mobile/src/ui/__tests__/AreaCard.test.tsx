@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { copy, fill } from '../../copy';
 import { RULE_COPY } from '../../copy/rules';
@@ -97,4 +98,51 @@ it('marks an area active now, and dates what is coming', async () => {
   expect(screen.getByTestId('area-money-coming')).toHaveTextContent(
     new RegExp(fill(copy.areaComingTransit, { date: '2027-02-11', planet: 'Jupiter' })),
   );
+});
+
+it.each([
+  ['strong', copy.areaStrongNote],
+  ['favourable', copy.areaFavourableNote],
+  ['strain', copy.areaStrainNote],
+] as const)('writes a paragraph for the %s band, which the spec asks one of', async (band, prose) => {
+  await show(verdict({ band }));
+  const card = within(screen.getByTestId('area-money'));
+  expect(card.getByTestId('area-money-prose')).toHaveTextContent(prose);
+});
+
+it('hedges the paragraph for an area under strain', async () => {
+  // Row 5 is the harshest thing on the screen, and a bare label is harsher
+  // still. The hedge has to say what the reading does not claim. It avoids the
+  // word "forecast", which in this app names a different screen.
+  await show(verdict({ band: 'strain', supporting: [SUPPORT], opposing: [AGAINST, AGAINST, AGAINST] }));
+  const card = within(screen.getByTestId('area-money'));
+  expect(card.getByTestId('area-money-prose')).toHaveTextContent(/not what will happen/);
+});
+
+it('prints no paragraph for a quiet area', async () => {
+  await show(verdict({ band: 'quiet', supporting: [], opposing: [], ratio: null }));
+  expect(within(screen.getByTestId('area-money')).queryByTestId('area-money-prose')).toBeNull();
+});
+
+it('says the rules are counted, not weighed, wherever it counts them', async () => {
+  // The honesty of the whole approach rests on this line: equal weighting is
+  // shipped visibly rather than hidden in a priority table.
+  await show(verdict());
+  expect(within(screen.getByTestId('area-money')).getByText(copy.areaWeighting)).toBeTruthy();
+});
+
+it('counts one rule in the singular', async () => {
+  await show(verdict({ band: 'strong', supporting: [SUPPORT], opposing: [], ratio: 1 }));
+  const card = within(screen.getByTestId('area-money'));
+  expect(card.getByText(copy.areaBasedOnOne)).toBeTruthy();
+});
+
+it('lets the title wrap rather than collide with the rank', async () => {
+  // The largest system text size has to hold: React Native defaults flexShrink
+  // to 0, so without this the serif title and the rank overflow the row
+  // instead of reflowing. The project's other space-between rows set a gap.
+  await show(verdict());
+  const title = within(screen.getByTestId('area-money')).getByText(copy.areaMoney);
+  const style = StyleSheet.flatten(title.props.style);
+  expect(style.flexShrink).toBe(1);
 });

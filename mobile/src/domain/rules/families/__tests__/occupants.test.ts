@@ -40,6 +40,27 @@ describe('the occupants and the lord', () => {
     expect(fired.every((r) => r.direction === 'against')).toBe(true);
   });
 
+  it('says nothing about the nodes moving backwards, which they always do', () => {
+    // The engine requires Rahu and Ketu to be retrograde in every chart it can
+    // produce, so a rule for it would be true of everyone and news to no one.
+    for (const planet of ['Rahu', 'Ketu'] as const) {
+      const facts = factsWith({ occupants: { 11: [planet] }, retrograde: { [planet]: true } });
+      expect(occupantAfflicted(11).filter((r) => r.applies(facts))).toEqual([]);
+    }
+  });
+
+  it('says nothing about the Sun or the nodes being combust, which they cannot be', () => {
+    for (const planet of ['Sun', 'Rahu', 'Ketu'] as const) {
+      const facts = factsWith({ occupants: { 2: [planet] }, combust: { [planet]: true } });
+      expect(occupantAfflicted(2).filter((r) => r.applies(facts))).toEqual([]);
+    }
+  });
+
+  it('still speaks for a planet that really can turn back', () => {
+    const facts = factsWith({ occupants: { 11: ['Mercury'] }, retrograde: { Mercury: true } });
+    expect(occupantAfflicted(11).filter((r) => r.applies(facts))).toHaveLength(1);
+  });
+
   it('speaks for the house lord wherever it sits', () => {
     const facts = factsWith({ lordOf: { 10: 'Saturn' }, dignity: { Saturn: 'Own' } });
     const [rule] = lordDignity(10).filter((r) => r.applies(facts));

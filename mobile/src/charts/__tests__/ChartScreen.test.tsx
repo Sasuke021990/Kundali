@@ -6,6 +6,7 @@ import timingFixture from '../../api/__fixtures__/timing.json';
 import type { TimingResult } from '../../api/client';
 import { copy, fill, POTENCY_LABEL } from '../../copy';
 import { dateInZone, describeDob } from '../../domain/time';
+import { VALUE_UNKNOWN } from '../../copy/values';
 import { SIGN_NAMES } from '../model';
 import { ChartScreen } from '../../screens/ChartScreen';
 import type { Profile, Store } from '../../store/store';
@@ -291,6 +292,19 @@ async function openAshtakavarga() {
 }
 
 describe('ashtakavarga in plain words', () => {
+  it('still draws the table for a chart saved before the bands existed', async () => {
+    // An install that predates this field has such a chart in its store, and
+    // offline there is nothing else to draw. The table must say it has no word
+    // for the sign, not take the screen down.
+    const old = {
+      ...CHART,
+      ashtakavarga: { ...CHART.ashtakavarga, sav_potency: undefined },
+    } as unknown as typeof CHART;
+    await store.saveProfile(ASHA, old, VERSIONS);
+    const table = await openAshtakavarga();
+    expect(table.getAllByText(VALUE_UNKNOWN)).toHaveLength(SIGN_NAMES.length);
+  });
+
 
   it('bands every sign with the word the server gave it', async () => {
     await withProfile();

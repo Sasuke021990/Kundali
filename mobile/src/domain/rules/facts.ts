@@ -112,7 +112,10 @@ export function chartFacts(chart: NatalChartResult, timing: TimingResult | null)
     combust,
     retrograde,
     bindusBySign: chart.ashtakavarga.sarvashtakavarga as Record<SignName, number>,
-    bandOfSign: chart.ashtakavarga.sav_potency as Record<SignName, Potency>,
+    // A chart saved before the server banded every sign has no bands at all.
+    // Empty makes family 6 silent for that chart, which is the honest answer
+    // until a refresh reaches a server - and offline there may never be one.
+    bandOfSign: (chart.ashtakavarga.sav_potency ?? {}) as Record<SignName, Potency>,
     signOfHouse,
     mahadashaLord: dasha?.mahadasha ?? null,
     antardashaLord: dasha?.antardasha ?? null,

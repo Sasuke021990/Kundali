@@ -32,16 +32,60 @@ describe('the navamsha, a crowded house, and the period lord', () => {
     expect(fired[0].direction).toBe('supports');
   });
 
-  it('speaks for a vargottama planet whatever the two dignities say', () => {
+  it('stays silent on a vargottama planet whose dignity says nothing', () => {
+    // Vargottama doubles what the planet already does. A neutral placement does
+    // nothing, and twice nothing is still not evidence either way.
     const facts = factsWith({
       occupants: { 4: ['Venus'] },
       vargottama: { Venus: true },
       dignity: { Venus: 'Neutral' },
       d9Dignity: { Venus: 'Neutral' },
     });
-    const fired = vargaAgreement(4).filter((r) => r.applies(facts));
-    expect(fired.map((r) => r.direction)).toEqual(['supports']);
-    expect(fired[0].explain).toBe('vargottama');
+    expect(vargaAgreement(4).filter((r) => r.applies(facts))).toEqual([]);
+  });
+
+  it('names vargottama as the term behind either direction', () => {
+    for (const [dignity, direction] of [
+      ['Exalted', 'supports'],
+      ['Debilitated', 'against'],
+    ] as const) {
+      const facts = factsWith({
+        occupants: { 4: ['Venus'] },
+        vargottama: { Venus: true },
+        dignity: { Venus: dignity },
+        d9Dignity: { Venus: dignity },
+      });
+      const fired = vargaAgreement(4).filter((r) => r.applies(facts));
+      expect(fired).toHaveLength(1);
+      expect(fired[0].direction).toBe(direction);
+      expect(fired[0].explain).toBe('vargottama');
+    }
+  });
+
+  it('reads a vargottama debility as a doubled weakness, not a strength', () => {
+    // Vargottama means the same sign in both charts, so the two dignities are
+    // necessarily equal: Saturn at 2 degrees Aries is debilitated twice over.
+    const facts = factsWith({
+      occupants: { 10: ['Saturn'] },
+      vargottama: { Saturn: true },
+      dignity: { Saturn: 'Debilitated' },
+      d9Dignity: { Saturn: 'Debilitated' },
+    });
+    const fired = vargaAgreement(10).filter((r) => r.applies(facts));
+    expect(fired).toHaveLength(1);
+    expect(fired[0].direction).toBe('against');
+  });
+
+  it('reads a vargottama strength as a doubled strength', () => {
+    const facts = factsWith({
+      occupants: { 10: ['Jupiter'] },
+      vargottama: { Jupiter: true },
+      dignity: { Jupiter: 'Exalted' },
+      d9Dignity: { Jupiter: 'Exalted' },
+    });
+    const fired = vargaAgreement(10).filter((r) => r.applies(facts));
+    expect(fired).toHaveLength(1);
+    expect(fired[0].direction).toBe('supports');
   });
 
   it('says nothing about a planet neither occupying nor ruling the house', () => {
@@ -103,6 +147,35 @@ describe('the navamsha, a crowded house, and the period lord', () => {
     const fired = periodLord(4).filter((r) => r.applies(facts));
     expect(fired).toHaveLength(1);
     expect(fired[0].direction).toBe('against');
+    expect(fired[0].explain).toBe('antardasha');
+  });
+
+  it('counts one period tie once, however many ways it holds', () => {
+    // Saturn runs the mahadasha, the first antardasha of a mahadasha is the
+    // same lord, and here it both rules the tenth and sits in it. That is one
+    // thing to know, not four.
+    const facts = factsWith({
+      mahadashaLord: 'Saturn',
+      antardashaLord: 'Saturn',
+      housesRuledBy: { Saturn: [10] },
+      occupants: { 10: ['Saturn'] },
+      dignity: { Saturn: 'Own' },
+    });
+    const fired = periodLord(10).filter((r) => r.applies(facts));
+    expect(fired).toHaveLength(1);
+    expect(fired[0].direction).toBe('supports');
+  });
+
+  it('still names the sub-period when its lord differs from the main one', () => {
+    const facts = factsWith({
+      mahadashaLord: 'Saturn',
+      antardashaLord: 'Moon',
+      housesRuledBy: { Saturn: [2] },
+      occupants: { 10: ['Moon'] },
+      dignity: { Moon: 'Own', Saturn: 'Own' },
+    });
+    const fired = periodLord(10).filter((r) => r.applies(facts));
+    expect(fired).toHaveLength(1);
     expect(fired[0].explain).toBe('antardasha');
   });
 

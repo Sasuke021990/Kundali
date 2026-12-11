@@ -20,10 +20,24 @@ function lordAt(facts: ChartFacts, level: Level): string | null {
   return level === 'mahadasha' ? facts.mahadashaLord : facts.antardashaLord;
 }
 
+/**
+ * One tie per house, the stronger claim winning. A lord that both rules a house
+ * and sits in it is one thing to know, not two, so `occupies` yields to `rules`
+ * rather than filing a second near-identical sentence.
+ */
 function tied(facts: ChartFacts, house: HouseNumber, planet: string, tie: Tie): boolean {
-  return tie === 'rules'
-    ? facts.lordOf[house] === planet
-    : facts.occupants[house].includes(planet as never);
+  const rules = facts.lordOf[house] === planet;
+  if (tie === 'rules') return rules;
+  return !rules && facts.occupants[house].includes(planet as never);
+}
+
+/**
+ * The first antardasha of a mahadasha is always the same lord, so an unguarded
+ * sub-period rule would double the main one for the opening stretch of every
+ * chapter - the same planet voting twice in the tally that decides the band.
+ */
+function speaksAt(facts: ChartFacts, level: Level): boolean {
+  return level === 'mahadasha' || facts.antardashaLord !== facts.mahadashaLord;
 }
 
 export const periodLord: Family = (house: HouseNumber): Rule[] => {
@@ -39,6 +53,7 @@ export const periodLord: Family = (house: HouseNumber): Rule[] => {
               house,
               direction,
               applies: (facts) =>
+                speaksAt(facts, level) &&
                 lordAt(facts, level) === planet &&
                 tied(facts, house, planet, tie) &&
                 directionOf(facts.dignity[planet as never]) === direction,
