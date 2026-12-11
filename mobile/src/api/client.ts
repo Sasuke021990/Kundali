@@ -2,6 +2,7 @@ import type { ApiResult, Failure, Versions } from './failures';
 import type { components } from './generated/contract';
 import {
   ErrorBody,
+  Forecast,
   Install,
   NatalChart,
   Panchanga,
@@ -30,6 +31,8 @@ export type ChartRequest = Sending<Schemas['ChartRequest'], 'place_name'>;
 export type NatalChartResult = Schemas['NatalChart'];
 export type TimingRequest = Sending<Schemas['TimingRequest'], 'target_time'>;
 export type TimingResult = Schemas['TimingResult'];
+export type ForecastRequest = Sending<Schemas['ForecastRequest'], 'days' | 'time'>;
+export type ForecastResult = Schemas['ForecastResult'];
 export type PanchangaRequest = Schemas['PanchangaRequest'];
 export type PanchangaResult = Schemas['PanchangaResult'];
 
@@ -73,6 +76,7 @@ export interface ApiClient {
   chart(request: ChartRequest): Promise<ApiResult<NatalChartResult>>;
   timing(request: TimingRequest): Promise<ApiResult<TimingResult>>;
   panchanga(request: PanchangaRequest): Promise<ApiResult<PanchangaResult>>;
+  forecast(request: ForecastRequest): Promise<ApiResult<ForecastResult>>;
 }
 
 const DEFAULT_TIMEOUT_MS = 15000;
@@ -263,5 +267,6 @@ export function createApiClient(deps: ApiClientDeps): ApiClient {
     timing: (request) => send('POST', '/v1/timing', request, Timing, asIs<TimingResult>),
     panchanga: (request) =>
       send('POST', '/v1/panchanga', request, Panchanga, asIs<PanchangaResult>),
+    forecast: (request) => send('POST', '/v1/forecast', request, Forecast, asIs<ForecastResult>),
   };
 }

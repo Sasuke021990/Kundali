@@ -84,6 +84,9 @@ export function screenApi(
     panchanga: async () => {
       throw new Error('panchanga not expected');
     },
+    forecast: async () => {
+      throw new Error('forecast not expected');
+    },
   };
 }
 

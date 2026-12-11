@@ -36,6 +36,7 @@ const VALIDATORS = {
   NatalChart: 'Envelope_NatalChart_',
   Panchanga: 'Envelope_PanchangaResult_',
   Timing: 'Envelope_TimingResult_',
+  Forecast: 'Envelope_ForecastResult_',
   ErrorBody: 'ErrorBody',
 };
 

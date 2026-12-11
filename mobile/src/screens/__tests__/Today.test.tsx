@@ -104,6 +104,9 @@ function todayApi(
       timingCalls.push(request);
       return pick(timings, timingCalls.length);
     },
+    forecast: async () => {
+      throw new Error('forecast not expected');
+    },
     locate: async () => ({
       ok: true,
       data: { elevation_assumed: true, elevation_m: 0, timezone: 'Asia/Kolkata' },
