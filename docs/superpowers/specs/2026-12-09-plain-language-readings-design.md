@@ -49,8 +49,8 @@ making a claim it cannot attribute to one named rule.
 - No second language in this work. The structure must allow one; the content is
   English only.
 - No new ephemeris or root-finding work. Contract changes are re-shaping what
-  the engine already computes (§7). Two candidates that *would* need new
-  calculation are held in §10 for the user to decide, not assumed in.
+  the engine already computes (§7). The two candidates that *would* need new
+  calculation were weighed, and both stay out (§10.1, §10.2).
 - Areas 6 to 12 are not in this work (§8).
 
 ## 4. Anti-goals
@@ -431,9 +431,9 @@ and Stage 3. Nothing is renumbered; one line is added to that document.
   rule fires on a chart where it should, and the day ladder's rows are reached in
   order.
 
-## 10. Open questions
+## 10. Decisions and open questions
 
-### 10.1 How deep should `dignity` go? — for the user
+### 10.1 How deep should `dignity` go? — decided: accept four values
 
 `planet_dignity()` in `kundli.py` returns four values: Exalted, Debilitated, Own,
 Neutral. There is no Moolatrikona and no friend/enemy sign relation, and Rahu
@@ -451,11 +451,13 @@ Two ways:
   new reference tests against whatever source answers §10.2, more verdict
   strings, another review pass. Weeks, and it is engine work, not app work.
 
-Recommendation: **accept it for Phase 2** and revisit once there is something to
-read. Nothing in this design has to change if the engine gains depth later — the
-dignity families simply fire more often.
+**Decided: accept it for Phase 2**, and revisit once there is something to read.
+Nothing in this design has to change if the engine gains depth later — the
+dignity families simply fire more often. The author's call, 2026-12-11; the user
+declined to arbitrate and said to proceed. Reversible at any time, and the cost
+of being wrong is quieter area cards, not rework.
 
-### 10.2 Should the tithi end time be in Phase 1? — for the user
+### 10.2 Should the tithi end time be in Phase 1? — decided: no
 
 `docs/mobile-app-design.md` §12 already carries this as open. At the verdict
 layer it matters more than it did: *Ashtami* is a label, *Ashtami until 14:20* is
@@ -467,9 +469,12 @@ no-boundary-today and crosses-midnight cases, plus a response-model change — a
 the same question then arises for nakshatra, yoga and karana, which read better
 as a set. That is new calculation, which §3 rules out.
 
-Recommendation: **leave it out of Phase 1** and keep it where it is, open. If it
-goes in, it is its own small piece of engine work with its own reference tests,
-not a line item here.
+**Decided: leave it out of Phase 1**, and keep it where it already sits in
+`docs/mobile-app-design.md` §12. If it goes in, it is its own small piece of
+engine work with its own reference tests, not a line item here. The author's
+call, 2026-12-11, on the same footing as §10.1. Phase 1 therefore touches no
+ephemeris code at all, which is what keeps it to contract reshaping plus app
+work.
 
 ### 10.3 Carried from before
 
@@ -501,7 +506,9 @@ not a line item here.
 ## 12. Builder check
 
 A fresh reviewer read this document as a builder on 2026-12-09 and raised ten
-questions. Eight are settled above, as the author's calls:
+questions. All ten are now settled above as the author's calls — eight on the
+design itself, and the two that were put to the user (§10.1, §10.2) taken on the
+recommendations when they said to proceed:
 
 | # | Question | Settled as |
 |---|---|---|
@@ -514,9 +521,14 @@ questions. Eight are settled above, as the author's calls:
 | 7 | May `/v1` break installed builds? | No: types-only enforcement, permissive runtime schema, no version bump — §7 |
 | 8 | What is in the glossary, and is it one store with `Rule.explain`? | One store, ~40 terms, `explain` is a key into it — §6.1 |
 
+| 9 | How deep should `dignity` go? | Accept the engine's four values; revisit later — §10.1 |
+| 10 | Is the tithi end time in Phase 1? | No; stays open where it already sits — §10.2 |
+
 Three factual slips it caught are corrected in place: `risk_flags` and
 `is_favorable` are `/v1/forecast` fields, not `/v1/timing`; `navamsha_d9` and
 `ashtakavarga` are embedded in the saved chart, so `ChartFacts` needs fewer
 sources; and there are five potency bands, not four.
 
-The two it raised that only the user can answer are §10.1 and §10.2.
+What remains open is only §10.3: who reviews the sentences for jyotish accuracy,
+and which source each rule cites. Neither blocks Phase 1, and neither blocks
+Phase 2's code — they gate Phase 2's *content*.
