@@ -2296,6 +2296,117 @@ def get_dasha_table(
     }
 
 
+def _transit_place(sign: int, lagna_rashi: int, moon_rashi: int) -> dict[str, object]:
+    """A sign, and the whole-sign house it is from the natal lagna and Moon."""
+    return {
+        "sign": RASHI_NAMES[sign],
+        "sign_number": sign,
+        "house_from_lagna": whole_sign_house(sign, lagna_rashi),
+        "house_from_moon": whole_sign_house(sign, moon_rashi),
+    }
+
+
+def get_transit_scan(
+    natal_chart: object,
+    as_of_date: str | None = None,
+    as_of_time: str = "12:00",
+    planets: list[str] | tuple[str, ...] | str | None = None,
+    stays: int = 4,
+    years: int = 30,
+) -> dict[str, object]:
+    """When Jupiter, Saturn, Rahu, Ketu and Mars next occupy each sign.
+
+    ``natal_chart`` is the dict or JSON string from :func:`get_kundli_json`.
+    ``as_of_date`` is ``YYYY-MM-DD`` and ``as_of_time`` 24-hour ``HH:MM`` in the
+    chart's own IANA timezone; without a date, the moment is now. ``planets``
+    picks among the five, in the order given; by default all five.
+
+    Each planet carries ``now``, the sign it occupies at the as-of moment, and up
+    to ``stays`` stays in a sign, the first being the one in progress. A stay
+    begins at the first crossing into its sign: a retrograde dip back into the
+    previous sign and the re-entry after it stay inside it, so during a dip
+    ``now`` and the current stay name different signs. Nothing is reported past
+    ``years`` years from the as-of moment or past the ephemeris; a planet cut
+    short by either carries ``reason_code`` ``YEAR_LIMIT`` or ``EPHEMERIS_END``
+    and its last stay has no end. Boundaries are in the birth place's zone, to
+    the second. The scan says when a planet occupies a sign, never what it means.
+    """
+    import transits
+
+    if isinstance(stays, bool) or not isinstance(stays, int) or not 1 <= stays <= transits.MAX_STAYS:
+        raise ValueError(f"Stays must be an integer from 1 to {transits.MAX_STAYS}.")
+    if isinstance(years, bool) or not isinstance(years, int) or not 1 <= years <= transits.MAX_YEARS:
+        raise ValueError(f"Years must be an integer from 1 to {transits.MAX_YEARS}.")
+    if planets is None:
+        planets = transits.SCAN_PLANETS
+    elif isinstance(planets, str):
+        planets = [planets]
+    for name in planets:
+        if not isinstance(name, str) or name not in transits.SCAN_PLANETS:
+            raise ValueError(
+                f"The transit scan covers Jupiter, Saturn, Rahu, Ketu and Mars, not {name!r}."
+            )
+    wanted = list(dict.fromkeys(planets))
+    if not wanted:
+        raise ValueError("Name at least one planet to scan.")
+
+    chart = _load_natal_chart(natal_chart)
+    timezone_name = _chart_text(chart, "metadata.timezone")
+    birth_date = _parse_dob(_chart_text(chart, "metadata.dob")).date()
+    lagna_rashi = int(_chart_number(chart, "lagna.sign_number"))
+    moon_rashi = int(_chart_number(chart, "planets.Moon.sign_number"))
+    if not 1 <= lagna_rashi <= 12:
+        raise ValueError("Natal lagna sign_number must be from 1 to 12.")
+    if not 1 <= moon_rashi <= 12:
+        raise ValueError("Natal Moon sign_number must be from 1 to 12.")
+    try:
+        zone = ZoneInfo(timezone_name)
+    except Exception as exc:
+        raise ValueError(
+            f"Unable to determine an IANA timezone for '{timezone_name}': {exc}"
+        ) from exc
+    if as_of_date is None:
+        as_of_utc = datetime.now(timezone.utc)
+    else:
+        as_of_local = _localize_birth(as_of_date, as_of_time, timezone_name, moment="target")
+        if as_of_local.date() < birth_date:
+            raise ValueError("The as-of date cannot precede the birth date.")
+        as_of_utc = as_of_local.astimezone(timezone.utc)
+
+    def stamp(jd_ut: float | None) -> str | None:
+        if jd_ut is None:
+            return None
+        return _local_stamp(ephemeris.datetime_from_julian_day(jd_ut), zone)
+
+    as_of_jd = ephemeris.julian_day(as_of_utc)
+    horizon_jd, wall = transits.horizon(as_of_jd, years)
+    answers: list[dict[str, object]] = []
+    for name in wanted:
+        found, truncated = transits.planet_stays(name, as_of_jd, horizon_jd, stays)
+        answers.append(
+            {
+                "planet": name,
+                "now": _transit_place(transits.sign_at(as_of_jd, name), lagna_rashi, moon_rashi),
+                "stays": [
+                    dict(
+                        _transit_place(int(row["sign"]), lagna_rashi, moon_rashi),
+                        start=stamp(row["start_jd"]),
+                        end=stamp(row["end_jd"]),
+                        is_current=row["is_current"],
+                    )
+                    for row in found
+                ],
+                "reason_code": wall if truncated else None,
+            }
+        )
+    return {
+        "as_of": _local_stamp(as_of_utc, zone),
+        "horizon": stamp(horizon_jd),
+        "stays_requested": stays,
+        "planets": answers,
+    }
+
+
 def get_timing_telemetry(
     natal_chart: object,
     target_date_str: str,

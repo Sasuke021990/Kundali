@@ -199,3 +199,89 @@ def test_no_stay_in_1850_to_2149_outlasts_its_backward_budget(planet):
     )[1:-1]
     longest = max(row["end_jd"] - row["start_jd"] for row in stays)
     assert longest < transits.LONGEST_STAY_DAYS[planet]
+
+
+# --- the chart-facing scan ---------------------------------------------------
+
+
+@pytest.fixture
+def gadag(baseline):
+    # Chart 0 is the Gadag birth of 1990-04-02, in Asia/Kolkata.
+    return baseline["charts"][0]["chart"]
+
+
+def test_the_scan_labels_houses_the_way_the_chart_does(gadag):
+    answer = kundli.get_transit_scan(gadag, "2026-12-09", stays=2)
+    lagna = int(gadag["lagna"]["sign_number"])
+    moon = int(gadag["planets"]["Moon"]["sign_number"])
+    for planet in answer["planets"]:
+        for place in [planet["now"], *planet["stays"]]:
+            assert place["house_from_lagna"] == kundli.whole_sign_house(place["sign_number"], lagna)
+            assert place["house_from_moon"] == kundli.whole_sign_house(place["sign_number"], moon)
+            assert place["sign"] == kundli.RASHI_NAMES[place["sign_number"]]
+
+
+def test_the_default_is_all_five_planets(gadag):
+    answer = kundli.get_transit_scan(gadag, "2026-12-09", stays=1)
+    assert [row["planet"] for row in answer["planets"]] == list(transits.SCAN_PLANETS)
+    assert answer["stays_requested"] == 1
+
+
+def test_a_planet_named_twice_answers_once_in_first_asked_order(gadag):
+    answer = kundli.get_transit_scan(gadag, "2026-12-09", planets=["Mars", "Saturn", "Mars"], stays=1)
+    assert [row["planet"] for row in answer["planets"]] == ["Mars", "Saturn"]
+
+
+def test_boundaries_are_stamped_in_the_charts_own_zone(gadag):
+    answer = kundli.get_transit_scan(gadag, "2026-12-09", planets=["Saturn"], stays=3)
+    stamps = [stay["end"] for stay in answer["planets"][0]["stays"] if stay["end"]]
+    assert stamps and all(stamp.endswith("+05:30") for stamp in stamps)
+    assert answer["as_of"].startswith("2026-12-09T12:00:00")
+
+
+def test_the_current_stay_holds_the_as_of_moment(gadag):
+    answer = kundli.get_transit_scan(gadag, "2026-12-09", planets=["Saturn"], stays=2)
+    current = answer["planets"][0]["stays"][0]
+    assert current["is_current"] and current["start"] < answer["as_of"] < current["end"]
+
+
+def test_during_a_retrograde_dip_now_names_the_sign_the_planet_is_in(gadag):
+    # Jupiter enters Leo on 2026-10-31 and is back in Cancer from 2027-01-24 to
+    # 2027-06-25: its stay is Leo, but on 2027-03-01 it sits in Cancer.
+    answer = kundli.get_transit_scan(gadag, "2027-03-01", planets=["Jupiter"], stays=1)
+    jupiter = answer["planets"][0]
+    assert jupiter["stays"][0]["sign"] == "Leo"
+    assert jupiter["stays"][0]["start"].startswith("2026-10-31")
+    assert jupiter["now"]["sign"] == "Cancer"
+
+
+def test_a_cut_short_planet_names_the_wall_it_hit(gadag):
+    answer = kundli.get_transit_scan(gadag, "2026-12-09", planets=["Saturn"], stays=12, years=1)
+    assert answer["planets"][0]["reason_code"] == "YEAR_LIMIT"
+    assert answer["planets"][0]["stays"][-1]["end"] is None
+
+
+def test_a_filled_request_has_no_reason_code(gadag):
+    answer = kundli.get_transit_scan(gadag, "2026-12-09", planets=["Mars"], stays=2)
+    assert answer["planets"][0]["reason_code"] is None
+
+
+def test_an_as_of_date_before_birth_is_refused(gadag):
+    with pytest.raises(ValueError, match="precede"):
+        kundli.get_transit_scan(gadag, "1980-01-01")
+
+
+def test_a_chart_without_a_usable_timezone_is_refused(gadag):
+    broken = json.loads(json.dumps(gadag))
+    broken["metadata"]["timezone"] = "Mars/Olympus"
+    with pytest.raises(ValueError, match="IANA timezone"):
+        kundli.get_transit_scan(broken, "2026-12-09")
+
+
+def test_the_counts_and_the_planets_are_bounded(gadag):
+    with pytest.raises(ValueError, match="from 1 to 12"):
+        kundli.get_transit_scan(gadag, "2026-12-09", stays=13)
+    with pytest.raises(ValueError, match="from 1 to 30"):
+        kundli.get_transit_scan(gadag, "2026-12-09", years=31)
+    with pytest.raises(ValueError, match="Jupiter, Saturn, Rahu, Ketu and Mars"):
+        kundli.get_transit_scan(gadag, "2026-12-09", planets=["Moon"])
