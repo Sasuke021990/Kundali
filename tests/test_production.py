@@ -61,7 +61,7 @@ class Absent:
 
 sys.meta_path.insert(0, Absent())
 
-import jyotish_api.public.app, kundli, panchanga, navamsha
+import jyotish_api.public.app, kundli, panchanga, navamsha, transits
 
 zone = kundli._timezone_finder().timezone_at(lat=15.42, lng=75.62)
 chart = kundli.compute_chart_at(
@@ -90,6 +90,31 @@ def test_the_app_needs_only_what_the_image_installs_and_copies():
     files = json.loads(run.stdout)
     left_out = [f for f in files if not any(f == s or f.startswith(f"{s}/") for s in sources)]
     assert not left_out, f"not copied into the image: {left_out}"
+
+
+def test_every_copied_file_gets_past_the_dockerignore():
+    # The ignore file starts with "*", so a COPY of anything it does not
+    # re-include fails the build.
+    allowed = [
+        line[1:].rstrip("/")
+        for line in read("Dockerfile.public.dockerignore").splitlines()
+        if line.startswith("!")
+    ]
+    blocked = [
+        source
+        for source in copied()
+        if not any(source == entry or source.startswith(f"{entry}/") for entry in allowed)
+    ]
+    assert not blocked, f"copied but ignored: {blocked}"
+
+
+def test_the_full_image_copies_every_engine_module():
+    # The MCP servers and the HTTP API import these, some only inside a function.
+    engine = sorted(path.name for path in ROOT.glob("*.py"))
+    copy_line = next(
+        line for line in read("Dockerfile").splitlines() if line.startswith("COPY ephemeris.py")
+    )
+    assert [name for name in engine if name not in copy_line.split()] == []
 
 
 def test_the_image_ships_its_data_and_notices():

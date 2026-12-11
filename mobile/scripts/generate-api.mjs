@@ -37,6 +37,7 @@ const VALIDATORS = {
   Panchanga: 'Envelope_PanchangaResult_',
   Timing: 'Envelope_TimingResult_',
   Forecast: 'Envelope_ForecastResult_',
+  Dasha: 'Envelope_DashaResult_',
   ErrorBody: 'ErrorBody',
 };
 

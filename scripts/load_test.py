@@ -1,4 +1,4 @@
-"""Load test the public API: charts and panchangas while forecasts run.
+"""Load test the public API: charts, panchangas, transit scans and dasha tables while forecasts run.
 
     python scripts/load_test.py --base-url http://127.0.0.1:8800 --seconds 60 --rps 10 --forecasts 2
 
@@ -21,8 +21,14 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
 # 95th percentile, in milliseconds, that a route must stay under.
-LIMITS_MS = {"panchanga": 1000.0, "chart": 3000.0}
-PATHS = {"panchanga": "/v1/panchanga", "chart": "/v1/kundli/chart", "forecast": "/v1/forecast"}
+LIMITS_MS = {"panchanga": 1000.0, "chart": 3000.0, "transits": 3000.0, "dasha": 1000.0}
+PATHS = {
+    "panchanga": "/v1/panchanga",
+    "chart": "/v1/kundli/chart",
+    "transits": "/v1/transits",
+    "dasha": "/v1/dasha",
+    "forecast": "/v1/forecast",
+}
 PLACE = {"latitude": 15.4298, "longitude": 75.6297, "elevation_m": 650, "timezone": "Asia/Kolkata"}
 
 
@@ -56,12 +62,17 @@ def post(url: str, body: dict | None, token: str | None = None) -> tuple[int, by
         return 0, b""
 
 
-def body_for(route: str, index: int) -> dict:
+def body_for(route: str, index: int, natal_chart: dict | None = None) -> dict:
     # A different day each time, so no two requests are the same calculation.
+    day = (date(2027, 1, 1) + timedelta(days=index % 700)).isoformat()
+    if route == "transits":
+        return {"natal_chart": natal_chart, "as_of_date": day, "stays": 4}
+    if route == "dasha":
+        return {"natal_chart": natal_chart, "as_of_date": day}
     if route == "chart":
         born = date(1970, 1, 1) + timedelta(days=index * 37 % 15000)
         return {"dob": born.isoformat(), "tob": "06:30", "place_name": "load test", **PLACE}
-    return {"date": (date(2027, 1, 1) + timedelta(days=index % 700)).isoformat(), **PLACE}
+    return {"date": day, **PLACE}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -82,7 +93,8 @@ def main(argv: list[str] | None = None) -> int:
     if status != 200:
         print(f"Could not calculate the chart the forecasts use: HTTP {status}")
         return 1
-    forecast = {"natal_chart": json.loads(answer)["result"], "start_date": "2027-01-01", "days": 90}
+    natal = json.loads(answer)["result"]
+    forecast = {"natal_chart": natal, "start_date": "2027-01-01", "days": 90}
 
     timings: dict[str, list[float]] = defaultdict(list)
     errors: dict[str, int] = defaultdict(int)
@@ -112,8 +124,8 @@ def main(argv: list[str] | None = None) -> int:
         for index in range(int(options.seconds * options.rps)):
             due = started + index / options.rps
             time.sleep(max(0.0, due - time.perf_counter()))
-            route = ("panchanga", "chart")[index % 2]
-            pool.submit(call, route, body_for(route, index), due)
+            route = ("panchanga", "chart", "transits", "dasha")[index % 4]
+            pool.submit(call, route, body_for(route, index, natal), due)
     done.set()
     for thread in background:
         thread.join()

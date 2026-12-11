@@ -9,6 +9,7 @@ from typing import Any
 from fastapi import APIRouter, Request
 
 import ephemeris
+import kp as kp_engine
 from jyotish_api import service
 from jyotish_api.public.codes import to_codes
 from jyotish_api.public.errors import ApiError, from_engine
@@ -18,10 +19,14 @@ from jyotish_api.public.models import (
     ChartRequest,
     CompatibilityRequest,
     CompatibilityResult,
+    DashaRequest,
+    DashaResult,
     Envelope,
     ErrorBody,
     ForecastRequest,
     ForecastResult,
+    KpRequest,
+    KpResult,
     NatalChart,
     Navamsha,
     NavamshaRequest,
@@ -31,6 +36,8 @@ from jyotish_api.public.models import (
     SaturnResult,
     TimingRequest,
     TimingResult,
+    TransitRequest,
+    TransitScanResult,
 )
 from jyotish_api.public.versions import versions
 from kundli import _parse_dob, compute_chart_at, kundli_as_dict
@@ -103,6 +110,54 @@ def chart(body: ChartRequest):
                 utc_offset_minutes=body.utc_offset_minutes,
                 elevation_assumed=assumed,
             )
+        )
+
+    return _run(calculate)
+
+
+@_route("/kp", KpResult)
+def kp(body: KpRequest):
+    def calculate():
+        _check_birth_date(body.dob)
+        return kp_engine.compute_kp(
+            body.dob,
+            body.tob,
+            latitude=body.latitude,
+            longitude=body.longitude,
+            timezone_name=body.timezone,
+            elevation_m=body.elevation_m,
+            utc_offset_minutes=body.utc_offset_minutes,
+        )
+
+    return _run(calculate)
+
+
+@_route("/dasha", DashaResult)
+def dasha(body: DashaRequest):
+    def calculate():
+        if body.as_of_date is not None:
+            _check_target_date(body.as_of_date, body.natal_chart.metadata.dob, "as-of date")
+        return service.build_dasha_table(
+            _saved(body.natal_chart),
+            as_of_date=body.as_of_date,
+            as_of_time=body.as_of_time,
+        )
+
+    return _run(calculate)
+
+
+@_route("/transits", TransitScanResult)
+def transit_scan(body: TransitRequest):
+    def calculate():
+        if body.as_of_date is not None:
+            _check_target_date(body.as_of_date, body.natal_chart.metadata.dob, "as-of date")
+        return service.build_transit_scan(
+            _saved(body.natal_chart),
+            as_of_date=body.as_of_date,
+            as_of_time=body.as_of_time,
+            planets=body.planets,
+            stays=body.stays,
+            years=body.years,
         )
 
     return _run(calculate)

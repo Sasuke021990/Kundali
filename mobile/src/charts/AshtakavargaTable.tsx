@@ -71,7 +71,7 @@ export function AshtakavargaTable({
         </Text>
         <Text>{String(ashtakavarga.total_bindus)}</Text>
       </View>
-      <View style={styles.row}>
+      <View style={styles.row} testID="benchmark">
         <Term name="benchmark">{copy.chartBenchmark}</Term>
         <Text>{String(ashtakavarga.benchmark)}</Text>
       </View>

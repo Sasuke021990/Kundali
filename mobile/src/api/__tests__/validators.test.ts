@@ -1,4 +1,5 @@
 import {
+  Dasha,
   ErrorBody,
   Forecast,
   Install,
@@ -12,6 +13,7 @@ import {
 } from '../generated/validators';
 
 import chart from '../__fixtures__/chart.json';
+import dasha from '../__fixtures__/dasha.json';
 import errorAmbiguous from '../__fixtures__/error-ambiguous.json';
 import forecast from '../__fixtures__/forecast.json';
 import errorInvalidChart from '../__fixtures__/error-invalid-chart.json';
@@ -34,6 +36,7 @@ const SUCCESSES: [string, Validate, { body: unknown }][] = [
   ['chart', NatalChart, chart],
   ['timing', Timing, timing],
   ['forecast', Forecast, forecast],
+  ['dasha', Dasha, dasha],
   ['panchanga-day', Panchanga, panchangaDay],
   ['panchanga-now', Panchanga, panchangaNow],
   ['panchanga-no-sunrise', Panchanga, panchangaNoSunrise],

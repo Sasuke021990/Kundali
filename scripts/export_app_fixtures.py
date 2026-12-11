@@ -105,6 +105,14 @@ def main() -> None:
             ),
             200,
         )
+        record.save(
+            "dasha",
+            client.post(
+                "/v1/dasha",
+                json={"natal_chart": natal, "as_of_date": "2026-12-07", "as_of_time": "09:00"},
+            ),
+            200,
+        )
 
         # 14 days, not the app's 90: the fixture exists to pin the shape of
         # ForecastDay (risk flags, tara code) and the reshaped ashtakavarga,

@@ -74,7 +74,7 @@
             "anyOf": [
               {
                 "additionalProperties": {
-                  "$ref": "#/components/schemas/DashaPeriod"
+                  "$ref": "#/components/schemas/jyotish_api__public__models__DashaPeriod__2"
                 },
                 "propertyNames": {
                   "enum": [
@@ -929,24 +929,124 @@
         "title": "DailyPanchanga",
         "type": "object"
       },
-      "DashaPeriod": {
+      "DashaMahadasha": {
         "additionalProperties": false,
-        "description": "The dates a dasha runs between, in the chart's own timezone.",
+        "description": "One Vimshottari mahadasha, dated in the birth place's own timezone, with\nthe nine antardashas that fill it, opening with its own lord.",
         "properties": {
+          "antardashas": {
+            "items": {
+              "$ref": "#/components/schemas/jyotish_api__public__models__DashaPeriod__1"
+            },
+            "maxItems": 9,
+            "title": "Antardashas",
+            "type": "array"
+          },
           "end": {
             "title": "End",
+            "type": "string"
+          },
+          "ended_before_birth": {
+            "title": "Ended Before Birth",
+            "type": "boolean"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "lord": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Lord",
             "type": "string"
           },
           "start": {
             "title": "Start",
             "type": "string"
+          },
+          "started_before_birth": {
+            "title": "Started Before Birth",
+            "type": "boolean"
           }
         },
         "required": [
+          "lord",
           "start",
-          "end"
+          "end",
+          "is_current",
+          "started_before_birth",
+          "ended_before_birth",
+          "antardashas"
         ],
-        "title": "DashaPeriod",
+        "title": "DashaMahadasha",
+        "type": "object"
+      },
+      "DashaRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of_date": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of Date"
+          },
+          "as_of_time": {
+            "default": "12:00",
+            "maxLength": 5,
+            "title": "As Of Time",
+            "type": "string"
+          },
+          "natal_chart": {
+            "$ref": "#/components/schemas/NatalChart"
+          }
+        },
+        "required": [
+          "natal_chart"
+        ],
+        "title": "DashaRequest",
+        "type": "object"
+      },
+      "DashaResult": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "mahadashas": {
+            "items": {
+              "$ref": "#/components/schemas/DashaMahadasha"
+            },
+            "maxItems": 90,
+            "title": "Mahadashas",
+            "type": "array"
+          },
+          "system": {
+            "const": "Vimshottari",
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "required": [
+          "system",
+          "as_of",
+          "mahadashas"
+        ],
+        "title": "DashaResult",
         "type": "object"
       },
       "Envelope_AshtakavargaResult_": {
@@ -981,6 +1081,22 @@
         "title": "Envelope[CompatibilityResult]",
         "type": "object"
       },
+      "Envelope_DashaResult_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/DashaResult"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[DashaResult]",
+        "type": "object"
+      },
       "Envelope_ForecastResult_": {
         "properties": {
           "result": {
@@ -1011,6 +1127,22 @@
           "versions"
         ],
         "title": "Envelope[Install]",
+        "type": "object"
+      },
+      "Envelope_KpResult_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/KpResult"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[KpResult]",
         "type": "object"
       },
       "Envelope_NatalChart_": {
@@ -1123,6 +1255,22 @@
           "versions"
         ],
         "title": "Envelope[TimingResult]",
+        "type": "object"
+      },
+      "Envelope_TransitScanResult_": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/TransitScanResult"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/Versions"
+          }
+        },
+        "required": [
+          "result",
+          "versions"
+        ],
+        "title": "Envelope[TransitScanResult]",
         "type": "object"
       },
       "Envelope_list_StateRecord__": {
@@ -1771,6 +1919,318 @@
           "is_bhadra"
         ],
         "title": "Karana",
+        "type": "object"
+      },
+      "KpPlanets": {
+        "additionalProperties": false,
+        "properties": {
+          "Jupiter": {
+            "$ref": "#/components/schemas/KpPoint"
+          },
+          "Ketu": {
+            "$ref": "#/components/schemas/KpPoint"
+          },
+          "Mars": {
+            "$ref": "#/components/schemas/KpPoint"
+          },
+          "Mercury": {
+            "$ref": "#/components/schemas/KpPoint"
+          },
+          "Moon": {
+            "$ref": "#/components/schemas/KpPoint"
+          },
+          "Rahu": {
+            "$ref": "#/components/schemas/KpPoint"
+          },
+          "Saturn": {
+            "$ref": "#/components/schemas/KpPoint"
+          },
+          "Sun": {
+            "$ref": "#/components/schemas/KpPoint"
+          },
+          "Venus": {
+            "$ref": "#/components/schemas/KpPoint"
+          }
+        },
+        "required": [
+          "Sun",
+          "Moon",
+          "Mars",
+          "Mercury",
+          "Jupiter",
+          "Venus",
+          "Saturn",
+          "Rahu",
+          "Ketu"
+        ],
+        "title": "KpPlanets",
+        "type": "object"
+      },
+      "KpPoint": {
+        "additionalProperties": false,
+        "description": "One cusp or graha in the KP zodiac.",
+        "properties": {
+          "degree_in_sign": {
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Degree In Sign",
+            "type": "number"
+          },
+          "nakshatra": {
+            "enum": [
+              "Ashwini",
+              "Bharani",
+              "Krittika",
+              "Rohini",
+              "Mrigashira",
+              "Ardra",
+              "Punarvasu",
+              "Pushya",
+              "Ashlesha",
+              "Magha",
+              "Purva Phalguni",
+              "Uttara Phalguni",
+              "Hasta",
+              "Chitra",
+              "Swati",
+              "Vishakha",
+              "Anuradha",
+              "Jyeshtha",
+              "Mula",
+              "Purva Ashadha",
+              "Uttara Ashadha",
+              "Shravana",
+              "Dhanishta",
+              "Shatabhisha",
+              "Purva Bhadrapada",
+              "Uttara Bhadrapada",
+              "Revati"
+            ],
+            "title": "Nakshatra",
+            "type": "string"
+          },
+          "sidereal_longitude": {
+            "maximum": 360.0,
+            "minimum": 0.0,
+            "title": "Sidereal Longitude",
+            "type": "number"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "sign_number": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sign Number",
+            "type": "integer"
+          },
+          "star_lord": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Star Lord",
+            "type": "string"
+          },
+          "sub_lord": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Sub Lord",
+            "type": "string"
+          },
+          "sub_margin_arcsec": {
+            "minimum": 0.0,
+            "title": "Sub Margin Arcsec",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sidereal_longitude",
+          "sign",
+          "sign_number",
+          "degree_in_sign",
+          "nakshatra",
+          "star_lord",
+          "sub_lord",
+          "sub_margin_arcsec"
+        ],
+        "title": "KpPoint",
+        "type": "object"
+      },
+      "KpRequest": {
+        "additionalProperties": false,
+        "description": "The same birth a chart takes. KP reads it in its own zodiac and houses.",
+        "properties": {
+          "dob": {
+            "maxLength": 10,
+            "title": "Dob",
+            "type": "string"
+          },
+          "elevation_m": {
+            "anyOf": [
+              {
+                "maximum": 9000.0,
+                "minimum": -500.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation M"
+          },
+          "latitude": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude",
+            "type": "number"
+          },
+          "place_name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Place Name",
+            "type": "string"
+          },
+          "timezone": {
+            "maxLength": 64,
+            "title": "Timezone",
+            "type": "string"
+          },
+          "tob": {
+            "maxLength": 5,
+            "title": "Tob",
+            "type": "string"
+          },
+          "utc_offset_minutes": {
+            "anyOf": [
+              {
+                "maximum": 840.0,
+                "minimum": -840.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utc Offset Minutes"
+          }
+        },
+        "required": [
+          "dob",
+          "tob",
+          "latitude",
+          "longitude",
+          "timezone"
+        ],
+        "title": "KpRequest",
+        "type": "object"
+      },
+      "KpResult": {
+        "additionalProperties": false,
+        "properties": {
+          "ayanamsa": {
+            "$ref": "#/components/schemas/Ayanamsa"
+          },
+          "cusps": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/KpPoint"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10",
+                    "11",
+                    "12"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cusps"
+          },
+          "house_system": {
+            "maxLength": 40,
+            "title": "House System",
+            "type": "string"
+          },
+          "planets": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KpPlanets"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "const": "NO_PLACIDUS",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          }
+        },
+        "required": [
+          "ayanamsa",
+          "house_system"
+        ],
+        "title": "KpResult",
         "type": "object"
       },
       "Lagna": {
@@ -4016,6 +4476,106 @@
         "title": "TransitMoon",
         "type": "object"
       },
+      "TransitPlace": {
+        "additionalProperties": false,
+        "description": "A sign, and the whole-sign house it is from the natal lagna and Moon.",
+        "properties": {
+          "house_from_lagna": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Lagna",
+            "type": "integer"
+          },
+          "house_from_moon": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Moon",
+            "type": "integer"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "sign_number": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sign Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sign",
+          "sign_number",
+          "house_from_lagna",
+          "house_from_moon"
+        ],
+        "title": "TransitPlace",
+        "type": "object"
+      },
+      "TransitPlanet": {
+        "additionalProperties": false,
+        "properties": {
+          "now": {
+            "$ref": "#/components/schemas/TransitPlace"
+          },
+          "planet": {
+            "enum": [
+              "Jupiter",
+              "Saturn",
+              "Rahu",
+              "Ketu",
+              "Mars"
+            ],
+            "title": "Planet",
+            "type": "string"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "enum": [
+                  "YEAR_LIMIT",
+                  "EPHEMERIS_END"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "stays": {
+            "items": {
+              "$ref": "#/components/schemas/TransitStay"
+            },
+            "maxItems": 12,
+            "title": "Stays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "planet",
+          "now",
+          "stays",
+          "reason_code"
+        ],
+        "title": "TransitPlanet",
+        "type": "object"
+      },
       "TransitPotencyRecord": {
         "additionalProperties": false,
         "description": "How well one slow-moving graha's current sign is supported.\n\nA list, not a map: the engine keys it by `\"Jupiter_in_Pisces\"`, which\nwould leave the app parsing a key to learn whose row it is reading.",
@@ -4088,6 +4648,186 @@
           "transit_potency"
         ],
         "title": "TransitPotencyRecord",
+        "type": "object"
+      },
+      "TransitRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of_date": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of Date"
+          },
+          "as_of_time": {
+            "default": "12:00",
+            "maxLength": 5,
+            "title": "As Of Time",
+            "type": "string"
+          },
+          "natal_chart": {
+            "$ref": "#/components/schemas/NatalChart"
+          },
+          "planets": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "Jupiter",
+                    "Saturn",
+                    "Rahu",
+                    "Ketu",
+                    "Mars"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planets"
+          },
+          "stays": {
+            "default": 4,
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Stays",
+            "type": "integer"
+          },
+          "years": {
+            "default": 30,
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Years",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "natal_chart"
+        ],
+        "title": "TransitRequest",
+        "type": "object"
+      },
+      "TransitScanResult": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "horizon": {
+            "title": "Horizon",
+            "type": "string"
+          },
+          "planets": {
+            "items": {
+              "$ref": "#/components/schemas/TransitPlanet"
+            },
+            "maxItems": 5,
+            "title": "Planets",
+            "type": "array"
+          },
+          "stays_requested": {
+            "title": "Stays Requested",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "as_of",
+          "horizon",
+          "stays_requested",
+          "planets"
+        ],
+        "title": "TransitScanResult",
+        "type": "object"
+      },
+      "TransitStay": {
+        "additionalProperties": false,
+        "description": "One stay of a planet in a sign, dated in the birth place's own timezone.\n\nA stay begins at the first crossing into its sign; a retrograde dip back\ninto the previous sign stays inside it.",
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "house_from_lagna": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Lagna",
+            "type": "integer"
+          },
+          "house_from_moon": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "House From Moon",
+            "type": "integer"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "sign": {
+            "enum": [
+              "Aries",
+              "Taurus",
+              "Gemini",
+              "Cancer",
+              "Leo",
+              "Virgo",
+              "Libra",
+              "Scorpio",
+              "Sagittarius",
+              "Capricorn",
+              "Aquarius",
+              "Pisces"
+            ],
+            "title": "Sign",
+            "type": "string"
+          },
+          "sign_number": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Sign Number",
+            "type": "integer"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "required": [
+          "sign",
+          "sign_number",
+          "house_from_lagna",
+          "house_from_moon",
+          "start",
+          "end",
+          "is_current"
+        ],
+        "title": "TransitStay",
         "type": "object"
       },
       "Transits": {
@@ -4328,6 +5068,77 @@
         ],
         "title": "YoniKoota",
         "type": "object"
+      },
+      "jyotish_api__public__models__DashaPeriod__1": {
+        "additionalProperties": false,
+        "description": "One Vimshottari period, dated in the birth place's own timezone.",
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "ended_before_birth": {
+            "title": "Ended Before Birth",
+            "type": "boolean"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "lord": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Lord",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "started_before_birth": {
+            "title": "Started Before Birth",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "lord",
+          "start",
+          "end",
+          "is_current",
+          "started_before_birth",
+          "ended_before_birth"
+        ],
+        "title": "DashaPeriod",
+        "type": "object"
+      },
+      "jyotish_api__public__models__DashaPeriod__2": {
+        "additionalProperties": false,
+        "description": "The dates a dasha runs between, in the chart's own timezone.",
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "DashaPeriod",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -4551,6 +5362,99 @@
         "summary": "Compatibility"
       }
     },
+    "/v1/dasha": {
+      "post": {
+        "operationId": "dasha_v1_dasha_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_DashaResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
+        "summary": "Dasha"
+      }
+    },
     "/v1/forecast": {
       "post": {
         "operationId": "forecast_v1_forecast_post",
@@ -4700,6 +5604,99 @@
           }
         },
         "summary": "Install"
+      }
+    },
+    "/v1/kp": {
+      "post": {
+        "operationId": "kp_v1_kp_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_KpResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
+        "summary": "Kp"
       }
     },
     "/v1/kundli/chart": {
@@ -5446,6 +6443,99 @@
           }
         ],
         "summary": "Timing"
+      }
+    },
+    "/v1/transits": {
+      "post": {
+        "operationId": "transit_scan_v1_transits_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_TransitScanResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "426": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upgrade Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "installToken": []
+          }
+        ],
+        "summary": "Transit Scan"
       }
     }
   }

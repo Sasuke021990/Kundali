@@ -122,6 +122,10 @@ class ChartRequest(Strict):
     utc_offset_minutes: OffsetMinutes | None = None
 
 
+class KpRequest(ChartRequest):
+    """The same birth a chart takes. KP reads it in its own zodiac and houses."""
+
+
 # --- the natal chart --------------------------------------------------------
 
 
@@ -275,6 +279,12 @@ class AshtakavargaRequest(Strict):
     natal_chart: NatalChart
     target_date: str | None = Field(default=None, max_length=10)
     target_time: str = Field(default="12:00", max_length=5)
+
+
+class DashaRequest(Strict):
+    natal_chart: NatalChart
+    as_of_date: str | None = Field(default=None, max_length=10)
+    as_of_time: str = Field(default="12:00", max_length=5)
 
 
 class SaturnRequest(Strict):
@@ -439,6 +449,83 @@ class TimingResult(Strict):
     daily_lunar_trigger: LunarTrigger
     ashtakavarga: AshtakavargaResult
     saturn_cycles: SaturnResult
+
+
+class DashaPeriod(Strict):
+    """One Vimshottari period, dated in the birth place's own timezone."""
+
+    lord: Planet
+    start: str
+    end: str
+    is_current: bool
+    # The mahadasha running at birth began before it, and the antardashas of it
+    # that had already passed both started and ended before birth.
+    started_before_birth: bool
+    ended_before_birth: bool
+
+
+class DashaMahadasha(DashaPeriod):
+    """One Vimshottari mahadasha, dated in the birth place's own timezone, with
+    the nine antardashas that fill it, opening with its own lord."""
+
+    antardashas: list[DashaPeriod] = Field(max_length=9)
+
+
+class DashaResult(Strict):
+    system: Literal["Vimshottari"]
+    as_of: str
+    mahadashas: list[DashaMahadasha] = Field(max_length=9 * 10)
+
+
+# --- the transit scan ---------------------------------------------------------
+
+MAX_TRANSIT_STAYS = 12
+MAX_TRANSIT_YEARS = 30
+ScanPlanet = Literal["Jupiter", "Saturn", "Rahu", "Ketu", "Mars"]
+
+
+class TransitRequest(Strict):
+    natal_chart: NatalChart
+    as_of_date: str | None = Field(default=None, max_length=10)
+    as_of_time: str = Field(default="12:00", max_length=5)
+    planets: list[ScanPlanet] | None = Field(default=None, min_length=1, max_length=5)
+    stays: int = Field(default=4, ge=1, le=MAX_TRANSIT_STAYS)
+    years: int = Field(default=30, ge=1, le=MAX_TRANSIT_YEARS)
+
+
+class TransitPlace(Strict):
+    """A sign, and the whole-sign house it is from the natal lagna and Moon."""
+
+    sign: Sign
+    sign_number: SignNumber
+    house_from_lagna: House
+    house_from_moon: House
+
+
+class TransitStay(TransitPlace):
+    """One stay of a planet in a sign, dated in the birth place's own timezone.
+
+    A stay begins at the first crossing into its sign; a retrograde dip back
+    into the previous sign stays inside it.
+    """
+
+    start: str | None  # None when the stay began before 1850
+    end: str | None  # None when it ends past the wall the scan stopped at
+    is_current: bool
+
+
+class TransitPlanet(Strict):
+    planet: ScanPlanet
+    now: TransitPlace  # where the planet is at the as-of moment, dip or not
+    stays: list[TransitStay] = Field(max_length=MAX_TRANSIT_STAYS)
+    reason_code: Literal["YEAR_LIMIT", "EPHEMERIS_END"] | None
+
+
+class TransitScanResult(Strict):
+    as_of: str
+    horizon: str
+    stays_requested: int
+    planets: list[TransitPlanet] = Field(max_length=5)
 
 
 # --- compatibility ----------------------------------------------------------
@@ -743,6 +830,49 @@ class ForecastResult(Strict):
     ashtakavarga: AshtakavargaResult
     saturn_cycles: SaturnResult
     timeline: list[ForecastDay]
+
+
+# --- KP (Krishnamurti Paddhati) ---------------------------------------------
+
+
+CuspNumber = Literal[tuple(str(number) for number in range(1, 13))]
+
+
+class KpPoint(Strict):
+    """One cusp or graha in the KP zodiac."""
+
+    sidereal_longitude: float = Field(ge=0, le=360)
+    sign: Sign
+    sign_number: SignNumber
+    degree_in_sign: float = Field(ge=0, le=30)
+    nakshatra: Nakshatra
+    star_lord: Planet
+    sub_lord: Planet
+    # How far the point sits from the nearer edge of its sub. A small margin
+    # means the sub lord could turn over on a birth time a minute out.
+    sub_margin_arcsec: float = Field(ge=0)
+
+
+class KpPlanets(Strict):
+    Sun: KpPoint
+    Moon: KpPoint
+    Mars: KpPoint
+    Mercury: KpPoint
+    Jupiter: KpPoint
+    Venus: KpPoint
+    Saturn: KpPoint
+    Rahu: KpPoint
+    Ketu: KpPoint
+
+
+class KpResult(Strict):
+    ayanamsa: Ayanamsa
+    house_system: str = Field(max_length=40)
+    # Placidus has no cusps inside the polar circle; there the reading carries
+    # the grahas alone and says why.
+    cusps: dict[CuspNumber, KpPoint] | None = None
+    planets: KpPlanets | None = None
+    reason_code: Literal["NO_PLACIDUS"] | None = None
 
 
 # --- errors -----------------------------------------------------------------

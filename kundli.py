@@ -142,6 +142,8 @@ DASHA_YEARS: dict[str, int] = {
     "Mercury": 17,
 }
 VIMSHOTTARI_YEAR_DAYS = 365.2425
+# A dated table runs in whole 120-year cycles; ten of them outlast any birth.
+_MAX_DASHA_CYCLES = 10
 TARA_NAMES: tuple[str, ...] = (
     "Janma (Vulnerability / Mental stress)",
     "Sampat (Wealth / Material progress)",
@@ -1979,86 +1981,118 @@ def _dasha_span_days(parent_days: float, lord: str) -> float:
     return parent_days * (DASHA_YEARS[lord] / 120.0)
 
 
-def _walk_dasha_cycle(
-    start_lord: str, elapsed_days: float, parent_days: float
-) -> tuple[str, float]:
-    """Return the active lord and the days already elapsed inside that lord's span."""
-    if elapsed_days < -1e-6:
-        raise ValueError("Dasha elapsed time cannot be negative.")
-    elapsed_days = max(0.0, elapsed_days)
-    index = DASHA_ORDER.index(start_lord)
-    cursor = 0.0
-    for step in range(9):
-        lord = DASHA_ORDER[index]
-        span = _dasha_span_days(parent_days, lord)
-        if elapsed_days <= cursor + span + 1e-6 or step == 8:
-            return lord, max(0.0, elapsed_days - cursor)
-        cursor += span
-        index = (index + 1) % 9
-    raise ValueError("Unable to resolve a Vimshottari sub-period.")
+def _first_mahadasha(natal_moon_deg: float, birth_utc: datetime) -> tuple[str, datetime]:
+    """The lord of the mahadasha running at birth, and when that period began.
 
-
-def _resolve_vimshottari(
-    first_lord: str,
-    first_span_days: float,
-    balance_days: float,
-    days_elapsed: float,
-) -> dict[str, Any]:
-    """The three active lords at ``days_elapsed``, with their spans and offsets.
-
-    Pure arithmetic over the Vimshottari cycle, split out from
-    :func:`_calculate_vimshottari_triple` so the same walk can be replayed just
-    past a period's end to learn which lord actually follows it.
+    The birth nakshatra lord's mahadasha is already partly elapsed at birth, by
+    the share of the nakshatra the Moon has crossed, so it starts before birth.
     """
-    if days_elapsed <= balance_days + 1e-6:
-        md_lord = first_lord
-        # Balance is the remainder at birth, so the years already lived
-        # inside this mahadasha must be added before antardasha is resolved.
-        md_elapsed = (first_span_days - balance_days) + days_elapsed
-        md_span_days = first_span_days
-    else:
-        cursor = balance_days
-        index = (DASHA_ORDER.index(first_lord) + 1) % 9
-        md_lord = first_lord
-        md_elapsed = 0.0
-        md_span_days = first_span_days
-        resolved = False
-        for _step in range(36):
-            md_lord = DASHA_ORDER[index]
-            md_span_days = DASHA_YEARS[md_lord] * VIMSHOTTARI_YEAR_DAYS
-            if days_elapsed <= cursor + md_span_days + 1e-6:
-                md_elapsed = days_elapsed - cursor
-                resolved = True
-                break
-            cursor += md_span_days
-            index = (index + 1) % 9
-        if not resolved:
+    moon = normalize_longitude(natal_moon_deg)
+    scaled = (moon / NAKSHATRA_SPAN) + 1e-10
+    nak_index = int(math.floor(scaled)) % 27
+    # The epsilon counts a Moon a hair below the next nakshatra as being in it,
+    # so the share crossed comes from the same scaled value, and from its own
+    # whole part rather than the wrapped index: a Moon a hair below 360 is at
+    # the start of Ashwini, not 27 nakshatras into it.
+    crossed = max(0.0, scaled - math.floor(scaled) - 1e-10)
+    lord = DASHA_ORDER[nak_index % 9]
+    span_days = DASHA_YEARS[lord] * VIMSHOTTARI_YEAR_DAYS
+    return lord, birth_utc - timedelta(days=crossed * span_days)
+
+
+def _antardashas(lord: str, start: datetime, end: datetime) -> list[dict[str, object]]:
+    """The nine sub-periods filling one period, opening with its own lord.
+
+    Antardashas divide a mahadasha this way, and pratyantardashas an antardasha.
+    """
+    span_days = (end - start).total_seconds() / 86400.0
+    opens = DASHA_ORDER.index(lord)
+    periods: list[dict[str, object]] = []
+    cursor = start
+    cumulative = 0.0
+    for step in range(9):
+        sub = DASHA_ORDER[(opens + step) % 9]
+        cumulative += _dasha_span_days(span_days, sub)
+        # The last one closes on the mahadasha's own end, so the nine fill it.
+        finish = end if step == 8 else start + timedelta(days=cumulative)
+        periods.append({"lord": sub, "start": cursor, "end": finish})
+        cursor = finish
+    return periods
+
+
+def vimshottari_periods(
+    natal_moon_deg: float,
+    birth_utc: datetime,
+    until_utc: datetime | None = None,
+) -> list[dict[str, object]]:
+    """The dated Vimshottari mahadashas, each holding its nine antardashas.
+
+    ``natal_moon_deg`` is the sidereal natal Moon and ``birth_utc`` the birth
+    instant. The first mahadasha starts before birth, by the share of the birth
+    nakshatra the Moon had already crossed. Period lengths use the 365.2425-day
+    mean tropical year. Whole 120-year cycles only: one cycle, or as many as
+    ``until_utc`` needs to fall inside the last of them. Every period is
+    ``{"lord", "start", "end", "antardashas"}`` with UTC-aware boundaries, each
+    period ending exactly where the next begins.
+    """
+    lord, start = _first_mahadasha(natal_moon_deg, birth_utc)
+    opens = DASHA_ORDER.index(lord)
+    periods: list[dict[str, object]] = []
+    cursor = start
+    cumulative = 0.0
+    step = 0
+    while True:
+        md = DASHA_ORDER[(opens + step) % 9]
+        cumulative += DASHA_YEARS[md] * VIMSHOTTARI_YEAR_DAYS
+        finish = start + timedelta(days=cumulative)
+        periods.append(
+            {
+                "lord": md,
+                "start": cursor,
+                "end": finish,
+                "antardashas": _antardashas(md, cursor, finish),
+            }
+        )
+        cursor = finish
+        step += 1
+        if step % 9 == 0 and (until_utc is None or finish > until_utc):
+            return periods
+        if step >= 9 * _MAX_DASHA_CYCLES:
             raise ValueError(
-                "Target date is too far from birth to resolve a Vimshottari mahadasha."
+                "That moment is too far from birth to resolve a Vimshottari period."
             )
 
-    ad_lord, days_into_ad = _walk_dasha_cycle(md_lord, md_elapsed, md_span_days)
-    ad_span_days = _dasha_span_days(md_span_days, ad_lord)
-    pd_lord, days_into_pd = _walk_dasha_cycle(ad_lord, days_into_ad, ad_span_days)
-    pd_span_days = _dasha_span_days(ad_span_days, pd_lord)
-    return {
-        "mahadasha": md_lord,
-        "antardasha": ad_lord,
-        "pratyantardasha": pd_lord,
-        "mahadasha_elapsed": md_elapsed,
-        "mahadasha_span": md_span_days,
-        "antardasha_elapsed": days_into_ad,
-        "antardasha_span": ad_span_days,
-        "pratyantardasha_elapsed": days_into_pd,
-        "pratyantardasha_span": pd_span_days,
-    }
 
+def _period_holding(
+    periods: list[dict[str, object]], moment: datetime
+) -> dict[str, object]:
+    """The period holding ``moment``. A boundary instant opens the later period."""
+    for period in periods:
+        if period["start"] <= moment < period["end"]:
+            return period
+    raise ValueError("Unable to resolve a Vimshottari period for that moment.")
 
-#: A moment past a boundary, small enough to stay inside the next period and
-#: well clear of the 1e-6-day tolerances the walk uses.
-_PAST_THE_BOUNDARY = 1e-3
 
 DASHA_LEVELS: tuple[str, ...] = ("mahadasha", "antardasha", "pratyantardasha")
+
+
+def _following_lord(
+    periods: list[dict[str, object]],
+    current: dict[str, object],
+    fallback: str,
+) -> str:
+    """The lord of the period after ``current`` in ``periods``.
+
+    ``fallback`` is used when ``current`` is the last of its list, where what
+    follows belongs to the parent above: the next period's own lord opens it,
+    because :func:`_antardashas` always opens with its parent's lord.
+    """
+    for index, period in enumerate(periods):
+        if period["start"] == current["start"]:
+            if index + 1 < len(periods):
+                return str(periods[index + 1]["lord"])
+            return fallback
+    return fallback
 
 
 def _calculate_vimshottari_triple(
@@ -2069,62 +2103,64 @@ def _calculate_vimshottari_triple(
 ) -> dict[str, Any]:
     """Active Mahadasha, Antardasha, and Pratyantardasha at ``target_utc``.
 
-    The birth nakshatra lord's mahadasha is already partly elapsed. Antardasha
-    and pratyantardasha are counted from that point inside the full period, not
-    restarted at birth. Period lengths use the 365.2425-day mean tropical year.
+    Mahadasha and antardasha are read from :func:`vimshottari_periods`, so the
+    dated table and this answer can never disagree. Pratyantardasha divides the
+    antardasha the same way. Period lengths use the 365.2425-day mean tropical
+    year.
 
     Each level also reports the dates it runs between and the lord that takes
-    over next. The next lord is read by replaying the walk a moment past the
-    boundary rather than by stepping one place along ``DASHA_ORDER``: at a
-    level's last sub-period the lord that follows comes from the parent above,
-    which the order alone does not say.
+    over next. Both come from the same table, so a date and the lord beside it
+    can never describe different periods. The lord after a level's *last*
+    sub-period belongs to the parent above, which is why it is read from the
+    table rather than by stepping one place along ``DASHA_ORDER``.
 
     Boundaries are dated in the chart's own timezone, not UTC. A period that
     turns over at 22:29 UTC turns over on the following day in India, and the
     date a person is told has to be the one they would read on a calendar.
     """
-    moon = normalize_longitude(natal_moon_deg)
-    nak_index = int(math.floor((moon / NAKSHATRA_SPAN) + 1e-10)) % 27
-    degree_in_nakshatra = moon - (nak_index * NAKSHATRA_SPAN)
-    first_lord = DASHA_ORDER[nak_index % 9]
-    first_span_days = DASHA_YEARS[first_lord] * VIMSHOTTARI_YEAR_DAYS
-    consumed_before_birth = (degree_in_nakshatra / NAKSHATRA_SPAN) * first_span_days
-    balance_days = first_span_days - consumed_before_birth
-    days_elapsed = (target_utc - birth_utc).total_seconds() / 86400.0
-    if days_elapsed < -1e-6:
+    if (target_utc - birth_utc).total_seconds() < -0.0864:
         raise ValueError("Target date cannot precede birth date.")
-    days_elapsed = max(0.0, days_elapsed)
-
-    active = _resolve_vimshottari(first_lord, first_span_days, balance_days, days_elapsed)
+    moment = max(target_utc, birth_utc)
+    table = vimshottari_periods(natal_moon_deg, birth_utc, moment)
+    md = _period_holding(table, moment)
+    ad = _period_holding(md["antardashas"], moment)
+    md_lord = str(md["lord"])
+    ad_lord = str(ad["lord"])
+    # Divided like the antardashas and read by the same half-open rule, so a
+    # boundary instant opens the later pratyantardasha at every level alike.
+    pratyantardashas = _antardashas(ad_lord, ad["start"], ad["end"])
+    pd = _period_holding(pratyantardashas, moment)
+    pd_lord = str(pd["lord"])
 
     # The caller resolves the target through _localize_birth first, so an
     # unknown identifier has already been refused with its own message.
     zone = ZoneInfo(timezone_name)
 
-    def day(offset: float) -> str:
-        return (birth_utc + timedelta(days=offset)).astimezone(zone).strftime("%Y-%m-%d")
+    def day(moment: datetime) -> str:
+        return moment.astimezone(zone).strftime("%Y-%m-%d")
 
-    periods: dict[str, dict[str, str]] = {}
-    next_lords: dict[str, str] = {}
-    for level in DASHA_LEVELS:
-        start = days_elapsed - float(active[f"{level}_elapsed"])
-        end = start + float(active[f"{level}_span"])
-        periods[level] = {"start": day(start), "end": day(end)}
-        following = _resolve_vimshottari(
-            first_lord, first_span_days, balance_days, end + _PAST_THE_BOUNDARY
-        )
-        next_lords[level] = str(following[level])
-
-    md_lord = str(active["mahadasha"])
-    ad_lord = str(active["antardasha"])
-    pd_lord = str(active["pratyantardasha"])
+    # Mahadashas run through DASHA_ORDER for as long as anyone lives, so the
+    # order is the right fallback for that level alone.
+    md_next = _following_lord(
+        table, md, DASHA_ORDER[(DASHA_ORDER.index(md_lord) + 1) % 9]
+    )
     return {
         "mahadasha": md_lord,
         "antardasha": ad_lord,
         "pratyantardasha": pd_lord,
         "active_period_string": f"{md_lord}-{ad_lord}-{pd_lord}",
-        "periods": periods,
-        "next_lords": next_lords,
+        "periods": {
+            "mahadasha": {"start": day(md["start"]), "end": day(md["end"])},
+            "antardasha": {"start": day(ad["start"]), "end": day(ad["end"])},
+            "pratyantardasha": {"start": day(pd["start"]), "end": day(pd["end"])},
+        },
+        "next_lords": {
+            "mahadasha": md_next,
+            "antardasha": _following_lord(md["antardashas"], ad, md_next),
+            "pratyantardasha": _following_lord(
+                pratyantardashas, pd, _following_lord(md["antardashas"], ad, md_next)
+            ),
+        },
     }
 
 
@@ -2194,6 +2230,236 @@ def _transit_record(
     }
 
 
+def _chart_birth_utc(chart: dict[str, object]) -> datetime:
+    """The birth instant a saved chart records, in UTC."""
+    birth_text = _chart_text(chart, "metadata.utc_datetime")
+    try:
+        birth_utc = datetime.fromisoformat(birth_text)
+    except ValueError as exc:
+        raise ValueError(
+            f"Natal chart field 'metadata.utc_datetime' is not a valid timestamp: {exc}"
+        ) from exc
+    if birth_utc.tzinfo is None:
+        raise ValueError(
+            "Natal chart field 'metadata.utc_datetime' must include a UTC offset."
+        )
+    return birth_utc.astimezone(timezone.utc)
+
+
+def _local_stamp(moment: datetime, zone: ZoneInfo) -> str:
+    """``moment`` in ``zone``, as a timestamp any ISO-8601 reader can parse.
+
+    Zones carried offsets that were not whole minutes until well into the last
+    century, and ISO-8601 has no seconds in an offset, so the printed offset is
+    rounded to the minute. The instant itself is unchanged; only the wall clock
+    shown moves, by under half a minute.
+    """
+    local = moment.astimezone(zone)
+    carried = local.utcoffset()
+    if carried is None:
+        raise ValueError("A dasha boundary has no UTC offset.")
+    minutes = round(carried.total_seconds() / 60.0)
+    if minutes * 60 != carried.total_seconds():
+        local = moment.astimezone(timezone(timedelta(minutes=minutes)))
+    return local.replace(microsecond=0).isoformat()
+
+
+def _dasha_row(
+    period: dict[str, object],
+    zone: ZoneInfo,
+    birth_utc: datetime,
+    as_of_utc: datetime,
+) -> dict[str, object]:
+    """One period as the API serves it: local boundaries and three flags."""
+    start = period["start"]
+    end = period["end"]
+    return {
+        "lord": period["lord"],
+        # Shown in the birth place's own zone, at the offset in force then.
+        "start": _local_stamp(start, zone),
+        "end": _local_stamp(end, zone),
+        "is_current": start <= as_of_utc < end,
+        "started_before_birth": start < birth_utc,
+        "ended_before_birth": end <= birth_utc,
+    }
+
+
+def get_dasha_table(
+    natal_chart: object,
+    as_of_date: str | None = None,
+    as_of_time: str = "12:00",
+) -> dict[str, object]:
+    """The dated Vimshottari mahadashas and antardashas of one birth.
+
+    ``natal_chart`` is the dict or JSON string from :func:`get_kundli_json`.
+    ``as_of_date`` is ``YYYY-MM-DD`` and ``as_of_time`` 24-hour ``HH:MM`` in the
+    chart's own IANA timezone; without a date, the moment is now. Exactly one
+    mahadasha and one of its antardashas are ``is_current`` at that moment; an
+    as-of moment earlier on the birth day than the birth counts as the birth.
+
+    The table runs in whole 120-year cycles, as many as the as-of moment needs,
+    so a birth more than 120 years ago still has a current period. The first
+    mahadasha began before birth: it carries ``started_before_birth``, as do the
+    antardashas of it that had already passed, which also carry
+    ``ended_before_birth``. Boundaries are in the birth place's zone, to the
+    second, and say nothing about what a period means.
+    """
+    chart = _load_natal_chart(natal_chart)
+    timezone_name = _chart_text(chart, "metadata.timezone")
+    birth_utc = _chart_birth_utc(chart)
+    natal_moon_degree = _chart_number(chart, "planets.Moon.total_degree")
+    try:
+        zone = ZoneInfo(timezone_name)
+    except Exception as exc:
+        raise ValueError(
+            f"Unable to determine an IANA timezone for '{timezone_name}': {exc}"
+        ) from exc
+    if as_of_date is None:
+        as_of_utc = datetime.now(timezone.utc)
+    else:
+        as_of_utc = _localize_birth(
+            as_of_date, as_of_time, timezone_name, moment="target"
+        ).astimezone(timezone.utc)
+    table = vimshottari_periods(natal_moon_degree, birth_utc, as_of_utc)
+    # Without this, an as-of moment older than the birth nakshatra's own period
+    # would answer with a table in which nothing at all is current.
+    if as_of_utc < table[0]["start"]:
+        raise ValueError("The as-of date cannot precede the birth date.")
+    # An as-of moment earlier on the birth day than the birth itself reads as
+    # the birth, as the running triple does, so no period that ended before
+    # birth is ever the current one.
+    current_utc = max(as_of_utc, birth_utc)
+    return {
+        "system": "Vimshottari",
+        "as_of": _local_stamp(as_of_utc, zone),
+        "mahadashas": [
+            dict(
+                _dasha_row(period, zone, birth_utc, current_utc),
+                antardashas=[
+                    _dasha_row(sub, zone, birth_utc, current_utc)
+                    for sub in period["antardashas"]
+                ],
+            )
+            for period in table
+        ],
+    }
+
+
+def _transit_place(sign: int, lagna_rashi: int, moon_rashi: int) -> dict[str, object]:
+    """A sign, and the whole-sign house it is from the natal lagna and Moon."""
+    return {
+        "sign": RASHI_NAMES[sign],
+        "sign_number": sign,
+        "house_from_lagna": whole_sign_house(sign, lagna_rashi),
+        "house_from_moon": whole_sign_house(sign, moon_rashi),
+    }
+
+
+def get_transit_scan(
+    natal_chart: object,
+    as_of_date: str | None = None,
+    as_of_time: str = "12:00",
+    planets: list[str] | tuple[str, ...] | str | None = None,
+    stays: int = 4,
+    years: int = 30,
+) -> dict[str, object]:
+    """When Jupiter, Saturn, Rahu, Ketu and Mars next occupy each sign.
+
+    ``natal_chart`` is the dict or JSON string from :func:`get_kundli_json`.
+    ``as_of_date`` is ``YYYY-MM-DD`` and ``as_of_time`` 24-hour ``HH:MM`` in the
+    chart's own IANA timezone; without a date, the moment is now. ``planets``
+    picks among the five, in the order given; by default all five.
+
+    Each planet carries ``now``, the sign it occupies at the as-of moment, and up
+    to ``stays`` stays in a sign, the first being the one in progress. A stay
+    begins at the first crossing into its sign: a retrograde dip back into the
+    previous sign and the re-entry after it stay inside it, so during a dip
+    ``now`` and the current stay name different signs. Nothing is reported past
+    ``years`` years from the as-of moment or past the ephemeris; a planet cut
+    short by either carries ``reason_code`` ``YEAR_LIMIT`` or ``EPHEMERIS_END``
+    and its last stay has no end. Boundaries are in the birth place's zone, to
+    the second. The scan says when a planet occupies a sign, never what it means.
+    """
+    import transits
+
+    if isinstance(stays, bool) or not isinstance(stays, int) or not 1 <= stays <= transits.MAX_STAYS:
+        raise ValueError(f"Stays must be an integer from 1 to {transits.MAX_STAYS}.")
+    if isinstance(years, bool) or not isinstance(years, int) or not 1 <= years <= transits.MAX_YEARS:
+        raise ValueError(f"Years must be an integer from 1 to {transits.MAX_YEARS}.")
+    if planets is None:
+        planets = transits.SCAN_PLANETS
+    elif isinstance(planets, str):
+        planets = [planets]
+    for name in planets:
+        if not isinstance(name, str) or name not in transits.SCAN_PLANETS:
+            raise ValueError(
+                f"The transit scan covers Jupiter, Saturn, Rahu, Ketu and Mars, not {name!r}."
+            )
+    wanted = list(dict.fromkeys(planets))
+    if not wanted:
+        raise ValueError("Name at least one planet to scan.")
+
+    chart = _load_natal_chart(natal_chart)
+    timezone_name = _chart_text(chart, "metadata.timezone")
+    birth_date = _parse_dob(_chart_text(chart, "metadata.dob")).date()
+    lagna_rashi = int(_chart_number(chart, "lagna.sign_number"))
+    moon_rashi = int(_chart_number(chart, "planets.Moon.sign_number"))
+    if not 1 <= lagna_rashi <= 12:
+        raise ValueError("Natal lagna sign_number must be from 1 to 12.")
+    if not 1 <= moon_rashi <= 12:
+        raise ValueError("Natal Moon sign_number must be from 1 to 12.")
+    try:
+        zone = ZoneInfo(timezone_name)
+    except Exception as exc:
+        raise ValueError(
+            f"Unable to determine an IANA timezone for '{timezone_name}': {exc}"
+        ) from exc
+    if as_of_date is None:
+        as_of_utc = datetime.now(timezone.utc)
+    else:
+        as_of_local = _localize_birth(as_of_date, as_of_time, timezone_name, moment="target")
+        if as_of_local.date() < birth_date:
+            raise ValueError("The as-of date cannot precede the birth date.")
+        if as_of_local.date() > ephemeris.LAST_DATE:
+            raise ValueError(
+                f"The as-of date must be from the birth date to {ephemeris.LAST_DATE}."
+            )
+        as_of_utc = as_of_local.astimezone(timezone.utc)
+
+    def stamp(jd_ut: float | None) -> str | None:
+        if jd_ut is None:
+            return None
+        return _local_stamp(ephemeris.datetime_from_julian_day(jd_ut), zone)
+
+    as_of_jd = ephemeris.julian_day(as_of_utc)
+    horizon_jd, wall = transits.horizon(as_of_jd, years)
+    answers: list[dict[str, object]] = []
+    for name in wanted:
+        found, truncated = transits.planet_stays(name, as_of_jd, horizon_jd, stays)
+        answers.append(
+            {
+                "planet": name,
+                "now": _transit_place(transits.sign_at(as_of_jd, name), lagna_rashi, moon_rashi),
+                "stays": [
+                    dict(
+                        _transit_place(int(row["sign"]), lagna_rashi, moon_rashi),
+                        start=stamp(row["start_jd"]),
+                        end=stamp(row["end_jd"]),
+                        is_current=row["is_current"],
+                    )
+                    for row in found
+                ],
+                "reason_code": wall if truncated else None,
+            }
+        )
+    return {
+        "as_of": _local_stamp(as_of_utc, zone),
+        "horizon": stamp(horizon_jd),
+        "stays_requested": stays,
+        "planets": answers,
+    }
+
+
 def get_timing_telemetry(
     natal_chart: object,
     target_date_str: str,
@@ -2212,19 +2478,8 @@ def get_timing_telemetry(
     house from the natal Moon.
     """
     chart = _load_natal_chart(natal_chart)
-    birth_text = _chart_text(chart, "metadata.utc_datetime")
     timezone_name = _chart_text(chart, "metadata.timezone")
-    try:
-        birth_utc = datetime.fromisoformat(birth_text)
-    except ValueError as exc:
-        raise ValueError(
-            f"Natal chart field 'metadata.utc_datetime' is not a valid timestamp: {exc}"
-        ) from exc
-    if birth_utc.tzinfo is None:
-        raise ValueError(
-            "Natal chart field 'metadata.utc_datetime' must include a UTC offset."
-        )
-    birth_utc = birth_utc.astimezone(timezone.utc)
+    birth_utc = _chart_birth_utc(chart)
 
     natal_lagna_rashi = int(_chart_number(chart, "lagna.sign_number"))
     natal_moon_degree = _chart_number(chart, "planets.Moon.total_degree")
@@ -2264,9 +2519,8 @@ def get_timing_telemetry(
         KETU_NAME, ketu_longitude, None, natal_lagna_rashi, natal_moon_rashi
     )
 
-    # Read from the same helper the forecast's COMBUSTION flag uses, so the two
-    # cannot disagree about the same day. The Sun and the nodes are never
-    # combust, and `_combust_transit_names` leaves them out.
+    # Read here from the same helper the forecast's COMBUSTION flag uses, so a
+    # day cannot be combust in a forecast row and clear in today's answer.
     combust = set(_combust_transit_names(transits))
     for name, record in transits.items():
         if isinstance(record, dict):
@@ -2341,7 +2595,12 @@ def generate_forecast_window(
     execution day when Tara is Sadhana and the Moon is not in Chandrashtama.
     ``dasha_transition`` is true only when the mahadasha-antardasha-pratyantardasha
     string differs from the previous civil day. Jupiter, Saturn, Rahu, and Ketu
-    signs are summarized once for a month-scale reading. Each row also carries
+    signs are summarized once for a month-scale reading. Their sign changes come
+    from the search in :mod:`transits`, the one ``/v1/transits`` uses, so each is
+    dated the day it happens in the chart's zone, and one that falls between two
+    daily samples is not missed. The search runs from the first day's sample to
+    the last day's, so a change later on the last day than ``time_str`` is left
+    to the next window. Each row also carries
     ``daily_panchanga`` for the natal place: topocentric sunrise, the five limbs
     at sunrise, and Rahu, Yamaganda, and Gulika.
     """
@@ -2365,6 +2624,7 @@ def generate_forecast_window(
         )
 
     from panchanga import get_daily_panchanga, limb_instants
+    import transits as transit_search
 
     chart = _load_natal_chart(natal_chart)
     native_dob = _chart_text(chart, "metadata.dob")
@@ -2390,8 +2650,6 @@ def generate_forecast_window(
     combustion_days: list[str] = []
     major_names = ("Jupiter", "Saturn", "Rahu", "Ketu")
     major_at_start: dict[str, object] = {}
-    sign_changes: list[dict[str, str]] = []
-    previous_signs: dict[str, str] = {}
     natal_ashtakavarga: object | None = None
 
     # Every instant the loop will ask about, so they are computed together.
@@ -2405,6 +2663,23 @@ def generate_forecast_window(
             )
         )
         for offset in range(days)
+    ]
+    # Sign changes come from the transit search, from the first sample to the
+    # last, each dated the day it happens in the chart's own zone.
+    zone = ZoneInfo(observer_zone)
+    found: list[tuple[float, int, str, str, str]] = []
+    for order, name in enumerate(major_names):
+        crossings = transit_search.sign_crossings(name, instants[0], instants[days - 1])
+        for (_before, left), (moment, entered) in zip(crossings, crossings[1:]):
+            found.append((moment, order, name, RASHI_NAMES[left], RASHI_NAMES[entered]))
+    sign_changes = [
+        {
+            "date": ephemeris.datetime_from_julian_day(moment).astimezone(zone).date().isoformat(),
+            "planet": name,
+            "from_sign": left,
+            "to_sign": entered,
+        }
+        for moment, _order, name, left, entered in sorted(found)
     ]
     if include_panchanga:
         instants += limb_instants(
@@ -2452,29 +2727,17 @@ def generate_forecast_window(
                 risk_flags.append(f"COMBUSTION ({names} within solar orb)")
                 combustion_days.append(current_date)
 
-            for name in major_names:
-                record = transits[name]
-                if not isinstance(record, dict):
-                    raise ValueError(f"Timing telemetry for {current_date} is missing {name}.")
-                sign = str(record["sign"])
-                if offset == 0:
-                    natal_ashtakavarga = daily.get("ashtakavarga")
+            if offset == 0:
+                natal_ashtakavarga = daily.get("ashtakavarga")
+                for name in major_names:
+                    record = transits[name]
+                    if not isinstance(record, dict):
+                        raise ValueError(f"Timing telemetry for {current_date} is missing {name}.")
                     major_at_start[name] = {
-                        "sign": sign,
+                        "sign": str(record["sign"]),
                         "sign_number": int(record["sign_number"]),
                         "is_retrograde": bool(record["is_retrograde"]),
                     }
-                    previous_signs[name] = sign
-                elif previous_signs[name] != sign:
-                    sign_changes.append(
-                        {
-                            "date": current_date,
-                            "planet": name,
-                            "from_sign": previous_signs[name],
-                            "to_sign": sign,
-                        }
-                    )
-                    previous_signs[name] = sign
 
             row: dict[str, object] = (
                 {

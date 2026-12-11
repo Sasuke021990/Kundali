@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/dasha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dasha */
+        post: operations["dasha_v1_dasha_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/forecast": {
         parameters: {
             query?: never;
@@ -83,6 +100,23 @@ export interface paths {
         put?: never;
         /** Install */
         post: operations["install_v1_install_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/kp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kp */
+        post: operations["kp_v1_kp_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -225,6 +259,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/transits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transit Scan */
+        post: operations["transit_scan_v1_transits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -249,7 +300,7 @@ export interface components {
             } | null;
             /** Periods */
             periods?: {
-                [key: string]: components["schemas"]["DashaPeriod"];
+                [key: string]: components["schemas"]["jyotish_api__public__models__DashaPeriod__2"];
             } | null;
             /**
              * Pratyantardasha
@@ -467,14 +518,51 @@ export interface components {
             solar_day: components["schemas"]["SolarDay"];
         };
         /**
-         * DashaPeriod
-         * @description The dates a dasha runs between, in the chart's own timezone.
+         * DashaMahadasha
+         * @description One Vimshottari mahadasha, dated in the birth place's own timezone, with
+         *     the nine antardashas that fill it, opening with its own lord.
          */
-        DashaPeriod: {
+        DashaMahadasha: {
+            /** Antardashas */
+            antardashas: components["schemas"]["jyotish_api__public__models__DashaPeriod__1"][];
             /** End */
             end: string;
+            /** Ended Before Birth */
+            ended_before_birth: boolean;
+            /** Is Current */
+            is_current: boolean;
+            /**
+             * Lord
+             * @enum {string}
+             */
+            lord: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
             /** Start */
             start: string;
+            /** Started Before Birth */
+            started_before_birth: boolean;
+        };
+        /** DashaRequest */
+        DashaRequest: {
+            /** As Of Date */
+            as_of_date?: string | null;
+            /**
+             * As Of Time
+             * @default 12:00
+             */
+            as_of_time: string;
+            natal_chart: components["schemas"]["NatalChart"];
+        };
+        /** DashaResult */
+        DashaResult: {
+            /** As Of */
+            as_of: string;
+            /** Mahadashas */
+            mahadashas: components["schemas"]["DashaMahadasha"][];
+            /**
+             * System
+             * @constant
+             */
+            system: "Vimshottari";
         };
         /** Envelope[AshtakavargaResult] */
         Envelope_AshtakavargaResult_: {
@@ -486,6 +574,11 @@ export interface components {
             result: components["schemas"]["CompatibilityResult"];
             versions: components["schemas"]["Versions"];
         };
+        /** Envelope[DashaResult] */
+        Envelope_DashaResult_: {
+            result: components["schemas"]["DashaResult"];
+            versions: components["schemas"]["Versions"];
+        };
         /** Envelope[ForecastResult] */
         Envelope_ForecastResult_: {
             result: components["schemas"]["ForecastResult"];
@@ -494,6 +587,11 @@ export interface components {
         /** Envelope[Install] */
         Envelope_Install_: {
             result: components["schemas"]["Install"];
+            versions: components["schemas"]["Versions"];
+        };
+        /** Envelope[KpResult] */
+        Envelope_KpResult_: {
+            result: components["schemas"]["KpResult"];
             versions: components["schemas"]["Versions"];
         };
         /** Envelope[NatalChart] */
@@ -529,6 +627,11 @@ export interface components {
         /** Envelope[TimingResult] */
         Envelope_TimingResult_: {
             result: components["schemas"]["TimingResult"];
+            versions: components["schemas"]["Versions"];
+        };
+        /** Envelope[TransitScanResult] */
+        Envelope_TransitScanResult_: {
+            result: components["schemas"]["TransitScanResult"];
             versions: components["schemas"]["Versions"];
         };
         /** Envelope[list[StateRecord]] */
@@ -735,6 +838,90 @@ export interface components {
              * @enum {string}
              */
             name: "Kimstughna" | "Bava" | "Balava" | "Kaulava" | "Taitila" | "Gara" | "Vanija" | "Vishti" | "Shakuni" | "Chatushpada" | "Naga";
+        };
+        /** KpPlanets */
+        KpPlanets: {
+            Jupiter: components["schemas"]["KpPoint"];
+            Ketu: components["schemas"]["KpPoint"];
+            Mars: components["schemas"]["KpPoint"];
+            Mercury: components["schemas"]["KpPoint"];
+            Moon: components["schemas"]["KpPoint"];
+            Rahu: components["schemas"]["KpPoint"];
+            Saturn: components["schemas"]["KpPoint"];
+            Sun: components["schemas"]["KpPoint"];
+            Venus: components["schemas"]["KpPoint"];
+        };
+        /**
+         * KpPoint
+         * @description One cusp or graha in the KP zodiac.
+         */
+        KpPoint: {
+            /** Degree In Sign */
+            degree_in_sign: number;
+            /**
+             * Nakshatra
+             * @enum {string}
+             */
+            nakshatra: "Ashwini" | "Bharani" | "Krittika" | "Rohini" | "Mrigashira" | "Ardra" | "Punarvasu" | "Pushya" | "Ashlesha" | "Magha" | "Purva Phalguni" | "Uttara Phalguni" | "Hasta" | "Chitra" | "Swati" | "Vishakha" | "Anuradha" | "Jyeshtha" | "Mula" | "Purva Ashadha" | "Uttara Ashadha" | "Shravana" | "Dhanishta" | "Shatabhisha" | "Purva Bhadrapada" | "Uttara Bhadrapada" | "Revati";
+            /** Sidereal Longitude */
+            sidereal_longitude: number;
+            /**
+             * Sign
+             * @enum {string}
+             */
+            sign: "Aries" | "Taurus" | "Gemini" | "Cancer" | "Leo" | "Virgo" | "Libra" | "Scorpio" | "Sagittarius" | "Capricorn" | "Aquarius" | "Pisces";
+            /** Sign Number */
+            sign_number: number;
+            /**
+             * Star Lord
+             * @enum {string}
+             */
+            star_lord: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
+            /**
+             * Sub Lord
+             * @enum {string}
+             */
+            sub_lord: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
+            /** Sub Margin Arcsec */
+            sub_margin_arcsec: number;
+        };
+        /**
+         * KpRequest
+         * @description The same birth a chart takes. KP reads it in its own zodiac and houses.
+         */
+        KpRequest: {
+            /** Dob */
+            dob: string;
+            /** Elevation M */
+            elevation_m?: number | null;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /**
+             * Place Name
+             * @default
+             */
+            place_name: string;
+            /** Timezone */
+            timezone: string;
+            /** Tob */
+            tob: string;
+            /** Utc Offset Minutes */
+            utc_offset_minutes?: number | null;
+        };
+        /** KpResult */
+        KpResult: {
+            ayanamsa: components["schemas"]["Ayanamsa"];
+            /** Cusps */
+            cusps?: {
+                [key: string]: components["schemas"]["KpPoint"];
+            } | null;
+            /** House System */
+            house_system: string;
+            planets?: components["schemas"]["KpPlanets"] | null;
+            /** Reason Code */
+            reason_code?: "NO_PLACIDUS" | null;
         };
         /** Lagna */
         Lagna: {
@@ -1395,6 +1582,36 @@ export interface components {
             sign: "Aries" | "Taurus" | "Gemini" | "Cancer" | "Leo" | "Virgo" | "Libra" | "Scorpio" | "Sagittarius" | "Capricorn" | "Aquarius" | "Pisces";
         };
         /**
+         * TransitPlace
+         * @description A sign, and the whole-sign house it is from the natal lagna and Moon.
+         */
+        TransitPlace: {
+            /** House From Lagna */
+            house_from_lagna: number;
+            /** House From Moon */
+            house_from_moon: number;
+            /**
+             * Sign
+             * @enum {string}
+             */
+            sign: "Aries" | "Taurus" | "Gemini" | "Cancer" | "Leo" | "Virgo" | "Libra" | "Scorpio" | "Sagittarius" | "Capricorn" | "Aquarius" | "Pisces";
+            /** Sign Number */
+            sign_number: number;
+        };
+        /** TransitPlanet */
+        TransitPlanet: {
+            now: components["schemas"]["TransitPlace"];
+            /**
+             * Planet
+             * @enum {string}
+             */
+            planet: "Jupiter" | "Saturn" | "Rahu" | "Ketu" | "Mars";
+            /** Reason Code */
+            reason_code: ("YEAR_LIMIT" | "EPHEMERIS_END") | null;
+            /** Stays */
+            stays: components["schemas"]["TransitStay"][];
+        };
+        /**
          * TransitPotencyRecord
          * @description How well one slow-moving graha's current sign is supported.
          *
@@ -1421,6 +1638,66 @@ export interface components {
              * @enum {string}
              */
             transit_potency: "AVERAGE" | "BELOW_AVERAGE" | "HIGH" | "VERY_HIGH" | "WEAK";
+        };
+        /** TransitRequest */
+        TransitRequest: {
+            /** As Of Date */
+            as_of_date?: string | null;
+            /**
+             * As Of Time
+             * @default 12:00
+             */
+            as_of_time: string;
+            natal_chart: components["schemas"]["NatalChart"];
+            /** Planets */
+            planets?: ("Jupiter" | "Saturn" | "Rahu" | "Ketu" | "Mars")[] | null;
+            /**
+             * Stays
+             * @default 4
+             */
+            stays: number;
+            /**
+             * Years
+             * @default 30
+             */
+            years: number;
+        };
+        /** TransitScanResult */
+        TransitScanResult: {
+            /** As Of */
+            as_of: string;
+            /** Horizon */
+            horizon: string;
+            /** Planets */
+            planets: components["schemas"]["TransitPlanet"][];
+            /** Stays Requested */
+            stays_requested: number;
+        };
+        /**
+         * TransitStay
+         * @description One stay of a planet in a sign, dated in the birth place's own timezone.
+         *
+         *     A stay begins at the first crossing into its sign; a retrograde dip back
+         *     into the previous sign stays inside it.
+         */
+        TransitStay: {
+            /** End */
+            end: string | null;
+            /** House From Lagna */
+            house_from_lagna: number;
+            /** House From Moon */
+            house_from_moon: number;
+            /** Is Current */
+            is_current: boolean;
+            /**
+             * Sign
+             * @enum {string}
+             */
+            sign: "Aries" | "Taurus" | "Gemini" | "Cancer" | "Leo" | "Virgo" | "Libra" | "Scorpio" | "Sagittarius" | "Capricorn" | "Aquarius" | "Pisces";
+            /** Sign Number */
+            sign_number: number;
+            /** Start */
+            start: string | null;
         };
         /** Transits */
         Transits: {
@@ -1498,6 +1775,37 @@ export interface components {
             max: number;
             /** Score */
             score: number;
+        };
+        /**
+         * DashaPeriod
+         * @description One Vimshottari period, dated in the birth place's own timezone.
+         */
+        jyotish_api__public__models__DashaPeriod__1: {
+            /** End */
+            end: string;
+            /** Ended Before Birth */
+            ended_before_birth: boolean;
+            /** Is Current */
+            is_current: boolean;
+            /**
+             * Lord
+             * @enum {string}
+             */
+            lord: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
+            /** Start */
+            start: string;
+            /** Started Before Birth */
+            started_before_birth: boolean;
+        };
+        /**
+         * DashaPeriod
+         * @description The dates a dasha runs between, in the chart's own timezone.
+         */
+        jyotish_api__public__models__DashaPeriod__2: {
+            /** End */
+            end: string;
+            /** Start */
+            start: string;
         };
     };
     responses: never;
@@ -1686,6 +1994,84 @@ export interface operations {
             };
         };
     };
+    dasha_v1_dasha_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_DashaResult_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Upgrade Required */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     forecast_v1_forecast_post: {
         parameters: {
             query?: never;
@@ -1784,6 +2170,84 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Upgrade Required */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    kp_v1_kp_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KpRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_KpResult_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2384,6 +2848,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_TimingResult_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Upgrade Required */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    transit_scan_v1_transits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_TransitScanResult_"];
                 };
             };
             /** @description Bad Request */

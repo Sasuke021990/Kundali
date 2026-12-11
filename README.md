@@ -189,6 +189,9 @@ The index is http://127.0.0.1:8741/. Machine-readable URLs are at http://127.0.0
 | Saturn cycles | `get_saturn_cycles` | `/saturn-cycles/track` | http://127.0.0.1:8741/saturn-cycles/docs | http://127.0.0.1:8741/saturn-cycles/openapi.json | `jyotish-saturn` | `get_saturn_cycles` | http://127.0.0.1:8747/mcp |
 | Panchanga | `get_daily_panchanga` | `/panchanga/day` | http://127.0.0.1:8741/panchanga/docs | http://127.0.0.1:8741/panchanga/openapi.json | `jyotish-panchanga` | `get_daily_panchanga` | http://127.0.0.1:8748/mcp |
 | Navamsha | `get_navamsha_json` | `/navamsha/chart` | http://127.0.0.1:8741/navamsha/docs | http://127.0.0.1:8741/navamsha/openapi.json | `jyotish-navamsha` | `get_navamsha_json` | http://127.0.0.1:8749/mcp |
+| KP | `kp.compute_kp` | none, `/v1/kp` on the public API | none | none | `jyotish-kp` | `get_kp_json` | http://127.0.0.1:8750/mcp |
+| Dasha table | `kundli.get_dasha_table` | none, `/v1/dasha` on the public API | none | none | `jyotish-dasha` | `get_dasha_table` | http://127.0.0.1:8751/mcp |
+| Transit scan | `kundli.get_transit_scan` | none, `/v1/transits` on the public API | none | none | `jyotish-transits` | `get_transit_scan` | http://127.0.0.1:8752/mcp |
 
 Where a service accepts a chart, send the Kundli response as `natal_chart`, or omit it and send `dob`, `tob`, and `location`. Compatibility uses `male_chart` and `female_chart`, or `male_dob` / `male_tob` / `male_location` and `female_dob` / `female_tob` / `female_location`. Panchanga uses `birth_location` for that fallback, because `location` is the place of the action.
 
@@ -198,13 +201,13 @@ Where a service accepts a chart, send the Kundli response as `natal_chart`, or o
 docker compose up --build
 ```
 
-The API container listens on 8741. The MCP containers listen on 8742–8749.
+The API container listens on 8741. The MCP containers listen on 8742–8752.
 
 One container can run every process instead of Compose:
 
 ```bash
 docker build -t jyotish-telemetry .
-docker run --rm -p 8741:8741 -p 8742:8742 -p 8743:8743 -p 8744:8744 -p 8745:8745 -p 8746:8746 -p 8747:8747 -p 8748:8748 -p 8749:8749 jyotish-telemetry
+docker run --rm -p 8741:8741 -p 8742:8742 -p 8743:8743 -p 8744:8744 -p 8745:8745 -p 8746:8746 -p 8747:8747 -p 8748:8748 -p 8749:8749 -p 8750:8750 -p 8751:8751 -p 8752:8752 jyotish-telemetry
 ```
 
 ### Run without Docker
@@ -222,6 +225,9 @@ MCP_PORT=8746 python -m mcp_servers.ashtakavarga_server
 MCP_PORT=8747 python -m mcp_servers.saturn_server
 MCP_PORT=8748 python -m mcp_servers.panchanga_server
 MCP_PORT=8749 python -m mcp_servers.navamsha_server
+MCP_PORT=8750 python -m mcp_servers.kp_server
+MCP_PORT=8751 python -m mcp_servers.dasha_server
+MCP_PORT=8752 python -m mcp_servers.transit_server
 ```
 
 Start each process in its own terminal. `MCP_HOST` defaults to `0.0.0.0`.
@@ -264,12 +270,24 @@ The servers speak streamable HTTP at `/mcp` and answer JSON. Add this to Cursor 
     "jyotish-navamsha": {
       "type": "http",
       "url": "http://127.0.0.1:8749/mcp"
+    },
+    "jyotish-kp": {
+      "type": "http",
+      "url": "http://127.0.0.1:8750/mcp"
+    },
+    "jyotish-dasha": {
+      "type": "http",
+      "url": "http://127.0.0.1:8751/mcp"
+    },
+    "jyotish-transits": {
+      "type": "http",
+      "url": "http://127.0.0.1:8752/mcp"
     }
   }
 }
 ```
 
-Health checks are `GET http://127.0.0.1:8742/health` through `GET http://127.0.0.1:8749/health`. Those routes are not MCP tools.
+Health checks are `GET http://127.0.0.1:8742/health` through `GET http://127.0.0.1:8752/health`. Those routes are not MCP tools.
 
 ### Kundli
 
@@ -440,3 +458,65 @@ curl -s http://127.0.0.1:8741/navamsha/chart \
 Each graha has `d1_sign`, `d9_sign`, `d9_dignity` (`Exalted`, `Debilitated`, `Own`, or `Neutral`), `is_vargottama`, `is_pushkara_navamsha`, and `navamsha_part` (1–9). The lagna has the same fields except dignity. For this Gadag chart, Mars is Capricorn in D1 and Cancer in D9 (debilitated). Mercury and Saturn are Vargottama.
 
 MCP tool `get_navamsha_json` on port 8749 takes `natal_chart`, or `dob`, `tob`, and `location`.
+
+### KP (Krishnamurti Paddhati)
+
+`POST /v1/kp` on the public API, and MCP tool `get_kp_json` on port 8750, give the KP
+reading of a birth: Placidus house cusps and the nine grahas in the Krishnamurti
+ayanamsa, each with its nakshatra, star lord, sub lord, and the arcseconds to the
+nearer edge of that sub. Inside the polar circle Placidus has no cusps: the answer
+carries the grahas, `cusps` is null, and `reason_code` is `NO_PLACIDUS`. These
+longitudes are about six arc minutes from the Lahiri ones elsewhere in this API;
+do not mix the two.
+
+### The dasha table
+
+`POST /v1/dasha` on the public API, and MCP tool `get_dasha_table` on port 8751,
+give the dated Vimshottari periods of a birth: nine mahadashas over 120 years,
+each holding its nine antardashas, with the start and end of every one in the
+birth place's own timezone. Exactly one mahadasha and one antardasha are
+`is_current` at the as-of moment, which is now unless `as_of_date` says
+otherwise; a birth more than 120 years ago gets further whole cycles so that it
+still has a current period. The first mahadasha began before birth, by the share
+of the birth nakshatra the Moon had already crossed, so it carries
+`started_before_birth`, as do the antardashas of it that had already passed,
+which also carry `ended_before_birth`. `/v1/timing` answers which periods run at
+one moment; this answers when each of them runs.
+
+### The transit scan
+
+`POST /v1/transits` on the public API, and MCP tool `get_transit_scan` on port
+8752, answer when Jupiter, Saturn, Rahu, Ketu and Mars next occupy each sign,
+and so each house of the chart, however many years ahead that is. It takes the
+saved chart, an `as_of_date` and `as_of_time` (now when no date is given),
+`planets` (any of the five, all by default), `stays` (1 to 12 per planet,
+default 4) and `years` (1 to 30, default 30). The as-of date runs from the birth
+date to 2149-12-31, and the moment may not fall before 1850-01-01 00:00 UTC.
+
+Each planet carries `now`, the sign it is in at the as-of moment, and its
+`stays`: the one in progress first, then the ones after it, each with its sign,
+the house that sign is from the lagna and from the natal Moon, and its start and
+end in the birth place's timezone to the second. A stay is one occupation of a
+sign: a planet that enters a sign, turns retrograde back into the sign it left,
+and enters again is in one stay, which starts at the first crossing. During that
+dip `now` and the current stay name different signs. A stay ends where the next
+one starts, at the planet's first crossing into the next sign. The Saturn passages
+in `get_saturn_cycles` end instead at Saturn's final exit, after any dip back, so
+for one passage the two can name different end dates.
+
+Nothing is reported past `years` from the as-of moment or past the end of
+2149-12-31 in UTC, the end of the ephemeris; east of Greenwich that instant is
+already 2150-01-01 local time, so the last stamps can read 2150. A planet stopped
+by either before filling its stays carries `reason_code` `YEAR_LIMIT` or
+`EPHEMERIS_END`, and its last stay has a null `end`. A stay that began before 1850
+has a null `start`, except one whose retrograde dip began before 1850: the
+search cannot see that far back, so it shows the re-entry after the dip as the
+start.
+
+Nothing is precomputed: each request walks the ephemeris in five-day steps and
+pins every crossing to under a second. A dip into the next sign that begins and
+ends inside one five-day step is not seen; it needs the planet to station within
+about 0.05° of the boundary. `/v1/forecast` reads its `sign_changes` from the same
+search, so the two never name different days for one ingress. The forecast looks
+from its first day's sample time to its last day's, so a change later on the last
+day than that time falls to the next window.
