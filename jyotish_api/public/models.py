@@ -279,15 +279,22 @@ class CompatibilityRequest(Strict):
 # --- timing, ashtakavarga and Saturn results --------------------------------
 
 
-class TransitPotency(Strict):
+class TransitPotencyRecord(Strict):
+    """How well one slow-moving graha's current sign is supported.
+
+    A list, not a map: the engine keys it by `"Jupiter_in_Pisces"`, which
+    would leave the app parsing a key to learn whose row it is reading.
+    """
+
+    planet: Planet
     sign: Sign
     bindus: int
     transit_potency: Potency
-    planet_bindus: int | None = None  # Rahu and Ketu have none
+    planet_bindus: int | None = None  # Rahu and Ketu own no sign, so have none
 
 
 class AshtakavargaResult(NatalAshtakavarga):
-    transit_filter_status: dict[str, TransitPotency] | None = None
+    transit_filter_status: list[TransitPotencyRecord] | None = None
 
 
 class SaturnAsOf(Strict):

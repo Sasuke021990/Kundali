@@ -136,10 +136,10 @@
           "transit_filter_status": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/TransitPotency"
+                "items": {
+                  "$ref": "#/components/schemas/TransitPotencyRecord"
                 },
-                "type": "object"
+                "type": "array"
               },
               {
                 "type": "null"
@@ -3928,12 +3928,28 @@
         "title": "TransitMoon",
         "type": "object"
       },
-      "TransitPotency": {
+      "TransitPotencyRecord": {
         "additionalProperties": false,
+        "description": "How well one slow-moving graha's current sign is supported.\n\nA list, not a map: the engine keys it by `\"Jupiter_in_Pisces\"`, which\nwould leave the app parsing a key to learn whose row it is reading.",
         "properties": {
           "bindus": {
             "title": "Bindus",
             "type": "integer"
+          },
+          "planet": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "title": "Planet",
+            "type": "string"
           },
           "planet_bindus": {
             "anyOf": [
@@ -3977,11 +3993,12 @@
           }
         },
         "required": [
+          "planet",
           "sign",
           "bindus",
           "transit_potency"
         ],
-        "title": "TransitPotency",
+        "title": "TransitPotencyRecord",
         "type": "object"
       },
       "Transits": {

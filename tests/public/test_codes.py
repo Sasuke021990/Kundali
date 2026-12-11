@@ -20,7 +20,7 @@ from jyotish_api.public.codes import (
     parse_risk_flag,
     to_codes,
 )
-from kundli import PLANET_NAMES, TARA_NAMES, planet_dignity
+from kundli import PLANET_NAMES, RASHI_NAMES, TARA_NAMES, planet_dignity
 from panchanga import VARA_LORDS
 from saturn_cycles import SADE_SATI_PHASES
 
@@ -49,7 +49,7 @@ def test_transit_potency_is_a_code(client, chart):
     body = {"natal_chart": chart, "target_date": "2026-12-08"}
     data = client.post("/v1/timing", json=body).json()["result"]
     rows = data["ashtakavarga"]["transit_filter_status"]
-    values = {row["transit_potency"] for row in rows.values()}
+    values = {row["transit_potency"] for row in rows}
     assert values <= set(POTENCY_CODES.values())
     assert all(value == value.upper() for value in values)
 
@@ -129,3 +129,40 @@ def test_every_engine_risk_flag_has_a_code():
         re.findall(r'risk_flags\.append\(\s*f?"([A-Z_]+) \(', source.read_text(encoding="utf-8"))
     )
     assert emitted == set(RISK_CODES)
+
+
+def transit_rows(client, chart):
+    body = {"natal_chart": chart, "target_date": "2026-12-08"}
+    result = client.post("/v1/timing", json=body).json()["result"]
+    return result["ashtakavarga"]["transit_filter_status"]
+
+
+def test_transit_filter_is_a_list_with_planet_named(client, chart):
+    rows = transit_rows(client, chart)
+    assert isinstance(rows, list)
+    assert {row["planet"] for row in rows} == {"Jupiter", "Saturn", "Rahu", "Ketu"}
+    assert all(row["transit_potency"] == row["transit_potency"].upper() for row in rows)
+
+
+def test_a_transit_row_keeps_its_sign_and_bindus(client, chart):
+    rows = {row["planet"]: row for row in transit_rows(client, chart)}
+    assert rows["Jupiter"]["sign"] in RASHI_NAMES.values()
+    assert isinstance(rows["Jupiter"]["bindus"], int)
+
+
+def test_only_the_seven_grahas_have_their_own_bindus(client, chart):
+    rows = {row["planet"]: row for row in transit_rows(client, chart)}
+    assert rows["Jupiter"].get("planet_bindus") is not None
+    assert rows["Rahu"].get("planet_bindus") is None
+    assert rows["Ketu"].get("planet_bindus") is None
+
+
+def test_a_composite_key_splits_on_the_sign_not_the_underscore():
+    coded = to_codes({"transit_filter_status": {"Jupiter_in_Pisces": {"sign": "Pisces"}}})
+    assert coded["transit_filter_status"] == [{"planet": "Jupiter", "sign": "Pisces"}]
+
+
+def test_a_response_without_transit_filter_status_is_left_alone():
+    assert to_codes({"ashtakavarga": {"total_bindus": 337}}) == {
+        "ashtakavarga": {"total_bindus": 337}
+    }

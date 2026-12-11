@@ -116,9 +116,40 @@ CODED_PATHS: tuple[tuple[tuple[str, ...], Mapping[str, str]], ...] = (
     (("sade_sati", "cycle_history", "*", "phase"), SADE_SATI_PHASE_CODES),
 )
 
-#: Paths whose value is not a swap but a parse: one string becomes a structure.
-PARSED_PATHS: tuple[tuple[tuple[str, ...], Callable[[str], Any]], ...] = (
-    (("timeline", "*", "risk_flags", "*"), parse_risk_flag),
+_IN = "_in_"
+
+
+def transit_rows(status: Any) -> Any:
+    """`{"Jupiter_in_Pisces": {...}}` as a list with the planet named.
+
+    The engine keys this by a composite string, which generates awkwardly and
+    leaves the app parsing a key to learn whose row it is reading. The sign is
+    already inside the entry; only the planet has to be recovered.
+    """
+    if not isinstance(status, dict):
+        return status
+    rows: list[dict[str, Any]] = []
+    for key, entry in status.items():
+        if not isinstance(entry, dict):
+            return status
+        planet, separator, _sign = key.partition(_IN)
+        if not separator:
+            return status
+        rows.append({"planet": planet, **entry})
+    return rows
+
+
+def _risk_flag(value: Any) -> Any:
+    return parse_risk_flag(value) if isinstance(value, str) else value
+
+
+#: Paths whose value is not a swap for a code but a reshape: a string becomes a
+#: structure, a dict keyed by a composite string becomes a list. Each runs
+#: after `CODED_PATHS`, on values that are already coded.
+TRANSFORMED_PATHS: tuple[tuple[tuple[str, ...], Callable[[Any], Any]], ...] = (
+    (("timeline", "*", "risk_flags", "*"), _risk_flag),
+    (("ashtakavarga", "transit_filter_status"), transit_rows),
+    (("transit_filter_status",), transit_rows),
 )
 
 
@@ -154,13 +185,6 @@ def _swap(codes: Mapping[str, str]) -> Callable[[Any], Any]:
     return convert
 
 
-def _parse(parse: Callable[[str], Any]) -> Callable[[Any], Any]:
-    def convert(value: Any) -> Any:
-        return parse(value) if isinstance(value, str) else value
-
-    return convert
-
-
 def to_codes(payload: dict[str, Any]) -> dict[str, Any]:
     """A copy of `payload` with every interpreted field replaced by its code.
 
@@ -170,6 +194,6 @@ def to_codes(payload: dict[str, Any]) -> dict[str, Any]:
     coded = copy.deepcopy(payload)
     for path, codes in CODED_PATHS:
         _walk(coded, path, _swap(codes))
-    for path, parse in PARSED_PATHS:
-        _walk(coded, path, _parse(parse))
+    for path, transform in TRANSFORMED_PATHS:
+        _walk(coded, path, transform)
     return coded
