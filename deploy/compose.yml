@@ -8,7 +8,7 @@ services:
       dockerfile: Dockerfile.public
     environment:
       JYOTISH_TOKEN_SECRET: ${JYOTISH_TOKEN_SECRET:?set JYOTISH_TOKEN_SECRET to at least 32 random characters}
-      JYOTISH_MIN_APP_VERSION: ${JYOTISH_MIN_APP_VERSION:-0.0.0}
+      JYOTISH_MIN_APP_VERSION: ${JYOTISH_MIN_APP_VERSION:-0.2.0}
       JYOTISH_WORKERS: ${JYOTISH_WORKERS:-2}
       JYOTISH_PROXY_IPS: 172.30.0.2
       # Only for a load test; leave unset in production.

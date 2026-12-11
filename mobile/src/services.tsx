@@ -171,7 +171,7 @@ export function AppServices({ children }: { children: React.ReactNode }) {
       const store = createStore(await openStoreDb());
       const api = createApiClient({
         baseUrl: process.env.EXPO_PUBLIC_API_URL ?? FALLBACK_API,
-        appVersion: Constants.expoConfig?.version ?? '0.1.0',
+        appVersion: Constants.expoConfig?.version ?? '0.2.0',
         fetch: (url, init) => fetch(url, init),
         tokens: secureTokenStore,
         onVersions: (seen) => {

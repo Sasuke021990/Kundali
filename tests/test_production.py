@@ -170,6 +170,45 @@ def test_the_api_is_reachable_only_through_the_proxy():
     assert "JYOTISH_TOKEN_SECRET: ${JYOTISH_TOKEN_SECRET:?" in api
 
 
+def _triple(text: str) -> tuple[int, int, int]:
+    major, minor, patch = (*[int(part) for part in text.split(".")[:3]], 0, 0)[:3]
+    return major, minor, patch
+
+
+def _deploy_floor() -> tuple[int, int, int]:
+    found = re.search(r"JYOTISH_MIN_APP_VERSION: \$\{JYOTISH_MIN_APP_VERSION:-([\d.]*)\}", read("deploy/compose.yml"))
+    assert found, "compose.yml must give the floor a default, so a deploy that sets nothing still has one"
+    return _triple(found.group(1) or "0.0.0")
+
+
+def _app_version() -> tuple[int, int, int]:
+    return _triple(json.loads(read("mobile/app.json"))["expo"]["version"])
+
+
+def test_the_deploy_floor_refuses_the_builds_whose_validators_are_wrong():
+    # Phase 1 of the readings reshaped risk_flags and transit_filter_status. A
+    # build older than 0.2.0 compiled its validator against the old shapes, so
+    # it rejects the whole envelope rather than missing one field - Today and
+    # the Chart tab both read as a broken response. Nothing older may be
+    # served. Pinned here so raising it stays a deliberate, reviewed act.
+    assert _deploy_floor() >= (0, 2, 0)
+
+
+def test_the_floor_never_locks_out_the_app_this_repo_ships():
+    # A floor above the shipped version turns every install into a 426 on the
+    # next deploy, this repo's own build included. The two move together.
+    assert _deploy_floor() <= _app_version()
+
+
+def test_the_client_falls_back_to_the_version_it_ships():
+    # services.tsx reads Constants.expoConfig?.version and falls back to a
+    # literal. A stale literal would lock out any build that cannot read its
+    # own config - locked out by its own server, for a reason no log explains.
+    found = re.search(r"appVersion: Constants\.expoConfig\?\.version \?\? '([\d.]+)'", read("mobile/src/services.tsx"))
+    assert found, "the client must keep a literal fallback for its app version"
+    assert _triple(found.group(1)) == _app_version()
+
+
 def test_ci_runs_the_tests_and_audits_the_pins():
     text = read(".github/workflows/ci.yml")
     assert "pytest" in text and "pip-audit -r requirements-public.txt" in text
