@@ -36,7 +36,7 @@ export function AshtakavargaTable({ ashtakavarga }: AshtakavargaTableProps) {
         </Text>
         <Text>{String(ashtakavarga.total_bindus)}</Text>
       </View>
-      <View style={styles.row}>
+      <View style={styles.row} testID="benchmark">
         <Text variant="label" tone="muted">
           {copy.chartBenchmark}
         </Text>

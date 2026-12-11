@@ -11,4 +11,5 @@ export declare const Resolve: Validate;
 export declare const NatalChart: Validate;
 export declare const Panchanga: Validate;
 export declare const Timing: Validate;
+export declare const Dasha: Validate;
 export declare const ErrorBody: Validate;

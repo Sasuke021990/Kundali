@@ -1981,25 +1981,6 @@ def _dasha_span_days(parent_days: float, lord: str) -> float:
     return parent_days * (DASHA_YEARS[lord] / 120.0)
 
 
-def _walk_dasha_cycle(
-    start_lord: str, elapsed_days: float, parent_days: float
-) -> tuple[str, float]:
-    """Return the active lord and the days already elapsed inside that lord's span."""
-    if elapsed_days < -1e-6:
-        raise ValueError("Dasha elapsed time cannot be negative.")
-    elapsed_days = max(0.0, elapsed_days)
-    index = DASHA_ORDER.index(start_lord)
-    cursor = 0.0
-    for step in range(9):
-        lord = DASHA_ORDER[index]
-        span = _dasha_span_days(parent_days, lord)
-        if elapsed_days <= cursor + span + 1e-6 or step == 8:
-            return lord, max(0.0, elapsed_days - cursor)
-        cursor += span
-        index = (index + 1) % 9
-    raise ValueError("Unable to resolve a Vimshottari sub-period.")
-
-
 def _first_mahadasha(natal_moon_deg: float, birth_utc: datetime) -> tuple[str, datetime]:
     """The lord of the mahadasha running at birth, and when that period began.
 
@@ -2020,7 +2001,10 @@ def _first_mahadasha(natal_moon_deg: float, birth_utc: datetime) -> tuple[str, d
 
 
 def _antardashas(lord: str, start: datetime, end: datetime) -> list[dict[str, object]]:
-    """The nine antardashas filling one mahadasha, opening with its own lord."""
+    """The nine sub-periods filling one period, opening with its own lord.
+
+    Antardashas divide a mahadasha this way, and pratyantardashas an antardasha.
+    """
     span_days = (end - start).total_seconds() / 86400.0
     opens = DASHA_ORDER.index(lord)
     periods: list[dict[str, object]] = []
@@ -2107,11 +2091,11 @@ def _calculate_vimshottari_triple(
     table = vimshottari_periods(natal_moon_deg, birth_utc, moment)
     md = _period_holding(table, moment)
     ad = _period_holding(md["antardashas"], moment)
-    ad_span_days = (ad["end"] - ad["start"]).total_seconds() / 86400.0
-    days_into_ad = (moment - ad["start"]).total_seconds() / 86400.0
     md_lord = md["lord"]
     ad_lord = ad["lord"]
-    pd_lord, _days_into_pd = _walk_dasha_cycle(ad_lord, days_into_ad, ad_span_days)
+    # Divided like the antardashas and read by the same half-open rule, so a
+    # boundary instant opens the later pratyantardasha at every level alike.
+    pd_lord = _period_holding(_antardashas(ad_lord, ad["start"], ad["end"]), moment)["lord"]
     return {
         "mahadasha": md_lord,
         "antardasha": ad_lord,
@@ -2250,7 +2234,8 @@ def get_dasha_table(
     ``natal_chart`` is the dict or JSON string from :func:`get_kundli_json`.
     ``as_of_date`` is ``YYYY-MM-DD`` and ``as_of_time`` 24-hour ``HH:MM`` in the
     chart's own IANA timezone; without a date, the moment is now. Exactly one
-    mahadasha and one of its antardashas are ``is_current`` at that moment.
+    mahadasha and one of its antardashas are ``is_current`` at that moment; an
+    as-of moment earlier on the birth day than the birth counts as the birth.
 
     The table runs in whole 120-year cycles, as many as the as-of moment needs,
     so a birth more than 120 years ago still has a current period. The first
@@ -2280,14 +2265,18 @@ def get_dasha_table(
     # would answer with a table in which nothing at all is current.
     if as_of_utc < table[0]["start"]:
         raise ValueError("The as-of date cannot precede the birth date.")
+    # An as-of moment earlier on the birth day than the birth itself reads as
+    # the birth, as the running triple does, so no period that ended before
+    # birth is ever the current one.
+    current_utc = max(as_of_utc, birth_utc)
     return {
         "system": "Vimshottari",
         "as_of": _local_stamp(as_of_utc, zone),
         "mahadashas": [
             dict(
-                _dasha_row(period, zone, birth_utc, as_of_utc),
+                _dasha_row(period, zone, birth_utc, current_utc),
                 antardashas=[
-                    _dasha_row(sub, zone, birth_utc, as_of_utc)
+                    _dasha_row(sub, zone, birth_utc, current_utc)
                     for sub in period["antardashas"]
                 ],
             )

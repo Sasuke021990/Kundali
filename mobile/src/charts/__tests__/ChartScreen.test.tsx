@@ -175,7 +175,8 @@ it('shows the ashtakavarga totals, the benchmark and a row per planet', async ()
   expect(table.getAllByTestId(/^sarva-/)).toHaveLength(12);
   expect(table.getByTestId('sarva-Aries')).toHaveTextContent(/Aries\s*35/);
   expect(table.getByText('337')).toBeTruthy();
-  expect(table.getByText('28')).toBeTruthy();
+  // A sign can total 28 too, so the benchmark is read from its own row.
+  expect(table.getByTestId('benchmark')).toHaveTextContent(`${copy.chartBenchmark}28`);
   expect(table.getAllByTestId(/^bhinna-/)).toHaveLength(7);
 });
 

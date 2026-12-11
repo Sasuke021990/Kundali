@@ -14,6 +14,7 @@ from kundli import (
     DASHA_YEARS,
     NAKSHATRA_SPAN,
     VIMSHOTTARI_YEAR_DAYS,
+    _antardashas,
     _calculate_vimshottari_triple,
     get_dasha_table,
     vimshottari_periods,
@@ -191,3 +192,27 @@ def test_every_boundary_of_a_sub_minute_offset_birth_is_a_legal_timestamp(baseli
     for stamp in stamps:
         offset = datetime.fromisoformat(stamp).utcoffset()
         assert offset is not None and offset.total_seconds() % 60 == 0, stamp
+
+
+def test_a_pratyantardasha_boundary_belongs_to_the_later_sub_period(gadag):
+    moon, birth_utc = gadag
+    antardasha = vimshottari_periods(moon, birth_utc)[1]["antardashas"][3]
+    pratyantars = _antardashas(antardasha["lord"], antardasha["start"], antardasha["end"])
+    for period in pratyantars[1:]:
+        triple = _calculate_vimshottari_triple(moon, birth_utc, period["start"])
+        assert triple["pratyantardasha"] == period["lord"], period["start"]
+
+
+def test_an_as_of_earlier_on_the_birth_day_than_the_birth_reads_as_the_birth(gadag_chart):
+    # A Moon in Ashwini that has crossed just over Ketu-Ketu's share of it: the
+    # first antardasha ends at 04:30 on the birth day, two hours before the
+    # 06:30 birth, and the as-of moment of 04:00 falls inside it.
+    ketu_days = DASHA_YEARS["Ketu"] * VIMSHOTTARI_YEAR_DAYS
+    crossed = DASHA_YEARS["Ketu"] / 120.0 + (2.0 / 24.0) / ketu_days
+    chart = json.loads(json.dumps(gadag_chart))
+    chart["planets"]["Moon"]["total_degree"] = crossed * NAKSHATRA_SPAN
+    table = get_dasha_table(chart, "1990-04-02", "04:00")
+    rows = [row for md in table["mahadashas"] for row in [md, *md["antardashas"]]]
+    assert not any(row["is_current"] and row["ended_before_birth"] for row in rows)
+    current = [row["lord"] for row in rows if row["is_current"]]
+    assert current == ["Ketu", "Venus"]

@@ -511,7 +511,11 @@ export interface components {
             instant?: components["schemas"]["Instant"] | null;
             solar_day: components["schemas"]["SolarDay"];
         };
-        /** DashaMahadasha */
+        /**
+         * DashaMahadasha
+         * @description One Vimshottari mahadasha, dated in the birth place's own timezone, with
+         *     the nine antardashas that fill it, opening with its own lord.
+         */
         DashaMahadasha: {
             /** Antardashas */
             antardashas: components["schemas"]["DashaPeriod"][];
