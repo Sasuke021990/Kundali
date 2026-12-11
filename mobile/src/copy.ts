@@ -174,6 +174,42 @@ export const copy = {
   serviceDown: 'The service is not answering. Try again.',
   serviceBusy: 'Service busy, try again in {seconds} seconds.',
   updateRequired: 'Update the app to continue. Your saved charts are still here.',
+  // The Areas section.
+  chartTabAreas: 'Areas',
+  areaSelf: 'Self and vitality',
+  areaMoney: 'Money and income',
+  areaHome: 'Home and family',
+  areaCareer: 'Career and standing',
+  areaPartnership: 'Partnership',
+  areaStrong: 'Strongly supported',
+  areaFavourable: 'Favourable',
+  areaDivided: 'Divided',
+  areaStrain: 'Under strain',
+  areaQuiet: 'Nothing notable',
+  areaQuietNote: 'No rule in your chart speaks either way about this one.',
+  areaRank: '{n} of {of}',
+  areaBasedOn: 'Based on {n} rules',
+  areaBasedOnOne: 'Based on 1 rule',
+  areaStrongNote:
+    'Everything the app reads for this part of your chart points the same way. That is as clear as this reading gets.',
+  areaFavourableNote:
+    'Most of what the app reads here points one way, and some of it the other. On balance it leans favourable.',
+  areaStrainNote:
+    'More of what the app reads here points against than for. A chart says where the effort goes, not what will happen.',
+  areaWeighting: 'The rules are counted, not weighed: each one here carries the same weight.',
+  areaSupporting: 'What supports it',
+  areaOpposing: 'What works against it',
+  areaDividedNote: 'Your chart is split on this one, so both sides are printed rather than one verdict.',
+  areaLiveNow: 'Active now',
+  areaLiveSubPeriod: 'Active this sub-period',
+  areaComingTransit: 'From {date}, {planet} moves into this part of your chart.',
+  areaComingPeriodMain:
+    'From {date}, this part of your chart comes under {planet} for a main period.',
+  areaComingPeriodSub: 'From {date}, this part of your chart comes under {planet} for a sub-period.',
+  areaComingPeriodShort:
+    'From {date}, this part of your chart comes under {planet} for a shorter sub-period.',
+  areaNoProfile: 'Save your birth details to see how your chart reads.',
+
 } as const;
 
 export type CopyKey = keyof typeof copy;

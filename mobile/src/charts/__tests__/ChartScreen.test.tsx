@@ -6,6 +6,8 @@ import timingFixture from '../../api/__fixtures__/timing.json';
 import type { TimingResult } from '../../api/client';
 import { copy, fill, POTENCY_LABEL } from '../../copy';
 import { dateInZone, describeDob } from '../../domain/time';
+import { VALUE_UNKNOWN } from '../../copy/values';
+import { SIGN_NAMES } from '../model';
 import { ChartScreen } from '../../screens/ChartScreen';
 import type { Profile, Store } from '../../store/store';
 import {
@@ -290,21 +292,43 @@ async function openAshtakavarga() {
 }
 
 describe('ashtakavarga in plain words', () => {
+  it('still draws the table for a chart saved before the bands existed', async () => {
+    // An install that predates this field has such a chart in its store, and
+    // offline there is nothing else to draw. The table must say it has no word
+    // for the sign, not take the screen down.
+    const old = {
+      ...CHART,
+      ashtakavarga: { ...CHART.ashtakavarga, sav_potency: undefined },
+    } as unknown as typeof CHART;
+    await store.saveProfile(ASHA, old, VERSIONS);
+    const table = await openAshtakavarga();
+    expect(table.getAllByText(VALUE_UNKNOWN)).toHaveLength(SIGN_NAMES.length);
+  });
 
-  it('bands the signs the server has judged, and leaves the rest as numbers', async () => {
+
+  it('bands every sign with the word the server gave it', async () => {
     await withProfile();
-    await store.putResult('timing:asha:2026-12-07', TIMING, VERSIONS, 'asha');
     const table = await openAshtakavarga();
 
-    // Rahu is crossing Capricorn in the fixture, so the server labelled it.
-    expect(table.getByTestId('sarva-Capricorn')).toHaveTextContent(
+    // Every sign is judged now, by the chart's own sav_potency - no transit needed.
+    for (const sign of SIGN_NAMES) {
+      const band = CHART.ashtakavarga.sav_potency[sign];
+      expect(table.getByTestId(`sarva-${sign}`)).toHaveTextContent(
+        new RegExp(POTENCY_LABEL[band]),
+      );
+    }
+  });
+
+  it('never lends one sign the word that belongs to another', async () => {
+    await withProfile();
+    const table = await openAshtakavarga();
+    // Aries is VERY_HIGH and Taurus WEAK in the fixture; neither row borrows from the other.
+    expect(table.getByTestId('sarva-Aries')).not.toHaveTextContent(
+      new RegExp(POTENCY_LABEL.WEAK),
+    );
+    expect(table.getByTestId('sarva-Taurus')).not.toHaveTextContent(
       new RegExp(POTENCY_LABEL.VERY_HIGH),
     );
-    // Nothing is crossing Aries, and the app invents no threshold of its own.
-    expect(table.getByTestId('sarva-Aries')).toHaveTextContent(/Aries\s*35/);
-    for (const label of Object.values(POTENCY_LABEL)) {
-      expect(table.getByTestId('sarva-Aries')).not.toHaveTextContent(new RegExp(label));
-    }
   });
 
   it('names the four planets it actually covers', async () => {

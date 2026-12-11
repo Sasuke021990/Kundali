@@ -120,6 +120,11 @@ def sav_potency(bindus: int) -> str:
     return "Weak / High Vulnerability"
 
 
+def sav_bands(counts: dict[str, int]) -> dict[str, str]:
+    """Label every sign's Sarvashtakavarga, so a reader never meets a bare number."""
+    return {name: sav_potency(int(counts[name])) for name in SIGN_NAMES}
+
+
 def _empty_sign_counts() -> dict[str, int]:
     return {name: 0 for name in SIGN_NAMES}
 
@@ -218,6 +223,7 @@ def get_ashtakavarga_json(
         "bhinnashtakavarga": computed["bhinnashtakavarga"],
         "total_bindus": computed["total_bindus"],
         "benchmark": computed["benchmark"],
+        "sav_potency": sav_bands(computed["sarvashtakavarga"]),
     }
     if transits is not None:
         payload["transit_filter_status"] = transit_filter_status(computed, transits)

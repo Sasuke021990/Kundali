@@ -182,6 +182,37 @@
             "title": "Sarvashtakavarga",
             "type": "object"
           },
+          "sav_potency": {
+            "additionalProperties": {
+              "enum": [
+                "AVERAGE",
+                "BELOW_AVERAGE",
+                "HIGH",
+                "VERY_HIGH",
+                "WEAK"
+              ],
+              "type": "string",
+              "x-open-enum": true
+            },
+            "propertyNames": {
+              "enum": [
+                "Aries",
+                "Taurus",
+                "Gemini",
+                "Cancer",
+                "Leo",
+                "Virgo",
+                "Libra",
+                "Scorpio",
+                "Sagittarius",
+                "Capricorn",
+                "Aquarius",
+                "Pisces"
+              ]
+            },
+            "title": "Sav Potency",
+            "type": "object"
+          },
           "total_bindus": {
             "title": "Total Bindus",
             "type": "integer"
@@ -203,6 +234,7 @@
         },
         "required": [
           "sarvashtakavarga",
+          "sav_potency",
           "bhinnashtakavarga",
           "total_bindus",
           "benchmark"
@@ -2741,6 +2773,37 @@
             "title": "Sarvashtakavarga",
             "type": "object"
           },
+          "sav_potency": {
+            "additionalProperties": {
+              "enum": [
+                "AVERAGE",
+                "BELOW_AVERAGE",
+                "HIGH",
+                "VERY_HIGH",
+                "WEAK"
+              ],
+              "type": "string",
+              "x-open-enum": true
+            },
+            "propertyNames": {
+              "enum": [
+                "Aries",
+                "Taurus",
+                "Gemini",
+                "Cancer",
+                "Leo",
+                "Virgo",
+                "Libra",
+                "Scorpio",
+                "Sagittarius",
+                "Capricorn",
+                "Aquarius",
+                "Pisces"
+              ]
+            },
+            "title": "Sav Potency",
+            "type": "object"
+          },
           "total_bindus": {
             "title": "Total Bindus",
             "type": "integer"
@@ -2748,6 +2811,7 @@
         },
         "required": [
           "sarvashtakavarga",
+          "sav_potency",
           "bhinnashtakavarga",
           "total_bindus",
           "benchmark"

@@ -94,7 +94,9 @@ def test_settings_come_from_the_environment(monkeypatch):
 
 def test_versions():
     found = versions()
-    assert (found["api"], found["engine"], found["ephemeris"]) == ("1", "1.0.0", "de440s")
+    # Pinned on purpose: a bump invalidates every chart the apps have saved, so
+    # it is a deliberate act and this test is where it gets confirmed.
+    assert (found["api"], found["engine"], found["ephemeris"]) == ("1", "1.1.0", "de440s")
     assert found["tzdata"].startswith("20")
 
 

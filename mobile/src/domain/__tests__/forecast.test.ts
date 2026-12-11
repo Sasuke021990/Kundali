@@ -75,7 +75,16 @@ it('says a forecast covers a day inside its span', () => {
   const saved = forecastFrom('2026-12-08');
   expect(covers(saved, '2026-12-08')).toBe(true);
   expect(covers(saved, '2026-12-11')).toBe(true);
-  expect(covers(saved, '2027-03-07')).toBe(true);
+  expect(covers(saved, '2027-03-06')).toBe(true);
+});
+
+it('does not call a forecast current on its own last day', () => {
+  // A span whose last day is today has nothing left to say about what is
+  // coming, which is what phase 2 reads it for.
+  const saved = forecastFrom('2026-09-13', 90);
+  expect(saved.timeline[saved.timeline.length - 1].date).toBe('2026-12-11');
+  expect(covers(saved, '2026-12-11')).toBe(false);
+  expect(covers(saved, '2026-12-10')).toBe(true);
 });
 
 it('says a forecast does not cover a day outside its span', () => {
