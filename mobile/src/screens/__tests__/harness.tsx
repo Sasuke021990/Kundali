@@ -6,6 +6,7 @@ import statesFixture from '../../api/__fixtures__/states.json';
 import type {
   ApiClient,
   ChartRequest,
+  CompatibilityResult,
   DashaResult,
   ForecastResult,
   LocatedRecord,
@@ -67,6 +68,7 @@ export function screenApi(
   chartAnswers: ApiResult<NatalChartResult>[] = [{ ok: true, data: CHART, versions: VERSIONS }],
   forecastAnswer: ApiResult<ForecastResult> = { ok: false, failure: { kind: 'offline' } },
   dashaAnswer: ApiResult<DashaResult> = { ok: false, failure: { kind: 'offline' } },
+  matchAnswer: ApiResult<CompatibilityResult> = { ok: false, failure: { kind: 'offline' } },
 ): ScreenApi {
   const chartCalls: ChartRequest[] = [];
   const located: ApiResult<LocatedRecord> = {
@@ -96,6 +98,7 @@ export function screenApi(
     },
     forecast: async () => forecastAnswer,
     dasha: async () => dashaAnswer,
+    compatibility: async () => matchAnswer,
   };
 }
 

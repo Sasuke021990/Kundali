@@ -1,6 +1,7 @@
 import type { ApiResult, Failure, Versions } from './failures';
 import type { components } from './generated/contract';
 import {
+  Compatibility,
   Dasha,
   ErrorBody,
   Forecast,
@@ -34,6 +35,8 @@ export type TimingRequest = Sending<Schemas['TimingRequest'], 'target_time'>;
 export type TimingResult = Schemas['TimingResult'];
 export type DashaRequest = Sending<Schemas['DashaRequest'], 'as_of_time'>;
 export type DashaResult = Schemas['DashaResult'];
+export type CompatibilityRequest = Schemas['CompatibilityRequest'];
+export type CompatibilityResult = Schemas['CompatibilityResult'];
 export type ForecastRequest = Sending<Schemas['ForecastRequest'], 'days' | 'time'>;
 export type ForecastResult = Schemas['ForecastResult'];
 export type PanchangaRequest = Schemas['PanchangaRequest'];
@@ -79,6 +82,7 @@ export interface ApiClient {
   chart(request: ChartRequest): Promise<ApiResult<NatalChartResult>>;
   timing(request: TimingRequest): Promise<ApiResult<TimingResult>>;
   dasha(request: DashaRequest): Promise<ApiResult<DashaResult>>;
+  compatibility(request: CompatibilityRequest): Promise<ApiResult<CompatibilityResult>>;
   panchanga(request: PanchangaRequest): Promise<ApiResult<PanchangaResult>>;
   forecast(request: ForecastRequest): Promise<ApiResult<ForecastResult>>;
 }
@@ -270,6 +274,8 @@ export function createApiClient(deps: ApiClientDeps): ApiClient {
     chart: (request) => send('POST', '/v1/kundli/chart', request, NatalChart, asIs<NatalChartResult>),
     timing: (request) => send('POST', '/v1/timing', request, Timing, asIs<TimingResult>),
     dasha: (request) => send('POST', '/v1/dasha', request, Dasha, asIs<DashaResult>),
+    compatibility: (request) =>
+      send('POST', '/v1/compatibility', request, Compatibility, asIs<CompatibilityResult>),
     panchanga: (request) =>
       send('POST', '/v1/panchanga', request, Panchanga, asIs<PanchangaResult>),
     forecast: (request) => send('POST', '/v1/forecast', request, Forecast, asIs<ForecastResult>),

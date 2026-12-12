@@ -119,6 +119,9 @@ function todayApi(
     dasha: async () => {
       throw new Error('dasha not expected');
     },
+    compatibility: async () => {
+      throw new Error('compatibility not expected');
+    },
     locate: async () => ({
       ok: true,
       data: { elevation_assumed: true, elevation_m: 0, timezone: 'Asia/Kolkata' },

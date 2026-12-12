@@ -42,6 +42,7 @@ export function fakeApi(answers: ApiResult<NatalChartResult>[]): FakeApi {
     panchanga: unanswered('panchanga'),
     forecast: unanswered('forecast'),
     dasha: unanswered('dasha'),
+    compatibility: unanswered('compatibility'),
   };
 }
 
