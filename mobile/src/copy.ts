@@ -210,6 +210,52 @@ export const copy = {
     'From {date}, this part of your chart comes under {planet} for a shorter sub-period.',
   areaNoProfile: 'Save your birth details to see how your chart reads.',
 
+  // The Future tab. Each sentence is whole: the dates are filled in, but no
+  // clause is assembled from pieces at runtime, since Hindi and Kannada word
+  // order will not survive that.
+  futureTitle: 'What is ahead',
+  futureTimelineTitle: 'The chapters of your life',
+  futureNotableTitle: 'Dates worth knowing',
+  futureSaturnTitle: 'Saturn',
+  futureRunningNow: 'Running now',
+  futureChapter: '{lord}, from {start} to {end}.',
+  futureSubPeriod: '{lord}, from {start} to {end}.',
+  futureExpandHint: 'Opens this chapter to its sub-periods.',
+  futureCollapseHint: 'Closes this chapter.',
+  futureNothingNotable:
+    'Nothing stands out between now and {until}. The chart marks no date in this stretch either way.',
+  futureLoading: 'Working out what is ahead…',
+  futureNotableChandrashtamaDay: 'On {date}, the Moon crosses the eighth sign from your birth Moon.',
+  futureNotableChandrashtamaSpan:
+    'From {date} to {until}, the Moon crosses the eighth sign from your birth Moon.',
+  futureNotableCombustionDay: 'On {date}, a planet sits too close to the Sun to be read clearly.',
+  futureNotableCombustionSpan:
+    'From {date} to {until}, a planet sits too close to the Sun to be read clearly.',
+  futureNotableFrictionDay: 'On {date}, the day-star count reads against you.',
+  futureNotableFrictionSpan: 'From {date} to {until}, the day-star count reads against you.',
+  futureNotablePeakDay: 'On {date}, the day-star count reads in your favour.',
+  futureNotablePeakSpan: 'From {date} to {until}, the day-star count reads in your favour.',
+  futureNotableDashaChangeDay: 'On {date}, one of your periods turns over into the next.',
+  futureNotableDashaChangeSpan: 'From {date} to {until}, your periods turn over.',
+  futureNotableSignChangeDay: 'On {date}, {planet} moves into {sign}.',
+  futureNotableSignChangeSpan: 'From {date} to {until}, {planet} moves into {sign}.',
+  futureSaturnNow: 'Saturn is in {sign} at the moment.',
+  futureTermTaraBala: 'Tara Bala',
+  futureTermSignChange: 'Houses',
+  futureTermChandrashtama: 'Chandrashtama',
+  futureSadeSati: 'Sade Sati',
+  futureAshtamaShani: 'Ashtama Shani',
+  futureKantakaShani: 'Kantaka Shani',
+  futureSaturnActive: 'This one is running now.',
+  futureSaturnPhase: 'It is in its {phase} phase.',
+  futureSaturnNext: 'The next one opens on {date}.',
+  futureSaturnNoDate: 'The chart gives no date for the next one.',
+  futureNoForecast:
+    'These dates need a forecast, and none is on the phone yet. Open this tab with a connection to fetch one.',
+  futureNoCycle:
+    'Your chapters need one fetch, and none is on the phone yet. Open this tab with a connection to fetch them.',
+  futureNoProfile: 'Save your birth details to see what is ahead.',
+
 } as const;
 
 export type CopyKey = keyof typeof copy;

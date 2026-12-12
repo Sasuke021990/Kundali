@@ -6,6 +6,7 @@ import statesFixture from '../../api/__fixtures__/states.json';
 import type {
   ApiClient,
   ChartRequest,
+  DashaResult,
   ForecastResult,
   LocatedRecord,
   NatalChartResult,
@@ -58,13 +59,14 @@ export interface ScreenApi extends ApiClient {
 /**
  * An ApiClient that answers chart from a queue and always finds Hubli.
  *
- * The forecast answers offline by default. The Areas section asks for one on
- * mount, and a screen test that has not set one up is testing what the app
- * does with no forecast cached - which is no coming markers at all.
+ * The forecast and the dasha cycle both answer offline by default. The Areas
+ * section and the Future tab ask for them on mount, and a screen test that has
+ * not set one up is testing what the app does with nothing cached.
  */
 export function screenApi(
   chartAnswers: ApiResult<NatalChartResult>[] = [{ ok: true, data: CHART, versions: VERSIONS }],
   forecastAnswer: ApiResult<ForecastResult> = { ok: false, failure: { kind: 'offline' } },
+  dashaAnswer: ApiResult<DashaResult> = { ok: false, failure: { kind: 'offline' } },
 ): ScreenApi {
   const chartCalls: ChartRequest[] = [];
   const located: ApiResult<LocatedRecord> = {
@@ -93,6 +95,7 @@ export function screenApi(
       throw new Error('panchanga not expected');
     },
     forecast: async () => forecastAnswer,
+    dasha: async () => dashaAnswer,
   };
 }
 
