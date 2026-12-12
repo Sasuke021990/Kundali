@@ -29,7 +29,6 @@ export const copy = {
   beforeSunrise: 'The traditional day changes at sunrise. This is the coming day.',
   chartChanged: 'This chart was recalculated and some positions changed.',
   timeNote: 'This result depends on the exact birth time.',
-  laterBuild: 'Arrives in a later build.',
 
   // --- Match ---------------------------------------------------------------
   matchTitle: 'Match',
@@ -53,6 +52,16 @@ export const copy = {
   matchTermGunMilan: 'Guna Milan',
   matchTermManglik: 'Manglik',
   matchTermDosha: 'dosha',
+  matchNoProfile: 'Add a birth to compare. This screen needs two.',
+  matchNeedsTwo:
+    'Only one birth is saved. Add a second, and this screen will compare the two.',
+  matchGroomRole: 'First role',
+  matchBrideRole: 'Second role',
+  matchPickBoth: 'Choose someone for each role to see the measures.',
+  matchSameProfile: 'Choose two different births: a chart compared with itself tells you nothing.',
+  matchLoading: 'Comparing the two charts…',
+  matchNothingYet:
+    'This comparison is not on the phone yet, and the last attempt did not reach the server. It will be here once a connection is.',
   valueUnknown: VALUE_UNKNOWN,
   termHint: 'Explains this word.',
   termClose: 'Close',
