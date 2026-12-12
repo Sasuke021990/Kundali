@@ -172,6 +172,54 @@ export const GLOSSARY = {
     what: 'The moment the Sun’s upper edge drops below the horizon where you are.',
     why: 'Together with sunrise it fixes the length of the day the inauspicious windows are cut from.',
   },
+  ashtakoota: {
+    what: 'The set of eight measures compared between two birth charts, worth thirty-six points between them.',
+    why: 'It is where the Match score comes from, and each of the eight is shown with its own figure so the total is never just a number.',
+  },
+  gunMilan: {
+    what: 'The adding up of those eight measures into one total out of thirty-six.',
+    why: 'The total is the usual summary of a match, so the app shows it — along with the eight figures behind it, because two pairs on the same total can differ entirely.',
+  },
+  varna: {
+    what: 'A grouping of the Moon’s sign into one of four classes, from the element the sign belongs to.',
+    why: 'It is the first of the eight measures, and the only one worth a single point.',
+  },
+  vashya: {
+    what: 'A grouping of the Moon’s sign by the kind of creature the sign stands for — four-footed, human, water-dwelling, wild or insect.',
+    why: 'It is the second of the eight measures and asks how readily each of the two accommodates the other.',
+  },
+  taraKoota: {
+    what: 'The count from one person’s birth star to the other’s, read in both directions.',
+    why: 'It is the third of the eight measures, and it is scored from both directions because the count from each to the other is not the same.',
+  },
+  yoni: {
+    what: 'The animal assigned to a birth star, one of fourteen.',
+    why: 'It is the fourth of the eight measures, and some of the fourteen are traditionally held to sit badly together.',
+  },
+  grahaMaitri: {
+    what: 'The friendship between the two planets that rule the two Moon signs.',
+    why: 'It is the fifth of the eight measures and the one most about temperament, which is why it carries five points.',
+  },
+  gana: {
+    what: 'A grouping of the birth star into one of three temperaments: Deva, Manushya or Rakshasa.',
+    why: 'It is the sixth of the eight measures and worth six points, so it moves the total more than most.',
+  },
+  bhakoot: {
+    what: 'The distance between the two Moon signs, counted each way.',
+    why: 'It is the seventh of the eight measures, worth seven points, and certain distances are traditionally read as a dosha that other measures can cancel.',
+  },
+  nadiKoota: {
+    what: 'A grouping of the birth star into one of three channels: Aadi, Madhya or Antya.',
+    why: 'It is the eighth measure and the largest at eight points, so it alone can swing almost a quarter of the total.',
+  },
+  manglik: {
+    what: 'The state of having Mars in certain houses, counted from the rising sign and from the Moon.',
+    why: 'It is read separately from the thirty-six points, because a high total does not settle it and the tradition treats it as its own question.',
+  },
+  dosha: {
+    what: 'A flaw a particular measure reports, which another measure can sometimes cancel.',
+    why: 'Three of the eight measures can report one, so the app says both whether a dosha was found and whether anything cancelled it.',
+  },
 } as const satisfies Record<string, GlossaryEntry>;
 
 export type GlossaryKey = keyof typeof GLOSSARY;
