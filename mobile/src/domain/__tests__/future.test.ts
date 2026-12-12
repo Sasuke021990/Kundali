@@ -99,3 +99,13 @@ it('gives every entry a glossary key the glossary knows', () => {
     expect(GLOSSARY[entry.explain]).toBeTruthy();
   }
 });
+
+it('keeps a run trimmed to its last day a single day, not a range', () => {
+  // A fourteen-day combustion read on its second-to-last day leaves one day,
+  // and "from the 13th to the 13th" is not a range.
+  const found = notableDates(FORECAST, '2026-12-19');
+  const combust = found.filter((n) => n.kind === 'combustion');
+  expect(combust).toHaveLength(1);
+  expect(combust[0].date).toBe('2026-12-20');
+  expect(combust[0].until).toBeUndefined();
+});

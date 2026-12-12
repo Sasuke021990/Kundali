@@ -149,3 +149,24 @@ it('serves the saved cycle years later, because a cycle does not go stale', asyn
   const later = await loadDashas(deps(offline()), PROFILE, new Date('2031-01-01T00:00:00Z'));
   expect(later).toHaveLength(9);
 });
+
+it('drops the sub-periods that ended before this life began', async () => {
+  // Three of Rahu's nine closed before the 1990 birth. Each also started
+  // before it, so startedAt gives the birth date and the end stays 1983 -
+  // a chapter that ends seven years before it starts.
+  const kept = await loadDashas(deps(answering()), PROFILE, NOW);
+  const first = kept?.[0];
+  expect(first?.lord).toBe('Rahu');
+  expect(first?.antardashas.every((sub) => !sub.ended_before_birth)).toBe(true);
+  expect(first?.antardashas).toHaveLength(6);
+});
+
+it('leaves every rendered span ending no earlier than it starts', async () => {
+  const kept = await loadDashas(deps(answering()), PROFILE, NOW);
+  for (const chapter of kept ?? []) {
+    expect(startedAt(chapter, PROFILE.dob) <= dayOf(chapter.end)).toBe(true);
+    for (const sub of chapter.antardashas) {
+      expect(startedAt(sub, PROFILE.dob) <= dayOf(sub.end)).toBe(true);
+    }
+  }
+});

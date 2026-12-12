@@ -221,8 +221,10 @@ export const copy = {
   futureChapter: '{lord}, from {start} to {end}.',
   futureSubPeriod: '{lord}, from {start} to {end}.',
   futureExpandHint: 'Opens this chapter to its sub-periods.',
+  futureCollapseHint: 'Closes this chapter.',
   futureNothingNotable:
-    'Nothing stands out in the next three months. The chart marks no date in this stretch either way.',
+    'Nothing stands out between now and {until}. The chart marks no date in this stretch either way.',
+  futureLoading: 'Working out what is ahead…',
   futureNotableChandrashtamaDay: 'On {date}, the Moon crosses the eighth sign from your birth Moon.',
   futureNotableChandrashtamaSpan:
     'From {date} to {until}, the Moon crosses the eighth sign from your birth Moon.',
@@ -238,8 +240,9 @@ export const copy = {
   futureNotableSignChangeDay: 'On {date}, {planet} moves into {sign}.',
   futureNotableSignChangeSpan: 'From {date} to {until}, {planet} moves into {sign}.',
   futureSaturnNow: 'Saturn is in {sign} at the moment.',
-  futureTermTaraBala: 'the day-star count',
-  futureTermSignChange: 'house',
+  futureTermTaraBala: 'Tara Bala',
+  futureTermSignChange: 'Houses',
+  futureTermChandrashtama: 'Chandrashtama',
   futureSadeSati: 'Sade Sati',
   futureAshtamaShani: 'Ashtama Shani',
   futureKantakaShani: 'Kantaka Shani',

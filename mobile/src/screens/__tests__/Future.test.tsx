@@ -99,3 +99,24 @@ it('renders no section twice when both answers arrive', async () => {
   expect(screen.getAllByTestId('dasha-timeline')).toHaveLength(1);
   expect(screen.getAllByTestId('notable-dates')).toHaveLength(1);
 });
+
+it('says it is working, not that it has nothing, while the calls are in flight', async () => {
+  await store.saveProfile(ASHA, CHART, VERSIONS);
+  // Both calls hang, which is what a slow connection is. Saying "none is on
+  // the phone yet" here tells the reader the wrong thing for the whole wait.
+  const hanging = {
+    ...screenApi([{ ok: false, failure: { kind: 'offline' } }]),
+    dasha: () => new Promise<never>(() => {}),
+    forecast: () => new Promise<never>(() => {}),
+  };
+  await renderScreen(<FutureScreen />, hanging, store);
+  await settle();
+  expect(screen.getByText(copy.futureLoading)).toBeTruthy();
+  expect(screen.queryByText(copy.futureNoCycle)).toBeNull();
+  expect(screen.queryByText(copy.futureNoForecast)).toBeNull();
+});
+
+it('stops saying it is working once both answers are in', async () => {
+  await openFuture();
+  expect(screen.queryByText(copy.futureLoading)).toBeNull();
+});

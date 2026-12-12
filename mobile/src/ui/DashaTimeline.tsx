@@ -36,11 +36,17 @@ export function DashaTimeline({ mahadashas, birthDate, today }: DashaTimelinePro
       </Text>
       {mahadashas.map((chapter) => {
         const isOpen = open === chapter.lord;
+        // The sub-period running now, so a reader who opens the chapter they
+        // are in does not have to compare nine date ranges by eye.
+        const runningSub = running?.lord === chapter.lord
+          ? currentPeriod(chapter.antardashas, today)
+          : null;
         return (
           <View key={chapter.lord} testID={`mahadasha-${chapter.lord}`} style={styles.row}>
             <Pressable
               accessibilityRole="button"
-              accessibilityHint={copy.futureExpandHint}
+              accessibilityState={{ expanded: isOpen }}
+              accessibilityHint={isOpen ? copy.futureCollapseHint : copy.futureExpandHint}
               onPress={() => setOpen(isOpen ? null : chapter.lord)}
               style={styles.target}
             >
@@ -57,18 +63,22 @@ export function DashaTimeline({ mahadashas, birthDate, today }: DashaTimelinePro
             </Pressable>
             {isOpen
               ? chapter.antardashas.map((sub) => (
-                  <Text
+                  <View
                     key={`${chapter.lord}-${sub.lord}`}
                     testID={`antardasha-${chapter.lord}-${sub.lord}`}
-                    tone="muted"
                     style={styles.sub}
                   >
-                    {fill(copy.futureSubPeriod, {
-                      lord: sub.lord,
-                      start: describeDob(startedAt(sub, birthDate)),
-                      end: describeDob(dayOf(sub.end)),
-                    })}
-                  </Text>
+                    <Text tone="muted">
+                      {fill(copy.futureSubPeriod, {
+                        lord: sub.lord,
+                        start: describeDob(startedAt(sub, birthDate)),
+                        end: describeDob(dayOf(sub.end)),
+                      })}
+                    </Text>
+                    {runningSub?.lord === sub.lord ? (
+                      <Text tone="accent">{copy.futureRunningNow}</Text>
+                    ) : null}
+                  </View>
                 ))
               : null}
           </View>

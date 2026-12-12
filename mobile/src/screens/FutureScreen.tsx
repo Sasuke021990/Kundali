@@ -26,13 +26,18 @@ import { Text } from '../ui/Text';
 export function FutureScreen() {
   const { api, store } = useServices();
   const { selected } = useSelectedProfile();
-  const [mahadashas, setMahadashas] = useState<DashaMahadasha[] | null>(null);
-  const [forecast, setForecast] = useState<ForecastResult | null>(null);
+  // Three states, not two: `null` cannot tell "still fetching" from "not on
+  // the phone", and treating the first paint as the second told a reader on a
+  // slow connection that nothing was cached while two calls were in flight.
+  const [mahadashas, setMahadashas] = useState<DashaMahadasha[] | 'loading' | null>('loading');
+  const [forecast, setForecast] = useState<ForecastResult | 'loading' | null>('loading');
 
   useEffect(() => {
     if (!selected) return;
     let live = true;
     const now = new Date();
+    setMahadashas('loading');
+    setForecast('loading');
     void loadDashas({ api, store }, selected, now).then((answer) => {
       if (live) setMahadashas(answer);
     });
@@ -51,10 +56,15 @@ export function FutureScreen() {
     ? dateInZone(new Date().toISOString(), selected.place.timezone)
     : null;
 
+  const ready = forecast !== 'loading' && forecast !== null ? forecast : null;
+
   const notable = useMemo(
-    () => (forecast && today ? notableDates(forecast, today) : null),
-    [forecast, today],
+    () => (ready && today ? notableDates(ready, today) : null),
+    [ready, today],
   );
+
+  /** The last day the forecast covers, so a quiet stretch is worded honestly. */
+  const through = ready?.timeline[ready.timeline.length - 1]?.date ?? null;
 
   if (!selected || !today) {
     return (
@@ -69,15 +79,21 @@ export function FutureScreen() {
       <ProfileSwitcher />
       <Text variant="title">{copy.futureTitle}</Text>
 
-      {mahadashas ? (
+      {mahadashas === 'loading' || forecast === 'loading' ? (
+        <Text tone="muted">{copy.futureLoading}</Text>
+      ) : null}
+
+      {mahadashas === 'loading' ? null : mahadashas ? (
         <DashaTimeline mahadashas={mahadashas} birthDate={selected.dob} today={today} />
       ) : (
         <Text tone="muted">{copy.futureNoCycle}</Text>
       )}
 
-      {notable ? <NotableDates entries={notable} /> : null}
-      {forecast ? <SaturnCycles cycles={forecast.saturn_cycles} /> : null}
-      {forecast ? null : <Text tone="muted">{copy.futureNoForecast}</Text>}
+      {notable && through ? <NotableDates entries={notable} through={through} /> : null}
+      {ready ? <SaturnCycles cycles={ready.saturn_cycles} /> : null}
+      {forecast === 'loading' || ready ? null : (
+        <Text tone="muted">{copy.futureNoForecast}</Text>
+      )}
     </View>
   );
 }

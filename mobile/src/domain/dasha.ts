@@ -94,10 +94,19 @@ export async function loadDashas(
 }
 
 /**
- * The contract allows a mahadasha that closed before the birth. None of the
- * nine in the real answer carries it, but one that did would not be a past
- * chapter of this life and must not be listed as one.
+ * The chapters and sub-periods that belong to this life.
+ *
+ * `ended_before_birth` is false for all nine mahadashas in the real answer but
+ * true for three of the first chapter's antardashas - the cycle counts from the
+ * Moon's position, so it opens years before the birth. Filtering only the outer
+ * level left those three rendering as "from 2 April 1990 to 19 December 1983":
+ * `startedAt` clamps the start to the birth while the end stays where it was.
  */
 function ofThisLife(answer: DashaResult): DashaMahadasha[] {
-  return answer.mahadashas.filter((m) => !m.ended_before_birth);
+  return answer.mahadashas
+    .filter((m) => !m.ended_before_birth)
+    .map((m) => ({
+      ...m,
+      antardashas: m.antardashas.filter((sub) => !sub.ended_before_birth),
+    }));
 }

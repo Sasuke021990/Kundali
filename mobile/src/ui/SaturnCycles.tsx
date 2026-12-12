@@ -3,6 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import type { ForecastResult } from '../api/client';
 import { copy, fill } from '../copy';
 import type { GlossaryKey } from '../copy/glossary';
+import { SADE_SATI_PHASE_LABEL } from '../copy/values';
+import type { SadeSatiPhase } from '../copy/values';
+import { dayOf } from '../domain/dasha';
 import { describeDob } from '../domain/time';
 import { space } from '../theme/tokens';
 import { Card } from './Card';
@@ -25,7 +28,9 @@ export interface SaturnCyclesProps {
 const TRANSITS: readonly {
   label: string;
   term: GlossaryKey;
-  of: (cycles: Cycles) => { is_active: boolean; next: string | null; phase?: string | null };
+  of: (
+    cycles: Cycles,
+  ) => { is_active: boolean; next: string | null; phase?: SadeSatiPhase | null };
 }[] = [
   {
     label: copy.futureSadeSati,
@@ -72,12 +77,14 @@ export function SaturnCycles({ cycles }: SaturnCyclesProps) {
               {state.is_active
                 ? copy.futureSaturnActive
                 : state.next
-                  ? fill(copy.futureSaturnNext, { date: describeDob(state.next) })
+                  ? fill(copy.futureSaturnNext, { date: describeDob(dayOf(state.next)) })
                   : copy.futureSaturnNoDate}
             </Text>
             {state.is_active && state.phase ? (
               <Text tone="muted">
-                {fill(copy.futureSaturnPhase, { phase: state.phase.toLowerCase() })}
+                {fill(copy.futureSaturnPhase, {
+                  phase: SADE_SATI_PHASE_LABEL[state.phase],
+                })}
               </Text>
             ) : null}
           </View>

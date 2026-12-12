@@ -104,5 +104,8 @@ export function notableDates(forecast: ForecastResult, today: string): Notable[]
   return found
     .filter((entry) => (entry.until ?? entry.date) > today)
     .map((entry) => (entry.date > today ? entry : { ...entry, date: nextDay(today) }))
+    // A run trimmed down to its last day is a day, not a range: "from the 20th
+    // to the 20th" is what the span sentence would otherwise read.
+    .map((entry) => (entry.until === entry.date ? { ...entry, until: undefined } : entry))
     .sort((left, right) => left.date.localeCompare(right.date));
 }

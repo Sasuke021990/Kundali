@@ -1,6 +1,9 @@
+import { StyleSheet, View } from 'react-native';
+
 import { copy, fill } from '../copy';
 import type { Notable, NotableKind } from '../domain/future';
 import { describeDob } from '../domain/time';
+import { space } from '../theme/tokens';
 import { Card } from './Card';
 import { Term } from './Term';
 import { Text } from './Text';
@@ -8,6 +11,8 @@ import { Text } from './Text';
 export interface NotableDatesProps {
   /** What the server marked in the span, soonest first. */
   entries: readonly Notable[];
+  /** The last day the forecast covers, `YYYY-MM-DD`. */
+  through: string;
 }
 
 /**
@@ -17,7 +22,7 @@ export interface NotableDatesProps {
  * appending a clause would not survive Hindi or Kannada word order, which is
  * why section 11 forbids it.
  */
-const SENTENCE: Record<NotableKind, { day: string; span: string }> = {
+export const NOTABLE_SENTENCE: Record<NotableKind, { day: string; span: string }> = {
   chandrashtama: {
     day: copy.futureNotableChandrashtamaDay,
     span: copy.futureNotableChandrashtamaSpan,
@@ -32,9 +37,16 @@ const SENTENCE: Record<NotableKind, { day: string; span: string }> = {
   'sign-change': { day: copy.futureNotableSignChangeDay, span: copy.futureNotableSignChangeSpan },
 };
 
-/** The term's own word, so a reader can look it up elsewhere. */
-const LABEL: Record<NotableKind, string> = {
-  chandrashtama: copy.futureSadeSati,
+/**
+ * The term's own word, so a reader can look it up elsewhere.
+ *
+ * Never a phrase the sentence above it already carries - the label is a second
+ * affordance, not a repetition - and never another condition's name: a two-day
+ * Moon transit is Chandrashtama, where Sade Sati is Saturn's seven and a half
+ * years, and the glossary keeps the two apart on purpose.
+ */
+export const NOTABLE_LABEL: Record<NotableKind, string> = {
+  chandrashtama: copy.futureTermChandrashtama,
   combustion: copy.chartCombust,
   friction: copy.futureTermTaraBala,
   peak: copy.futureTermTaraBala,
@@ -49,27 +61,35 @@ const LABEL: Record<NotableKind, string> = {
  * rendering an empty list, and no time of day appears anywhere: the daytime
  * windows belong to Today, by D26.
  */
-export function NotableDates({ entries }: NotableDatesProps) {
+export function NotableDates({ entries, through }: NotableDatesProps) {
   return (
     <Card testID="notable-dates">
       <Text variant="label" tone="muted">
         {copy.futureNotableTitle}
       </Text>
-      {entries.length === 0 ? <Text>{copy.futureNothingNotable}</Text> : null}
+      {entries.length === 0 ? (
+        <Text>{fill(copy.futureNothingNotable, { until: describeDob(through) })}</Text>
+      ) : null}
       {entries.map((entry, index) => {
-        const shape = SENTENCE[entry.kind];
+        const shape = NOTABLE_SENTENCE[entry.kind];
         return (
-          <Text key={`${entry.kind}-${entry.date}-${index}`}>
-            {fill(entry.until ? shape.span : shape.day, {
-              date: describeDob(entry.date),
-              until: entry.until ? describeDob(entry.until) : '',
-              planet: entry.planet ?? '',
-              sign: entry.sign ?? '',
-            })}{' '}
-            <Term name={entry.explain}>{LABEL[entry.kind]}</Term>
-          </Text>
+          <View key={`${entry.kind}-${entry.date}-${index}`} style={styles.item}>
+            <Text>
+              {fill(entry.until ? shape.span : shape.day, {
+                date: describeDob(entry.date),
+                until: entry.until ? describeDob(entry.until) : '',
+                planet: entry.planet ?? '',
+                sign: entry.sign ?? '',
+              })}
+            </Text>
+            <Term name={entry.explain}>{NOTABLE_LABEL[entry.kind]}</Term>
+          </View>
         );
       })}
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  item: { gap: space.xs },
+});
