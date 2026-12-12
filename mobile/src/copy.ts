@@ -30,6 +30,29 @@ export const copy = {
   chartChanged: 'This chart was recalculated and some positions changed.',
   timeNote: 'This result depends on the exact birth time.',
   laterBuild: 'Arrives in a later build.',
+
+  // --- Match ---------------------------------------------------------------
+  matchTitle: 'Match',
+  matchScoreTitle: 'The eight measures',
+  matchTotal: '{total} of {maximum} points.',
+  matchRoles:
+    '{groom} stood in the first role and {bride} in the second. The measures are counted in that order, so swapping the two can change the figures.',
+  matchStandingNote:
+    'Two of these are read apart from the total: a measure reporting a dosha nothing cancelled, and a Mars reading that differs between the two. One of those stands here, and the figures for each are below.',
+  matchKootaTitle: 'Measure by measure',
+  matchMeasure: '{score} of {max}.',
+  matchDoshaStands: 'This measure reports a dosha, and nothing cancelled it.',
+  matchDoshaCancelled: 'This measure reports a dosha, and another measure cancelled it.',
+  matchBhakootUnknown: 'The count between the two signs did not come through in a form the app can read.',
+  matchManglikTitle: 'Mars',
+  matchManglikIs: '{name} has Mars in one of the houses this reading counts, from the rising sign or from the Moon.',
+  matchManglikNot: '{name} has Mars in none of the houses this reading counts.',
+  matchManglikCancelled:
+    'For {name} the reading was raised and then cancelled, so it does not stand.',
+  matchManglikBoth: 'Both readings came out the same way, which this reading treats as settled between them.',
+  matchTermGunMilan: 'Guna Milan',
+  matchTermManglik: 'Manglik',
+  matchTermDosha: 'dosha',
   valueUnknown: VALUE_UNKNOWN,
   termHint: 'Explains this word.',
   termClose: 'Close',

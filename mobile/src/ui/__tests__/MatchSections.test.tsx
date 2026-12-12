@@ -1,0 +1,193 @@
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import React from 'react';
+
+import compatibilityFixture from '../../api/__fixtures__/compatibility.json';
+import type { CompatibilityResult } from '../../api/client';
+import { copy, fill } from '../../copy';
+import { GLOSSARY } from '../../copy/glossary';
+import { KOOTA_LABEL, KOOTA_ORDER, MATCH_VERDICT } from '../../copy/match';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { KootaList } from '../KootaList';
+import { ManglikCard } from '../ManglikCard';
+import { MatchScore } from '../MatchScore';
+
+const ANSWER = compatibilityFixture.body.result as unknown as CompatibilityResult;
+
+async function show(node: React.ReactElement) {
+  await render(<ThemeProvider>{node}</ThemeProvider>);
+}
+
+/** The recorded answer with one branch changed. */
+function withManglik(male: boolean, female: boolean): CompatibilityResult {
+  return {
+    ...ANSWER,
+    manglik_analysis: {
+      ...ANSWER.manglik_analysis,
+      male: {
+        ...ANSWER.manglik_analysis.male,
+        is_manglik: male,
+        raw_manglik: male,
+        is_cancelled: false,
+      },
+      female: {
+        ...ANSWER.manglik_analysis.female,
+        is_manglik: female,
+        raw_manglik: female,
+        is_cancelled: false,
+      },
+      is_mutually_cancelled: male && female,
+      is_compatible: male === female,
+    },
+  };
+}
+
+function quiet(): CompatibilityResult {
+  return {
+    ...withManglik(false, false),
+    synastry_flags: {
+      active_bhakoot_dosha: false,
+      active_gana_dosha: false,
+      active_nadi_dosha: false,
+    },
+  };
+}
+
+it('prints the total out of the maximum the server gave, not a 36 of its own', async () => {
+  await show(<MatchScore result={ANSWER} groomName="Bharat" brideName="Asha" />);
+  const card = within(screen.getByTestId('match-score'));
+  expect(
+    card.getByText(
+      fill(copy.matchTotal, {
+        total: ANSWER.gun_milan_summary.total_score,
+        maximum: ANSWER.gun_milan_summary.maximum_score,
+      }),
+    ),
+  ).toBeTruthy();
+});
+
+it('names which profile stood in which role, because the score depends on it', async () => {
+  await show(<MatchScore result={ANSWER} groomName="Bharat" brideName="Asha" />);
+  const card = within(screen.getByTestId('match-score'));
+  expect(card.getByText(fill(copy.matchRoles, { groom: 'Bharat', bride: 'Asha' }))).toBeTruthy();
+});
+
+it('words the lowest band without advising anything', async () => {
+  const lowest = {
+    ...quiet(),
+    gun_milan_summary: { ...ANSWER.gun_milan_summary, verdict: 'NOT_RECOMMENDED' as const },
+  };
+  await show(<MatchScore result={lowest} groomName="B" brideName="A" />);
+  const card = within(screen.getByTestId('match-score'));
+  expect(
+    card.getByText(
+      fill(MATCH_VERDICT.NOT_RECOMMENDED, {
+        total: lowest.gun_milan_summary.total_score,
+        maximum: lowest.gun_milan_summary.maximum_score,
+      }),
+    ),
+  ).toBeTruthy();
+  expect(card.queryByText(/recommend|advise|avoid|should|incompatible/i)).toBeNull();
+});
+
+it('shows all eight measures, each with its own score out of its own maximum', async () => {
+  await show(<KootaList breakdown={ANSWER.ashtakoota_breakdown} />);
+  for (const koota of KOOTA_ORDER) {
+    const row = within(screen.getByTestId(`koota-${koota}`));
+    const measure = ANSWER.ashtakoota_breakdown[koota];
+    expect(row.getByText(KOOTA_LABEL[koota])).toBeTruthy();
+    expect(
+      row.getByText(fill(copy.matchMeasure, { score: measure.score, max: measure.max })),
+    ).toBeTruthy();
+  }
+});
+
+it('opens the measure’s own term when its name is tapped', async () => {
+  await show(<KootaList breakdown={ANSWER.ashtakoota_breakdown} />);
+  await fireEvent.press(screen.getByText(KOOTA_LABEL.nadi));
+  expect(screen.getByText(GLOSSARY.nadiKoota.what)).toBeTruthy();
+});
+
+it('says a dosha stands, and says when it is cancelled', async () => {
+  const standing = {
+    ...ANSWER,
+    ashtakoota_breakdown: {
+      ...ANSWER.ashtakoota_breakdown,
+      nadi: { ...ANSWER.ashtakoota_breakdown.nadi, nadi_dosha: true, is_cancelled: false },
+    },
+  };
+  await show(<KootaList breakdown={standing.ashtakoota_breakdown} />);
+  expect(within(screen.getByTestId('koota-nadi')).getByText(copy.matchDoshaStands)).toBeTruthy();
+
+  const cancelled = {
+    ...ANSWER.ashtakoota_breakdown,
+    nadi: { ...ANSWER.ashtakoota_breakdown.nadi, nadi_dosha: true, is_cancelled: true },
+  };
+  await show(<KootaList breakdown={cancelled} />);
+  expect(within(screen.getByTestId('koota-nadi')).getByText(copy.matchDoshaCancelled)).toBeTruthy();
+});
+
+it('says nothing about a dosha on a measure that reports none', async () => {
+  await show(<KootaList breakdown={quiet().ashtakoota_breakdown} />);
+  const row = within(screen.getByTestId('koota-varna'));
+  expect(row.queryByText(copy.matchDoshaStands)).toBeNull();
+  expect(row.queryByText(copy.matchDoshaCancelled)).toBeNull();
+});
+
+it('reads the Manglik state for both people by name', async () => {
+  await show(<ManglikCard analysis={withManglik(true, false).manglik_analysis} groomName="Bharat" brideName="Asha" />);
+  const card = within(screen.getByTestId('manglik'));
+  expect(card.getByText(fill(copy.matchManglikIs, { name: 'Bharat' }))).toBeTruthy();
+  expect(card.getByText(fill(copy.matchManglikNot, { name: 'Asha' }))).toBeTruthy();
+});
+
+it('says when a Manglik reading was cancelled rather than absent', async () => {
+  const analysis = {
+    ...ANSWER.manglik_analysis,
+    male: { ...ANSWER.manglik_analysis.male, is_manglik: false, raw_manglik: true, is_cancelled: true },
+  };
+  await show(<ManglikCard analysis={analysis} groomName="Bharat" brideName="Asha" />);
+  expect(
+    within(screen.getByTestId('manglik')).getByText(
+      fill(copy.matchManglikCancelled, { name: 'Bharat' }),
+    ),
+  ).toBeTruthy();
+});
+
+it('does not let a high total read as settling a standing dosha', async () => {
+  // compatibility.py:374 - a high guna total does not erase an uncancelled
+  // Manglik mismatch or an active Nadi dosha.
+  const high = {
+    ...ANSWER,
+    gun_milan_summary: { ...ANSWER.gun_milan_summary, total_score: 32, verdict: 'EXCELLENT' as const },
+  };
+  await show(<MatchScore result={high} groomName="B" brideName="A" />);
+  expect(within(screen.getByTestId('match-score')).getByText(copy.matchStandingNote)).toBeTruthy();
+});
+
+it('says nothing stands when no dosha is active and the Manglik readings agree', async () => {
+  await show(<MatchScore result={quiet()} groomName="B" brideName="A" />);
+  expect(screen.queryByText(copy.matchStandingNote)).toBeNull();
+});
+
+it('treats two Manglik people as the tradition does, not as a mismatch', async () => {
+  // is_mutually_cancelled is literally both_manglik (compatibility.py:541), and
+  // is_compatible is male == female - so two Manglik people are not a mismatch.
+  await show(<MatchScore result={{ ...quiet(), manglik_analysis: withManglik(true, true).manglik_analysis }} groomName="B" brideName="A" />);
+  expect(screen.queryByText(copy.matchStandingNote)).toBeNull();
+});
+
+it('says nothing anti-goal 4 forbids', async () => {
+  await show(
+    <>
+      <MatchScore result={ANSWER} groomName="Bharat" brideName="Asha" />
+      <KootaList breakdown={ANSWER.ashtakoota_breakdown} />
+      <ManglikCard analysis={ANSWER.manglik_analysis} groomName="Bharat" brideName="Asha" />
+    </>,
+  );
+  const rendered = JSON.stringify(screen.toJSON());
+  // Anchored, so the sweep cannot pass against a tree that rendered nothing.
+  expect(rendered).toContain(KOOTA_LABEL.nadi);
+  expect(rendered).not.toMatch(
+    /\b(divorce|infertil|childless|illness|disease|death|lifespan|legal|medical|widow)\b/i,
+  );
+});

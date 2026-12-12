@@ -60,3 +60,27 @@ export async function loadMatch(
   await store.putResult(key, answer.data, answer.versions, groom.id);
   return answer.data;
 }
+
+/**
+ * Whether something is outstanding that the total does not settle.
+ *
+ * `compatibility.py:374` is explicit: "A high guna total does not erase an
+ * uncancelled Manglik mismatch or an active Nadi dosha." So a reader who only
+ * reads the score has to be told when one of those stands.
+ *
+ * The Mars half reads the server's own `is_compatible`, which is
+ * `male.is_manglik == female.is_manglik` (`:526`), rather than asking whether
+ * either person is Manglik. The difference matters: when both are, the
+ * tradition treats the question as settled between them - which is what the
+ * engine means by `is_mutually_cancelled`, literally `both_manglik` (`:541`) -
+ * and only a one-sided reading is the mismatch the docstring warns about.
+ */
+export function standingConcerns(result: CompatibilityResult): boolean {
+  const flags = result.synastry_flags;
+  return (
+    flags.active_nadi_dosha ||
+    flags.active_bhakoot_dosha ||
+    flags.active_gana_dosha ||
+    !result.manglik_analysis.is_compatible
+  );
+}
