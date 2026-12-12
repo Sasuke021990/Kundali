@@ -223,7 +223,7 @@ Further cases to handle or test:
 1. **Stage 0A, engine migration:** baseline outputs, ephemeris layer on Skyfield, own ayanamsa, node and ascendant, geocentric Panchanga limbs, rebuilt Saturn table, remove `pyswisseph`. Exit: reference tests green.
 2. **Stage 0B, backend hardening:** place resolve with a coverage check on real Indian birthplaces, coordinate routes, offset parameter, typed responses and error codes, `/v1`, install token, rate limits, closed CORS, production image. Exit: tests, rule tests against the named source, and load test pass.
 3. **Stage 1:** app shell, theme, profiles, place entry, Today, Chart. Internal testing only.
-4. **Stage 2:** Future tab.
+4. **Stage 2:** Future tab. Built: the Vimshottari cycle as nine chapters, each opening to its antardashas; the dates the forecast marks, as spans where a condition runs for days rather than falling on one; and the three named Saturn transits. No new endpoint but `/v1/dasha`: the critical dates and the Saturn cycles both come from the forecast the Areas tab already caches. No daytime windows, by D26.
 5. **Stage 3:** Match, Navamsha and Ashtakavarga polish, backup and restore, accessibility, privacy policy, store submission.
 
 Plain-language readings (`docs/superpowers/specs/2026-12-09-plain-language-readings-design.md`) land across these: Phase 1 — the server's own labels as codes, a sentence for every value, the glossary, Today's day verdict, the ashtakavarga bands, the period card and the forecast cache — inside Stage 1; Phase 2, the rule engine over the five life areas, sits between Stage 2 and Stage 3 and reaches the app as a fourth tab on the Chart screen, ranked cards with the rules behind each one openable.
