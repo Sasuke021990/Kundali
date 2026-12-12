@@ -28,7 +28,7 @@ no outside calls.
    | Variable | Meaning |
    | --- | --- |
    | `JYOTISH_TOKEN_SECRET` | Required. At least 32 random characters (`openssl rand -hex 32`). Changing it signs every install out; the app gets a new token by itself. |
-   | `JYOTISH_MIN_APP_VERSION` | Oldest app version still served. Older ones get HTTP 426. Once it is set, a request without an `X-App-Version` header gets HTTP 400. Raise it whenever a release changes a response's shape. |
+   | `JYOTISH_MIN_APP_VERSION` | Oldest app version still served. Older ones get HTTP 426. Once it is set, a request without an `X-App-Version` header gets HTTP 400. Raise it whenever a release changes a response's shape. Defaults to `0.2.0` in `compose.yml`, the first build whose validators match the readings work; a build older than that rejects the whole envelope rather than one field, so serving it is worse than refusing it. Raise this and `expo.version` in `mobile/app.json` together - `tests/test_production.py` fails if the floor ever rises above the build this repo ships. |
    | `JYOTISH_WORKERS` | API worker processes. |
    | `JYOTISH_NGINX_IMAGE` | Optional. The default is nginx 1.31.10, pinned by digest. |
 
