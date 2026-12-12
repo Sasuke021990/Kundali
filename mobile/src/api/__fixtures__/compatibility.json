@@ -1,0 +1,129 @@
+{
+  "body": {
+    "result": {
+      "ashtakoota_breakdown": {
+        "bhakoot": {
+          "bhakoot_dosha": false,
+          "is_cancelled": false,
+          "max": 7,
+          "relative_position": "3/11",
+          "score": 7.0
+        },
+        "gana": {
+          "female_gana": "Manushya",
+          "gana_dosha": true,
+          "male_gana": "Rakshasa",
+          "max": 6,
+          "score": 0.0
+        },
+        "graha_maitri": {
+          "female_moon_lord": "Mercury",
+          "male_moon_lord": "Sun",
+          "max": 5,
+          "score": 4.0
+        },
+        "nadi": {
+          "female_nadi": "Aadi",
+          "is_cancelled": false,
+          "male_nadi": "Antya",
+          "max": 8,
+          "nadi_dosha": false,
+          "score": 8.0
+        },
+        "tara": {
+          "f_to_m_favorable": false,
+          "m_to_f_favorable": true,
+          "max": 3,
+          "score": 1.5
+        },
+        "varna": {
+          "female_varna": "Shudra",
+          "male_varna": "Kshatriya",
+          "max": 1,
+          "score": 1.0
+        },
+        "vashya": {
+          "female_vashya": "Manava",
+          "male_vashya": "Vanachara",
+          "max": 2,
+          "score": 0.0
+        },
+        "yoni": {
+          "female_yoni": "Dog",
+          "is_hostile_pair": false,
+          "male_yoni": "Rat",
+          "max": 4,
+          "score": 2.0
+        }
+      },
+      "gun_milan_summary": {
+        "maximum_score": 36,
+        "percentage": 65.3,
+        "total_score": 23.5,
+        "verdict": "ACCEPTABLE_WITH_DOSHA_REMEDIES"
+      },
+      "manglik_analysis": {
+        "female": {
+          "cancellation_reason": "Mars is in Exalted sign (Capricorn).",
+          "house_from_lagna": 11,
+          "house_from_moon": 8,
+          "is_cancelled": true,
+          "is_manglik": false,
+          "raw_manglik": true
+        },
+        "is_compatible": false,
+        "is_mutually_cancelled": false,
+        "male": {
+          "cancellation_reason": null,
+          "house_from_lagna": 2,
+          "house_from_moon": 12,
+          "is_cancelled": false,
+          "is_manglik": true,
+          "raw_manglik": true
+        }
+      },
+      "meta": {
+        "female_dob": "1990-04-02",
+        "female_moon": "Gemini (Ardra, Pada 2)",
+        "male_dob": "1992-11-17",
+        "male_moon": "Leo (Magha, Pada 2)"
+      },
+      "seventh_house_synastry": {
+        "female": {
+          "lord": "Mercury",
+          "mars_in_seventh_from_lagna": false,
+          "mars_in_seventh_from_moon": false,
+          "planets": [],
+          "sign": "Virgo",
+          "sign_number": 6
+        },
+        "female_lagna_is_male_seventh": false,
+        "female_moon_in_male_seventh": false,
+        "male": {
+          "lord": "Jupiter",
+          "mars_in_seventh_from_lagna": false,
+          "mars_in_seventh_from_moon": false,
+          "planets": [
+            "Venus"
+          ],
+          "sign": "Sagittarius",
+          "sign_number": 9
+        },
+        "male_lagna_is_female_seventh": false,
+        "male_moon_in_female_seventh": false
+      },
+      "synastry_flags": {
+        "active_bhakoot_dosha": false,
+        "active_gana_dosha": true,
+        "active_nadi_dosha": false
+      }
+    },
+    "versions": {
+      "api": "1",
+      "engine": "1.1.0",
+      "ephemeris": "de440s",
+      "tzdata": "2026.6"
+    }
+  },
+  "status": 200
+}

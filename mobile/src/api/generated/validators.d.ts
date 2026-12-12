@@ -13,4 +13,5 @@ export declare const Panchanga: Validate;
 export declare const Timing: Validate;
 export declare const Forecast: Validate;
 export declare const Dasha: Validate;
+export declare const Compatibility: Validate;
 export declare const ErrorBody: Validate;

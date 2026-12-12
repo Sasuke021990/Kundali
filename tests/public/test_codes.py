@@ -201,3 +201,90 @@ def test_the_new_dasha_fields_are_optional_in_the_contract():
     required = active_dasha.get("required", [])
     assert "periods" not in required
     assert "next_lords" not in required
+
+
+def _committed_schemas() -> dict:
+    return json.loads(
+        pathlib.Path(__file__).resolve().parents[2].joinpath(
+            "jyotish_api/public/openapi.v1.json"
+        ).read_text(encoding="utf-8")
+    )["components"]["schemas"]
+
+
+def test_the_match_verdict_is_a_code():
+    """Best to worst, in the engine's own order rather than sorted.
+
+    The four are a ranking (`compatibility.py:529-535`), so alphabetical order
+    would scramble it and leave the app's band list reading out of sequence.
+    """
+    assert _committed_schemas()["GunMilan"]["properties"]["verdict"]["enum"] == [
+        "EXCELLENT",
+        "GOOD_AND_FAVORABLE",
+        "ACCEPTABLE_WITH_DOSHA_REMEDIES",
+        "NOT_RECOMMENDED",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("model", "field", "expected"),
+    [
+        # Varna is a ranked scale, highest first, as `_get_varna` returns it.
+        ("VarnaKoota", "male_varna", ["Brahmin", "Kshatriya", "Vaishya", "Shudra"]),
+        (
+            "VashyaKoota",
+            "male_vashya",
+            ["Chatushpada", "Manava", "Jalachara", "Vanachara", "Keeta"],
+        ),
+        ("GanaKoota", "male_gana", ["Deva", "Manushya", "Rakshasa"]),
+        ("NadiKoota", "male_nadi", ["Aadi", "Antya", "Madhya"]),
+    ],
+)
+def test_every_match_category_is_a_code(model, field, expected):
+    assert _committed_schemas()[model]["properties"][field]["enum"] == expected
+
+
+def test_the_yoni_is_one_of_the_engine_fourteen():
+    from compatibility import YONI_MAP
+
+    assert _committed_schemas()["YoniKoota"]["properties"]["male_yoni"]["enum"] == sorted(
+        set(YONI_MAP.values())
+    )
+
+
+def test_the_moon_lord_of_a_match_is_a_planet():
+    """It is a graha, so it is strictly validated like every other planet."""
+    enum = _committed_schemas()["GrahaMaitriKoota"]["properties"]["male_moon_lord"]["enum"]
+    assert set(enum) == set(PLANET_NAMES)
+
+
+@pytest.mark.parametrize(
+    ("model", "field"),
+    [
+        ("GunMilan", "verdict"),
+        ("VarnaKoota", "male_varna"),
+        ("VashyaKoota", "male_vashya"),
+        ("YoniKoota", "male_yoni"),
+        ("GanaKoota", "male_gana"),
+        ("NadiKoota", "male_nadi"),
+    ],
+)
+def test_every_match_code_stays_open_at_runtime(model, field):
+    """A value a later engine adds costs one missing word, not the whole answer.
+
+    The marker is what `mobile/scripts/generate-api.mjs` strips the `enum` from
+    on its way into the app's runtime validator. The moon lord is deliberately
+    absent from this list: a graha is one of nine and stays strict.
+    """
+    assert _committed_schemas()[model]["properties"][field]["x-open-enum"] is True
+
+
+def test_the_two_free_fields_of_a_match_are_left_open():
+    """Neither is a case, so neither has a set to close.
+
+    `relative_position` is two counts joined by a slash and
+    `cancellation_reason` is prose, so closing either would invent a vocabulary
+    the engine does not have.
+    """
+    schemas = _committed_schemas()
+    assert "enum" not in schemas["BhakootKoota"]["properties"]["relative_position"]
+    assert "enum" not in str(schemas["ManglikPerson"]["properties"]["cancellation_reason"])

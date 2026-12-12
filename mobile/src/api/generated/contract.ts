@@ -722,12 +722,18 @@ export interface components {
         };
         /** GanaKoota */
         GanaKoota: {
-            /** Female Gana */
-            female_gana: string;
+            /**
+             * Female Gana
+             * @enum {string}
+             */
+            female_gana: "Deva" | "Manushya" | "Rakshasa";
             /** Gana Dosha */
             gana_dosha: boolean;
-            /** Male Gana */
-            male_gana: string;
+            /**
+             * Male Gana
+             * @enum {string}
+             */
+            male_gana: "Deva" | "Manushya" | "Rakshasa";
             /** Max */
             max: number;
             /** Score */
@@ -735,10 +741,16 @@ export interface components {
         };
         /** GrahaMaitriKoota */
         GrahaMaitriKoota: {
-            /** Female Moon Lord */
-            female_moon_lord: string;
-            /** Male Moon Lord */
-            male_moon_lord: string;
+            /**
+             * Female Moon Lord
+             * @enum {string}
+             */
+            female_moon_lord: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
+            /**
+             * Male Moon Lord
+             * @enum {string}
+             */
+            male_moon_lord: "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
             /** Max */
             max: number;
             /** Score */
@@ -752,8 +764,11 @@ export interface components {
             percentage: number;
             /** Total Score */
             total_score: number;
-            /** Verdict */
-            verdict: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "EXCELLENT" | "GOOD_AND_FAVORABLE" | "ACCEPTABLE_WITH_DOSHA_REMEDIES" | "NOT_RECOMMENDED";
         };
         /** HouseRecord */
         HouseRecord: {
@@ -1044,12 +1059,18 @@ export interface components {
         };
         /** NadiKoota */
         NadiKoota: {
-            /** Female Nadi */
-            female_nadi: string;
+            /**
+             * Female Nadi
+             * @enum {string}
+             */
+            female_nadi: "Aadi" | "Antya" | "Madhya";
             /** Is Cancelled */
             is_cancelled: boolean;
-            /** Male Nadi */
-            male_nadi: string;
+            /**
+             * Male Nadi
+             * @enum {string}
+             */
+            male_nadi: "Aadi" | "Antya" | "Madhya";
             /** Max */
             max: number;
             /** Nadi Dosha */
@@ -1735,10 +1756,16 @@ export interface components {
         };
         /** VarnaKoota */
         VarnaKoota: {
-            /** Female Varna */
-            female_varna: string;
-            /** Male Varna */
-            male_varna: string;
+            /**
+             * Female Varna
+             * @enum {string}
+             */
+            female_varna: "Brahmin" | "Kshatriya" | "Vaishya" | "Shudra";
+            /**
+             * Male Varna
+             * @enum {string}
+             */
+            male_varna: "Brahmin" | "Kshatriya" | "Vaishya" | "Shudra";
             /** Max */
             max: number;
             /** Score */
@@ -1746,10 +1773,16 @@ export interface components {
         };
         /** VashyaKoota */
         VashyaKoota: {
-            /** Female Vashya */
-            female_vashya: string;
-            /** Male Vashya */
-            male_vashya: string;
+            /**
+             * Female Vashya
+             * @enum {string}
+             */
+            female_vashya: "Chatushpada" | "Manava" | "Jalachara" | "Vanachara" | "Keeta";
+            /**
+             * Male Vashya
+             * @enum {string}
+             */
+            male_vashya: "Chatushpada" | "Manava" | "Jalachara" | "Vanachara" | "Keeta";
             /** Max */
             max: number;
             /** Score */
@@ -1787,12 +1820,18 @@ export interface components {
         };
         /** YoniKoota */
         YoniKoota: {
-            /** Female Yoni */
-            female_yoni: string;
+            /**
+             * Female Yoni
+             * @enum {string}
+             */
+            female_yoni: "Buffalo" | "Cat" | "Cow" | "Deer" | "Dog" | "Elephant" | "Horse" | "Lion" | "Mongoose" | "Monkey" | "Rat" | "Serpent" | "Sheep" | "Tiger";
             /** Is Hostile Pair */
             is_hostile_pair: boolean;
-            /** Male Yoni */
-            male_yoni: string;
+            /**
+             * Male Yoni
+             * @enum {string}
+             */
+            male_yoni: "Buffalo" | "Cat" | "Cow" | "Deer" | "Dog" | "Elephant" | "Horse" | "Lion" | "Mongoose" | "Monkey" | "Rat" | "Serpent" | "Sheep" | "Tiger";
             /** Max */
             max: number;
             /** Score */
