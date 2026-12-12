@@ -18,6 +18,7 @@ function locator(answer: ApiResult<LocatedRecord>): ApiClient & { asked: [number
     timing: no('timing'),
     panchanga: no('panchanga'),
     forecast: no('forecast'),
+    dasha: no('dasha'),
   };
 }
 

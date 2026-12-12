@@ -116,6 +116,9 @@ function todayApi(
     forecast: async () => {
       throw new Error('forecast not expected');
     },
+    dasha: async () => {
+      throw new Error('dasha not expected');
+    },
     locate: async () => ({
       ok: true,
       data: { elevation_assumed: true, elevation_m: 0, timezone: 'Asia/Kolkata' },

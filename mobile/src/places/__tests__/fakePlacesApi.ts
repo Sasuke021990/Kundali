@@ -69,5 +69,6 @@ export function fakePlacesApi(options: FakePlacesOptions = {}): FakePlacesApi {
     timing: unanswered('timing'),
     panchanga: unanswered('panchanga'),
     forecast: unanswered('forecast'),
+    dasha: unanswered('dasha'),
   };
 }
