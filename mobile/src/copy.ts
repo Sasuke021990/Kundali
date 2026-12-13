@@ -235,23 +235,21 @@ export const copy = {
   areaDivided: 'Divided',
   areaStrain: 'Under strain',
   areaQuiet: 'Nothing notable',
-  areaQuietNote: 'No rule in your chart speaks either way about this one.',
   areaRank: '{n} of {of}',
   areaBasedOn: 'Based on {n} rules',
   areaBasedOnOne: 'Based on 1 rule',
-  areaStrongNote:
-    'Everything the app reads for this part of your chart points the same way. That is as clear as this reading gets.',
-  areaFavourableNote:
-    'Most of what the app reads here points one way, and some of it the other. On balance it leans favourable.',
-  areaStrainNote:
-    'More of what the app reads here points against than for. A chart says where the effort goes, not what will happen.',
   areaWeighting: 'The rules are counted, not weighed: each one here carries the same weight.',
   /** The one affordance every card that states a verdict carries. */
   whyThis: 'Why this?',
   whyAgainst: 'What works against it',
+  /**
+   * Row five is the harshest thing on the screen, and the per-area line says
+   * where the effort goes without saying what it does not claim. This is about
+   * the method rather than the area, so it is one sentence and not five.
+   */
+  areaStrainHedge: 'A chart says where the effort goes, not what will happen.',
   areaSupporting: 'What supports it',
   areaOpposing: 'What works against it',
-  areaDividedNote: 'Your chart is split on this one, so both sides are printed rather than one verdict.',
   areaLiveNow: 'Active now',
   areaLiveSubPeriod: 'Active this sub-period',
   areaComingTransit: 'From {date}, {planet} moves into this part of your chart.',

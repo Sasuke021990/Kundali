@@ -62,8 +62,8 @@ it('reads the real chart into bands a reader can act on', async () => {
 it('opens the rules behind an area, each a whole sentence', async () => {
   const areas = await openAreas();
   const card = within(areas.getByTestId('area-self'));
-  await fireEvent.press(card.getByText(fill(copy.areaBasedOn, { n: 4 })));
-  const evidence = within(areas.getByTestId('area-self-evidence'));
+  await fireEvent.press(card.getByTestId('area-self-why-control'));
+  const evidence = within(areas.getByTestId('area-self-why'));
   for (const node of evidence.getAllByText(/\w/)) {
     expect(typeof node.props.children === 'string' ? node.props.children : '').not.toContain('{');
   }

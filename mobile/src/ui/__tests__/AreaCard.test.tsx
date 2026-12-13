@@ -3,9 +3,11 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import { copy, fill } from '../../copy';
+import { AREA_LINE } from '../../copy/areas';
 import { RULE_COPY } from '../../copy/rules';
 import type { Rule } from '../../domain/rules/rule';
 import type { AreaVerdict } from '../../domain/rules/verdict';
+import { MIN_TAP } from '../../theme/tokens';
 import { ThemeProvider } from '../../theme/ThemeProvider';
 import { AreaCard } from '../AreaCard';
 
@@ -56,27 +58,28 @@ it('says where the area stands and how many rules said so', async () => {
   expect(card.getByText(fill(copy.areaBasedOn, { n: 3 }))).toBeTruthy();
 });
 
-it('prints both sides of a divided area and no single verdict', async () => {
+it('shows both sides of a divided area and names neither a winner', async () => {
   await show(verdict({ band: 'divided', printBothSides: true, ratio: 0.5, opposing: [AGAINST, AGAINST] }));
-  const card = within(screen.getByTestId('area-money'));
-  expect(card.getByText(copy.areaSupporting)).toBeTruthy();
-  expect(card.getByText(copy.areaOpposing)).toBeTruthy();
-  expect(card.getByText(copy.areaDividedNote)).toBeTruthy();
-  expect(card.queryByTestId('area-money-prose')).toBeNull();
+  expect(screen.getByText(AREA_LINE.money.divided)).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('area-money-why-control'));
+  const panel = within(screen.getByTestId('area-money-why'));
+  expect(panel.getByTestId('area-money-why-for')).toBeTruthy();
+  expect(panel.getByTestId('area-money-why-against')).toBeTruthy();
+  expect(screen.getByText(copy.whyAgainst)).toBeTruthy();
 });
 
 it('says nothing notable rather than a ratio for a quiet area', async () => {
   await show(verdict({ band: 'quiet', supporting: [], opposing: [], ratio: null }));
   const card = within(screen.getByTestId('area-money'));
+  expect(card.getByText(AREA_LINE.money.quiet)).toBeTruthy();
   expect(card.getByText(copy.areaQuiet)).toBeTruthy();
-  expect(card.getByText(copy.areaQuietNote)).toBeTruthy();
   expect(card.queryByText(fill(copy.areaBasedOn, { n: 0 }))).toBeNull();
 });
 
 it('opens the rules behind a verdict, each with the word it turns on', async () => {
   await show(verdict());
-  await fireEvent.press(screen.getByText(fill(copy.areaBasedOn, { n: 3 })));
-  const evidence = within(screen.getByTestId('area-money-evidence'));
+  await fireEvent.press(screen.getByTestId('area-money-why-control'));
+  const evidence = within(screen.getByTestId('area-money-why'));
   expect(
     evidence.getByText(fill(RULE_COPY['occupant-dignity-2-Debilitated'], { planet: 'Jupiter' })),
   ).toBeTruthy();
@@ -100,15 +103,15 @@ it('marks an area active now, and dates what is coming', async () => {
   );
 });
 
-it.each([
-  ['strong', copy.areaStrongNote],
-  ['favourable', copy.areaFavourableNote],
-  ['strain', copy.areaStrainNote],
-] as const)('writes a paragraph for the %s band, which the spec asks one of', async (band, prose) => {
-  await show(verdict({ band }));
-  const card = within(screen.getByTestId('area-money'));
-  expect(card.getByTestId('area-money-prose')).toHaveTextContent(prose);
-});
+it.each(['strong', 'favourable', 'divided', 'quiet', 'strain'] as const)(
+  'leads the %s band with a sentence about money, not about the tally',
+  async (band) => {
+    await show(verdict({ band }));
+    const heading = screen.getByText(AREA_LINE.money[band]);
+    expect(heading.props.accessibilityRole).toBe('header');
+    expect(AREA_LINE.money[band]).toMatch(/money|Money/);
+  },
+);
 
 it('hedges the paragraph for an area under strain', async () => {
   // Row 5 is the harshest thing on the screen, and a bare label is harsher
@@ -116,12 +119,17 @@ it('hedges the paragraph for an area under strain', async () => {
   // word "forecast", which in this app names a different screen.
   await show(verdict({ band: 'strain', supporting: [SUPPORT], opposing: [AGAINST, AGAINST, AGAINST] }));
   const card = within(screen.getByTestId('area-money'));
-  expect(card.getByTestId('area-money-prose')).toHaveTextContent(/not what will happen/);
+  expect(card.getByText(copy.areaStrainHedge)).toHaveTextContent(/not what will happen/);
 });
 
-it('prints no paragraph for a quiet area', async () => {
+it('hedges only the harshest band', async () => {
+  await show(verdict({ band: 'favourable' }));
+  expect(screen.queryByText(copy.areaStrainHedge)).toBeNull();
+});
+
+it('offers a quiet area nothing to open', async () => {
   await show(verdict({ band: 'quiet', supporting: [], opposing: [], ratio: null }));
-  expect(within(screen.getByTestId('area-money')).queryByTestId('area-money-prose')).toBeNull();
+  expect(screen.queryByTestId('area-money-why-control')).toBeNull();
 });
 
 it('says the rules are counted, not weighed, wherever it counts them', async () => {
@@ -147,7 +155,51 @@ it('lets the title wrap rather than collide with the rank', async () => {
   expect(style.flexShrink).toBe(1);
 });
 
-it('heads the card with the name of the area', async () => {
+it('gives the card one heading, and it is the plain line', async () => {
   await show(verdict());
-  expect(screen.getByRole('header', { name: copy.areaMoney })).toBeTruthy();
+  const headings = screen.getAllByRole('header');
+  expect(headings).toHaveLength(1);
+  expect(headings[0]).toHaveTextContent(AREA_LINE.money.favourable);
+});
+
+it('leads with the line for this area and this band', async () => {
+  await show(verdict());
+  const heading = screen.getByText(AREA_LINE.money.favourable);
+  expect(heading.props.accessibilityRole).toBe('header');
+});
+
+it('keeps the area name, the band and the rank beneath the line', async () => {
+  await show(verdict());
+  const card = within(screen.getByTestId('area-money'));
+  expect(card.getByText(copy.areaMoney).props.accessibilityRole).not.toBe('header');
+  expect(card.getByText(copy.areaFavourable)).toBeTruthy();
+  expect(card.getByText(fill(copy.areaRank, { n: 1, of: 5 }))).toBeTruthy();
+});
+
+it('prints each rule once when the band is divided', async () => {
+  await show(
+    verdict({ band: 'divided', printBothSides: true, ratio: 0.5, opposing: [AGAINST, AGAINST] }),
+  );
+  await fireEvent.press(screen.getByTestId('area-money-why-control'));
+  const sentence = fill(RULE_COPY[SUPPORT.sentence], SUPPORT.values);
+  expect(screen.getAllByText(sentence)).toHaveLength(2);
+});
+
+it('offers nothing to open when no rule fired', async () => {
+  await show(verdict({ band: 'quiet', supporting: [], opposing: [], ratio: 0, printBothSides: false }));
+  expect(screen.getByText(AREA_LINE.money.quiet)).toBeTruthy();
+  expect(screen.queryByText(copy.whyThis)).toBeNull();
+});
+
+it('still says how many rules it stands on', async () => {
+  await show(verdict());
+  const card = within(screen.getByTestId('area-money'));
+  expect(card.getByText(fill(copy.areaBasedOn, { n: 3 }))).toBeTruthy();
+});
+
+it('keeps the panel tappable when the line wraps to two', async () => {
+  await show(verdict({ band: 'strain', ratio: 1 / 3 }));
+  const control = screen.getByTestId('area-money-why-control');
+  const flat = StyleSheet.flatten(control.props.style) as { minHeight?: number };
+  expect(flat.minHeight).toBeGreaterThanOrEqual(MIN_TAP);
 });

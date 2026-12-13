@@ -1,16 +1,17 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { AREA_LINE } from '../copy/areas';
 import { copy, fill } from '../copy';
 import type { AreaId } from '../domain/rules/areas';
 import type { DashaLevel } from '../domain/rules/facts';
 import type { Coming, Live } from '../domain/rules/markers';
 import type { AreaBand, AreaVerdict } from '../domain/rules/verdict';
-import { MIN_TAP, space } from '../theme/tokens';
+import { space } from '../theme/tokens';
 import { Card } from './Card';
-import { EvidenceList } from './EvidenceList';
+import { PlainHeading } from './PlainHeading';
 import { reasonsFromRules } from './reason';
 import { Text } from './Text';
+import { WhyPanel } from './WhyPanel';
 
 const AREA_TITLE: Record<AreaId, string> = {
   self: copy.areaSelf,
@@ -40,17 +41,6 @@ const PERIOD_SENTENCE: Record<DashaLevel, string> = {
   pratyantardasha: copy.areaComingPeriodShort,
 };
 
-/**
- * The paragraph for the three bands the design asks one of. Divided prints both
- * sides instead - a near-tie never gets a confident paragraph - and quiet has
- * nothing to write about.
- */
-const BAND_NOTE: Readonly<Partial<Record<AreaBand, string>>> = {
-  strong: copy.areaStrongNote,
-  favourable: copy.areaFavourableNote,
-  strain: copy.areaStrainNote,
-};
-
 function sentenceFor(marker: Coming): string {
   if (marker.kind === 'planet-arriving') return copy.areaComingTransit;
   return PERIOD_SENTENCE[marker.level ?? 'mahadasha'];
@@ -65,20 +55,34 @@ export interface AreaCardProps {
 }
 
 /**
- * One life area: where it stands, what is coming, and the rules that said so.
+ * One life area: what its band means for it, what is coming, and the rules
+ * that said so.
  *
- * The band decides the layout rather than the writer. A divided area prints
- * both sides and no single verdict, because a near-tie that read as a
- * confident paragraph would be the design's second anti-goal exactly.
+ * The card leads with a sentence about this area rather than a label and a
+ * sentence about the tally. The band word it replaces said the same thing on
+ * all five cards - a reader learned how the band was computed instead of what
+ * it meant for them - so the word drops to the quiet line beside the rank,
+ * where it still makes the ranking scannable.
+ *
+ * The strain band keeps a hedge the per-area line does not carry: the line
+ * says where the effort goes, and the hedge says what the reading does not
+ * claim. That is a statement about the method, so it is one sentence for the
+ * band and not five for the areas.
+ *
+ * Both sides of a divided area live in the panel like every other band's. They
+ * used to print in the body as well, which meant opening a divided card showed
+ * every rule twice. A near-tie still gets no confident paragraph: the panel
+ * shows the two sides and names neither a winner.
  */
 export function AreaCard({ verdict, rank, of, live, coming }: AreaCardProps) {
-  const [open, setOpen] = useState(false);
   const id = `area-${verdict.area}`;
   const count = verdict.supporting.length + verdict.opposing.length;
   return (
     <Card testID={id}>
+      <PlainHeading line={AREA_LINE[verdict.area][verdict.band]} />
+
       <View style={styles.head}>
-        <Text variant="title" accessibilityRole="header" style={styles.title}>
+        <Text variant="label" tone="muted" style={styles.title}>
           {AREA_TITLE[verdict.area]}
         </Text>
         <Text variant="label" tone="muted">
@@ -86,6 +90,8 @@ export function AreaCard({ verdict, rank, of, live, coming }: AreaCardProps) {
         </Text>
       </View>
       <Text variant="label">{BAND_WORD[verdict.band]}</Text>
+
+      {verdict.band === 'strain' ? <Text tone="muted">{copy.areaStrainHedge}</Text> : null}
 
       {live ? (
         <Text testID={`${id}-live`} variant="label" tone="muted">
@@ -106,32 +112,10 @@ export function AreaCard({ verdict, rank, of, live, coming }: AreaCardProps) {
         </View>
       ) : null}
 
-      {verdict.band === 'quiet' ? <Text tone="muted">{copy.areaQuietNote}</Text> : null}
-
-      {BAND_NOTE[verdict.band] ? (
-        <Text testID={`${id}-prose`}>{BAND_NOTE[verdict.band]}</Text>
-      ) : null}
-
-      {verdict.printBothSides ? (
-        <View style={styles.sides}>
-          <Text tone="muted">{copy.areaDividedNote}</Text>
-          <Text variant="label">{copy.areaSupporting}</Text>
-          <EvidenceList reasons={reasonsFromRules(verdict.supporting)} testID={`${id}-supporting`} />
-          <Text variant="label">{copy.areaOpposing}</Text>
-          <EvidenceList reasons={reasonsFromRules(verdict.opposing)} testID={`${id}-opposing`} />
-        </View>
-      ) : null}
-
       {count > 0 ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setOpen((was) => !was)}
-          style={styles.tap}
-        >
-          <Text variant="label">
-            {count === 1 ? copy.areaBasedOnOne : fill(copy.areaBasedOn, { n: count })}
-          </Text>
-        </Pressable>
+        <Text variant="label" tone="muted">
+          {count === 1 ? copy.areaBasedOnOne : fill(copy.areaBasedOn, { n: count })}
+        </Text>
       ) : null}
 
       {count > 0 ? (
@@ -140,12 +124,11 @@ export function AreaCard({ verdict, rank, of, live, coming }: AreaCardProps) {
         </Text>
       ) : null}
 
-      {open && count > 0 ? (
-        <EvidenceList
-          reasons={reasonsFromRules([...verdict.supporting, ...verdict.opposing])}
-          testID={`${id}-evidence`}
-        />
-      ) : null}
+      <WhyPanel
+        reasons={reasonsFromRules(verdict.supporting)}
+        against={reasonsFromRules(verdict.opposing)}
+        testID={`${id}-why`}
+      />
     </Card>
   );
 }
@@ -157,10 +140,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
   },
-  // Without this the title cannot give way, so at the largest system text size
+  // Without this the name cannot give way, so at the largest system text size
   // it overflows the row instead of wrapping.
   title: { flexShrink: 1 },
   coming: { gap: space.xs },
-  sides: { gap: space.sm },
-  tap: { minHeight: MIN_TAP, justifyContent: 'center' },
 });
