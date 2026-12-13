@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import type { ApiClient, StateRecord } from '../api/client';
+import type { ApiClient, SearchResult, StateRecord } from '../api/client';
 import { messageFor } from '../api/failures';
 import type { components } from '../api/generated/contract';
 import { copy, fill } from '../copy';
@@ -28,17 +28,34 @@ const COUNTRY_CHOICES = countries.map((country) => ({
   label: country.name,
 }));
 
-/** Country, then state, then the town field; coordinates under Advanced. */
+/**
+ * Country, then state, then district, then the town itself - four choices and
+ * no typing, which is how a reader who does not know how a place is spelt gets
+ * to it.
+ *
+ * The cascade needs data at every step, and two of them can be empty: 19
+ * countries have places but no states at all, and 36,842 rows carry no
+ * district. Where a step has nothing to offer, the town field takes over for
+ * that country, because a town listing can only be asked for by state and
+ * district. Coordinates stay under Advanced for a place in neither.
+ */
 export function PlacePicker({ api, onPick }: PlacePickerProps) {
   const [country, setCountry] = useState('IN');
   const [states, setStates] = useState<StateRecord[]>([]);
   const [state, setState] = useState<string | null>(null);
+  const [districts, setDistricts] = useState<string[] | null>(null);
+  const [district, setDistrict] = useState<string | null>(null);
+  const [towns, setTowns] = useState<SearchResult | null>(null);
+  const [loading, setLoading] = useState(false);
   const search = usePlaceSearch(api, country, state);
 
   useEffect(() => {
     let current = true;
     setStates([]);
     setState(null);
+    setDistricts(null);
+    setDistrict(null);
+    setTowns(null);
     void api.states(country).then((result) => {
       if (current && result.ok) setStates(result.data);
     });
@@ -47,16 +64,38 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
     };
   }, [api, country]);
 
-  // The districts worth offering are the ones the loaded rows actually use.
-  const districts = useMemo(() => {
-    const seen = new Set<string>();
-    for (const found of search.candidates) {
-      const name = found.district.trim();
-      if (name) seen.add(name);
-    }
-    return [...seen].sort((a, b) => a.localeCompare(b, 'en')).map((n) => ({ value: n, label: n }));
-  }, [search.candidates]);
+  useEffect(() => {
+    let current = true;
+    setDistricts(null);
+    setDistrict(null);
+    setTowns(null);
+    if (state === null) return;
+    void api.districts(country, state).then((result) => {
+      if (current && result.ok) setDistricts(result.data);
+    });
+    return () => {
+      current = false;
+    };
+  }, [api, country, state]);
 
+  useEffect(() => {
+    let current = true;
+    setTowns(null);
+    if (state === null || district === null) return;
+    setLoading(true);
+    void api.towns(country, state, district).then((result) => {
+      if (!current) return;
+      setLoading(false);
+      if (result.ok) setTowns(result.data);
+    });
+    return () => {
+      current = false;
+    };
+  }, [api, country, state, district]);
+
+  // Typing is the way through only where the cascade has nowhere to go: a
+  // country with no states, or a state whose places carry no district.
+  const byTyping = states.length === 0 || (districts !== null && districts.length === 0);
   const nothingFound = search.status === 'done' && search.candidates.length === 0;
 
   return (
@@ -68,55 +107,77 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
         onChange={(code) => setCountry(code ?? 'IN')}
         collapsible
       />
-      <ChoiceList
-        label={copy.placeState}
-        choices={states.map((record) => ({ value: record.code, label: record.name }))}
-        value={state}
-        onChange={setState}
-        anyLabel={copy.placeAnywhere}
-      />
-
-      <View style={styles.group}>
-        <Text variant="label" tone="muted">
-          {copy.placeTown}
-        </Text>
-        <Field
-          label={copy.placeTown}
-          value={search.query}
-          onChangeText={search.setQuery}
-          autoCapitalize="words"
+      {states.length > 0 ? (
+        <ChoiceList
+          label={copy.placeState}
+          choices={states.map((record) => ({ value: record.code, label: record.name }))}
+          value={state}
+          onChange={setState}
+          collapsible
         />
-        <Text variant="label" tone="muted">
-          {copy.placeHint}
-        </Text>
-      </View>
-
-      {districts.length > 1 ? (
+      ) : null}
+      {districts !== null && districts.length > 0 ? (
         <ChoiceList
           label={copy.placeDistrict}
-          choices={districts}
-          value={search.district}
-          onChange={search.setDistrict}
-          anyLabel={copy.placeAnywhere}
+          choices={districts.map((name) => ({ value: name, label: name }))}
+          value={district}
+          onChange={setDistrict}
+          collapsible
         />
       ) : null}
 
-      {search.status === 'searching' ? (
-        <Text tone="muted">{copy.placeSearching}</Text>
-      ) : null}
-      {search.status === 'failed' && search.failure ? (
-        <Notice kind="warning" message={messageFor(search.failure)} />
-      ) : null}
-      {nothingFound ? <Notice message={copy.placeNotFound} /> : null}
-
-      <View>
-        {search.candidates.map((found) => (
-          <Row key={found.id} candidate={found} onPress={() => onPick(toPlace(found))} />
-        ))}
-      </View>
-      {search.candidates.length > 0 && search.candidates.length < search.total ? (
-        <Button title={copy.placeMore} variant="secondary" onPress={search.loadMore} />
-      ) : null}
+      {byTyping ? (
+        <View style={styles.group}>
+          <Text variant="label" tone="muted">
+            {copy.placeTypeInstead}
+          </Text>
+          <Field
+            label={copy.placeTown}
+            value={search.query}
+            onChangeText={search.setQuery}
+            autoCapitalize="words"
+          />
+          <Text variant="label" tone="muted">
+            {copy.placeHint}
+          </Text>
+          {search.status === 'searching' ? <Text tone="muted">{copy.placeSearching}</Text> : null}
+          {search.status === 'failed' && search.failure ? (
+            <Notice kind="warning" message={messageFor(search.failure)} />
+          ) : null}
+          {nothingFound ? <Notice message={copy.placeNotFound} /> : null}
+          <View>
+            {search.candidates.map((found) => (
+              <Row key={found.id} candidate={found} onPress={() => onPick(toPlace(found))} />
+            ))}
+          </View>
+          {search.candidates.length > 0 && search.candidates.length < search.total ? (
+            <Button title={copy.placeMore} variant="secondary" onPress={search.loadMore} />
+          ) : null}
+        </View>
+      ) : (
+        <View style={styles.group}>
+          <Text variant="label" tone="muted" accessibilityRole="header">
+            {copy.placeTown}
+          </Text>
+          {loading ? <Text tone="muted">{copy.placeSearching}</Text> : null}
+          {towns !== null && towns.candidates.length === 0 ? (
+            <Notice message={copy.placeNoTowns} />
+          ) : null}
+          {towns !== null && towns.total > towns.candidates.length ? (
+            <Notice
+              message={fill(copy.placeSomeOfMany, {
+                shown: towns.candidates.length,
+                total: towns.total,
+              })}
+            />
+          ) : null}
+          <View>
+            {(towns?.candidates ?? []).map((found) => (
+              <Row key={found.id} candidate={found} onPress={() => onPick(toPlace(found))} />
+            ))}
+          </View>
+        </View>
+      )}
 
       <Advanced api={api} onPick={onPick} />
     </View>

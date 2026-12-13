@@ -27,6 +27,12 @@ export const copy = {
   exactTimeNeeded: 'Enter the exact birth time. A guessed time gives a wrong chart.',
   firstSave:
     'Saved on this phone. This profile is stored on your phone and its backup, not in an account.',
+  placeSomeOfMany:
+    'Showing the first {shown} of {total} places in this district. Choose a nearer district, ' +
+    'or type the name instead.',
+  placeNoTowns: 'No places are listed in this district.',
+  placeTypeInstead: 'This place is not in a district list, so type its name.',
+
   placeHint: 'Type the town name in English letters for best results.',
   placeNotFound:
     'No match. Try the present-day state name or the nearest town, or enter coordinates under Advanced.',

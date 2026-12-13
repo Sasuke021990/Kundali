@@ -35,12 +35,18 @@ export function page(count: number, total: number, from = 0): ApiResult<SearchRe
 export interface FakePlacesApi extends ApiClient {
   searchCalls: SearchRequest[];
   locateCalls: [number, number][];
+  townCalls: { country: string; state: string; district: string; offset: number }[];
 }
 
 export interface FakePlacesOptions {
   /** Answers `searchPlaces`; the request is handed over so it can be read. */
   search?: (request: SearchRequest) => Promise<ApiResult<SearchResult>>;
   locate?: ApiResult<LocatedRecord>;
+  /** Left out, one state: Karnataka, as the fixture has it. */
+  states?: { code: string; name: string }[];
+  /** Left out, the two districts of the test fixture. */
+  districts?: string[];
+  towns?: ApiResult<SearchResult>;
 }
 
 const LOCATED: ApiResult<LocatedRecord> = {
@@ -52,11 +58,24 @@ const LOCATED: ApiResult<LocatedRecord> = {
 export function fakePlacesApi(options: FakePlacesOptions = {}): FakePlacesApi {
   const searchCalls: SearchRequest[] = [];
   const locateCalls: [number, number][] = [];
+  const townCalls: FakePlacesApi['townCalls'] = [];
   const unanswered = (name: string) => () => Promise.reject(new Error(`${name} not expected`));
   return {
     searchCalls,
     locateCalls,
-    states: async () => ({ ok: true, data: STATES, versions: VERSIONS }),
+    townCalls,
+    states: async () => ({ ok: true, data: options.states ?? STATES, versions: VERSIONS }),
+    districts: async () => ({
+      ok: true,
+      data: options.districts ?? ['Belagavi', 'Dharwad'],
+      versions: VERSIONS,
+    }),
+    towns(country, state, district, offset = 0) {
+      townCalls.push({ country, state, district, offset });
+      return Promise.resolve(
+        options.towns ?? { ok: true, data: { candidates: [candidate()], total: 1 }, versions: VERSIONS },
+      );
+    },
     searchPlaces(request) {
       searchCalls.push(request);
       return options.search ? options.search(request) : Promise.resolve(page(0, 0));
