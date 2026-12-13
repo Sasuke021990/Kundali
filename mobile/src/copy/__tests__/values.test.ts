@@ -17,6 +17,7 @@ import {
   TARA,
   TARA_LABEL,
   TITHI,
+  TITHI_SHORT,
   YOGA,
   describe as describeValue,
 } from '../values';
@@ -105,6 +106,43 @@ it('says of every weekday what it is, what it favours and what it does not', () 
     expect(text).toMatch(/\. Not the day /);
     expect(text.match(/\.(\s|$)/g)).toHaveLength(3);
   }
+});
+
+// The point shows the long form; the summary paragraph inlines the short one.
+const LONG_AND_SHORT: [string, Record<string, string>, Record<string, string>][] = [
+  ['tithi', TITHI, TITHI_SHORT],
+];
+
+describe.each(LONG_AND_SHORT)('the long and short forms of every %s', (_name, long, short) => {
+  it('cover the same values', () => {
+    expect(Object.keys(short).sort()).toEqual(Object.keys(long).sort());
+  });
+
+  it('give the long form two sentences or three', () => {
+    // Three is the shape. Two is allowed where a third would be invented.
+    const misshapen = Object.entries(long).filter(([, text]) => {
+      const stops = text.match(/[.!?](\s|$)/g)?.length ?? 0;
+      return stops < 2 || stops > 3;
+    });
+    expect(misshapen).toEqual([]);
+  });
+
+  it('give the short form five words at most, and no full stop', () => {
+    const misshapen = Object.entries(short).filter(
+      ([, text]) => /[.!?]$/.test(text) || text.split(' ').length > 5 || !/^[a-z]/.test(text),
+    );
+    expect(misshapen).toEqual([]);
+  });
+
+  it('never say the same thing of two values', () => {
+    expect(new Set(Object.values(long)).size).toBe(Object.keys(long).length);
+  });
+
+  it('never weigh one thing against another in the short form', () => {
+    // The paragraph sets five of these side by side and must not rank them.
+    const weighing = /\b(but|however|though|despite|outweighs?|overall)\b/i;
+    expect(Object.entries(short).filter(([, text]) => weighing.test(text))).toEqual([]);
+  });
 });
 
 // A row value needs a word; the sentence is a tap away.

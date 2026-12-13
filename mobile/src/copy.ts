@@ -352,6 +352,7 @@ export {
   TARA,
   TARA_LABEL,
   TITHI,
+  TITHI_SHORT,
   YOGA,
   describe,
   grahaName,
