@@ -12,3 +12,6 @@ data/places.sqlite
 data/places.sqlite.partial
 tests/places/birthplaces.csv
 .env
+
+# A place database built for a manual test, not source.
+places-fixture.sqlite

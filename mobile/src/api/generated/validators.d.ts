@@ -7,6 +7,7 @@ export type Validate = (body: unknown) => boolean;
 export declare const Install: Validate;
 export declare const StateList: Validate;
 export declare const Search: Validate;
+export declare const Districts: Validate;
 export declare const Resolve: Validate;
 export declare const NatalChart: Validate;
 export declare const Panchanga: Validate;

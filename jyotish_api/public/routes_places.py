@@ -118,6 +118,42 @@ def states(request: Request, country: Annotated[str, Query(pattern=r"^[A-Z]{2}$"
     return _answer(request.app.state.places.states(country))
 
 
+@router.get("/places/districts", response_model=Envelope[list[str]])
+def districts(
+    request: Request,
+    country: Annotated[str, Query(pattern=r"^[A-Z]{2}$")],
+    state: Annotated[str, Query(max_length=20)],
+):
+    """The districts of one state, for the step between state and town.
+
+    An empty list is an answer, not a failure: a state whose places carry no
+    district has none to offer, and the caller skips the step.
+    """
+    return _answer(request.app.state.places.districts(country, state))
+
+
+@router.get("/places/towns", response_model=Envelope[SearchResult])
+def towns(
+    request: Request,
+    country: Annotated[str, Query(pattern=r"^[A-Z]{2}$")],
+    state: Annotated[str, Query(max_length=20)],
+    district: Annotated[str, Query(max_length=100)],
+    offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
+):
+    """Every place in one district, a page at a time.
+
+    `/places/search` keeps its minimum query length, which stops a caller
+    walking the whole table by name. This is scoped to one district instead,
+    so there is nothing to search for and nothing to guard against.
+    """
+    found, total = request.app.state.places.towns(
+        country, state, district, offset=offset, limit=PAGE_SIZE
+    )
+    return _answer(
+        {"candidates": [asdict(candidate) for candidate in found], "total": total}
+    )
+
+
 @router.post("/places/search", response_model=Envelope[SearchResult])
 def search(body: SearchRequest, request: Request):
     return _answer(

@@ -43,6 +43,8 @@ export function fakeApi(answers: ApiResult<NatalChartResult>[]): FakeApi {
     forecast: unanswered('forecast'),
     dasha: unanswered('dasha'),
     compatibility: unanswered('compatibility'),
+    districts: unanswered('districts'),
+    towns: unanswered('towns'),
   };
 }
 

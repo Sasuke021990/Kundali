@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import type { ApiClient, StateRecord } from '../api/client';
+import type { ApiClient, SearchResult, StateRecord } from '../api/client';
+import type { Failure } from '../api/failures';
 import { messageFor } from '../api/failures';
 import type { components } from '../api/generated/contract';
 import { copy, fill } from '../copy';
@@ -28,35 +29,115 @@ const COUNTRY_CHOICES = countries.map((country) => ({
   label: country.name,
 }));
 
-/** Country, then state, then the town field; coordinates under Advanced. */
+/**
+ * Country, then state, then district, then the town itself - four choices and
+ * no typing, which is how a reader who does not know how a place is spelt gets
+ * to it.
+ *
+ * The cascade needs data at every step, and two of them can be empty: 19
+ * countries have places but no states at all, and 36,842 rows carry no
+ * district. Where a step has nothing to offer, the town field takes over for
+ * that country, because a town listing can only be asked for by state and
+ * district. Coordinates stay under Advanced for a place in neither.
+ */
 export function PlacePicker({ api, onPick }: PlacePickerProps) {
   const [country, setCountry] = useState('IN');
   const [states, setStates] = useState<StateRecord[]>([]);
   const [state, setState] = useState<string | null>(null);
+  const [districts, setDistricts] = useState<string[] | null>(null);
+  const [district, setDistrict] = useState<string | null>(null);
+  const [towns, setTowns] = useState<SearchResult | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [problem, setProblem] = useState<Failure | null>(null);
+  const [typing, setTyping] = useState(false);
   const search = usePlaceSearch(api, country, state);
 
   useEffect(() => {
     let current = true;
     setStates([]);
     setState(null);
+    setDistricts(null);
+    setDistrict(null);
+    setTowns(null);
+    setProblem(null);
     void api.states(country).then((result) => {
-      if (current && result.ok) setStates(result.data);
+      if (!current) return;
+      if (result.ok) setStates(result.data);
+      else setProblem(result.failure);
     });
     return () => {
       current = false;
     };
   }, [api, country]);
 
-  // The districts worth offering are the ones the loaded rows actually use.
-  const districts = useMemo(() => {
-    const seen = new Set<string>();
-    for (const found of search.candidates) {
-      const name = found.district.trim();
-      if (name) seen.add(name);
-    }
-    return [...seen].sort((a, b) => a.localeCompare(b, 'en')).map((n) => ({ value: n, label: n }));
-  }, [search.candidates]);
+  useEffect(() => {
+    let current = true;
+    setDistricts(null);
+    setDistrict(null);
+    setTowns(null);
+    setProblem(null);
+    if (state === null) return;
+    void api.districts(country, state).then((result) => {
+      if (!current) return;
+      if (result.ok) setDistricts(result.data);
+      else setProblem(result.failure);
+    });
+    return () => {
+      current = false;
+    };
+  }, [api, country, state]);
 
+  // Reset the paging whenever the district changes, so page 2 of one district
+  // is never appended to page 1 of another.
+  useEffect(() => {
+    setTowns(null);
+    setOffset(0);
+  }, [country, state, district]);
+
+  useEffect(() => {
+    let current = true;
+    if (state === null || district === null) {
+      // Changing state leaves the old district set for one render, so this
+      // branch is reached with a request already in flight: clearing the flag
+      // here is what stops "Searching..." from sticking with nothing to wait for.
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    void api.towns(country, state, district, offset).then((result) => {
+      if (!current) return;
+      setLoading(false);
+      if (!result.ok) {
+        setProblem(result.failure);
+        return;
+      }
+      // Pages accumulate: a reader walking a 2,431-place district keeps what
+      // they have already scrolled past.
+      setTowns((held) =>
+        held === null || offset === 0
+          ? result.data
+          : { candidates: [...held.candidates, ...result.data.candidates], total: result.data.total },
+      );
+    });
+    return () => {
+      current = false;
+      setLoading(false);
+    };
+  }, [api, country, state, district, offset]);
+
+  // The cascade cannot reach everything, so the field stays reachable. It is
+  // shown outright where the cascade has nowhere to go - a country with no
+  // states, a state whose places carry no district - and behind a button
+  // otherwise, for the 2,718 Indian places that are in no district at all and
+  // for a reader who does not know which present-day state holds their
+  // village.
+  // A list that failed is empty too, and the two must not read alike: a
+  // request that could not be made says so, rather than telling the reader
+  // their birth place is in no district.
+  const stranded =
+    problem === null && (states.length === 0 || (districts !== null && districts.length === 0));
+  const byTyping = stranded || typing;
   const nothingFound = search.status === 'done' && search.candidates.length === 0;
 
   return (
@@ -68,55 +149,87 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
         onChange={(code) => setCountry(code ?? 'IN')}
         collapsible
       />
-      <ChoiceList
-        label={copy.placeState}
-        choices={states.map((record) => ({ value: record.code, label: record.name }))}
-        value={state}
-        onChange={setState}
-        anyLabel={copy.placeAnywhere}
-      />
-
-      <View style={styles.group}>
-        <Text variant="label" tone="muted">
-          {copy.placeTown}
-        </Text>
-        <Field
-          label={copy.placeTown}
-          value={search.query}
-          onChangeText={search.setQuery}
-          autoCapitalize="words"
+      {states.length > 0 ? (
+        <ChoiceList
+          label={copy.placeState}
+          choices={states.map((record) => ({ value: record.code, label: record.name }))}
+          value={state}
+          onChange={setState}
+          collapsible
         />
-        <Text variant="label" tone="muted">
-          {copy.placeHint}
-        </Text>
-      </View>
-
-      {districts.length > 1 ? (
+      ) : null}
+      {districts !== null && districts.length > 0 ? (
         <ChoiceList
           label={copy.placeDistrict}
-          choices={districts}
-          value={search.district}
-          onChange={search.setDistrict}
-          anyLabel={copy.placeAnywhere}
+          choices={districts.map((name) => ({ value: name, label: name }))}
+          value={district}
+          onChange={setDistrict}
+          collapsible
         />
       ) : null}
 
-      {search.status === 'searching' ? (
-        <Text tone="muted">{copy.placeSearching}</Text>
-      ) : null}
-      {search.status === 'failed' && search.failure ? (
-        <Notice kind="warning" message={messageFor(search.failure)} />
-      ) : null}
-      {nothingFound ? <Notice message={copy.placeNotFound} /> : null}
+      {problem ? <Notice kind="warning" message={messageFor(problem)} /> : null}
 
-      <View>
-        {search.candidates.map((found) => (
-          <Row key={found.id} candidate={found} onPress={() => onPick(toPlace(found))} />
-        ))}
-      </View>
-      {search.candidates.length > 0 && search.candidates.length < search.total ? (
-        <Button title={copy.placeMore} variant="secondary" onPress={search.loadMore} />
-      ) : null}
+      {byTyping ? (
+        <View style={styles.group}>
+          <Text variant="label" tone="muted">
+            {stranded ? copy.placeNoDistricts : copy.placeTownByName}
+          </Text>
+          <Field
+            label={copy.placeTown}
+            value={search.query}
+            onChangeText={search.setQuery}
+            autoCapitalize="words"
+          />
+          <Text variant="label" tone="muted">
+            {copy.placeHint}
+          </Text>
+          {search.status === 'searching' ? <Text tone="muted">{copy.placeSearching}</Text> : null}
+          {search.status === 'failed' && search.failure ? (
+            <Notice kind="warning" message={messageFor(search.failure)} />
+          ) : null}
+          {nothingFound ? <Notice message={copy.placeNotFound} /> : null}
+          <View>
+            {search.candidates.map((found) => (
+              <Row key={found.id} candidate={found} onPress={() => onPick(toPlace(found))} />
+            ))}
+          </View>
+          {search.candidates.length > 0 && search.candidates.length < search.total ? (
+            <Button title={copy.placeMore} variant="secondary" onPress={search.loadMore} />
+          ) : null}
+        </View>
+      ) : (
+        <View style={styles.group}>
+          <Text variant="label" tone="muted" accessibilityRole="header">
+            {copy.placeTown}
+          </Text>
+          {loading ? <Text tone="muted">{copy.placeSearching}</Text> : null}
+          {towns !== null && towns.candidates.length === 0 ? (
+            <Notice message={copy.placeNoTowns} />
+          ) : null}
+          {towns !== null && towns.total > towns.candidates.length ? (
+            <Text variant="label" tone="muted">
+              {fill(copy.placeSomeOfMany, {
+                shown: towns.candidates.length,
+                total: towns.total,
+              })}
+            </Text>
+          ) : null}
+          <View>
+            {(towns?.candidates ?? []).map((found) => (
+              <Row key={found.id} candidate={found} onPress={() => onPick(toPlace(found))} />
+            ))}
+          </View>
+          {towns !== null && towns.total > towns.candidates.length ? (
+            <Button
+              title={copy.placeMore}
+              variant="secondary"
+              onPress={() => setOffset(towns.candidates.length)}
+            />
+          ) : null}
+          <Button title={copy.placeTypeInstead} variant="quiet" onPress={() => setTyping(true)} />
+        </View>
+      )}
 
       <Advanced api={api} onPick={onPick} />
     </View>

@@ -147,23 +147,71 @@ class PlaceStore:
                 "ORDER BY MAX(n.key = ?) DESC, p.population DESC, p.name, p.id LIMIT ? OFFSET ?",
                 [*values, key, limit, offset],
             ).fetchall()
-        found = [
-            Candidate(
-                id=row[0],
-                name=row[1],
-                district=row[2],
-                state=row[3],
-                country=row[4],
-                latitude=row[5],
-                longitude=row[6],
-                elevation_m=0.0 if row[7] is None else float(row[7]),
-                elevation_assumed=row[7] is None,
-                timezone=row[8],
-                near=self._near(row[0], row[5], row[6]),
-            )
-            for row in rows
-        ]
-        return found, total
+        return [self._candidate(row) for row in rows], total
+
+    # The columns `_candidate` reads, in order. Shared so that a town listing
+    # and a name search cannot drift apart in what they report about a place.
+    _COLUMNS = (
+        "p.id, p.name, p.district, p.state_name, p.country, p.latitude, "
+        "p.longitude, p.elevation, p.timezone"
+    )
+
+    def _candidate(self, row: tuple) -> Candidate:
+        return Candidate(
+            id=row[0],
+            name=row[1],
+            district=row[2],
+            state=row[3],
+            country=row[4],
+            latitude=row[5],
+            longitude=row[6],
+            elevation_m=0.0 if row[7] is None else float(row[7]),
+            elevation_assumed=row[7] is None,
+            timezone=row[8],
+            near=self._near(row[0], row[5], row[6]),
+        )
+
+    def districts(self, country: str, state: str) -> list[str]:
+        """The districts of one state, named once each and sorted.
+
+        A place whose district is blank contributes nothing: 36,842 rows of the
+        full build carry none, so a state can legitimately have no districts at
+        all, and the caller is expected to skip the step rather than offer an
+        empty name.
+        """
+        with closing(self._connect()) as db:
+            rows = db.execute(
+                "SELECT DISTINCT district FROM places "
+                "WHERE country = ? AND state = ? AND district <> '' ORDER BY district",
+                (country, state),
+            ).fetchall()
+        return [district for (district,) in rows]
+
+    def towns(
+        self,
+        country: str,
+        state: str,
+        district: str,
+        offset: int = 0,
+        limit: int = 20,
+    ) -> tuple[list[Candidate], int]:
+        """Every place in one district, by name, and how many there are in all.
+
+        A name search needs a query because it walks the `names` index; this
+        walks `places` within one district instead, so there is nothing to
+        search for. `places_by_district` is the index that keeps it off a full
+        table scan.
+        """
+        where = "WHERE country = ? AND state = ? AND district = ?"
+        values = (country, state, district)
+        with closing(self._connect()) as db:
+            total = db.execute(f"SELECT COUNT(*) FROM places {where}", values).fetchone()[0]
+            rows = db.execute(
+                f"SELECT {self._COLUMNS.replace('p.', '')} FROM places {where} "
+                "ORDER BY name, id LIMIT ? OFFSET ?",
+                (*values, limit, offset),
+            ).fetchall()
+        return [self._candidate(row) for row in rows], total
 
     def exact_count(self, country: str, state: str, name: str) -> int:
         """Places that carry exactly this name."""

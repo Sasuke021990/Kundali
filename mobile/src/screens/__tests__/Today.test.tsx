@@ -122,12 +122,20 @@ function todayApi(
     compatibility: async () => {
       throw new Error('compatibility not expected');
     },
+    districts: async () => {
+      throw new Error('districts not expected');
+    },
+    towns: async () => {
+      throw new Error('towns not expected');
+    },
     locate: async () => ({
       ok: true,
       data: { elevation_assumed: true, elevation_m: 0, timezone: 'Asia/Kolkata' },
       versions: VERSIONS,
     }),
-    states: async () => ({ ok: true, data: [{ code: 'KA', name: 'Karnataka' }], versions: VERSIONS }),
+    // No states, so the picker offers its town field: these two tests are
+    // about Today falling back to the picker, not about the cascade.
+    states: async () => ({ ok: true, data: [], versions: VERSIONS }),
     searchPlaces: async () => ({
       ok: true,
       data: {

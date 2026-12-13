@@ -3,6 +3,7 @@ import type { components } from './generated/contract';
 import {
   Compatibility,
   Dasha,
+  Districts,
   ErrorBody,
   Forecast,
   Install,
@@ -77,6 +78,15 @@ export interface ApiClientDeps {
 
 export interface ApiClient {
   states(country: string): Promise<ApiResult<StateRecord[]>>;
+  /** The districts of one state, for the step between state and town. */
+  districts(country: string, state: string): Promise<ApiResult<string[]>>;
+  /** One district's places, a page at a time, with no search term. */
+  towns(
+    country: string,
+    state: string,
+    district: string,
+    offset?: number,
+  ): Promise<ApiResult<SearchResult>>;
   searchPlaces(request: SearchRequest): Promise<ApiResult<SearchResult>>;
   locate(latitude: number, longitude: number): Promise<ApiResult<LocatedRecord>>;
   chart(request: ChartRequest): Promise<ApiResult<NatalChartResult>>;
@@ -260,6 +270,26 @@ export function createApiClient(deps: ApiClientDeps): ApiClient {
         undefined,
         StateList,
         asIs<StateRecord[]>,
+      ),
+    districts: (country, state) =>
+      send(
+        'GET',
+        `/v1/places/districts?country=${encodeURIComponent(country)}` +
+          `&state=${encodeURIComponent(state)}`,
+        undefined,
+        Districts,
+        asIs<string[]>,
+      ),
+    towns: (country, state, district, offset = 0) =>
+      send(
+        'GET',
+        `/v1/places/towns?country=${encodeURIComponent(country)}` +
+          `&state=${encodeURIComponent(state)}` +
+          `&district=${encodeURIComponent(district)}` +
+          `&offset=${offset}`,
+        undefined,
+        Search,
+        asIs<SearchResult>,
       ),
     searchPlaces: (request) =>
       send('POST', '/v1/places/search', request, Search, asIs<SearchResult>),

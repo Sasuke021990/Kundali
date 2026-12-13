@@ -38,11 +38,11 @@ function row(id: string) {
   return within(screen.getByTestId(`profile-${id}`));
 }
 
-it('marks the default profile', async () => {
+it('marks the profile that is the reader\'s own', async () => {
   await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} />, screenApi(), store);
 
-  expect(row('asha').getByText(copy.profileDefault)).toBeTruthy();
-  expect(row('ravi').queryByText(copy.profileDefault)).toBeNull();
+  expect(row('asha').getByText(copy.profileIsMine)).toBeTruthy();
+  expect(row('ravi').queryByText(copy.profileIsMine)).toBeNull();
 });
 
 it('asks before it deletes a profile', async () => {
@@ -73,15 +73,15 @@ it('keeps the profile when the reader backs out', async () => {
   expect(screen.queryByText(copy.profileDeleteAsk)).toBeNull();
 });
 
-it('moves the default when the reader asks for it', async () => {
+it('moves which profile is the reader\'s own when they ask', async () => {
   await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} />, screenApi(), store);
 
   await act(async () => {
-    await fireEvent.press(row('ravi').getByRole('button', { name: copy.profileMakeDefault }));
+    await fireEvent.press(row('ravi').getByRole('button', { name: copy.profileMakeMine }));
   });
 
   expect(await store.getDefaultProfileId()).toBe('ravi');
-  expect(row('ravi').getByText(copy.profileDefault)).toBeTruthy();
+  expect(row('ravi').getByText(copy.profileIsMine)).toBeTruthy();
 });
 
 it('shows another profile without making it the default', async () => {
@@ -97,3 +97,25 @@ it('shows another profile without making it the default', async () => {
   expect(screen.getByText('Ravi')).toBeTruthy();
   expect(await store.getDefaultProfileId()).toBe('asha');
 });
+
+
+it('groups the list into the reader\'s own profile and the others', async () => {
+  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} />, screenApi(), store);
+
+  expect(screen.getByRole('header', { name: copy.profileMine })).toBeTruthy();
+  expect(screen.getByRole('header', { name: copy.profileOthers })).toBeTruthy();
+  expect(row('asha').getByText(copy.profileIsMine)).toBeTruthy();
+  expect(row('ravi').queryByText(copy.profileIsMine)).toBeNull();
+  expect(row('ravi').getByRole('button', { name: copy.profileMakeMine })).toBeTruthy();
+});
+
+it('shows no others heading when only one profile is saved', async () => {
+  // Review Focus 4 reaches here too: with one profile left there is nobody
+  // else to head, and a heading over nothing reads as a loading failure.
+  await store.deleteProfile('ravi');
+  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} />, screenApi(), store);
+
+  expect(screen.getByRole('header', { name: copy.profileMine })).toBeTruthy();
+  expect(screen.queryByText(copy.profileOthers)).toBeNull();
+});
+
