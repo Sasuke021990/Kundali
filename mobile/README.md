@@ -19,8 +19,14 @@ was built from is
 - Today: panchanga for where you are, the three daytime windows, the running
   dasha for the profile on screen, and the day it has saved when offline.
 
-Not in this stage: Future, Match, backup and restore, settings and About,
-notifications, and any store build. Those tabs say so on screen.
+- Future: the nine chapters of the Vimshottari cycle, each opening to its
+  sub-periods, the dates the forecast marks, and the Saturn transits.
+- Match: the Ashtakoota score with its eight measures and the Manglik reading
+  for both people, by groom and bride role.
+
+Not built yet: backup and restore, settings and About, notifications, and any
+store build. With nothing saved on the phone the app opens the profile form,
+since every tab reads a chart.
 
 ## Running it
 

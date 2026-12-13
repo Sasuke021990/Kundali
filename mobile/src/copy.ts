@@ -162,6 +162,8 @@ export const copy = {
   profileMine: 'Mine',
   profileOthers: 'Others',
   profileNone: 'No profiles yet.',
+  profileLoading: 'Opening your profiles…',
+  profileFirstRun: 'Add a birth to begin.',
   profileShowing: 'Showing',
   profileChange: 'Change',
 
