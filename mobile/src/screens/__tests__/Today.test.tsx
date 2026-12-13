@@ -239,7 +239,6 @@ it('asks the phone where it is, then shows the day there', async () => {
   expect(await screen.findByTestId('day-running')).toBeTruthy();
   // The position is rounded before it leaves the phone.
   expect(api.panchangaCalls[0]).toMatchObject({ latitude: 15.43, longitude: 75.63 });
-  expect(screen.getByText(fill(copy.todayFor, { place: '15.43, 75.63' }))).toBeTruthy();
 });
 
 it('offers the place picker when the phone will not say where it is', async () => {

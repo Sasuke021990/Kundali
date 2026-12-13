@@ -253,8 +253,6 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
       ) : null}
       {!view ? <Text tone="muted">{copy.todayLoading}</Text> : null}
 
-      <Text tone="muted">{fill(copy.todayFor, { place: observer.label })}</Text>
-
       <ProfileSwitcher />
 
       {verdict ? (

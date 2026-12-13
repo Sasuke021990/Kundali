@@ -192,7 +192,6 @@ export const copy = {
   // Today.
   todayUseLocation: 'Use my location',
   todayChoosePlace: 'Choose a place',
-  todayFor: 'For {place}',
   todayChangePlace: 'Change place',
   todayAtSunrise: 'At sunrise',
   todayNow: 'Now',
