@@ -124,3 +124,40 @@ def test_fetch_saves_only_the_four_files(tmp_path):
     names = sorted(p.name for p in (tmp_path / "geonames").iterdir())
     assert names == ["IN.txt", "admin1CodesASCII.txt", "admin2Codes.txt", "cities500.txt"]
     assert not (tmp_path / "escape.txt").exists()
+
+
+def test_districts_of_a_state_are_named_once_and_sorted(store):
+    found = store.districts("IN", "19")
+    assert found == sorted(set(found))
+    assert "" not in found
+    assert found == ["Belagavi", "Dharwad"]
+
+
+def test_a_state_whose_places_carry_no_district_lists_none(store):
+    # Review Focus 2. Taveuni Village has '' for its district, as 36,842 rows
+    # of the full build do, so the step has nothing to offer and must say so
+    # rather than offer an empty name.
+    assert store.districts("FJ", "03") == []
+
+
+def test_towns_of_a_district_are_listed_without_a_search_term(store):
+    towns, total = store.towns("IN", "19", "Dharwad", offset=0, limit=20)
+    assert total == 3
+    assert [t.name for t in towns] == sorted(t.name for t in towns)
+
+
+def test_towns_of_a_district_carry_what_the_chart_needs(store):
+    towns, _ = store.towns("IN", "19", "Belagavi", offset=0, limit=20)
+    assert len(towns) == 1
+    only = towns[0]
+    assert (only.name, only.district, only.state) == ("Hosur", "Belagavi", "Karnataka")
+    assert only.timezone == "Asia/Kolkata"
+
+
+def test_towns_page_past_the_first_entry(store):
+    first, total = store.towns("IN", "19", "Dharwad", offset=0, limit=2)
+    second, _ = store.towns("IN", "19", "Dharwad", offset=2, limit=2)
+    assert total == 3
+    assert len(first) == 2 and len(second) == 1
+    assert {t.id for t in first}.isdisjoint({t.id for t in second})
+
