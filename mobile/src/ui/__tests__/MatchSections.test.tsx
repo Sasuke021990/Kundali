@@ -229,3 +229,18 @@ it('says nothing anti-goal 4 forbids', async () => {
     /\b(divorce|infertil|childless|illness|disease|death|lifespan|legal|medical|widow)\b/i,
   );
 });
+
+it('heads each of its three cards, so the reader can move between them', async () => {
+  // A screen reader navigates by heading. Without one per card the whole tab
+  // is a single run of text below the screen title.
+  await show(
+    <>
+      <MatchScore result={ANSWER} groomName="Asha" brideName="Bharat" />
+      <KootaList breakdown={ANSWER.ashtakoota_breakdown} />
+      <ManglikCard analysis={ANSWER.manglik_analysis} groomName="Asha" brideName="Bharat" />
+    </>,
+  );
+  expect(screen.getByRole('header', { name: copy.matchScoreTitle })).toBeTruthy();
+  expect(screen.getByRole('header', { name: copy.matchKootaTitle })).toBeTruthy();
+  expect(screen.getByRole('header', { name: copy.matchManglikTitle })).toBeTruthy();
+});

@@ -40,7 +40,9 @@ export function WindowList({ windows, now }: WindowListProps) {
   const { palette } = useTheme();
   return (
     <Card testID="windows">
-      <Text variant="title">{copy.todayWindows}</Text>
+      <Text variant="title" accessibilityRole="header">
+        {copy.todayWindows}
+      </Text>
       {ORDER.map(([key, name, term]) => {
         const window = windows[key];
         const status = windowStatus(window, now);

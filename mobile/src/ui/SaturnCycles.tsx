@@ -62,7 +62,7 @@ const TRANSITS: readonly {
 export function SaturnCycles({ cycles }: SaturnCyclesProps) {
   return (
     <Card testID="saturn-cycles">
-      <Text variant="label" tone="muted">
+      <Text variant="label" tone="muted" accessibilityRole="header">
         {copy.futureSaturnTitle}
       </Text>
       <Text>{fill(copy.futureSaturnNow, { sign: cycles.saturn.sign })}</Text>

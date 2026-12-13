@@ -33,7 +33,9 @@ export function ConfirmCard({
 }: ConfirmCardProps) {
   return (
     <Card>
-      <Text variant="title">{copy.profileCheck}</Text>
+      <Text variant="title" accessibilityRole="header">
+        {copy.profileCheck}
+      </Text>
       <Line label={copy.profileName} value={name} />
       <Line label={copy.profileDob} value={describeDob(dob)} />
       <Line label={copy.profileTob} value={describeTime(tob)} />

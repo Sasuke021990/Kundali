@@ -110,7 +110,7 @@ function sentenceFor(breakdown: Breakdown, koota: KootaName): string | null {
 export function KootaList({ breakdown }: KootaListProps) {
   return (
     <Card testID="koota-list">
-      <Text variant="label" tone="muted">
+      <Text variant="label" tone="muted" accessibilityRole="header">
         {copy.matchKootaTitle}
       </Text>
       <Text>

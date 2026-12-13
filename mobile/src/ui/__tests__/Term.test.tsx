@@ -112,3 +112,14 @@ describe('the glossary itself', () => {
     expect(required.filter((key) => !(key in GLOSSARY))).toEqual([]);
   });
 });
+
+it('offers the open sheet one control, not three', async () => {
+  // The backdrop and the sheet are both Pressables: one closes the modal, the
+  // other only swallows a tap so the sheet itself does not. Neither is a
+  // control a reader should meet, and neither says anything when focused.
+  await show(<Term name="tithi">Tithi</Term>);
+  await fireEvent.press(screen.getByText('Tithi'));
+  const buttons = screen.getAllByRole('button');
+  expect(buttons).toHaveLength(1);
+  expect(screen.getByRole('header', { name: 'Tithi' })).toBeTruthy();
+});

@@ -50,3 +50,8 @@ it('does not tell a reader with a profile to save their details', async () => {
   const band = await show();
   expect(band.queryByText(copy.todayAddDetails)).toBeNull();
 });
+
+it('heads the card with the word for the day', async () => {
+  await show();
+  expect(screen.getByRole('header', { name: copy.bandGood })).toBeTruthy();
+});
