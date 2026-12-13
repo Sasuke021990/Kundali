@@ -13,7 +13,9 @@ export function PrivacyNotice({ onAccept }: PrivacyNoticeProps) {
   const { store } = useServices();
   return (
     <Card>
-      <Text variant="title">{copy.appName}</Text>
+      <Text variant="title" accessibilityRole="header">
+        {copy.appName}
+      </Text>
       <Text>{copy.privacyNotice}</Text>
       <Button
         title={copy.privacyAccept}

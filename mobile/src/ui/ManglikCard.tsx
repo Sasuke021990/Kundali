@@ -42,7 +42,7 @@ function sentenceFor(person: Person, name: string): string {
 export function ManglikCard({ analysis, groomName, brideName }: ManglikCardProps) {
   return (
     <Card testID="manglik">
-      <Text variant="label" tone="muted">
+      <Text variant="label" tone="muted" accessibilityRole="header">
         {copy.matchManglikTitle}
       </Text>
       <Text>

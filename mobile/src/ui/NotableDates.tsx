@@ -64,7 +64,7 @@ export const NOTABLE_LABEL: Record<NotableKind, string> = {
 export function NotableDates({ entries, through }: NotableDatesProps) {
   return (
     <Card testID="notable-dates">
-      <Text variant="label" tone="muted">
+      <Text variant="label" tone="muted" accessibilityRole="header">
         {copy.futureNotableTitle}
       </Text>
       {entries.length === 0 ? (

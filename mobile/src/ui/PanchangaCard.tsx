@@ -36,7 +36,9 @@ export function PanchangaCard({ day, instant = null, heading, testID }: Panchang
   const { solar_day: solar, attributes } = day;
   return (
     <Card testID={testID}>
-      <Text variant="title">{heading}</Text>
+      <Text variant="title" accessibilityRole="header">
+        {heading}
+      </Text>
       <Row
         label={copy.todaySunrise}
         term="sunrise"

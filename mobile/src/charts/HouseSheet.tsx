@@ -16,7 +16,7 @@ export interface HouseSheetProps {
 export function HouseSheet({ house, onClose }: HouseSheetProps) {
   return (
     <Card testID="house-sheet">
-      <Text variant="title">{`House ${house.house}`}</Text>
+      <Text variant="title" accessibilityRole="header">{`House ${house.house}`}</Text>
       <Text tone="muted">{signName(house.sign)}</Text>
       {house.grahas.length === 0 ? (
         <Text tone="muted">{copy.chartHouseEmpty}</Text>

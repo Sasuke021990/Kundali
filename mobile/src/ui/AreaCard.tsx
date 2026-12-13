@@ -77,7 +77,7 @@ export function AreaCard({ verdict, rank, of, live, coming }: AreaCardProps) {
   return (
     <Card testID={id}>
       <View style={styles.head}>
-        <Text variant="title" style={styles.title}>
+        <Text variant="title" accessibilityRole="header" style={styles.title}>
           {AREA_TITLE[verdict.area]}
         </Text>
         <Text variant="label" tone="muted">

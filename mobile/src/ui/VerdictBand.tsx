@@ -59,7 +59,7 @@ export function VerdictBand({
   const decidedAt = verdict.seen.findIndex((rung) => rung.matched);
   return (
     <Card testID={testID}>
-      <Text variant="title" testID={`${testID}-word`}>
+      <Text variant="title" accessibilityRole="header" testID={`${testID}-word`}>
         {BAND_WORD[verdict.band]}
       </Text>
       {means ? <Text>{means}</Text> : null}

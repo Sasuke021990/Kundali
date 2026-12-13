@@ -250,3 +250,14 @@ it('dates the next transit from a timestamp as well as a bare date', async () =>
   expect(card.getByText(/6 March 2049/)).toBeTruthy();
   expect(card.queryByText(/NaN/)).toBeNull();
 });
+
+it('heads its sections, so the reader can move between them', async () => {
+  await show(
+    <>
+      <NotableDates entries={NOTABLES} through="2026-12-20" />
+      <SaturnCycles cycles={SATURN} />
+    </>,
+  );
+  expect(screen.getByRole('header', { name: copy.futureNotableTitle })).toBeTruthy();
+  expect(screen.getByRole('header', { name: copy.futureSaturnTitle })).toBeTruthy();
+});

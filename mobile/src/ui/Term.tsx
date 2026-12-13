@@ -43,13 +43,24 @@ export function Term({ name, children }: TermProps) {
         accessibilityViewIsModal
         onRequestClose={() => setOpen(false)}
       >
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
+        <Pressable
+          // Dismissal for a sighted reader. A screen reader is given the close
+          // button instead, so neither this nor the sheet below is announced:
+          // both are layout, and an unlabelled element in the way of the
+          // definition is worse than no gesture.
+          accessible={false}
+          style={styles.backdrop}
+          onPress={() => setOpen(false)}
+        >
           <Pressable
+            accessible={false}
             style={[styles.sheet, { backgroundColor: palette.surface, borderColor: palette.border }]}
             // Swallows a tap on the sheet, so only the backdrop closes it.
             onPress={() => undefined}
           >
-            <Text variant="title">{children}</Text>
+            <Text variant="title" accessibilityRole="header">
+              {children}
+            </Text>
             <Text>{entry.what}</Text>
             <Text tone="muted">{entry.why}</Text>
             <Button title={copy.termClose} variant="quiet" onPress={() => setOpen(false)} />

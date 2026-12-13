@@ -146,3 +146,8 @@ it('lets the title wrap rather than collide with the rank', async () => {
   const style = StyleSheet.flatten(title.props.style);
   expect(style.flexShrink).toBe(1);
 });
+
+it('heads the card with the name of the area', async () => {
+  await show(verdict());
+  expect(screen.getByRole('header', { name: copy.areaMoney })).toBeTruthy();
+});

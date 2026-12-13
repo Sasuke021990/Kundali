@@ -33,3 +33,8 @@ it('lets the reader look up every window it names', async () => {
     await fireEvent.press(screen.getByRole('button', { name: copy.termClose }));
   }
 });
+
+it('heads the card, so the reader can move to it', async () => {
+  await show();
+  expect(screen.getByRole('header', { name: copy.todayWindows })).toBeTruthy();
+});

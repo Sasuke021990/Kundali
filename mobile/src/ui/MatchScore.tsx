@@ -26,7 +26,7 @@ export function MatchScore({ result, groomName, brideName }: MatchScoreProps) {
   const summary = result.gun_milan_summary;
   return (
     <Card testID="match-score">
-      <Text variant="label" tone="muted">
+      <Text variant="label" tone="muted" accessibilityRole="header">
         {copy.matchScoreTitle}
       </Text>
       <Text>
