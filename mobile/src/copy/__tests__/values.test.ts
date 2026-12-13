@@ -6,6 +6,7 @@ import {
   GRAHA,
   KARANA,
   NAKSHATRA,
+  NAKSHATRA_SHORT,
   PLANET,
   POTENCY,
   POTENCY_LABEL,
@@ -111,6 +112,7 @@ it('says of every weekday what it is, what it favours and what it does not', () 
 // The point shows the long form; the summary paragraph inlines the short one.
 const LONG_AND_SHORT: [string, Record<string, string>, Record<string, string>][] = [
   ['tithi', TITHI, TITHI_SHORT],
+  ['nakshatra', NAKSHATRA, NAKSHATRA_SHORT],
 ];
 
 describe.each(LONG_AND_SHORT)('the long and short forms of every %s', (_name, long, short) => {
@@ -143,6 +145,11 @@ describe.each(LONG_AND_SHORT)('the long and short forms of every %s', (_name, lo
     const weighing = /\b(but|however|though|despite|outweighs?|overall)\b/i;
     expect(Object.entries(short).filter(([, text]) => weighing.test(text))).toEqual([]);
   });
+});
+
+it('phrases every nakshatra to follow "Chandra sits in Shravana, which"', () => {
+  const odd = Object.entries(NAKSHATRA_SHORT).filter(([, text]) => !text.startsWith('favours '));
+  expect(odd).toEqual([]);
 });
 
 // A row value needs a word; the sentence is a tap away.
