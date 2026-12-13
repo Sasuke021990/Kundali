@@ -1,0 +1,49 @@
+import { StyleSheet, View } from 'react-native';
+
+import type { GlossaryKey } from '../copy/glossary';
+import { space } from '../theme/tokens';
+import { Term } from './Term';
+import { Text } from './Text';
+
+export interface PlainHeadingProps {
+  /** The whole claim, in plain words. This is what the card leads with. */
+  line: string;
+  /** The traditional word for it, quiet beneath. Tappable against the glossary. */
+  term?: GlossaryKey;
+  /**
+   * The word to show for `term`. `GlossaryEntry` holds only `what` and `why`,
+   * so the word a reader sees is the caller's to choose; left out, it is read
+   * out of the key itself.
+   */
+  termWord?: string;
+}
+
+/**
+ * A plain sentence, with the word for it quiet underneath.
+ *
+ * The sentence is the heading and the term is a sibling button, never the
+ * other way round and never nested: a node cannot be both a heading and a
+ * button, and it was that collision which left two cards unnavigable by
+ * heading after the accessibility pass. This way a reader who knows the
+ * vocabulary still sees their word, and a reader who does not never has to
+ * learn it to understand the card.
+ */
+export function PlainHeading({ line, term, termWord }: PlainHeadingProps) {
+  return (
+    <View style={styles.group}>
+      <Text variant="title" accessibilityRole="header">
+        {line}
+      </Text>
+      {term ? <Term name={term}>{termWord ?? wordFor(term)}</Term> : null}
+    </View>
+  );
+}
+
+/** `taraBala` reads as "Tara Bala", `mahadasha` as "Mahadasha". */
+function wordFor(key: string): string {
+  return key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\b[a-z]/g, (c) => c.toUpperCase());
+}
+
+const styles = StyleSheet.create({
+  group: { gap: space.xs },
+});

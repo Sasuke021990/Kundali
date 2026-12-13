@@ -1,31 +1,29 @@
 import { StyleSheet, View } from 'react-native';
 
-import { fill } from '../copy';
-import { RULE_COPY } from '../copy/rules';
-import type { Rule } from '../domain/rules/rule';
 import { space } from '../theme/tokens';
+import type { Reason } from './reason';
 import { Term } from './Term';
 import { Text } from './Text';
 
 export interface EvidenceListProps {
-  rules: Rule[];
+  reasons: Reason[];
   testID: string;
 }
 
 /**
- * The rules behind a verdict, each as the whole sentence it owns.
+ * The reasons behind a verdict, each as the whole sentence it owns.
  *
- * Every sentence on the card is here, and every one carries the word it turns
- * on as a tappable term - the third tap of the design, and the reason a reader
- * can trace a verdict to one rule rather than to a mood.
+ * Every sentence is here whole, and each carries the word it turns on as a
+ * tappable term - the reason a reader can trace a verdict to one rule rather
+ * than to a mood. Rendered only by `WhyPanel`, which owns the disclosure.
  */
-export function EvidenceList({ rules, testID }: EvidenceListProps) {
+export function EvidenceList({ reasons, testID }: EvidenceListProps) {
   return (
     <View testID={testID} style={styles.list}>
-      {rules.map((rule) => (
-        <View key={rule.id} style={styles.item}>
-          <Text>{fill(RULE_COPY[rule.sentence], rule.values)}</Text>
-          <Term name={rule.explain}>{rule.explain}</Term>
+      {reasons.map((reason) => (
+        <View key={reason.id} style={styles.item}>
+          <Text>{reason.claim}</Text>
+          {reason.term ? <Term name={reason.term}>{reason.term}</Term> : null}
         </View>
       ))}
     </View>

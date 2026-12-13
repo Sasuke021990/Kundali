@@ -9,6 +9,7 @@ import type { AreaBand, AreaVerdict } from '../domain/rules/verdict';
 import { MIN_TAP, space } from '../theme/tokens';
 import { Card } from './Card';
 import { EvidenceList } from './EvidenceList';
+import { reasonsFromRules } from './reason';
 import { Text } from './Text';
 
 const AREA_TITLE: Record<AreaId, string> = {
@@ -115,9 +116,9 @@ export function AreaCard({ verdict, rank, of, live, coming }: AreaCardProps) {
         <View style={styles.sides}>
           <Text tone="muted">{copy.areaDividedNote}</Text>
           <Text variant="label">{copy.areaSupporting}</Text>
-          <EvidenceList rules={verdict.supporting} testID={`${id}-supporting`} />
+          <EvidenceList reasons={reasonsFromRules(verdict.supporting)} testID={`${id}-supporting`} />
           <Text variant="label">{copy.areaOpposing}</Text>
-          <EvidenceList rules={verdict.opposing} testID={`${id}-opposing`} />
+          <EvidenceList reasons={reasonsFromRules(verdict.opposing)} testID={`${id}-opposing`} />
         </View>
       ) : null}
 
@@ -141,7 +142,7 @@ export function AreaCard({ verdict, rank, of, live, coming }: AreaCardProps) {
 
       {open && count > 0 ? (
         <EvidenceList
-          rules={[...verdict.supporting, ...verdict.opposing]}
+          reasons={reasonsFromRules([...verdict.supporting, ...verdict.opposing])}
           testID={`${id}-evidence`}
         />
       ) : null}

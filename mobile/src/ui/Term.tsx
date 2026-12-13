@@ -24,6 +24,12 @@ export function Term({ name, children }: TermProps) {
   const [open, setOpen] = useState(false);
   const { palette } = useTheme();
   const entry = GLOSSARY[name];
+  // A reason may name a technique the glossary has not covered yet. That costs
+  // the reader a tap, never the screen: without this the modal would read
+  // `entry.what` off undefined and take the whole card down with it.
+  if (!entry) {
+    return <Text>{children}</Text>;
+  }
   return (
     <>
       <Pressable

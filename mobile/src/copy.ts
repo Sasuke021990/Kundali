@@ -246,6 +246,9 @@ export const copy = {
   areaStrainNote:
     'More of what the app reads here points against than for. A chart says where the effort goes, not what will happen.',
   areaWeighting: 'The rules are counted, not weighed: each one here carries the same weight.',
+  /** The one affordance every card that states a verdict carries. */
+  whyThis: 'Why this?',
+  whyAgainst: 'What works against it',
   areaSupporting: 'What supports it',
   areaOpposing: 'What works against it',
   areaDividedNote: 'Your chart is split on this one, so both sides are printed rather than one verdict.',

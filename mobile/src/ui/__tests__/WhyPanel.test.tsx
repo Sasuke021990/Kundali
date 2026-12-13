@@ -1,0 +1,70 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import React from 'react';
+
+import { copy } from '../../copy';
+import type { GlossaryKey } from '../../copy/glossary';
+import { MIN_TAP } from '../../theme/tokens';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import type { Reason } from '../reason';
+import { WhyPanel } from '../WhyPanel';
+
+const show = (ui: React.ReactElement) => render(<ThemeProvider>{ui}</ThemeProvider>);
+
+const forIt: Reason[] = [
+  { id: 'a', claim: 'The lord of the second sits in its own sign.', term: 'aspect' },
+  { id: 'b', claim: 'Jupiter looks at the eleventh.', term: 'aspect' },
+];
+const against: Reason[] = [{ id: 'c', claim: 'Saturn sits in the second.', term: 'aspect' }];
+
+it('shows nothing at all when both lists are empty', async () => {
+  await show(<WhyPanel reasons={[]} testID="why" />);
+  expect(screen.queryByText(copy.whyThis)).toBeNull();
+  expect(screen.queryByTestId('why')).toBeNull();
+  expect(screen.queryByTestId('why-control')).toBeNull();
+});
+
+it('opens to its reasons and closes again', async () => {
+  await show(<WhyPanel reasons={forIt} testID="why" />);
+  expect(screen.queryByText(forIt[0].claim)).toBeNull();
+  await fireEvent.press(screen.getByText(copy.whyThis));
+  expect(screen.getByText(forIt[0].claim)).toBeTruthy();
+  expect(screen.getByText(forIt[1].claim)).toBeTruthy();
+  await fireEvent.press(screen.getByText(copy.whyThis));
+  expect(screen.queryByText(forIt[0].claim)).toBeNull();
+});
+
+it('puts the rules that point the other way under their own label', async () => {
+  await show(<WhyPanel reasons={forIt} against={against} testID="why" />);
+  await fireEvent.press(screen.getByText(copy.whyThis));
+  expect(screen.getByText(copy.whyAgainst)).toBeTruthy();
+  expect(screen.getByText(against[0].claim)).toBeTruthy();
+});
+
+it('opens for a card that has only rules pointing the other way', async () => {
+  await show(<WhyPanel reasons={[]} against={against} testID="why" />);
+  await fireEvent.press(screen.getByText(copy.whyThis));
+  expect(screen.getByText(against[0].claim)).toBeTruthy();
+});
+
+it('still shows a reason whose term the glossary has never met', async () => {
+  const stranger: Reason[] = [
+    { id: 'z', claim: 'Something the glossary has not met.', term: 'notAKey' as GlossaryKey },
+  ];
+  await show(<WhyPanel reasons={stranger} testID="why" />);
+  await fireEvent.press(screen.getByText(copy.whyThis));
+  expect(screen.getByText('Something the glossary has not met.')).toBeTruthy();
+  expect(screen.getByText('notAKey')).toBeTruthy();
+});
+
+it('says whether it is open, and is big enough to hit', async () => {
+  await show(<WhyPanel reasons={forIt} testID="why" />);
+  const control = screen.getByTestId('why-control');
+  expect(control.props.accessibilityState.expanded).toBe(false);
+  expect(StyleSheetFlatten(control.props.style).minHeight).toBeGreaterThanOrEqual(MIN_TAP);
+  await fireEvent.press(control);
+  expect(screen.getByTestId('why-control').props.accessibilityState.expanded).toBe(true);
+});
+
+function StyleSheetFlatten(style: unknown): { minHeight?: number } {
+  return Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean)) : (style ?? {});
+}
