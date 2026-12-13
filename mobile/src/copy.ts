@@ -196,6 +196,9 @@ export const copy = {
   todayNow: 'Now',
   todayComingDay: 'The coming day',
   todayRunningDay: 'The day running now',
+  /** The kind of thing a value is, after it: "Shukla Panchami (Tithi)". */
+  todayKind: '({kind})',
+  todayPointMark: '•',
   todayTithi: 'Tithi',
   todayNakshatra: 'Nakshatra',
   todayYoga: 'Yoga',
@@ -352,6 +355,7 @@ export {
   YOGA,
   describe,
   grahaName,
+  meaningOf,
 } from './copy/values';
 export type {
   DayLord,

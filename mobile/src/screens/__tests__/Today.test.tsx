@@ -520,7 +520,7 @@ describe('the day verdict', () => {
     // The card names the tithi twice, at sunrise and now; either will do.
     await screen.findByTestId('day-running');
     const section = within(screen.getByTestId('day-running-at-sunrise'));
-    await fireEvent.press(section.getByText(copy.todayTithi));
+    await fireEvent.press(section.getByRole('button', { name: copy.todayTithi }));
     expect(screen.getByText(GLOSSARY.tithi.what)).toBeTruthy();
   });
 });

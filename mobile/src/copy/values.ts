@@ -136,14 +136,20 @@ export const KARANA: Record<KaranaName, string> = {
   Naga: 'Fixed and watchful. Suited to caution, not to new ventures.',
 };
 
+/**
+ * The weekday, what it favours, and what is better left for another.
+ *
+ * The third sentence names something to postpone and stops there. It never says
+ * what would happen if the reader went ahead.
+ */
 export const DAY_LORD: Record<DayLord, string> = {
-  SUN: 'Sunday, ruled by Surya. Authority, health and matters of standing.',
-  MOON: 'Monday, ruled by Chandra. Home, feelings, water and the mind.',
-  MARS: 'Tuesday, ruled by Mangala. Energy, contest, tools and courage.',
-  MERCURY: 'Wednesday, ruled by Budha. Talking, writing, trade and study.',
-  JUPITER: 'Thursday, ruled by Guru. Teaching, advice, growth and ceremony.',
-  VENUS: 'Friday, ruled by Shukra. Comfort, art, partnership and money.',
-  SATURN: 'Saturday, ruled by Shani. Discipline, labour, repair and endings.',
+  SUN: 'Sunday is Surya’s day. Good for taking the lead, dealing with people in charge, and anything that needs you seen. Not the day to stay quiet or let someone else speak for you.',
+  MOON: 'Monday is Chandra’s day. Good for home, family, rest, and talking things over. Not the day to force a decision or win an argument.',
+  MARS: 'Tuesday is Mangala’s day. Good for hard effort, repairs, sport, and standing your ground. Not the day for delicate talks or anything that needs patience.',
+  MERCURY: 'Wednesday is Budha’s day. Good for talking, writing, study, trade, and sorting out paperwork. Not the day for heavy physical work or slow, quiet tasks.',
+  JUPITER: 'Thursday is Guru’s day. Good for advice, teaching, ceremony, and anything you want to grow. Not the day for cutting back or breaking things off.',
+  VENUS: 'Friday is Shukra’s day. Good for partnership, money, comfort, art, and enjoying yourself. Not the day for harsh work or rough company.',
+  SATURN: 'Saturday is Shani’s day. Good for repairs, clearing debts, finishing old work, and anything slow and careful. Not the day to start something new or hurry it.',
 };
 
 /** Each names the planet it is about, filled at the point of use. */
@@ -250,8 +256,16 @@ export const RISK: Record<RiskCode, string> = {
  * shows the code itself: a reader learns nothing from `FUTURE_CODE`.
  */
 export function describe<K extends string>(table: Record<K, string>, value: string): string {
-  const sentence = (table as Record<string, string | undefined>)[value];
-  return sentence ?? VALUE_UNKNOWN;
+  return meaningOf(table, value) ?? VALUE_UNKNOWN;
+}
+
+/**
+ * The same lookup for a caller with somewhere better to go than the fallback:
+ * null where this build has no entry, so a card can show less instead of an
+ * apology in the place of a reading.
+ */
+export function meaningOf<K extends string>(table: Record<K, string>, value: string): string | null {
+  return (table as Record<string, string | undefined>)[value] ?? null;
 }
 
 /*

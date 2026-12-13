@@ -89,6 +89,24 @@ it('no sentence predicts illness, death or the end of a marriage', () => {
   expect(offenders).toEqual([]);
 });
 
+it('says of every weekday what it is, what it favours and what it does not', () => {
+  const DAYS = {
+    SUN: 'Sunday is Surya’s day.',
+    MOON: 'Monday is Chandra’s day.',
+    MARS: 'Tuesday is Mangala’s day.',
+    MERCURY: 'Wednesday is Budha’s day.',
+    JUPITER: 'Thursday is Guru’s day.',
+    VENUS: 'Friday is Shukra’s day.',
+    SATURN: 'Saturday is Shani’s day.',
+  };
+  for (const [lord, opening] of Object.entries(DAYS)) {
+    const text = DAY_LORD[lord as keyof typeof DAY_LORD];
+    expect(text.startsWith(`${opening} Good for `)).toBe(true);
+    expect(text).toMatch(/\. Not the day /);
+    expect(text.match(/\.(\s|$)/g)).toHaveLength(3);
+  }
+});
+
 // A row value needs a word; the sentence is a tap away.
 describe('short labels', () => {
   const LABELS: [string, Record<string, string>, Record<string, string>][] = [
