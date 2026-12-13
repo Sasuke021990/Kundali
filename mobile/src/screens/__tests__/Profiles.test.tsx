@@ -39,14 +39,14 @@ function row(id: string) {
 }
 
 it('marks the profile that is the reader\'s own', async () => {
-  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} />, screenApi(), store);
+  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} onDone={jest.fn()} />, screenApi(), store);
 
   expect(row('asha').getByText(copy.profileIsMine)).toBeTruthy();
   expect(row('ravi').queryByText(copy.profileIsMine)).toBeNull();
 });
 
 it('asks before it deletes a profile', async () => {
-  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} />, screenApi(), store);
+  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} onDone={jest.fn()} />, screenApi(), store);
 
   await fireEvent.press(row('ravi').getByRole('button', { name: copy.profileDelete }));
 
@@ -62,7 +62,7 @@ it('asks before it deletes a profile', async () => {
 });
 
 it('keeps the profile when the reader backs out', async () => {
-  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} />, screenApi(), store);
+  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} onDone={jest.fn()} />, screenApi(), store);
 
   await fireEvent.press(row('ravi').getByRole('button', { name: copy.profileDelete }));
   await act(async () => {
@@ -74,7 +74,7 @@ it('keeps the profile when the reader backs out', async () => {
 });
 
 it('moves which profile is the reader\'s own when they ask', async () => {
-  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} />, screenApi(), store);
+  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} onDone={jest.fn()} />, screenApi(), store);
 
   await act(async () => {
     await fireEvent.press(row('ravi').getByRole('button', { name: copy.profileMakeMine }));
@@ -100,7 +100,7 @@ it('shows another profile without making it the default', async () => {
 
 
 it('groups the list into the reader\'s own profile and the others', async () => {
-  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} />, screenApi(), store);
+  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} onDone={jest.fn()} />, screenApi(), store);
 
   expect(screen.getByRole('header', { name: copy.profileMine })).toBeTruthy();
   expect(screen.getByRole('header', { name: copy.profileOthers })).toBeTruthy();
@@ -113,9 +113,27 @@ it('shows no others heading when only one profile is saved', async () => {
   // Review Focus 4 reaches here too: with one profile left there is nobody
   // else to head, and a heading over nothing reads as a loading failure.
   await store.deleteProfile('ravi');
-  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} />, screenApi(), store);
+  await renderScreen(<ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} onDone={jest.fn()} />, screenApi(), store);
 
   expect(screen.getByRole('header', { name: copy.profileMine })).toBeTruthy();
   expect(screen.queryByText(copy.profileOthers)).toBeNull();
 });
 
+
+it('offers a way back, now that it is not a tab', async () => {
+  // Pushed from the name at the top of a screen, with headerShown false on
+  // the root stack: nothing else on this screen leads anywhere. The form has
+  // the same problem and the same answer.
+  const onDone = jest.fn();
+  await store.saveProfile(ASHA, CHART, VERSIONS);
+
+  await renderScreen(
+    <ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} onDone={onDone} />,
+    screenApi(),
+    store,
+  );
+
+  await fireEvent.press(await screen.findByRole('button', { name: copy.profileDone }));
+
+  expect(onDone).toHaveBeenCalled();
+});

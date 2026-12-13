@@ -156,26 +156,22 @@ it('says in words which planets are backwards or burnt by the Sun', async () => 
   expect(table.getAllByText(copy.chartCombust)).toHaveLength(1);
 });
 
-it('switches between the chart, its navamsha and the ashtakavarga', async () => {
+it('draws the navamsha below the birth chart, not instead of it', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
   await screen.findByLabelText('House 1, Pisces, Sun');
 
-  await fireEvent.press(screen.getByRole('button', { name: copy.chartTabNavamsha }));
   // Navamsha lagna is Sagittarius, with the Moon in Capricorn in house 2.
   expect(screen.getByLabelText('House 1, Sagittarius, Sun, Jupiter, Ketu')).toBeTruthy();
   expect(screen.getByLabelText('House 2, Capricorn, Moon, Saturn')).toBeTruthy();
-
-  await fireEvent.press(screen.getByRole('button', { name: copy.chartTabAshtakavarga }));
+  expect(screen.getByTestId('north-chart')).toBeTruthy();
   expect(screen.getByTestId('ashtakavarga')).toBeTruthy();
-  expect(screen.queryByTestId('north-chart')).toBeNull();
 });
 
 it('shows the ashtakavarga totals, the benchmark and a row per planet', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
   await screen.findByLabelText('House 1, Pisces, Sun');
-  await fireEvent.press(screen.getByRole('button', { name: copy.chartTabAshtakavarga }));
 
   const table = within(screen.getByTestId('ashtakavarga'));
   expect(table.getAllByTestId(/^sarva-/)).toHaveLength(12);
@@ -186,17 +182,15 @@ it('shows the ashtakavarga totals, the benchmark and a row per planet', async ()
   expect(table.getAllByTestId(/^bhinna-/)).toHaveLength(7);
 });
 
-it('mentions the exact birth time only where it changes the answer', async () => {
+it('mentions the exact birth time only beside the chart it changes', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
   await screen.findByLabelText('House 1, Pisces, Sun');
 
-  // The fixture lagna sits mid-sign but close to a navamsha edge.
-  expect(screen.queryByText(copy.timeNote)).toBeNull();
-
-  await fireEvent.press(screen.getByRole('button', { name: copy.chartTabNavamsha }));
-
-  expect(screen.getByText(copy.timeNote)).toBeTruthy();
+  // The fixture lagna sits mid-sign but close to a navamsha edge, so the note
+  // belongs to the navamsha and to nothing else. One note at the top of a
+  // screen showing both diagrams would not say which of them it was about.
+  expect(screen.getAllByText(copy.timeNote)).toHaveLength(1);
 });
 
 it('works a stale chart out again and says when it moved', async () => {
@@ -287,7 +281,6 @@ it('dates a kept chart by the calendar the reader is on', async () => {
 async function openAshtakavarga() {
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
   await screen.findByTestId('north-chart');
-  await fireEvent.press(screen.getByRole('button', { name: copy.chartTabAshtakavarga }));
   return within(screen.getByTestId('ashtakavarga'));
 }
 
@@ -375,4 +368,82 @@ describe('how old the crossing section is allowed to be', () => {
     const transits = within(table.getByTestId('sav-transits'));
     expect(transits.getByText(/2026|December/)).toBeTruthy();
   });
+});
+
+it('shows the chart, its navamsha and the ashtakavarga in one scroll', async () => {
+  await withProfile();
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+
+  expect(await screen.findByTestId('north-chart')).toBeTruthy();
+  expect(screen.getByTestId('north-navamsha')).toBeTruthy();
+  expect(screen.getByTestId('ashtakavarga')).toBeTruthy();
+  expect(screen.getByTestId('planet-table')).toBeTruthy();
+});
+
+it('offers no sub-tabs to navigate between them', async () => {
+  await withProfile();
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+  await screen.findByTestId('north-chart');
+
+  for (const label of [copy.chartTabNavamsha, copy.chartTabAshtakavarga]) {
+    // They are section headings now, not somewhere to navigate to.
+    expect(screen.queryByRole('button', { name: label })).toBeNull();
+    expect(screen.getByRole('header', { name: label })).toBeTruthy();
+  }
+  // And the five life areas have left this tab for their own.
+  expect(screen.queryByTestId('areas')).toBeNull();
+});
+
+it('draws a chart that carries no ashtakavarga of its own', async () => {
+  // A chart saved by an older build. The table used to render only when its
+  // sub-tab was chosen, so this payload never reached it; flattened, it does.
+  const bare = { ...CHART, ashtakavarga: undefined } as unknown as typeof CHART;
+  await store.saveProfile(ASHA, bare, VERSIONS);
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+
+  expect(await screen.findByTestId('north-chart')).toBeTruthy();
+  expect(screen.queryByTestId('ashtakavarga')).toBeNull();
+});
+
+it('opens the navamsha house that was tapped, not the birth chart’s', async () => {
+  // Both diagrams report house numbers and both are on screen, so a bare
+  // number loses which chart it came from. Navamsha house 1 is Sagittarius
+  // with Sun, Jupiter and Ketu; the birth chart's is Pisces with the Sun.
+  await withProfile();
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+
+  await fireEvent.press(
+    await screen.findByLabelText('House 1, Sagittarius, Sun, Jupiter, Ketu'),
+  );
+
+  const sheet = within(screen.getByTestId('house-sheet'));
+  expect(sheet.getByText('Sagittarius')).toBeTruthy();
+  expect(sheet.getByText('Jupiter')).toBeTruthy();
+  expect(sheet.queryByText('Pisces')).toBeNull();
+});
+
+it('names the chart a house came from, both being on screen', async () => {
+  await withProfile();
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+
+  await fireEvent.press(
+    await screen.findByLabelText('House 1, Sagittarius, Sun, Jupiter, Ketu'),
+  );
+
+  expect(within(screen.getByTestId('house-sheet')).getByText(copy.chartTabNavamsha)).toBeTruthy();
+});
+
+it('puts the house sheet with the diagram it was tapped on', async () => {
+  // The sheet is an inline card, not a modal, and the screen does not scroll
+  // to it: rendered last it would appear below the planet table, the
+  // navamsha and the ashtakavarga, so a tap at the top moves nothing.
+  await withProfile();
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+
+  await fireEvent.press(await screen.findByLabelText('House 1, Pisces, Sun'));
+
+  const order = screen
+    .getAllByTestId(/^(north-chart|house-sheet|planet-table|north-navamsha|ashtakavarga)$/)
+    .map((node) => String(node.props.testID));
+  expect(order.indexOf('house-sheet')).toBe(order.indexOf('north-chart') + 1);
 });

@@ -255,6 +255,8 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
 
       <Text tone="muted">{fill(copy.todayFor, { place: observer.label })}</Text>
 
+      <ProfileSwitcher />
+
       {verdict ? (
         <VerdictBand
           verdict={verdict}
@@ -262,6 +264,8 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
           means={verdictMeans(verdict, timing)}
         />
       ) : null}
+      {dasha ? <DashaCard {...dasha} /> : null}
+      {selected ? null : <Button title={copy.todayAddProfile} onPress={onAdd} />}
 
       {view?.kind === 'live' && view.beforeSunrise ? (
         <Notice message={copy.beforeSunrise} />
@@ -278,10 +282,6 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
         />
       ) : null}
       {windows ? <WindowList windows={windows} now={now} /> : null}
-
-      <ProfileSwitcher />
-      {dasha ? <DashaCard {...dasha} /> : null}
-      {selected ? null : <Button title={copy.todayAddProfile} onPress={onAdd} />}
 
       <Button title={copy.todayChangePlace} variant="quiet" onPress={() => setStage('picking')} />
     </Screen>

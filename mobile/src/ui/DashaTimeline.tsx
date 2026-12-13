@@ -6,7 +6,7 @@ import { currentPeriod, dayOf, startedAt, type DashaMahadasha } from '../domain/
 import { describeDob } from '../domain/time';
 import { MIN_TAP, space } from '../theme/tokens';
 import { Card } from './Card';
-import { Term } from './Term';
+import { PlainHeading } from './PlainHeading';
 import { Text } from './Text';
 
 export interface DashaTimelineProps {
@@ -31,9 +31,7 @@ export function DashaTimeline({ mahadashas, birthDate, today }: DashaTimelinePro
 
   return (
     <Card testID="dasha-timeline">
-      <Text variant="label" tone="muted">
-        <Term name="mahadasha">{copy.futureTimelineTitle}</Term>
-      </Text>
+      <PlainHeading line={copy.futureTimelineTitle} term="mahadasha" />
       {mahadashas.map((chapter) => {
         const isOpen = open === chapter.lord;
         // The sub-period running now, so a reader who opens the chapter they

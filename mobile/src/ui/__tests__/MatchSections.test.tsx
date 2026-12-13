@@ -4,6 +4,7 @@ import React from 'react';
 import compatibilityFixture from '../../api/__fixtures__/compatibility.json';
 import type { CompatibilityResult } from '../../api/client';
 import { copy, fill } from '../../copy';
+import { describe as describeValue } from '../../copy/values';
 import { GLOSSARY } from '../../copy/glossary';
 import { KOOTA_LABEL, KOOTA_ORDER, MATCH_VERDICT } from '../../copy/match';
 import { ThemeProvider } from '../../theme/ThemeProvider';
@@ -184,7 +185,9 @@ it('lets the reader look up a dosha, which four of its sentences name', async ()
 
 it('lets the reader look up the eight measures as a set', async () => {
   await show(<MatchScore result={ANSWER} groomName="B" brideName="A" />);
-  await fireEvent.press(within(screen.getByTestId('match-score')).getByText(copy.matchTermAshtakoota));
+  // The term sits beneath the verdict now, as its own control, rather than
+  // inside a sentence of its own.
+  await fireEvent.press(within(screen.getByTestId('match-score')).getByText('Ashtakoota'));
   expect(screen.getByText(GLOSSARY.ashtakoota.what)).toBeTruthy();
 });
 
@@ -236,11 +239,133 @@ it('heads each of its three cards, so the reader can move between them', async (
   await show(
     <>
       <MatchScore result={ANSWER} groomName="Asha" brideName="Bharat" />
-      <KootaList breakdown={ANSWER.ashtakoota_breakdown} />
       <ManglikCard analysis={ANSWER.manglik_analysis} groomName="Asha" brideName="Bharat" />
     </>,
   );
-  expect(screen.getByRole('header', { name: copy.matchScoreTitle })).toBeTruthy();
-  expect(screen.getByRole('header', { name: copy.matchKootaTitle })).toBeTruthy();
-  expect(screen.getByRole('header', { name: copy.matchManglikTitle })).toBeTruthy();
+  // Two cards now, not three: the eight measures are the score's working.
+  // Each heads itself with its claim rather than with a label.
+  const summary = ANSWER.gun_milan_summary;
+  expect(
+    screen.getByRole('header', {
+      name: fill(describeValue(MATCH_VERDICT, summary.verdict), {
+        total: summary.total_score,
+        maximum: summary.maximum_score,
+      }),
+    }),
+  ).toBeTruthy();
+  // The recorded answer has the groom's reading standing and the bride's
+  // raised then cancelled. Stated as a literal rather than derived: a helper
+  // repeating the component's own rule would assert it twice and pin nothing.
+  expect(screen.getByRole('header', { name: copy.matchManglikOneOfTwo })).toBeTruthy();
+});
+
+describe('the score states itself, the measures explain it', () => {
+  it('heads the score with the verdict, and the term beneath', async () => {
+    await show(<MatchScore result={ANSWER} groomName="Ravi" brideName="Asha" />);
+
+    const summary = ANSWER.gun_milan_summary;
+    const line = screen.getByText(
+      fill(describeValue(MATCH_VERDICT, summary.verdict), {
+        total: summary.total_score,
+        maximum: summary.maximum_score,
+      }),
+    );
+    expect(line.props.accessibilityRole).toBe('header');
+    expect(screen.getByText('Ashtakoota')).toBeTruthy();
+  });
+
+  it('keeps the eight measures behind the tap', async () => {
+    await show(<MatchScore result={ANSWER} groomName="Ravi" brideName="Asha" />);
+
+    expect(screen.queryByTestId('koota-list')).toBeNull();
+    await fireEvent.press(screen.getByTestId('match-score-why-control'));
+
+    const list = within(screen.getByTestId('koota-list'));
+    expect(list.getAllByTestId(/^koota-/)).toHaveLength(8);
+  });
+
+  it('heads the Mars card with what the two readings came to', async () => {
+    const neither = {
+      ...ANSWER.manglik_analysis,
+      male: { ...ANSWER.manglik_analysis.male, is_manglik: false, raw_manglik: false },
+      female: { ...ANSWER.manglik_analysis.female, is_manglik: false, raw_manglik: false },
+    };
+
+    await show(<ManglikCard analysis={neither} groomName="Ravi" brideName="Asha" />);
+
+    expect(screen.getByText(copy.matchManglikNeither).props.accessibilityRole).toBe('header');
+    expect(screen.getByText('Manglik')).toBeTruthy();
+  });
+
+  it('gives the Mars card no panel, its sentences being their own reasons', async () => {
+    await show(
+      <ManglikCard analysis={ANSWER.manglik_analysis} groomName="Ravi" brideName="Asha" />,
+    );
+
+    expect(screen.queryByTestId('manglik-why-control')).toBeNull();
+    expect(screen.queryByText(copy.whyThis)).toBeNull();
+  });
+});
+
+describe('the Mars heading tells a cancelled reading from one never raised', () => {
+  /** One person's reading, as the engine reports it. */
+  function reading(raw: boolean, stands: boolean) {
+    return { ...ANSWER.manglik_analysis.male, raw_manglik: raw, is_manglik: stands };
+  }
+
+  function withReadings(male: [boolean, boolean], female: [boolean, boolean]) {
+    return {
+      ...ANSWER.manglik_analysis,
+      male: reading(...male),
+      female: { ...ANSWER.manglik_analysis.female, raw_manglik: female[0], is_manglik: female[1] },
+    };
+  }
+
+  it('says neither only when neither was ever raised', async () => {
+    await show(
+      <ManglikCard
+        analysis={withReadings([false, false], [false, false])}
+        groomName="Ravi"
+        brideName="Asha"
+      />,
+    );
+
+    expect(screen.getByRole('header', { name: copy.matchManglikNeither })).toBeTruthy();
+  });
+
+  it('does not say neither when a reading was raised and cancelled', async () => {
+    // compatibility.py:303 - is_manglik is `raw_manglik and not cancelled`, so
+    // a cancelled reading counts as nothing standing. The card's own sentences
+    // exist to tell those two apart; its heading must not flatten them again.
+    const cancelled = withReadings([true, false], [false, false]);
+
+    await show(<ManglikCard analysis={cancelled} groomName="Ravi" brideName="Asha" />);
+
+    expect(screen.queryByText(copy.matchManglikNeither)).toBeNull();
+    expect(screen.getByRole('header', { name: copy.matchManglikCancelledHead })).toBeTruthy();
+  });
+
+  it('says one of the two when exactly one stands', async () => {
+    await show(
+      <ManglikCard
+        analysis={withReadings([true, true], [false, false])}
+        groomName="Ravi"
+        brideName="Asha"
+      />,
+    );
+
+    expect(screen.getByRole('header', { name: copy.matchManglikOneOfTwo })).toBeTruthy();
+  });
+
+  it('says both when both stand', async () => {
+    await show(
+      <ManglikCard
+        analysis={withReadings([true, true], [true, true])}
+        groomName="Ravi"
+        brideName="Asha"
+      />,
+    );
+
+    expect(screen.getByRole('header', { name: copy.matchManglikBothRead })).toBeTruthy();
+  });
 });

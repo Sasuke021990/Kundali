@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { ForecastResult, NatalChartResult, TimingResult } from '../api/client';
-import { copy } from '../copy';
 import { loadForecast } from '../domain/forecast';
 import { dateInZone } from '../domain/time';
 import { AREA_ORDER } from '../domain/rules/areas';
@@ -56,7 +55,6 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
 
   return (
     <View testID="areas" style={styles.list}>
-      <Text variant="title">{copy.chartTabAreas}</Text>
       {ranked.map((verdict, index) => (
         <AreaCard
           key={verdict.area}

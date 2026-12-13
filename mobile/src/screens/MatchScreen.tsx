@@ -6,7 +6,6 @@ import { loadMatch, type MatchOutcome } from '../domain/match';
 import { useSelectedProfile, useServices } from '../services';
 import type { Profile } from '../store/store';
 import { space } from '../theme/tokens';
-import { KootaList } from '../ui/KootaList';
 import { ManglikCard } from '../ui/ManglikCard';
 import { MatchScore } from '../ui/MatchScore';
 import { RolePicker } from '../ui/RolePicker';
@@ -106,7 +105,6 @@ function Outcome({
       return (
         <>
           <MatchScore result={outcome.result} groomName={groom.name} brideName={bride.name} />
-          <KootaList breakdown={outcome.result.ashtakoota_breakdown} />
           <ManglikCard
             analysis={outcome.result.manglik_analysis}
             groomName={groom.name}

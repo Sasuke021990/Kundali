@@ -4,7 +4,7 @@ import React from 'react';
 import timingFixture from '../../api/__fixtures__/timing.json';
 import type { TimingResult } from '../../api/client';
 import { copy, fill } from '../../copy';
-import { ChartScreen } from '../ChartScreen';
+import { ReadingScreen } from '../ReadingScreen';
 import type { Profile } from '../../store/store';
 import { CHART, freshStore, HUBLI_PLACE, renderScreen, screenApi, VERSIONS } from './harness';
 
@@ -34,12 +34,10 @@ async function openAreas(withTiming = true) {
   await store.saveProfile(ASHA, CHART, VERSIONS);
   if (withTiming) await store.putResult('timing:asha:2026-12-07', TIMING, VERSIONS, 'asha');
   await renderScreen(
-    <ChartScreen onAdd={jest.fn()} />,
+    <ReadingScreen onAdd={jest.fn()} />,
     screenApi([{ ok: false, failure: { kind: 'offline' } }]),
     store,
   );
-  await screen.findByTestId('north-chart');
-  await fireEvent.press(screen.getByRole('button', { name: copy.chartTabAreas }));
   return within(await screen.findByTestId('areas'));
 }
 
@@ -62,8 +60,8 @@ it('reads the real chart into bands a reader can act on', async () => {
 it('opens the rules behind an area, each a whole sentence', async () => {
   const areas = await openAreas();
   const card = within(areas.getByTestId('area-self'));
-  await fireEvent.press(card.getByText(fill(copy.areaBasedOn, { n: 4 })));
-  const evidence = within(areas.getByTestId('area-self-evidence'));
+  await fireEvent.press(card.getByTestId('area-self-why-control'));
+  const evidence = within(areas.getByTestId('area-self-why'));
   for (const node of evidence.getAllByText(/\w/)) {
     expect(typeof node.props.children === 'string' ? node.props.children : '').not.toContain('{');
   }

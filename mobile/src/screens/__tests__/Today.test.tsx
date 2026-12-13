@@ -420,6 +420,7 @@ it('adds the running period for the profile on screen', async () => {
   await show();
 
   const dasha = within(await screen.findByTestId('dasha'));
+  await fireEvent.press(dasha.getByTestId('dasha-why-control'));
   expect(dasha.getByText('Asha')).toBeTruthy();
   expect(dasha.getByText('Saturn-Moon-Saturn')).toBeTruthy();
   expect(dasha.getByText(fill(copy.todayCalculatedIn, { zone: 'Asia/Kolkata' }))).toBeTruthy();
@@ -447,6 +448,7 @@ it('falls back to the last period it worked out, with its date', async () => {
   await show(todayApi([day(LIVE)], [OFFLINE]));
 
   const dasha = within(await screen.findByTestId('dasha'));
+  await fireEvent.press(dasha.getByTestId('dasha-why-control'));
   expect(dasha.getByText('Saturn-Moon-Saturn')).toBeTruthy();
   expect(
     dasha.getByText(fill(copy.chartCalculatedOn, { date: describeDob('2026-12-05') })),
@@ -473,7 +475,7 @@ describe('the day verdict', () => {
     expect(band.queryByText(copy.todayAddDetails)).toBeNull();
     expect(band.queryByTestId('day-band-ladder')).toBeNull();
 
-    await fireEvent.press(band.getByRole('button', { name: copy.todayWhy }));
+    await fireEvent.press(band.getByTestId('day-band-why-control'));
     const ladder = within(band.getByTestId('day-band-ladder'));
     expect(ladder.getByText(copy.todayLadder)).toBeTruthy();
     // Every rung the ladder could answer with a chart saved.
@@ -511,6 +513,7 @@ describe('the period card', () => {
     await show();
 
     const card = within(await screen.findByTestId('dasha'));
+    await fireEvent.press(card.getByTestId('dasha-why-control'));
     // What the chapter is about, from the mahadasha lord.
     expect(card.getByText(PLANET.Saturn)).toBeTruthy();
     // Strong in this chart, read from the saved chart and not a new call.
@@ -542,6 +545,7 @@ describe('the period card', () => {
     await show(todayApi([day(LIVE)], [{ ok: true, data: older, versions: VERSIONS }]));
 
     const card = within(await screen.findByTestId('dasha'));
+    await fireEvent.press(card.getByTestId('dasha-why-control'));
     expect(card.getByText('Saturn-Moon-Saturn')).toBeTruthy();
     expect(card.queryByText(new RegExp(copy.todayNextChange.split('{')[0].trim()))).toBeNull();
   });
@@ -577,7 +581,7 @@ describe('what the values mean', () => {
     await show();
 
     const band = within(await screen.findByTestId('day-band'));
-    await fireEvent.press(band.getByRole('button', { name: copy.todayWhy }));
+    await fireEvent.press(band.getByTestId('day-band-why-control'));
 
     const window = within(band.getByTestId('day-band-rung-window'));
     expect(window.getByText(copy.ladderDecided)).toBeTruthy();
@@ -585,5 +589,26 @@ describe('what the values mean', () => {
     const kind = within(band.getByTestId('day-band-rung-taraKind'));
     expect(kind.getByText(copy.ladderYes)).toBeTruthy();
     expect(kind.queryByText(copy.ladderDecided)).toBeNull();
+  });
+});
+
+describe('what the day is, before what the almanac says', () => {
+  it('puts the reading above the panchanga and the windows', async () => {
+    // Today opened on tithi, nakshatra and yoga: almanac data, and not a
+    // reading of the person at all. The verdict and the running chapter come
+    // first now, and the almanac keeps its place further down.
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await store.putResult('timing:asha:2026-12-05', TIMING, VERSIONS, 'asha');
+    await show();
+
+    await screen.findByTestId('day-band');
+    const order = screen
+      .getAllByTestId(/^(day-band|dasha|day-running|windows)$/)
+      .map((node) => String(node.props.testID));
+
+    expect(order.indexOf('day-band')).toBe(0);
+    expect(order.indexOf('dasha')).toBeLessThan(order.indexOf('day-running'));
+    expect(order.indexOf('day-running')).toBeLessThan(order.indexOf('windows'));
   });
 });

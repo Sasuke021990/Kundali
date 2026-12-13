@@ -9,8 +9,10 @@ import { dayOf } from '../domain/dasha';
 import { describeDob } from '../domain/time';
 import { space } from '../theme/tokens';
 import { Card } from './Card';
+import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
+import { WhyPanel } from './WhyPanel';
 
 type Cycles = ForecastResult['saturn_cycles'];
 
@@ -59,10 +61,34 @@ const TRANSITS: readonly {
   },
 ];
 
+/**
+ * What Saturn is doing, in plain words, before the names for it.
+ *
+ * Three transits are watched and the card used to head itself "Saturn" and
+ * leave the reader to work out from three rows whether any of them was
+ * running. The claim leads now - crossing the Moon sign, standing on a place
+ * it presses from, or none of them - with the word for it quiet beneath, and
+ * the three rows are the working behind one tap.
+ *
+ * Sade sati wins where two are running at once: it is the long one, and the
+ * one a reader is most likely to have heard of.
+ */
+function leading(cycles: SaturnCyclesProps['cycles']): { line: string; term?: GlossaryKey } {
+  if (cycles.sade_sati.is_active) {
+    return { line: copy.futureSaturnCrossing, term: 'sadeSati' };
+  }
+  const pressing = TRANSITS.find(({ of }) => of(cycles).is_active);
+  if (pressing) return { line: copy.futureSaturnPressing, term: pressing.term };
+  return { line: fill(copy.futureSaturnClear, { sign: cycles.saturn.sign }), term: undefined };
+}
+
 export function SaturnCycles({ cycles }: SaturnCyclesProps) {
+  const head = leading(cycles);
   return (
     <Card testID="saturn-cycles">
-      <Text variant="label" tone="muted" accessibilityRole="header">
+      <PlainHeading line={head.line} term={head.term} />
+      <WhyPanel reasons={[]} testID="saturn-cycles-why">
+      <Text variant="label" tone="muted">
         {copy.futureSaturnTitle}
       </Text>
       <Text>{fill(copy.futureSaturnNow, { sign: cycles.saturn.sign })}</Text>
@@ -90,6 +116,7 @@ export function SaturnCycles({ cycles }: SaturnCyclesProps) {
           </View>
         );
       })}
+      </WhyPanel>
     </Card>
   );
 }

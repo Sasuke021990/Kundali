@@ -18,6 +18,21 @@ import { rulesFor } from './rule';
 
 export type AreaBand = 'quiet' | 'divided' | 'strong' | 'favourable' | 'strain';
 
+/**
+ * Every band `bandFor` can return, so a caller can walk them all.
+ *
+ * The type alone cannot be iterated, and the 25 area lines are checked by
+ * walking this list: a band added to the type without being added here would
+ * escape every one of those checks silently.
+ */
+export const AREA_BANDS: readonly AreaBand[] = [
+  'strong',
+  'favourable',
+  'divided',
+  'quiet',
+  'strain',
+];
+
 export interface AreaVerdict {
   area: AreaId;
   band: AreaBand;

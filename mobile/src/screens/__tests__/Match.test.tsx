@@ -102,8 +102,11 @@ it('shows the score and both breakdowns once the roles are set', async () => {
   await openMatch([ASHA, BHARAT]);
   await chooseRoles('Bharat', 'Asha');
   expect(screen.getByTestId('match-score')).toBeTruthy();
-  expect(screen.getByTestId('koota-list')).toBeTruthy();
   expect(screen.getByTestId('manglik')).toBeTruthy();
+  // The eight measures are the score's working, so they wait for the tap.
+  expect(screen.queryByTestId('koota-list')).toBeNull();
+  await fireEvent.press(screen.getByTestId('match-score-why-control'));
+  expect(screen.getByTestId('koota-list')).toBeTruthy();
 });
 
 it('sends the groom as person1 and the bride as person2', async () => {

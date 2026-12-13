@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -9,6 +10,11 @@ import { Text } from './Text';
 /**
  * The name at the top of every personal screen. Changing it here changes what
  * this session shows, never which profile is the default.
+ *
+ * Two things a reader does with their profiles, and they are not the same
+ * size: switching person happens all the time, and is this control; adding,
+ * editing, deleting or marking one as their own happens rarely, and was
+ * spending a slot in the tab bar on it. The name leads there instead.
  */
 export function ProfileSwitcher() {
   const { profiles, selected, select } = useSelectedProfile();
@@ -20,7 +26,23 @@ export function ProfileSwitcher() {
         {copy.profileShowing}
       </Text>
       <View style={styles.row}>
-        <Text variant="title">{selected.name}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint={copy.profileManageHint}
+          onPress={() => router.push('/profiles')}
+          style={styles.tap}
+        >
+          {/*
+            Underlined, as every other tappable word in the app is: with the
+            Profiles tab gone this is the only way to add, edit or delete one,
+            and with a single profile saved the "Change" link beside it is not
+            rendered either - so a title with no cue would leave the row
+            holding nothing a sighted reader could see to press.
+          */}
+          <Text variant="title" style={styles.name}>
+            {selected.name}
+          </Text>
+        </Pressable>
         {profiles.length > 1 ? (
           <Pressable
             accessibilityRole="button"
@@ -55,4 +77,5 @@ const styles = StyleSheet.create({
   group: { gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   tap: { minHeight: MIN_TAP, justifyContent: 'center' },
+  name: { textDecorationLine: 'underline' },
 });

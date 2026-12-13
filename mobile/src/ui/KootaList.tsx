@@ -17,7 +17,6 @@ import {
 } from '../copy/match';
 import { describe } from '../copy/values';
 import { space } from '../theme/tokens';
-import { Card } from './Card';
 import { Term } from './Term';
 import { Text } from './Text';
 
@@ -109,8 +108,8 @@ function sentenceFor(breakdown: Breakdown, koota: KootaName): string | null {
  */
 export function KootaList({ breakdown }: KootaListProps) {
   return (
-    <Card testID="koota-list">
-      <Text variant="label" tone="muted" accessibilityRole="header">
+    <View testID="koota-list" style={styles.list}>
+      <Text variant="label" tone="muted">
         {copy.matchKootaTitle}
       </Text>
       <Text>
@@ -135,10 +134,11 @@ export function KootaList({ breakdown }: KootaListProps) {
           </View>
         );
       })}
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  list: { gap: space.sm },
   row: { gap: space.xs },
 });

@@ -5,6 +5,7 @@ import type { Notable, NotableKind } from '../domain/future';
 import { describeDob } from '../domain/time';
 import { space } from '../theme/tokens';
 import { Card } from './Card';
+import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
 
@@ -64,12 +65,10 @@ export const NOTABLE_LABEL: Record<NotableKind, string> = {
 export function NotableDates({ entries, through }: NotableDatesProps) {
   return (
     <Card testID="notable-dates">
-      <Text variant="label" tone="muted" accessibilityRole="header">
+      <PlainHeading line={summary(entries.length, through)} />
+      <Text variant="label" tone="muted">
         {copy.futureNotableTitle}
       </Text>
-      {entries.length === 0 ? (
-        <Text>{fill(copy.futureNothingNotable, { until: describeDob(through) })}</Text>
-      ) : null}
       {entries.map((entry, index) => {
         const shape = NOTABLE_SENTENCE[entry.kind];
         return (
@@ -88,6 +87,21 @@ export function NotableDates({ entries, through }: NotableDatesProps) {
       })}
     </Card>
   );
+}
+
+/**
+ * How the stretch looks, before the dates themselves.
+ *
+ * A reader who only wants to know whether the next three months hold anything
+ * reads this line and stops. Each date keeps its own sentence and the name of
+ * the technique that marked it, so none of the working moves behind a tap:
+ * a panel here would say what the rows already say.
+ */
+function summary(count: number, through: string): string {
+  const until = describeDob(through);
+  if (count === 0) return fill(copy.futureNothingNotable, { until });
+  if (count === 1) return fill(copy.futureNotableSummaryOne, { until });
+  return fill(copy.futureNotableSummary, { n: count, until });
 }
 
 const styles = StyleSheet.create({

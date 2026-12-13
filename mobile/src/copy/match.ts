@@ -92,9 +92,9 @@ export const MATCH_VERDICT: Record<MatchVerdict, string> = {
   GOOD_AND_FAVORABLE:
     'The eight measures come to {total} of {maximum}, in the second of the four bands this reckoning uses.',
   ACCEPTABLE_WITH_DOSHA_REMEDIES:
-    'The eight measures come to {total} of {maximum}, in the third of the four bands this reckoning uses. The figures for each are below.',
+    'The eight measures come to {total} of {maximum}, in the third of the four bands this reckoning uses. Each measure has its own figure.',
   NOT_RECOMMENDED:
-    'The eight measures come to {total} of {maximum}, in the lowest of the four bands this reckoning uses. The figures for each are below.',
+    'The eight measures come to {total} of {maximum}, in the lowest of the four bands this reckoning uses. Each measure has its own figure.',
 };
 
 /** The eight, in the order the tradition counts them: one point up to eight. */

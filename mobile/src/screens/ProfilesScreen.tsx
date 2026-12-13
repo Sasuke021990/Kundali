@@ -15,9 +15,18 @@ import { Text } from '../ui/Text';
 export interface ProfilesScreenProps {
   onAdd(): void;
   onEdit(id: string): void;
+  /** The way back. This screen is pushed, and the root stack shows no header. */
+  onDone(): void;
 }
 
-export function ProfilesScreen({ onAdd, onEdit }: ProfilesScreenProps) {
+/**
+ * Add, edit, delete, and mark which profile is the reader's own.
+ *
+ * Reached from the name at the top of any screen rather than from the tab bar,
+ * which means it is pushed onto a stack whose header is hidden - so like the
+ * form, it carries its own way out rather than relying on one.
+ */
+export function ProfilesScreen({ onAdd, onEdit, onDone }: ProfilesScreenProps) {
   const { store } = useServices();
   const { profiles, reload } = useSelectedProfile();
   const [defaultId, setDefaultId] = useState<string | null>(null);
@@ -79,6 +88,7 @@ export function ProfilesScreen({ onAdd, onEdit }: ProfilesScreenProps) {
       ) : null}
       {others.map(asRow)}
       <Button title={copy.profileAdd} onPress={onAdd} />
+      <Button title={copy.profileDone} variant="secondary" onPress={onDone} />
     </Screen>
   );
 }

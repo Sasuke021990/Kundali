@@ -47,12 +47,18 @@ export const copy = {
   matchRoles:
     '{groom} was taken as the groom and {bride} as the bride. Several of the measures are counted in that order, so swapping the two can change the figures.',
   matchStandingNote:
-    'Two things are read apart from the total: a measure reporting a dosha nothing cancelled, and a Mars reading that differs between the two. At least one of those applies here, and the figures for each are below.',
+    'Two things are read apart from the total: a measure reporting a dosha nothing cancelled, and a Mars reading that differs between the two. At least one of those applies here, and each has its own figure.',
   matchKootaTitle: 'Measure by measure',
   matchMeasure: '{score} of {max}.',
   matchDoshaStands: 'This measure reports a dosha, and nothing cancelled it.',
   matchDoshaCancelled: 'This measure reports a dosha, and another measure cancelled it.',
   matchBhakootUnknown: 'The count between the two signs did not come through in a form the app can read.',
+  /** What the two Mars readings came to, before the word for them. */
+  matchManglikNeither: 'Neither reading came out Manglik.',
+  matchManglikCancelledHead:
+    'A reading came out Manglik and was then cancelled, so neither one stands.',
+  matchManglikOneOfTwo: 'One of the two readings came out Manglik.',
+  matchManglikBothRead: 'Both readings came out Manglik.',
   matchManglikTitle: 'Mars',
   matchManglikIs: '{name} has Mars in one of the houses this reading counts, from the rising sign or from the Moon.',
   matchManglikNot: '{name} has Mars in none of the houses this reading counts.',
@@ -61,9 +67,7 @@ export const copy = {
   matchManglikBoth:
     'Both readings came out Manglik, which this reading treats as settled between the two.',
   matchTermGunMilan: 'Guna Milan',
-  matchTermManglik: 'Manglik',
   matchTermDosha: 'dosha',
-  matchTermAshtakoota: 'the eight measures',
   matchManglikOneSided:
     'One of the two readings came out Manglik and the other did not. This reckoning treats that as unsettled, whatever the total says.',
   matchNoChart:
@@ -88,8 +92,6 @@ export const copy = {
   bandGood: 'A good day',
   bandOrdinary: 'An ordinary day',
   bandOrdinaryNote: 'Nothing in your chart or the day marks this one out, either way.',
-  todayWhy: 'Why?',
-  todayWhyHide: 'Hide why',
   todayLadder: 'Checked in this order. The first one that applies decides the day.',
   ladderYes: 'Applies',
   ladderNo: 'No',
@@ -179,7 +181,6 @@ export const copy = {
   chartKeyRetrograde: '(R) means the planet is moving backwards against the stars.',
   chartNone: 'No chart yet. Add a profile to see one.',
   chartLoading: 'Working out the chart…',
-  chartTabChart: 'Chart',
   chartTabNavamsha: 'Navamsha',
   chartTabAshtakavarga: 'Ashtakavarga',
   chartCalculatedOn: 'Calculated on {date}.',
@@ -215,6 +216,8 @@ export const copy = {
   todayRetry: 'Retry',
   todayLoading: 'Working out today…',
   todayDasha: 'Running period',
+  /** The chapter a reader is in, before the word for it. */
+  todayChapterLine: 'The {planet} chapter of your life is running.',
   todayCalculatedIn: 'Calculated in {zone}',
   todayAddProfile: 'Add your birth details',
 
@@ -224,7 +227,6 @@ export const copy = {
   serviceBusy: 'Service busy, try again in {seconds} seconds.',
   updateRequired: 'Update the app to continue. Your saved charts are still here.',
   // The Areas section.
-  chartTabAreas: 'Areas',
   areaSelf: 'Self and vitality',
   areaMoney: 'Money and income',
   areaHome: 'Home and family',
@@ -235,20 +237,23 @@ export const copy = {
   areaDivided: 'Divided',
   areaStrain: 'Under strain',
   areaQuiet: 'Nothing notable',
-  areaQuietNote: 'No rule in your chart speaks either way about this one.',
   areaRank: '{n} of {of}',
   areaBasedOn: 'Based on {n} rules',
   areaBasedOnOne: 'Based on 1 rule',
-  areaStrongNote:
-    'Everything the app reads for this part of your chart points the same way. That is as clear as this reading gets.',
-  areaFavourableNote:
-    'Most of what the app reads here points one way, and some of it the other. On balance it leans favourable.',
-  areaStrainNote:
-    'More of what the app reads here points against than for. A chart says where the effort goes, not what will happen.',
   areaWeighting: 'The rules are counted, not weighed: each one here carries the same weight.',
+  /** The one affordance every card that states a verdict carries. */
+  whyThis: 'Why this?',
+  profileManageHint: 'Opens the list of saved profiles',
+  chartTitle: 'Chart',
+  readingTitle: 'Reading',
+  /**
+   * Row five is the harshest thing on the screen, and the per-area line says
+   * where the effort goes without saying what it does not claim. This is about
+   * the method rather than the area, so it is one sentence and not five.
+   */
+  areaStrainHedge: 'A chart says where the effort goes, not what will happen.',
   areaSupporting: 'What supports it',
   areaOpposing: 'What works against it',
-  areaDividedNote: 'Your chart is split on this one, so both sides are printed rather than one verdict.',
   areaLiveNow: 'Active now',
   areaLiveSubPeriod: 'Active this sub-period',
   areaComingTransit: 'From {date}, {planet} moves into this part of your chart.',
@@ -288,6 +293,13 @@ export const copy = {
   futureNotableDashaChangeSpan: 'From {date} to {until}, your periods turn over.',
   futureNotableSignChangeDay: 'On {date}, {planet} moves into {sign}.',
   futureNotableSignChangeSpan: 'From {date} to {until}, {planet} moves into {sign}.',
+  /** What Saturn is doing, before the names for it. */
+  futureSaturnCrossing: 'Saturn is crossing your Moon sign.',
+  futureSaturnPressing: 'Saturn is standing on a place it presses from.',
+  futureSaturnClear:
+    'Saturn is in {sign}, and none of the transits this app watches is running.',
+  futureNotableSummary: '{n} dates stand out between now and {until}.',
+  futureNotableSummaryOne: 'One date stands out between now and {until}.',
   futureSaturnNow: 'Saturn is in {sign} at the moment.',
   futureTermTaraBala: 'Tara Bala',
   futureTermSignChange: 'Houses',
