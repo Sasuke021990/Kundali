@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { ThemeProvider } from '../../theme/ThemeProvider';
 import { PlainHeading } from '../PlainHeading';
@@ -41,4 +42,33 @@ it('can be found by a testID, for cards whose tests name their heading', async (
   await show(<PlainHeading line="A good day" testID="day-band-word" />);
 
   expect(screen.getByTestId('day-band-word')).toHaveTextContent('A good day');
+});
+
+describe('a card that also says which section it is', () => {
+  it('makes the name the heading, and leaves the claim as text', async () => {
+    await show(<PlainHeading name="Today’s verdict" line="A good day" />);
+    expect(screen.getByRole('header', { name: 'Today’s verdict' })).toBeTruthy();
+    expect(screen.queryByRole('header', { name: 'A good day' })).toBeNull();
+    expect(screen.getByText('A good day')).toBeTruthy();
+  });
+
+  it('centres the name and not the claim', async () => {
+    await show(<PlainHeading name="Today’s verdict" line="A good day" />);
+    expect(StyleSheet.flatten(screen.getByText('Today’s verdict').props.style).textAlign).toBe(
+      'center',
+    );
+    expect(
+      StyleSheet.flatten(screen.getByText('A good day').props.style).textAlign,
+    ).toBeUndefined();
+  });
+
+  it('can stand alone, for a card whose rows are the claim', async () => {
+    await show(<PlainHeading name="Windows to avoid" />);
+    expect(screen.getAllByRole('header')).toHaveLength(1);
+  });
+
+  it('leaves a card with no name led by its claim', async () => {
+    await show(<PlainHeading line="A good day" />);
+    expect(screen.getByRole('header', { name: 'A good day' })).toBeTruthy();
+  });
 });

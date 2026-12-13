@@ -68,7 +68,11 @@ export function DashaCard({
   const { lord } = levels.chapter;
   return (
     <Card testID="dasha">
-      <PlainHeading line={chapterLine(levels.chapter, name, isSelf)} term="mahadasha" />
+      <PlainHeading
+        name={copy.todayPeriodName}
+        line={chapterLine(levels.chapter, name, isSelf)}
+        term="mahadasha"
+      />
       {nextChange ? (
         <Text>
           {fill(NEXT_SENTENCE[nextChange.level], {

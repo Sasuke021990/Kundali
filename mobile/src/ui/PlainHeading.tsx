@@ -5,9 +5,7 @@ import { space } from '../theme/tokens';
 import { Term } from './Term';
 import { Text } from './Text';
 
-export interface PlainHeadingProps {
-  /** The whole claim, in plain words. This is what the card leads with. */
-  line: string;
+export type PlainHeadingProps = {
   /** The traditional word for it, quiet beneath. Tappable against the glossary. */
   term?: GlossaryKey;
   /**
@@ -18,7 +16,19 @@ export interface PlainHeadingProps {
   termWord?: string;
   /** For a card whose own tests name its heading. */
   testID?: string;
-}
+} & (
+  | {
+      /** The whole claim, in plain words. This is what the card leads with. */
+      line: string;
+      /** Which section this is, centred above the claim. */
+      name?: string;
+    }
+  | {
+      /** A card whose rows are the claim has a name and no line. */
+      line?: undefined;
+      name: string;
+    }
+);
 
 /**
  * A plain sentence, with the word for it quiet underneath.
@@ -29,13 +39,24 @@ export interface PlainHeadingProps {
  * heading after the accessibility pass. This way a reader who knows the
  * vocabulary still sees their word, and a reader who does not never has to
  * learn it to understand the card.
+ *
+ * A card may also name its section above the sentence. The name is then the
+ * heading and the sentence is text: two headings on one card would make a
+ * reader moving by heading stop twice for the same thing.
  */
-export function PlainHeading({ line, term, termWord, testID }: PlainHeadingProps) {
+export function PlainHeading({ line, name, term, termWord, testID }: PlainHeadingProps) {
   return (
     <View style={styles.group}>
-      <Text variant="title" accessibilityRole="header" testID={testID}>
-        {line}
-      </Text>
+      {name ? (
+        <Text variant="title" tone="muted" accessibilityRole="header" style={styles.name}>
+          {name}
+        </Text>
+      ) : null}
+      {line ? (
+        <Text variant="title" accessibilityRole={name ? undefined : 'header'} testID={testID}>
+          {line}
+        </Text>
+      ) : null}
       {term ? <Term name={term}>{termWord ?? wordFor(term)}</Term> : null}
     </View>
   );
@@ -48,4 +69,5 @@ function wordFor(key: string): string {
 
 const styles = StyleSheet.create({
   group: { gap: space.xs },
+  name: { textAlign: 'center' },
 });

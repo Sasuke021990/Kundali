@@ -17,6 +17,7 @@ import { wallClock } from '../domain/today';
 import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Card } from './Card';
+import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
 
@@ -36,9 +37,7 @@ export function PanchangaCard({ day, instant = null, heading, testID }: Panchang
   const { solar_day: solar, attributes } = day;
   return (
     <Card testID={testID}>
-      <Text variant="title" accessibilityRole="header">
-        {heading}
-      </Text>
+      <PlainHeading name={heading} />
       <Row
         label={copy.todaySunrise}
         term="sunrise"

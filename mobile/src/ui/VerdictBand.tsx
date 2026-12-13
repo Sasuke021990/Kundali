@@ -64,6 +64,7 @@ export function VerdictBand({
   return (
     <Card testID={testID}>
       <PlainHeading
+        name={copy.todayVerdictName}
         line={BAND_WORD[verdict.band]}
         term={verdict.term ?? undefined}
         testID={`${testID}-word`}

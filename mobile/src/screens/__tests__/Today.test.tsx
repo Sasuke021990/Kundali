@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import React from 'react';
-import { AppState, type AppStateStatus } from 'react-native';
+import { AppState, StyleSheet, type AppStateStatus } from 'react-native';
 
 import dayFixture from '../../api/__fixtures__/panchanga-day.json';
 import noSunriseFixture from '../../api/__fixtures__/panchanga-no-sunrise.json';
@@ -605,6 +605,29 @@ describe('what the values mean', () => {
     const kind = within(band.getByTestId('day-band-rung-taraKind'));
     expect(kind.getByText(copy.ladderYes)).toBeTruthy();
     expect(kind.queryByText(copy.ladderDecided)).toBeNull();
+  });
+});
+
+describe('every section says what it is', () => {
+  it('gives each of the five a centred name, and one heading apiece', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    at('2026-12-07T05:00:00+05:30');
+    await show(todayApi([day(startedYesterday(LIVE)), day(DAY)]));
+    await screen.findByTestId('dasha');
+
+    for (const [id, name] of [
+      ['day-band', copy.todayVerdictName],
+      ['dasha', copy.todayPeriodName],
+      ['day-coming', copy.todayComingDay],
+      ['day-running', copy.todayRunningDay],
+      ['windows', copy.todayWindows],
+    ] as const) {
+      const headings = within(screen.getByTestId(id)).getAllByRole('header');
+      expect(headings).toHaveLength(1);
+      expect(headings[0]).toHaveTextContent(name);
+      expect(StyleSheet.flatten(headings[0].props.style).textAlign).toBe('center');
+    }
   });
 });
 

@@ -87,6 +87,7 @@ export const copy = {
   termClose: 'Close',
 
   // The day's verdict, and the ladder behind it.
+  todayVerdictName: 'Today’s verdict',
   bandAvoidDeciding: 'Not a day for deciding',
   bandMixed: 'A mixed day',
   bandGood: 'A good day',
@@ -212,6 +213,7 @@ export const copy = {
   todayOld: 'This is the day of {date}, the last one saved.',
   todayRetry: 'Retry',
   todayLoading: 'Working out today…',
+  todayPeriodName: 'Running period',
   /** Whose chapter it is: the reader's own, or someone they keep a chart for. */
   todayChapterSelf: 'Your {planet} chapter runs to {until}.',
   todayChapterOther: '{name}’s {planet} chapter runs to {until}.',

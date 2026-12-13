@@ -8,6 +8,7 @@ import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import type { GlossaryKey } from '../copy/glossary';
 import { Card } from './Card';
+import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
 
@@ -40,9 +41,7 @@ export function WindowList({ windows, now }: WindowListProps) {
   const { palette } = useTheme();
   return (
     <Card testID="windows">
-      <Text variant="title" accessibilityRole="header">
-        {copy.todayWindows}
-      </Text>
+      <PlainHeading name={copy.todayWindows} />
       {ORDER.map(([key, name, term]) => {
         const window = windows[key];
         const status = windowStatus(window, now);
