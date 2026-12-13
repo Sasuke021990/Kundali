@@ -53,6 +53,9 @@ export function ManglikCard({ analysis, groomName, brideName }: ManglikCardProps
         <Text>{sentenceFor(analysis.female, brideName)}</Text>
       </View>
       {analysis.is_mutually_cancelled ? <Text tone="muted">{copy.matchManglikBoth}</Text> : null}
+      {analysis.is_compatible ? null : (
+        <Text tone="muted">{copy.matchManglikOneSided}</Text>
+      )}
     </Card>
   );
 }

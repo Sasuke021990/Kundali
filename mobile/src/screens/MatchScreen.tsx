@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { CompatibilityResult } from '../api/client';
-import { copy } from '../copy';
-import { loadMatch } from '../domain/match';
+import { copy, fill } from '../copy';
+import { loadMatch, type MatchOutcome } from '../domain/match';
 import { useSelectedProfile, useServices } from '../services';
 import type { Profile } from '../store/store';
 import { space } from '../theme/tokens';
@@ -31,23 +30,26 @@ export function MatchScreen() {
   const { profiles } = useSelectedProfile();
   const [groom, setGroom] = useState<Profile | null>(null);
   const [bride, setBride] = useState<Profile | null>(null);
-  // Three states, as the Future tab's: `null` cannot tell "still fetching"
-  // from "not on the phone", and a reader on a slow connection would be told
-  // nothing was cached while the call was still in flight.
-  const [result, setResult] = useState<CompatibilityResult | 'loading' | null>(null);
+  // The outcome says why there is no score, not merely that there is none:
+  // a chart that is not on the phone needs that profile opened, where waiting
+  // for a connection never helps. 'loading' is the starting value rather than
+  // null, because `ready` turns true one render before the effect runs, and a
+  // null would commit one frame reading "the last attempt did not reach the
+  // server" before the call had even been made.
+  const [outcome, setOutcome] = useState<MatchOutcome | 'loading'>('loading');
 
   const sameBirth = groom !== null && bride !== null && groom.id === bride.id;
   const ready = groom !== null && bride !== null && !sameBirth;
 
   useEffect(() => {
     if (!ready) {
-      setResult(null);
+      setOutcome('loading');
       return;
     }
     let live = true;
-    setResult('loading');
+    setOutcome('loading');
     void loadMatch({ api, store }, groom, bride).then((answer) => {
-      if (live) setResult(answer);
+      if (live) setOutcome(answer);
     });
     return () => {
       live = false;
@@ -77,21 +79,42 @@ export function MatchScreen() {
       </View>
       {sameBirth ? <Text>{copy.matchSameProfile}</Text> : null}
       {!ready && !sameBirth ? <Text tone="muted">{copy.matchPickBoth}</Text> : null}
-      {result === 'loading' ? <Text>{copy.matchLoading}</Text> : null}
-      {ready && result === null ? <Text>{copy.matchNothingYet}</Text> : null}
-      {ready && result !== null && result !== 'loading' ? (
+      {ready ? <Outcome outcome={outcome} groom={groom} bride={bride} /> : null}
+    </View>
+  );
+}
+
+/** What the app has for these two, or what it needs to get it. */
+function Outcome({
+  outcome,
+  groom,
+  bride,
+}: {
+  outcome: MatchOutcome | 'loading';
+  groom: Profile;
+  bride: Profile;
+}) {
+  if (outcome === 'loading') return <Text>{copy.matchLoading}</Text>;
+  switch (outcome.kind) {
+    case 'same-birth':
+      return <Text>{copy.matchSameProfile}</Text>;
+    case 'no-chart':
+      return <Text>{fill(copy.matchNoChart, { name: outcome.name })}</Text>;
+    case 'offline':
+      return <Text>{copy.matchNothingYet}</Text>;
+    case 'ok':
+      return (
         <>
-          <MatchScore result={result} groomName={groom.name} brideName={bride.name} />
-          <KootaList breakdown={result.ashtakoota_breakdown} />
+          <MatchScore result={outcome.result} groomName={groom.name} brideName={bride.name} />
+          <KootaList breakdown={outcome.result.ashtakoota_breakdown} />
           <ManglikCard
-            analysis={result.manglik_analysis}
+            analysis={outcome.result.manglik_analysis}
             groomName={groom.name}
             brideName={bride.name}
           />
         </>
-      ) : null}
-    </View>
-  );
+      );
+  }
 }
 
 const styles = StyleSheet.create({

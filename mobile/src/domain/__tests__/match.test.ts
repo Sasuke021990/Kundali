@@ -93,31 +93,64 @@ it('serves a saved answer for the same two in the same roles', async () => {
   await loadMatch(deps(api), ASHA, BHARAT);
   const again = await loadMatch(deps(api), ASHA, BHARAT);
   expect(api.calls).toHaveLength(1);
-  expect(again).toEqual(ANSWER);
+  expect(again).toEqual({ kind: 'ok', result: ANSWER });
+});
+
+it('fetches again after the bride’s birth is edited', async () => {
+  // saveProfile deletes results by profile_id, and a match row can only carry
+  // one. Without the second row keyed to the bride, correcting her birth time
+  // would leave the score computed from the old one on the phone for good.
+  const api = answering();
+  await loadMatch(deps(api), ASHA, BHARAT);
+  expect(api.calls).toHaveLength(1);
+  await store.saveProfile(BHARAT, PARTNER_CHART, VERSIONS);
+  await loadMatch(deps(api), ASHA, BHARAT);
+  expect(api.calls).toHaveLength(2);
+});
+
+it('fetches again after the groom’s birth is edited', async () => {
+  const api = answering();
+  await loadMatch(deps(api), ASHA, BHARAT);
+  await store.saveProfile(ASHA, CHART, VERSIONS);
+  await loadMatch(deps(api), ASHA, BHARAT);
+  expect(api.calls).toHaveLength(2);
 });
 
 it('does not serve one role order from the other order cache', async () => {
   const api = answering();
   await loadMatch(deps(api), ASHA, BHARAT);
   await loadMatch(deps(api), BHARAT, ASHA);
-  // Two keys, both kept, so neither order is ever answered from the other.
-  expect(await store.listResults('match:asha:bharat')).toHaveLength(1);
-  expect(await store.listResults('match:bharat:asha')).toHaveLength(1);
+  // Each order keeps its own answer, read by exact key: the bride's witness
+  // row hangs off the match key, so a prefix scan would conflate the two.
+  expect(await store.getResult(cacheKey('asha', 'bharat'))).toBeTruthy();
+  expect(await store.getResult(cacheKey('bharat', 'asha'))).toBeTruthy();
+  expect(api.calls).toHaveLength(2);
 });
 
 it('refuses one profile in both roles, without calling', async () => {
   const api = answering();
-  expect(await loadMatch(deps(api), ASHA, ASHA)).toBeNull();
+  expect(await loadMatch(deps(api), ASHA, ASHA)).toEqual({ kind: 'same-birth' });
   expect(api.calls).toHaveLength(0);
 });
 
-it('returns null when either chart is not on the phone, without calling', async () => {
+it('names the side whose chart is not on the phone, without calling', async () => {
+  // A missing chart is not a connection failure: no attempt was made, and no
+  // connection will fix it. The reader has to be told which profile to open.
   const api = answering();
-  expect(await loadMatch(deps(api), ASHA, UNSAVED)).toBeNull();
-  expect(await loadMatch(deps(api), UNSAVED, ASHA)).toBeNull();
+  expect(await loadMatch(deps(api), ASHA, UNSAVED)).toEqual({
+    kind: 'no-chart',
+    side: 'bride',
+    name: UNSAVED.name,
+  });
+  expect(await loadMatch(deps(api), UNSAVED, ASHA)).toEqual({
+    kind: 'no-chart',
+    side: 'groom',
+    name: UNSAVED.name,
+  });
   expect(api.calls).toHaveLength(0);
 });
 
-it('returns null when nothing is saved and the call fails', async () => {
-  expect(await loadMatch(deps(offline()), ASHA, BHARAT)).toBeNull();
+it('says it is offline when nothing is saved and the call fails', async () => {
+  expect(await loadMatch(deps(offline()), ASHA, BHARAT)).toEqual({ kind: 'offline' });
 });
+

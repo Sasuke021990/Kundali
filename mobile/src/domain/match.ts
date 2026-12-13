@@ -26,39 +26,73 @@ export function cacheKey(groomId: string, brideId: string): string {
 }
 
 /**
- * The score for these two, in these roles, or null.
+ * Where the bride's half of a comparison is kept.
  *
- * Null covers the three cases a reader can reach and the tab has to word: the
- * same profile in both roles, which the design forbids and the server would
- * happily score; a chart that is not on the phone, where no request can be
- * built at all; and nothing saved with the call failing.
+ * A match depends on two births, and `results` holds one `profile_id` per row
+ * (`migrations.ts:24`), which is what `saveProfile` deletes by: "Birth details
+ * changed, so everything worked out from them is stale" (`store.ts:165`). One
+ * row can therefore only ever be invalidated by one of the two people. So a
+ * comparison is two rows - the answer under the groom, a witness under the
+ * bride - and serving it needs both. Correcting either birth deletes one of
+ * them, and the next read fetches again.
+ *
+ * Comparing timestamps instead would have rested on two writes landing in
+ * different milliseconds, which is a race rather than a rule, and the engine
+ * version does not move when a birth is edited so `isStale` cannot see it.
+ */
+function witnessKey(groomId: string, brideId: string): string {
+  return `${cacheKey(groomId, brideId)}:bride`;
+}
+
+/** What the app has for these two, and why, when it has no score. */
+export type MatchOutcome =
+  | { kind: 'ok'; result: CompatibilityResult }
+  | { kind: 'same-birth' }
+  | { kind: 'no-chart'; side: 'groom' | 'bride'; name: string }
+  | { kind: 'offline' };
+
+/**
+ * The score for these two, in these roles, or why there is none.
+ *
+ * The three reasons are kept apart rather than collapsed into one empty
+ * answer, because the reader's next step differs: a chart that is not on the
+ * phone needs that profile opened, and no amount of waiting for a connection
+ * will produce it.
  */
 export async function loadMatch(
   deps: MatchDeps,
   groom: Profile,
   bride: Profile,
-): Promise<CompatibilityResult | null> {
+): Promise<MatchOutcome> {
   const { api, store } = deps;
-  if (groom.id === bride.id) return null;
+  if (groom.id === bride.id) return { kind: 'same-birth' };
 
   const key = cacheKey(groom.id, bride.id);
-  const [saved] = await store.listResults<CompatibilityResult>(key);
-  if (saved) return saved.value;
+  const witness = witnessKey(groom.id, bride.id);
+  // Exact reads, not a prefix scan: the witness key hangs off the match key,
+  // so `listResults` would see the two rows as answers to the same question.
+  const [saved, stillFresh] = await Promise.all([
+    store.getResult<CompatibilityResult>(key),
+    store.getResult<unknown>(witness),
+  ]);
+  if (saved && stillFresh) return { kind: 'ok', result: saved.value };
 
   const [groomChart, brideChart] = await Promise.all([
     store.getChart(groom.id),
     store.getChart(bride.id),
   ]);
-  if (!groomChart || !brideChart) return null;
+  if (!groomChart) return { kind: 'no-chart', side: 'groom', name: groom.name };
+  if (!brideChart) return { kind: 'no-chart', side: 'bride', name: bride.name };
 
   const answer = await api.compatibility({
     person1_chart: groomChart.value,
     person2_chart: brideChart.value,
   });
-  if (!answer.ok) return null;
+  if (!answer.ok) return { kind: 'offline' };
 
   await store.putResult(key, answer.data, answer.versions, groom.id);
-  return answer.data;
+  await store.putResult(witness, { for: key }, answer.versions, bride.id);
+  return { kind: 'ok', result: answer.data };
 }
 
 /**

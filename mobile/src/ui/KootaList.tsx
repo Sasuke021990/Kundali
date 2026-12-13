@@ -113,6 +113,9 @@ export function KootaList({ breakdown }: KootaListProps) {
       <Text variant="label" tone="muted">
         {copy.matchKootaTitle}
       </Text>
+      <Text>
+        <Term name="dosha">{copy.matchTermDosha}</Term>
+      </Text>
       {KOOTA_ORDER.map((koota) => {
         const measure = breakdown[koota];
         const sentence = sentenceFor(breakdown, koota);

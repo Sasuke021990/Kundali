@@ -48,6 +48,6 @@ export function RolePicker({ label, profiles, chosen, onChoose, testID }: RolePi
 }
 
 const styles = StyleSheet.create({
-  group: { gap: space.xs },
+  group: { flex: 1, gap: space.xs },
   tap: { minHeight: MIN_TAP, justifyContent: 'center' },
 });

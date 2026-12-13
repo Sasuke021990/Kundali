@@ -176,6 +176,44 @@ it('treats two Manglik people as the tradition does, not as a mismatch', async (
   expect(screen.queryByText(copy.matchStandingNote)).toBeNull();
 });
 
+it('lets the reader look up a dosha, which four of its sentences name', async () => {
+  await show(<KootaList breakdown={ANSWER.ashtakoota_breakdown} />);
+  await fireEvent.press(within(screen.getByTestId('koota-list')).getByText(copy.matchTermDosha));
+  expect(screen.getByText(GLOSSARY.dosha.what)).toBeTruthy();
+});
+
+it('lets the reader look up the eight measures as a set', async () => {
+  await show(<MatchScore result={ANSWER} groomName="B" brideName="A" />);
+  await fireEvent.press(within(screen.getByTestId('match-score')).getByText(copy.matchTermAshtakoota));
+  expect(screen.getByText(GLOSSARY.ashtakoota.what)).toBeTruthy();
+});
+
+it('names a one-sided Mars reading on its own card, not only beside the total', async () => {
+  // compatibility.py:517 - is_compatible is male.is_manglik == female.is_manglik,
+  // so exactly one of the two being Manglik is the mismatch the engine warns of.
+  await show(
+    <ManglikCard analysis={withManglik(true, false).manglik_analysis} groomName="Bharat" brideName="Asha" />,
+  );
+  expect(within(screen.getByTestId('manglik')).getByText(copy.matchManglikOneSided)).toBeTruthy();
+});
+
+it('says nothing one-sided when the two Mars readings agree', async () => {
+  for (const [male, female] of [[true, true], [false, false]] as const) {
+    await show(
+      <ManglikCard analysis={withManglik(male, female).manglik_analysis} groomName="B" brideName="A" />,
+    );
+    expect(screen.queryByText(copy.matchManglikOneSided)).toBeNull();
+  }
+});
+
+it('words the standing note without counting what stands', async () => {
+  // standingConcerns is true if any of four things holds, and in the recorded
+  // answer two do: an active gana dosha and a one-sided Mars reading.
+  expect(copy.matchStandingNote).not.toMatch(/\bOne of those\b/);
+  await show(<MatchScore result={ANSWER} groomName="B" brideName="A" />);
+  expect(within(screen.getByTestId('match-score')).getByText(copy.matchStandingNote)).toBeTruthy();
+});
+
 it('says nothing anti-goal 4 forbids', async () => {
   await show(
     <>

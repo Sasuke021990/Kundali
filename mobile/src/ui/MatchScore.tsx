@@ -32,6 +32,9 @@ export function MatchScore({ result, groomName, brideName }: MatchScoreProps) {
       <Text>
         <Term name="gunMilan">{copy.matchTermGunMilan}</Term>
       </Text>
+      <Text>
+        <Term name="ashtakoota">{copy.matchTermAshtakoota}</Term>
+      </Text>
       <Text variant="title">
         {fill(copy.matchTotal, { total: summary.total_score, maximum: summary.maximum_score })}
       </Text>

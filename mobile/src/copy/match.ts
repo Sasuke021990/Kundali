@@ -74,20 +74,27 @@ export const NADI: Record<Nadi, string> = {
  * The four bands, each worded as the tally rather than as counsel.
  *
  * `{total}` and `{maximum}` come from the server's own figures, never from a
- * thirty-six written into the app. The band itself is the server's judgement,
- * so the app neither invents one nor softens the one it was given; what it
- * does is say what the number is and what the eight measures found, and stop
- * there.
+ * thirty-six written into the app. The band is the server's judgement, so the
+ * app neither invents one nor softens the one it was given.
+ *
+ * What each sentence may say is bounded by what the band actually decides:
+ * `total >= N and not nadi_active and manglik_compatible`
+ * (`compatibility.py:518-526`), and nothing else. It does not know how many of
+ * the eight agreed, nor whether any of them reports a dosha, and both are
+ * falsifiable - a pair at full marks with a one-sided Mars reading lands in
+ * the third band with eight full scores and no dosha anywhere. So each
+ * sentence names the figure and the band's place on the scale, and leaves what
+ * the measures found to the measures, which are on the same screen.
  */
 export const MATCH_VERDICT: Record<MatchVerdict, string> = {
   EXCELLENT:
-    'The eight measures come to {total} of {maximum}, which is as high as this reckoning goes. Seven or eight of them agreed.',
+    'The eight measures come to {total} of {maximum}, in the highest of the four bands this reckoning uses.',
   GOOD_AND_FAVORABLE:
-    'The eight measures come to {total} of {maximum}, in the band above the halfway mark, with most of them agreeing.',
+    'The eight measures come to {total} of {maximum}, in the second of the four bands this reckoning uses.',
   ACCEPTABLE_WITH_DOSHA_REMEDIES:
-    'The eight measures come to {total} of {maximum}, around the middle of this reckoning, and at least one of them reports a dosha.',
+    'The eight measures come to {total} of {maximum}, in the third of the four bands this reckoning uses. The figures for each are below.',
   NOT_RECOMMENDED:
-    'The eight measures come to {total} of {maximum}, the lowest of the four bands this reckoning uses. Several of them disagreed, and the figures for each are below.',
+    'The eight measures come to {total} of {maximum}, in the lowest of the four bands this reckoning uses. The figures for each are below.',
 };
 
 /** The eight, in the order the tradition counts them: one point up to eight. */
@@ -131,6 +138,12 @@ export const KOOTA_TERM: Record<KootaName, GlossaryKey> = {
  * `{female}` appear: a sentence that named one would read as a fact about the
  * pair rather than a comparison. Tara counts stars in both directions and
  * Bhakoot counts signs, so those two describe the count instead.
+ *
+ * The Bhakoot count runs from her sign to his:
+ * `moon_distance = ((male_sign - female_sign) % 12) + 1` (`compatibility.py:480`),
+ * so Leo against Gemini gives three, Gemini-Cancer-Leo being three. The first
+ * number is therefore where his sign stands counted from hers, and naming it
+ * the other way round reverses both halves of the sentence.
  */
 export const KOOTA_SENTENCE: Record<KootaName, string> = {
   varna: 'His Moon sign falls in {male}; hers falls in {female}.',
@@ -139,7 +152,7 @@ export const KOOTA_SENTENCE: Record<KootaName, string> = {
   yoni: 'His birth star carries {male}; hers carries {female}.',
   graha_maitri: 'His Moon sign is ruled by {male}, hers by {female}.',
   gana: 'His birth star is {male}; hers is {female}.',
-  bhakoot: 'Her Moon sign stands {forward} signs from his, and his {back} from hers.',
+  bhakoot: 'His Moon sign stands {forward} signs from hers, and hers {back} from his.',
   nadi: 'His birth star falls in {male}; hers falls in {female}.',
 };
 

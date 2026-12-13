@@ -240,7 +240,10 @@ def test_the_match_verdict_is_a_code():
     ],
 )
 def test_every_match_category_is_a_code(model, field, expected):
-    assert _committed_schemas()[model]["properties"][field]["enum"] == expected
+    """Both sides of the pair, so closing only one of them cannot pass."""
+    properties = _committed_schemas()[model]["properties"]
+    assert properties[field]["enum"] == expected
+    assert properties[field.replace("male_", "female_", 1)]["enum"] == expected
 
 
 def test_the_yoni_is_one_of_the_engine_fourteen():

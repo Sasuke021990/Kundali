@@ -1,5 +1,6 @@
 import compatibilityFixture from '../../api/__fixtures__/compatibility.json';
 import type { CompatibilityResult } from '../../api/client';
+import { copy } from '../../copy';
 import { GLOSSARY } from '../glossary';
 import {
   GANA,
@@ -28,6 +29,14 @@ function everySentence(): string[] {
     ...Object.values<string>(TARA_DIRECTIONS),
     ...KOOTA_ORDER.map((koota) => GLOSSARY[KOOTA_TERM[koota]].what),
     ...KOOTA_ORDER.map((koota) => GLOSSARY[KOOTA_TERM[koota]].why),
+    // Every Match string in copy.ts, and the four terms that are not a koota.
+    ...Object.entries(copy)
+      .filter(([key]) => key.startsWith('match'))
+      .map(([, sentence]) => sentence),
+    ...(['ashtakoota', 'gunMilan', 'manglik', 'dosha'] as const).flatMap((key) => [
+      GLOSSARY[key].what,
+      GLOSSARY[key].why,
+    ]),
   ];
 }
 
@@ -65,6 +74,28 @@ it('names the tally in every verdict, so the band is never bare', () => {
   }
 });
 
+it('claims nothing in a verdict that the band does not decide', () => {
+  // The band is `total >= N and not nadi_active and manglik_compatible`
+  // (compatibility.py:518-526) and nothing else. It does not say how many
+  // measures agreed, nor that any koota reports a dosha - and both are
+  // falsifiable: a 36 of 36 pair with a one-sided Mars reading lands in
+  // ACCEPTABLE_WITH_DOSHA_REMEDIES with eight full scores and no dosha at all.
+  // "The eight measures" is the fixed set, not a claim. What the band cannot
+  // know is how many of them did anything, whether a dosha was reported, and
+  // where the figure sits other than in its own band.
+  const claims =
+    /\bof them\b|\b(?:dis)?agree\w*\b|\bdosha\b|\bmiddle\b|\bhalfway\b|\bas high as\b|\breport\w*\b/i;
+  for (const [band, sentence] of Object.entries(MATCH_VERDICT)) {
+    expect([band, sentence.match(claims)?.[0] ?? null]).toEqual([band, null]);
+  }
+});
+
+it('places every band on the scale it belongs to, so the figure means something', () => {
+  for (const sentence of Object.values<string>(MATCH_VERDICT)) {
+    expect(sentence).toMatch(/bands this reckoning uses/);
+  }
+});
+
 it('says nothing anti-goal 4 forbids, anywhere in this tab’s words', () => {
   const forbidden =
     /\b(illness|ill|disease|death|dies?|dying|lifespan|divorce\w*|infertil\w*|barren|childless|offspring|court|lawsuit|legal|medical|doctor|widow\w*)\b/i;
@@ -90,6 +121,18 @@ it('names both values in the sentence of every measure that compares two', () =>
     expect(KOOTA_SENTENCE[koota]).toContain('{male}');
     expect(KOOTA_SENTENCE[koota]).toContain('{female}');
   }
+});
+
+it('counts the Bhakoot distance from the sign it is counted from', () => {
+  // moon_distance = ((male_sign - female_sign) % 12) + 1, so it counts FROM
+  // her sign TO his: Leo against Gemini gives 3, and Gemini-Cancer-Leo is
+  // three. The sentence therefore says his stands {forward} from hers.
+  const words = KOOTA_SENTENCE.bhakoot;
+  const forward = words.indexOf('{forward}');
+  const back = words.indexOf('{back}');
+  expect(forward).toBeGreaterThan(-1);
+  expect(back).toBeGreaterThan(forward);
+  expect(words.slice(0, forward)).toMatch(/^His\b/);
 });
 
 it('adds exactly the twelve terms this tab needs', () => {

@@ -137,6 +137,27 @@ it('says it is working while the call is in flight', async () => {
   expect(screen.queryByText(copy.matchNothingYet)).toBeNull();
 });
 
+it('never shows the offline message on the frame the roles are set', async () => {
+  // `ready` turns true on one render before the effect sets 'loading', so a
+  // committed frame would read "the last attempt did not reach the server".
+  await openMatch([ASHA, BHARAT], 'hang');
+  await fireEvent.press(within(screen.getByTestId('role-groom')).getByText('Bharat'));
+  await fireEvent.press(within(screen.getByTestId('role-bride')).getByText('Asha'));
+  expect(screen.queryByText(copy.matchNothingYet)).toBeNull();
+});
+
+it('names the two roles as roles, not as positions', async () => {
+  // Spec line 142 asks for roles named before the result, and the score
+  // depends on which is which: compatibility.py:356 says gana points depend
+  // on which chart is the groom. "First"/"Second" are positions, not names.
+  await openMatch([ASHA, BHARAT]);
+  for (const label of [copy.matchGroomRole, copy.matchBrideRole]) {
+    expect(label).not.toMatch(/first|second/i);
+  }
+  expect(screen.getByText(copy.matchGroomRole)).toBeTruthy();
+  expect(screen.getByText(copy.matchBrideRole)).toBeTruthy();
+});
+
 it('says what it needs when the call fails and nothing is saved', async () => {
   await openMatch([ASHA, BHARAT], OFFLINE);
   await chooseRoles('Bharat', 'Asha');
