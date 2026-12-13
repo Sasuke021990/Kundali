@@ -5,6 +5,7 @@ import {
   DIGNITY,
   GRAHA,
   KARANA,
+  KARANA_SHORT,
   NAKSHATRA,
   NAKSHATRA_SHORT,
   PLANET,
@@ -20,6 +21,7 @@ import {
   TITHI,
   TITHI_SHORT,
   YOGA,
+  YOGA_SHORT,
   describe as describeValue,
 } from '../values';
 
@@ -113,6 +115,8 @@ it('says of every weekday what it is, what it favours and what it does not', () 
 const LONG_AND_SHORT: [string, Record<string, string>, Record<string, string>][] = [
   ['tithi', TITHI, TITHI_SHORT],
   ['nakshatra', NAKSHATRA, NAKSHATRA_SHORT],
+  ['yoga', YOGA, YOGA_SHORT],
+  ['karana', KARANA, KARANA_SHORT],
 ];
 
 describe.each(LONG_AND_SHORT)('the long and short forms of every %s', (_name, long, short) => {
