@@ -186,6 +186,42 @@ new card can forget to include either component.
 
 ---
 
+### D10 — Each area card says what its band means for that area
+
+**Decided:** the five generic band notes are replaced by 25 sentences, one
+for every area at every band. The sentence becomes the card's heading; the
+band word drops to the quiet line beside the rank.
+
+**Alternatives:** keep the five generic notes; or hold five area words and
+five band shapes and join them at runtime.
+
+**Why:** the current note explains the tally, not the area.
+`areaFavourableNote` reads "Most of what the app reads here points one way,
+and some of it the other" — the same sentence on all five cards, saying
+nothing about money, work or home. A reader learns how the band was
+computed rather than what it means for them.
+
+**Why 25 whole sentences and not 10 pieces:** "Mostly good for {area}"
+cannot be joined in Hindi or Kannada without the word order breaking, and
+the roughly 400 rule sentences already in the app are whole. Ten pieces
+would be the one part a translator has to unpick. The set is deliberately
+parallel in shape, which makes it easy to review and to keep consistent,
+but that parallelism is not enforced by assembling it.
+
+**Known cost:** 25 copy keys where there were 5, and a sentence that wraps
+to two lines on a small phone at the largest text size. A sentence cannot
+be both specific and short.
+
+**Vocabulary:** these sentences say "rules", never "signs". In a Vedic app
+"sign" means rashi, and the same card already reads "Based on {n} rules".
+
+**Anti-goal 4:** plain wording removed the need for special cases. "takes
+effort here" is safe for every area, so Self and vitality and Partnership
+read like the rest — nothing approaches illness, lifespan or a
+relationship ending.
+
+---
+
 ## Design
 
 ### Navigation
@@ -294,6 +330,9 @@ neither a winner. This keeps anti-goals 1 and 2 of the readings spec.
 - The two accessibility assertions the earlier pass had to skip —
   `DashaCard` and `DashaTimeline` as headings — become real assertions.
 - A test that a `Reason` naming an unknown glossary term still renders.
+- Every area renders its own line at its own band, and no two areas share a
+  line — the parallel shape makes a copy-paste slip easy and invisible.
+- The five deleted band notes are gone from `copy.ts`, not merely unused.
 
 ---
 
@@ -328,3 +367,41 @@ neither a winner. This keeps anti-goals 1 and 2 of the readings spec.
 - Does the Reading tab load its forecast eagerly on open, or on first scroll
   to a card that needs it? Eager is simpler and matches what `AreasScreen`
   does inside Chart today.
+- The Self and vitality sentences say "your energy", which carries weight the
+  area's own name does not. If that pair reads wrong, the area name is the
+  thing to change, not the 5 sentences.
+
+---
+
+## Appendix: the 25 area lines
+
+The card heading, by area and band. The band word stays as the quiet line
+beneath, beside the rank.
+
+| Area | Band | The line |
+|---|---|---|
+| Money and income | Strongly supported | Your chart is clear about money. Every rule points the same way. |
+| Money and income | Favourable | Mostly good for money. A few rules point the other way. |
+| Money and income | Divided | Your chart is split on money. Some rules help, some do not. |
+| Money and income | Nothing notable | Your chart says nothing about money, either way. |
+| Money and income | Under strain | Money takes effort here. More rules point against than for. |
+| Career and standing | Strongly supported | Your chart is clear about work. Every rule points the same way. |
+| Career and standing | Favourable | Mostly good for work. A few rules point the other way. |
+| Career and standing | Divided | Your chart is split on work. Some rules help, some do not. |
+| Career and standing | Nothing notable | Your chart says nothing about work, either way. |
+| Career and standing | Under strain | Work takes effort here. More rules point against than for. |
+| Home and family | Strongly supported | Your chart is clear about home. Every rule points the same way. |
+| Home and family | Favourable | Mostly good for home life. A few rules point the other way. |
+| Home and family | Divided | Your chart is split on home. Some rules help, some do not. |
+| Home and family | Nothing notable | Your chart says nothing about home, either way. |
+| Home and family | Under strain | Home takes effort here. More rules point against than for. |
+| Partnership | Strongly supported | Your chart is clear about partnership. Every rule points the same way. |
+| Partnership | Favourable | Mostly good for partnership. A few rules point the other way. |
+| Partnership | Divided | Your chart is split on partnership. Some rules help, some do not. |
+| Partnership | Nothing notable | Your chart says nothing about partnership, either way. |
+| Partnership | Under strain | Partnership takes effort here. More rules point against than for. |
+| Self and vitality | Strongly supported | Your chart is clear about your energy. Every rule points the same way. |
+| Self and vitality | Favourable | Mostly good for your energy. A few rules point the other way. |
+| Self and vitality | Divided | Your chart is split here. Some rules help your energy, some do not. |
+| Self and vitality | Nothing notable | Your chart says nothing about your energy, either way. |
+| Self and vitality | Under strain | Your energy takes effort here. More rules point against than for. |
