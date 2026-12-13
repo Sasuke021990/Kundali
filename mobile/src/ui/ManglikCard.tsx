@@ -1,0 +1,65 @@
+import { StyleSheet, View } from 'react-native';
+
+import type { CompatibilityResult } from '../api/client';
+import { copy, fill } from '../copy';
+import { space } from '../theme/tokens';
+import { Card } from './Card';
+import { Term } from './Term';
+import { Text } from './Text';
+
+type Analysis = CompatibilityResult['manglik_analysis'];
+type Person = Analysis['male'];
+
+export interface ManglikCardProps {
+  analysis: Analysis;
+  groomName: string;
+  brideName: string;
+}
+
+/**
+ * One whole sentence for one person's reading.
+ *
+ * `is_manglik` is already `raw_manglik and not cancelled`
+ * (`compatibility.py:303`), so a cancelled reading has to be told apart from
+ * one that was never raised: the first is a judgement another placement undid,
+ * the second is nothing found at all, and a reader told "no" in both cases
+ * cannot check either against another source.
+ */
+function sentenceFor(person: Person, name: string): string {
+  if (person.is_manglik) return fill(copy.matchManglikIs, { name });
+  if (person.raw_manglik) return fill(copy.matchManglikCancelled, { name });
+  return fill(copy.matchManglikNot, { name });
+}
+
+/**
+ * The Mars reading for both people, kept apart from the thirty-six points.
+ *
+ * It is shown separately because the tradition treats it as its own question -
+ * the engine's own docstring says a high total does not erase an uncancelled
+ * mismatch. Nothing here says what a reading means for anyone's life: it says
+ * which houses Mars fell in and whether the reading stood.
+ */
+export function ManglikCard({ analysis, groomName, brideName }: ManglikCardProps) {
+  return (
+    <Card testID="manglik">
+      <Text variant="label" tone="muted">
+        {copy.matchManglikTitle}
+      </Text>
+      <Text>
+        <Term name="manglik">{copy.matchTermManglik}</Term>
+      </Text>
+      <View style={styles.readings}>
+        <Text>{sentenceFor(analysis.male, groomName)}</Text>
+        <Text>{sentenceFor(analysis.female, brideName)}</Text>
+      </View>
+      {analysis.is_mutually_cancelled ? <Text tone="muted">{copy.matchManglikBoth}</Text> : null}
+      {analysis.is_compatible ? null : (
+        <Text tone="muted">{copy.matchManglikOneSided}</Text>
+      )}
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  readings: { gap: space.xs },
+});

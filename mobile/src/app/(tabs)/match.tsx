@@ -1,11 +1,10 @@
-import { copy } from '../../copy';
-import { Notice } from '../../ui/Notice';
+import { MatchScreen } from '../../screens/MatchScreen';
 import { Screen } from '../../ui/Screen';
 
 export default function MatchTab() {
   return (
     <Screen title="Match">
-      <Notice message={copy.laterBuild} />
+      <MatchScreen />
     </Screen>
   );
 }

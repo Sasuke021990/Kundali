@@ -38,6 +38,7 @@ const VALIDATORS = {
   Timing: 'Envelope_TimingResult_',
   Forecast: 'Envelope_ForecastResult_',
   Dasha: 'Envelope_DashaResult_',
+  Compatibility: 'Envelope_CompatibilityResult_',
   ErrorBody: 'ErrorBody',
 };
 

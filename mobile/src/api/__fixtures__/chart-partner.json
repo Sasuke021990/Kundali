@@ -1,0 +1,516 @@
+{
+  "body": {
+    "result": {
+      "ashtakavarga": {
+        "benchmark": 28,
+        "bhinnashtakavarga": {
+          "Jupiter": {
+            "Aquarius": 5,
+            "Aries": 6,
+            "Cancer": 5,
+            "Capricorn": 3,
+            "Gemini": 5,
+            "Leo": 4,
+            "Libra": 4,
+            "Pisces": 4,
+            "Sagittarius": 6,
+            "Scorpio": 4,
+            "Taurus": 4,
+            "Virgo": 6
+          },
+          "Mars": {
+            "Aquarius": 2,
+            "Aries": 5,
+            "Cancer": 4,
+            "Capricorn": 5,
+            "Gemini": 3,
+            "Leo": 5,
+            "Libra": 4,
+            "Pisces": 3,
+            "Sagittarius": 0,
+            "Scorpio": 3,
+            "Taurus": 2,
+            "Virgo": 3
+          },
+          "Mercury": {
+            "Aquarius": 4,
+            "Aries": 7,
+            "Cancer": 7,
+            "Capricorn": 6,
+            "Gemini": 2,
+            "Leo": 5,
+            "Libra": 5,
+            "Pisces": 6,
+            "Sagittarius": 1,
+            "Scorpio": 4,
+            "Taurus": 2,
+            "Virgo": 5
+          },
+          "Moon": {
+            "Aquarius": 3,
+            "Aries": 6,
+            "Cancer": 1,
+            "Capricorn": 3,
+            "Gemini": 6,
+            "Leo": 6,
+            "Libra": 3,
+            "Pisces": 5,
+            "Sagittarius": 2,
+            "Scorpio": 4,
+            "Taurus": 5,
+            "Virgo": 5
+          },
+          "Saturn": {
+            "Aquarius": 2,
+            "Aries": 3,
+            "Cancer": 2,
+            "Capricorn": 2,
+            "Gemini": 6,
+            "Leo": 4,
+            "Libra": 3,
+            "Pisces": 2,
+            "Sagittarius": 2,
+            "Scorpio": 5,
+            "Taurus": 4,
+            "Virgo": 4
+          },
+          "Sun": {
+            "Aquarius": 4,
+            "Aries": 4,
+            "Cancer": 5,
+            "Capricorn": 5,
+            "Gemini": 3,
+            "Leo": 5,
+            "Libra": 4,
+            "Pisces": 3,
+            "Sagittarius": 1,
+            "Scorpio": 4,
+            "Taurus": 6,
+            "Virgo": 4
+          },
+          "Venus": {
+            "Aquarius": 2,
+            "Aries": 6,
+            "Cancer": 5,
+            "Capricorn": 4,
+            "Gemini": 5,
+            "Leo": 4,
+            "Libra": 6,
+            "Pisces": 5,
+            "Sagittarius": 3,
+            "Scorpio": 2,
+            "Taurus": 3,
+            "Virgo": 7
+          }
+        },
+        "sarvashtakavarga": {
+          "Aquarius": 22,
+          "Aries": 37,
+          "Cancer": 29,
+          "Capricorn": 28,
+          "Gemini": 30,
+          "Leo": 33,
+          "Libra": 29,
+          "Pisces": 28,
+          "Sagittarius": 15,
+          "Scorpio": 26,
+          "Taurus": 26,
+          "Virgo": 34
+        },
+        "sav_potency": {
+          "Aquarius": "WEAK",
+          "Aries": "VERY_HIGH",
+          "Cancer": "AVERAGE",
+          "Capricorn": "AVERAGE",
+          "Gemini": "AVERAGE",
+          "Leo": "HIGH",
+          "Libra": "AVERAGE",
+          "Pisces": "AVERAGE",
+          "Sagittarius": "WEAK",
+          "Scorpio": "BELOW_AVERAGE",
+          "Taurus": "BELOW_AVERAGE",
+          "Virgo": "HIGH"
+        },
+        "total_bindus": 337
+      },
+      "houses": {
+        "1": {
+          "planets": [],
+          "sign": "Gemini",
+          "sign_number": 3
+        },
+        "10": {
+          "planets": [],
+          "sign": "Pisces",
+          "sign_number": 12
+        },
+        "11": {
+          "planets": [],
+          "sign": "Aries",
+          "sign_number": 1
+        },
+        "12": {
+          "planets": [
+            "Ketu"
+          ],
+          "sign": "Taurus",
+          "sign_number": 2
+        },
+        "2": {
+          "planets": [
+            "Mars"
+          ],
+          "sign": "Cancer",
+          "sign_number": 4
+        },
+        "3": {
+          "planets": [
+            "Moon"
+          ],
+          "sign": "Leo",
+          "sign_number": 5
+        },
+        "4": {
+          "planets": [
+            "Jupiter"
+          ],
+          "sign": "Virgo",
+          "sign_number": 6
+        },
+        "5": {
+          "planets": [],
+          "sign": "Libra",
+          "sign_number": 7
+        },
+        "6": {
+          "planets": [
+            "Sun",
+            "Mercury",
+            "Rahu"
+          ],
+          "sign": "Scorpio",
+          "sign_number": 8
+        },
+        "7": {
+          "planets": [
+            "Venus"
+          ],
+          "sign": "Sagittarius",
+          "sign_number": 9
+        },
+        "8": {
+          "planets": [
+            "Saturn"
+          ],
+          "sign": "Capricorn",
+          "sign_number": 10
+        },
+        "9": {
+          "planets": [],
+          "sign": "Aquarius",
+          "sign_number": 11
+        }
+      },
+      "lagna": {
+        "degree_in_sign": 18.8605,
+        "nakshatra": "Ardra",
+        "pada": 4,
+        "ruling_planet": "Mercury",
+        "sign": "Gemini",
+        "sign_number": 3
+      },
+      "metadata": {
+        "ayanamsa": {
+          "system": "Lahiri (Chitra Paksha)",
+          "value_deg": 23.757625
+        },
+        "coordinates": {
+          "elevation_m": 0.0,
+          "latitude": 15.3647,
+          "longitude": 75.124
+        },
+        "dob": "1992-11-17",
+        "elevation_assumed": true,
+        "location": "Hubli, Dharwad, Karnataka, India",
+        "timezone": "Asia/Kolkata",
+        "tob": "21:10",
+        "utc_datetime": "1992-11-17T15:40:00+00:00",
+        "utc_offset_minutes": 330
+      },
+      "navamsha_d9": {
+        "lagna": {
+          "d1_sign": "Gemini",
+          "d9_sign": "Pisces",
+          "is_pushkara_navamsha": true,
+          "is_vargottama": false,
+          "navamsha_part": 6
+        },
+        "planets": {
+          "Jupiter": {
+            "d1_sign": "Virgo",
+            "d9_dignity": "Neutral",
+            "d9_sign": "Taurus",
+            "is_pushkara_navamsha": true,
+            "is_vargottama": false,
+            "navamsha_part": 5
+          },
+          "Ketu": {
+            "d1_sign": "Taurus",
+            "d9_dignity": "Neutral",
+            "d9_sign": "Virgo",
+            "is_pushkara_navamsha": false,
+            "is_vargottama": false,
+            "navamsha_part": 9
+          },
+          "Mars": {
+            "d1_sign": "Cancer",
+            "d9_dignity": "Debilitated",
+            "d9_sign": "Cancer",
+            "is_pushkara_navamsha": false,
+            "is_vargottama": true,
+            "navamsha_part": 1
+          },
+          "Mercury": {
+            "d1_sign": "Scorpio",
+            "d9_dignity": "Neutral",
+            "d9_sign": "Libra",
+            "is_pushkara_navamsha": true,
+            "is_vargottama": false,
+            "navamsha_part": 4
+          },
+          "Moon": {
+            "d1_sign": "Leo",
+            "d9_dignity": "Exalted",
+            "d9_sign": "Taurus",
+            "is_pushkara_navamsha": false,
+            "is_vargottama": false,
+            "navamsha_part": 2
+          },
+          "Rahu": {
+            "d1_sign": "Scorpio",
+            "d9_dignity": "Neutral",
+            "d9_sign": "Pisces",
+            "is_pushkara_navamsha": false,
+            "is_vargottama": false,
+            "navamsha_part": 9
+          },
+          "Saturn": {
+            "d1_sign": "Capricorn",
+            "d9_dignity": "Neutral",
+            "d9_sign": "Gemini",
+            "is_pushkara_navamsha": false,
+            "is_vargottama": false,
+            "navamsha_part": 6
+          },
+          "Sun": {
+            "d1_sign": "Scorpio",
+            "d9_dignity": "Neutral",
+            "d9_sign": "Cancer",
+            "is_pushkara_navamsha": false,
+            "is_vargottama": false,
+            "navamsha_part": 1
+          },
+          "Venus": {
+            "d1_sign": "Sagittarius",
+            "d9_dignity": "Neutral",
+            "d9_sign": "Cancer",
+            "is_pushkara_navamsha": false,
+            "is_vargottama": false,
+            "navamsha_part": 4
+          }
+        }
+      },
+      "planets": {
+        "Jupiter": {
+          "aspected_houses": [
+            8,
+            10,
+            12
+          ],
+          "degree_in_sign": 13.7328,
+          "dignity": "Neutral",
+          "house": 4,
+          "is_combust": false,
+          "is_in_graha_yuddha": false,
+          "is_retrograde": false,
+          "lord_of_houses": [
+            7,
+            10
+          ],
+          "nakshatra": "Hasta",
+          "pada": 2,
+          "sign": "Virgo",
+          "sign_number": 6,
+          "total_degree": 163.7328
+        },
+        "Ketu": {
+          "aspected_houses": [
+            4,
+            6,
+            8
+          ],
+          "degree_in_sign": 29.0116,
+          "dignity": "Debilitated",
+          "house": 12,
+          "is_combust": false,
+          "is_in_graha_yuddha": false,
+          "is_retrograde": true,
+          "lord_of_houses": [],
+          "nakshatra": "Mrigashira",
+          "pada": 2,
+          "sign": "Taurus",
+          "sign_number": 2,
+          "total_degree": 59.0116
+        },
+        "Mars": {
+          "aspected_houses": [
+            5,
+            8,
+            9
+          ],
+          "degree_in_sign": 3.0218,
+          "dignity": "Debilitated",
+          "house": 2,
+          "is_combust": false,
+          "is_in_graha_yuddha": false,
+          "is_retrograde": false,
+          "lord_of_houses": [
+            6,
+            11
+          ],
+          "nakshatra": "Punarvasu",
+          "pada": 4,
+          "sign": "Cancer",
+          "sign_number": 4,
+          "total_degree": 93.0218
+        },
+        "Mercury": {
+          "aspected_houses": [
+            12
+          ],
+          "degree_in_sign": 11.4338,
+          "dignity": "Neutral",
+          "house": 6,
+          "is_combust": true,
+          "is_in_graha_yuddha": false,
+          "is_retrograde": true,
+          "lord_of_houses": [
+            1,
+            4
+          ],
+          "nakshatra": "Anuradha",
+          "pada": 3,
+          "sign": "Scorpio",
+          "sign_number": 8,
+          "total_degree": 221.4338
+        },
+        "Moon": {
+          "aspected_houses": [
+            9
+          ],
+          "degree_in_sign": 3.9915,
+          "dignity": "Neutral",
+          "house": 3,
+          "is_combust": false,
+          "is_in_graha_yuddha": false,
+          "is_retrograde": false,
+          "lord_of_houses": [
+            2
+          ],
+          "nakshatra": "Magha",
+          "pada": 2,
+          "sign": "Leo",
+          "sign_number": 5,
+          "total_degree": 123.9915
+        },
+        "Rahu": {
+          "aspected_houses": [
+            2,
+            10,
+            12
+          ],
+          "degree_in_sign": 29.0116,
+          "dignity": "Debilitated",
+          "house": 6,
+          "is_combust": false,
+          "is_in_graha_yuddha": false,
+          "is_retrograde": true,
+          "lord_of_houses": [],
+          "nakshatra": "Jyeshtha",
+          "pada": 4,
+          "sign": "Scorpio",
+          "sign_number": 8,
+          "total_degree": 239.0116
+        },
+        "Saturn": {
+          "aspected_houses": [
+            2,
+            5,
+            10
+          ],
+          "degree_in_sign": 18.9461,
+          "dignity": "Own",
+          "house": 8,
+          "is_combust": false,
+          "is_in_graha_yuddha": false,
+          "is_retrograde": false,
+          "lord_of_houses": [
+            8,
+            9
+          ],
+          "nakshatra": "Shravana",
+          "pada": 3,
+          "sign": "Capricorn",
+          "sign_number": 10,
+          "total_degree": 288.9461
+        },
+        "Sun": {
+          "aspected_houses": [
+            12
+          ],
+          "degree_in_sign": 1.7884,
+          "dignity": "Neutral",
+          "house": 6,
+          "is_combust": false,
+          "is_in_graha_yuddha": false,
+          "is_retrograde": false,
+          "lord_of_houses": [
+            3
+          ],
+          "nakshatra": "Vishakha",
+          "pada": 4,
+          "sign": "Scorpio",
+          "sign_number": 8,
+          "total_degree": 211.7884
+        },
+        "Venus": {
+          "aspected_houses": [
+            1
+          ],
+          "degree_in_sign": 11.1843,
+          "dignity": "Neutral",
+          "house": 7,
+          "is_combust": false,
+          "is_in_graha_yuddha": false,
+          "is_retrograde": false,
+          "lord_of_houses": [
+            5,
+            12
+          ],
+          "nakshatra": "Mula",
+          "pada": 4,
+          "sign": "Sagittarius",
+          "sign_number": 9,
+          "total_degree": 251.1843
+        }
+      }
+    },
+    "versions": {
+      "api": "1",
+      "engine": "1.1.0",
+      "ephemeris": "de440s",
+      "tzdata": "2026.6"
+    }
+  },
+  "status": 200
+}

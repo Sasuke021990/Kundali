@@ -43,6 +43,20 @@ BIRTH: dict[str, Any] = {
 }
 
 
+# A second birth, for the one route that needs two charts. Deliberately a
+# different Moon sign and nakshatra from the Gadag birth: a compatibility
+# fixture recorded from one chart against itself would score every measure on a
+# pair that cannot differ, and six of the eight compare the two Moons.
+PARTNER: dict[str, Any] = {
+    "dob": "1992-11-17",
+    "tob": "21:10",
+    "latitude": 15.3647,
+    "longitude": 75.124,
+    "timezone": "Asia/Kolkata",
+    "place_name": "Hubli, Dharwad, Karnataka, India",
+}
+
+
 class Recorder:
     def __init__(self, out: Path) -> None:
         self.out = out
@@ -110,6 +124,16 @@ def main() -> None:
             client.post(
                 "/v1/dasha",
                 json={"natal_chart": natal, "as_of_date": "2026-12-07", "as_of_time": "09:00"},
+            ),
+            200,
+        )
+
+        partner = record.save("chart-partner", client.post("/v1/kundli/chart", json=PARTNER), 200)
+        record.save(
+            "compatibility",
+            client.post(
+                "/v1/compatibility",
+                json={"person1_chart": partner["result"], "person2_chart": natal},
             ),
             200,
         )

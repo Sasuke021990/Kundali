@@ -48,6 +48,7 @@ function panchangaApi(answers: ApiResult<PanchangaResult>[]): FakeApi {
     searchPlaces: no('searchPlaces'),
     forecast: no('forecast'),
     dasha: no('dasha'),
+    compatibility: no('compatibility'),
     locate: no('locate'),
     chart: no('chart'),
     timing: no('timing'),

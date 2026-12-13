@@ -76,7 +76,7 @@
     },
     "versions": {
       "api": "1",
-      "engine": "1.0.0",
+      "engine": "1.1.0",
       "ephemeris": "de440s",
       "tzdata": "2026.6"
     }

@@ -1540,16 +1540,28 @@
         "additionalProperties": false,
         "properties": {
           "female_gana": {
+            "enum": [
+              "Deva",
+              "Manushya",
+              "Rakshasa"
+            ],
             "title": "Female Gana",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "gana_dosha": {
             "title": "Gana Dosha",
             "type": "boolean"
           },
           "male_gana": {
+            "enum": [
+              "Deva",
+              "Manushya",
+              "Rakshasa"
+            ],
             "title": "Male Gana",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "max": {
             "title": "Max",
@@ -1574,10 +1586,32 @@
         "additionalProperties": false,
         "properties": {
           "female_moon_lord": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
             "title": "Female Moon Lord",
             "type": "string"
           },
           "male_moon_lord": {
+            "enum": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
             "title": "Male Moon Lord",
             "type": "string"
           },
@@ -1615,8 +1649,15 @@
             "type": "number"
           },
           "verdict": {
+            "enum": [
+              "EXCELLENT",
+              "GOOD_AND_FAVORABLE",
+              "ACCEPTABLE_WITH_DOSHA_REMEDIES",
+              "NOT_RECOMMENDED"
+            ],
             "title": "Verdict",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           }
         },
         "required": [
@@ -2655,16 +2696,28 @@
         "additionalProperties": false,
         "properties": {
           "female_nadi": {
+            "enum": [
+              "Aadi",
+              "Antya",
+              "Madhya"
+            ],
             "title": "Female Nadi",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "is_cancelled": {
             "title": "Is Cancelled",
             "type": "boolean"
           },
           "male_nadi": {
+            "enum": [
+              "Aadi",
+              "Antya",
+              "Madhya"
+            ],
             "title": "Male Nadi",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "max": {
             "title": "Max",
@@ -4986,12 +5039,26 @@
         "additionalProperties": false,
         "properties": {
           "female_varna": {
+            "enum": [
+              "Brahmin",
+              "Kshatriya",
+              "Vaishya",
+              "Shudra"
+            ],
             "title": "Female Varna",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "male_varna": {
+            "enum": [
+              "Brahmin",
+              "Kshatriya",
+              "Vaishya",
+              "Shudra"
+            ],
             "title": "Male Varna",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "max": {
             "title": "Max",
@@ -5015,12 +5082,28 @@
         "additionalProperties": false,
         "properties": {
           "female_vashya": {
+            "enum": [
+              "Chatushpada",
+              "Manava",
+              "Jalachara",
+              "Vanachara",
+              "Keeta"
+            ],
             "title": "Female Vashya",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "male_vashya": {
+            "enum": [
+              "Chatushpada",
+              "Manava",
+              "Jalachara",
+              "Vanachara",
+              "Keeta"
+            ],
             "title": "Male Vashya",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "max": {
             "title": "Max",
@@ -5146,16 +5229,50 @@
         "additionalProperties": false,
         "properties": {
           "female_yoni": {
+            "enum": [
+              "Buffalo",
+              "Cat",
+              "Cow",
+              "Deer",
+              "Dog",
+              "Elephant",
+              "Horse",
+              "Lion",
+              "Mongoose",
+              "Monkey",
+              "Rat",
+              "Serpent",
+              "Sheep",
+              "Tiger"
+            ],
             "title": "Female Yoni",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "is_hostile_pair": {
             "title": "Is Hostile Pair",
             "type": "boolean"
           },
           "male_yoni": {
+            "enum": [
+              "Buffalo",
+              "Cat",
+              "Cow",
+              "Deer",
+              "Dog",
+              "Elephant",
+              "Horse",
+              "Lion",
+              "Mongoose",
+              "Monkey",
+              "Rat",
+              "Serpent",
+              "Sheep",
+              "Tiger"
+            ],
             "title": "Male Yoni",
-            "type": "string"
+            "type": "string",
+            "x-open-enum": true
           },
           "max": {
             "title": "Max",

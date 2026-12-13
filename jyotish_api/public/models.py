@@ -26,6 +26,7 @@ from jyotish_api.public.codes import (
     TITHI_NAMES_FULL,
     YOGA_NAMES_FULL,
 )
+from compatibility import GANA_MAP, NADI_MAP, YONI_MAP
 from kundli import DASHA_LEVELS, NAKSHATRAS, PLANET_NAMES, RASHI_NAMES
 
 Sign = Literal[tuple(RASHI_NAMES[number] for number in range(1, 13))]
@@ -53,6 +54,20 @@ def _coded(mapping: Mapping[str, str]):
     """The codes a map produces, in a stable order so the schema does not churn."""
     return _open(tuple(sorted(set(mapping.values()))))
 
+
+# The match vocabulary. Yoni, gana and nadi are read off the engine's own maps,
+# so a value it gains reaches the schema without anyone editing two files;
+# `_coded` sorts them, so the schema does not churn when a map is reordered.
+# Varna, vashya and the verdict are decided by `if` chains with no map to read
+# (`compatibility.py:230-256` and `:529-535`), so those three are spelled out.
+Varna = _open(("Brahmin", "Kshatriya", "Vaishya", "Shudra"))
+Vashya = _open(("Chatushpada", "Manava", "Jalachara", "Vanachara", "Keeta"))
+Yoni = _coded(YONI_MAP)
+Gana = _coded(GANA_MAP)
+Nadi = _coded(NADI_MAP)
+MatchVerdict = _open(
+    ("EXCELLENT", "GOOD_AND_FAVORABLE", "ACCEPTABLE_WITH_DOSHA_REMEDIES", "NOT_RECOMMENDED")
+)
 
 Dignity = _open(DIGNITIES)
 TaraBala = _coded(TARA_CODES)
@@ -551,7 +566,7 @@ class GunMilan(Strict):
     total_score: float
     maximum_score: int
     percentage: float
-    verdict: str
+    verdict: MatchVerdict
 
 
 class Koota(Strict):
@@ -560,13 +575,13 @@ class Koota(Strict):
 
 
 class VarnaKoota(Koota):
-    male_varna: str
-    female_varna: str
+    male_varna: Varna
+    female_varna: Varna
 
 
 class VashyaKoota(Koota):
-    male_vashya: str
-    female_vashya: str
+    male_vashya: Vashya
+    female_vashya: Vashya
 
 
 class TaraKoota(Koota):
@@ -575,19 +590,21 @@ class TaraKoota(Koota):
 
 
 class YoniKoota(Koota):
-    male_yoni: str
-    female_yoni: str
+    male_yoni: Yoni
+    female_yoni: Yoni
     is_hostile_pair: bool
 
 
 class GrahaMaitriKoota(Koota):
-    male_moon_lord: str
-    female_moon_lord: str
+    # A graha, so it stays strictly validated: it is one of nine, not a
+    # vocabulary the server interprets.
+    male_moon_lord: Planet
+    female_moon_lord: Planet
 
 
 class GanaKoota(Koota):
-    male_gana: str
-    female_gana: str
+    male_gana: Gana
+    female_gana: Gana
     gana_dosha: bool
 
 
@@ -598,8 +615,8 @@ class BhakootKoota(Koota):
 
 
 class NadiKoota(Koota):
-    male_nadi: str
-    female_nadi: str
+    male_nadi: Nadi
+    female_nadi: Nadi
     nadi_dosha: bool
     is_cancelled: bool
 

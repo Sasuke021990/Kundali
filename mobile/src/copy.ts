@@ -29,7 +29,44 @@ export const copy = {
   beforeSunrise: 'The traditional day changes at sunrise. This is the coming day.',
   chartChanged: 'This chart was recalculated and some positions changed.',
   timeNote: 'This result depends on the exact birth time.',
-  laterBuild: 'Arrives in a later build.',
+
+  // --- Match ---------------------------------------------------------------
+  matchScoreTitle: 'The eight measures',
+  matchTotal: '{total} of {maximum} points.',
+  matchRoles:
+    '{groom} was taken as the groom and {bride} as the bride. Several of the measures are counted in that order, so swapping the two can change the figures.',
+  matchStandingNote:
+    'Two things are read apart from the total: a measure reporting a dosha nothing cancelled, and a Mars reading that differs between the two. At least one of those applies here, and the figures for each are below.',
+  matchKootaTitle: 'Measure by measure',
+  matchMeasure: '{score} of {max}.',
+  matchDoshaStands: 'This measure reports a dosha, and nothing cancelled it.',
+  matchDoshaCancelled: 'This measure reports a dosha, and another measure cancelled it.',
+  matchBhakootUnknown: 'The count between the two signs did not come through in a form the app can read.',
+  matchManglikTitle: 'Mars',
+  matchManglikIs: '{name} has Mars in one of the houses this reading counts, from the rising sign or from the Moon.',
+  matchManglikNot: '{name} has Mars in none of the houses this reading counts.',
+  matchManglikCancelled:
+    'For {name} the reading was raised and then cancelled, so it does not stand.',
+  matchManglikBoth:
+    'Both readings came out Manglik, which this reading treats as settled between the two.',
+  matchTermGunMilan: 'Guna Milan',
+  matchTermManglik: 'Manglik',
+  matchTermDosha: 'dosha',
+  matchTermAshtakoota: 'the eight measures',
+  matchManglikOneSided:
+    'One of the two readings came out Manglik and the other did not. This reckoning treats that as unsettled, whatever the total says.',
+  matchNoChart:
+    'The chart for {name} is not on the phone yet. Open that profile to work it out, and this comparison can follow.',
+  matchNoProfile: 'Add a birth to compare. This screen needs two.',
+  matchNeedsTwo:
+    'Only one birth is saved. Add a second, and this screen will compare the two.',
+  matchGroomRole: 'The groom',
+  matchBrideRole: 'The bride',
+  matchPickBoth: 'Choose someone for each role to see the measures.',
+  matchSameProfile: 'Choose two different births: a chart compared with itself tells you nothing.',
+  matchLoading: 'Comparing the two charts…',
+  matchNothingYet:
+    'This comparison is not on the phone yet, and the last attempt did not reach the server. It will be here once a connection is.',
   valueUnknown: VALUE_UNKNOWN,
   termHint: 'Explains this word.',
   termClose: 'Close',
