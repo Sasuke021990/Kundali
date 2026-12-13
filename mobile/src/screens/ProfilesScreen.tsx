@@ -43,22 +43,41 @@ export function ProfilesScreen({ onAdd, onEdit }: ProfilesScreenProps) {
     await readDefault();
   }
 
+  // One profile is the reader's own: the one every tab opens on. Everyone
+  // else is somebody they keep a chart for, and the two read differently
+  // enough that a heading apiece is clearer than a marker on one row.
+  const mine = profiles.filter((profile) => profile.id === defaultId);
+  const others = profiles.filter((profile) => profile.id !== defaultId);
+
+  const asRow = (profile: Profile) => (
+    <Row
+      key={profile.id}
+      profile={profile}
+      isMine={profile.id === defaultId}
+      confirming={confirming === profile.id}
+      onEdit={() => onEdit(profile.id)}
+      onAskDelete={() => setConfirming(profile.id)}
+      onKeep={() => setConfirming(null)}
+      onDelete={() => void remove(profile.id)}
+      onMakeMine={() => void makeDefault(profile.id)}
+    />
+  );
+
   return (
     <Screen title="Profiles">
       {profiles.length === 0 ? <Text tone="muted">{copy.profileNone}</Text> : null}
-      {profiles.map((profile) => (
-        <Row
-          key={profile.id}
-          profile={profile}
-          isDefault={profile.id === defaultId}
-          confirming={confirming === profile.id}
-          onEdit={() => onEdit(profile.id)}
-          onAskDelete={() => setConfirming(profile.id)}
-          onKeep={() => setConfirming(null)}
-          onDelete={() => void remove(profile.id)}
-          onMakeDefault={() => void makeDefault(profile.id)}
-        />
-      ))}
+      {mine.length > 0 ? (
+        <Text variant="label" tone="muted" accessibilityRole="header">
+          {copy.profileMine}
+        </Text>
+      ) : null}
+      {mine.map(asRow)}
+      {others.length > 0 ? (
+        <Text variant="label" tone="muted" accessibilityRole="header">
+          {copy.profileOthers}
+        </Text>
+      ) : null}
+      {others.map(asRow)}
       <Button title={copy.profileAdd} onPress={onAdd} />
     </Screen>
   );
@@ -66,32 +85,32 @@ export function ProfilesScreen({ onAdd, onEdit }: ProfilesScreenProps) {
 
 interface RowProps {
   profile: Profile;
-  isDefault: boolean;
+  isMine: boolean;
   confirming: boolean;
   onEdit(): void;
   onAskDelete(): void;
   onKeep(): void;
   onDelete(): void;
-  onMakeDefault(): void;
+  onMakeMine(): void;
 }
 
 function Row({
   profile,
-  isDefault,
+  isMine,
   confirming,
   onEdit,
   onAskDelete,
   onKeep,
   onDelete,
-  onMakeDefault,
+  onMakeMine,
 }: RowProps) {
   return (
     <Card testID={`profile-${profile.id}`}>
       <View style={styles.heading}>
         <Text variant="title">{profile.name}</Text>
-        {isDefault ? (
+        {isMine ? (
           <Text variant="label" tone="accent">
-            {copy.profileDefault}
+            {copy.profileIsMine}
           </Text>
         ) : null}
       </View>
@@ -106,8 +125,8 @@ function Row({
       ) : (
         <View style={styles.actions}>
           <Button title={copy.profileEdit} variant="secondary" onPress={onEdit} />
-          {isDefault ? null : (
-            <Button title={copy.profileMakeDefault} variant="quiet" onPress={onMakeDefault} />
+          {isMine ? null : (
+            <Button title={copy.profileMakeMine} variant="quiet" onPress={onMakeMine} />
           )}
           <Button title={copy.profileDelete} variant="quiet" onPress={onAskDelete} />
         </View>

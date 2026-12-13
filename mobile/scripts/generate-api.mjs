@@ -32,6 +32,7 @@ const VALIDATORS = {
   Install: 'Envelope_Install_',
   StateList: 'Envelope_list_StateRecord__',
   Search: 'Envelope_SearchResult_',
+  Districts: 'Envelope_list_str__',
   Resolve: 'Envelope_ResolveResult_',
   NatalChart: 'Envelope_NatalChart_',
   Panchanga: 'Envelope_PanchangaResult_',

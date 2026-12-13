@@ -30,7 +30,14 @@ export interface SelectedProfile {
   reload(): Promise<void>;
 }
 
-const ServicesContext = createContext<(Services & SelectedProfile & AppState) | null>(null);
+/** Read by `useProfilesLoaded` alone, so it stays off the other three views. */
+interface LoadState {
+  profilesLoaded: boolean;
+}
+
+const ServicesContext = createContext<
+  (Services & SelectedProfile & AppState & LoadState) | null
+>(null);
 
 const VERSIONS_KEY = 'versions';
 
@@ -51,6 +58,9 @@ export interface ServicesProviderProps extends Services {
 /** Holds the server client, the device store and which profile is on screen. */
 export function ServicesProvider({ api, store, children, sink }: ServicesProviderProps) {
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  // An empty list means two different things before and after the store
+  // answers, and only one of them should send a reader to the form.
+  const [profilesLoaded, setProfilesLoaded] = useState(false);
   const [defaultId, setDefaultId] = useState<string | null>(null);
   const [chosenId, setChosenId] = useState<string | null>(null);
 
@@ -61,6 +71,7 @@ export function ServicesProvider({ api, store, children, sink }: ServicesProvide
     ]);
     setProfiles(list);
     setDefaultId(fallback);
+    setProfilesLoaded(true);
   }, [store]);
 
   useEffect(() => {
@@ -112,6 +123,7 @@ export function ServicesProvider({ api, store, children, sink }: ServicesProvide
       api,
       store,
       profiles,
+      profilesLoaded,
       selected,
       select: setChosenId,
       reload,
@@ -120,7 +132,18 @@ export function ServicesProvider({ api, store, children, sink }: ServicesProvide
       updateRequired,
       reportUpdateRequired,
     }),
-    [api, store, profiles, selected, reload, versions, noteVersions, updateRequired, reportUpdateRequired],
+    [
+      api,
+      store,
+      profiles,
+      profilesLoaded,
+      selected,
+      reload,
+      versions,
+      noteVersions,
+      updateRequired,
+      reportUpdateRequired,
+    ],
   );
 
   return <ServicesContext.Provider value={value}>{children}</ServicesContext.Provider>;
@@ -140,6 +163,16 @@ export function useServices(): Services {
 export function useSelectedProfile(): SelectedProfile {
   const { profiles, selected, select, reload } = useContextOrThrow();
   return { profiles, selected, select, reload };
+}
+
+/**
+ * Whether the saved profiles have been read off the phone yet.
+ *
+ * A tab that redirects on an empty list must wait for this, or a reader with
+ * profiles is thrown at the form on every cold start.
+ */
+export function useProfilesLoaded(): boolean {
+  return useContextOrThrow().profilesLoaded;
 }
 
 export function useAppState(): AppState {

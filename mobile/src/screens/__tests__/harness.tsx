@@ -83,7 +83,11 @@ export function screenApi(
   };
   return {
     chartCalls,
-    states: async () => ({ ok: true, data: STATES, versions: VERSIONS }),
+    // No states, so the picker offers its town field rather than the
+    // country-state-district cascade. These are form tests - validation,
+    // offsets, saving - and they reach a place by typing; how the cascade
+    // itself behaves is covered in the picker's own tests.
+    states: async () => ({ ok: true, data: [], versions: VERSIONS }),
     searchPlaces: async () => found,
     locate: async () => located,
     chart: async (request) => {
@@ -99,6 +103,8 @@ export function screenApi(
     forecast: async () => forecastAnswer,
     dasha: async () => dashaAnswer,
     compatibility: async () => matchAnswer,
+    districts: async () => ({ ok: true, data: ['Dharwad'], versions: VERSIONS }),
+    towns: async () => ({ ok: true, data: { candidates: [], total: 0 }, versions: VERSIONS }),
   };
 }
 

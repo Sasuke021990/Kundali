@@ -19,8 +19,14 @@ was built from is
 - Today: panchanga for where you are, the three daytime windows, the running
   dasha for the profile on screen, and the day it has saved when offline.
 
-Not in this stage: Future, Match, backup and restore, settings and About,
-notifications, and any store build. Those tabs say so on screen.
+- Future: the nine chapters of the Vimshottari cycle, each opening to its
+  sub-periods, the dates the forecast marks, and the Saturn transits.
+- Match: the Ashtakoota score with its eight measures and the Manglik reading
+  for both people, by groom and bride role.
+
+Not built yet: backup and restore, settings and About, notifications, and any
+store build. With nothing saved on the phone the app opens the profile form,
+since every tab reads a chart.
 
 ## Running it
 
@@ -41,7 +47,11 @@ That needs `data/places.sqlite`, which is built once from GeoNames and is about
 ```
 
 For a quick run without that download, point the server at a small database
-built from the test fixtures (Hubli, Gadag and a handful more):
+built from the test fixtures. It holds six places in all - Hubli, Dharwad and
+two Hosurs in Karnataka, London, and Taveuni Village in Fiji - so searching
+for anywhere else correctly finds nothing, and the district and town
+dropdowns have almost nothing to offer. Build the real database for any run
+that exercises the place picker:
 
 ```powershell
 .venv\Scripts\python -c "import sys; sys.path.insert(0,'.'); from pathlib import Path; from scripts import build_places; build_places.build(Path('tests/places/fixtures'), Path('places-fixture.sqlite'))"

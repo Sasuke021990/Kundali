@@ -2,6 +2,14 @@
 
 India comes from the full country file, so villages are included. Every other
 country comes from cities500. Run scripts/fetch_geonames.py first.
+
+A database built before places_by_district existed needs it once, or listing a
+district's towns is a full scan of every place plus a temporary sort:
+
+    CREATE INDEX IF NOT EXISTS places_by_district
+        ON places (country, state, district, name);
+
+That takes seconds on an existing file. A fresh build carries it already.
 """
 
 from __future__ import annotations
@@ -36,6 +44,7 @@ _INDEXES = """
 CREATE INDEX names_by_state ON names (country, state, key);
 CREATE INDEX names_by_country ON names (country, key);
 CREATE INDEX places_by_point ON places (latitude, longitude);
+CREATE INDEX places_by_district ON places (country, state, district, name);
 CREATE INDEX places_by_population ON places (population);
 CREATE INDEX states_by_country ON states (country);
 """

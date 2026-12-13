@@ -146,3 +146,40 @@ def test_coverage_counts_only_whole_names(database, tmp_path, capsys):
     assert "Karnataka,Hos (2 similar)" in printed
     assert "Kerela,Hubli (unknown state)" in printed
     assert "found 0 of 2 (0%)" in printed
+
+
+def test_the_districts_of_a_state_are_served(client):
+    answer = client.get("/v1/places/districts?country=IN&state=19")
+    assert answer.status_code == 200
+    assert answer.json()["result"] == ["Belagavi", "Dharwad"]
+
+
+def test_a_state_with_no_districts_serves_an_empty_list(client):
+    # Review Focus 2: the step has nothing to offer rather than erroring.
+    answer = client.get("/v1/places/districts?country=FJ&state=03")
+    assert answer.status_code == 200
+    assert answer.json()["result"] == []
+
+
+def test_a_district_serves_its_towns_without_a_query(client):
+    answer = client.get("/v1/places/towns?country=IN&state=19&district=Dharwad")
+    assert answer.status_code == 200
+    result = answer.json()["result"]
+    assert result["total"] == 3
+    assert [c["name"] for c in result["candidates"]] == ["Dharwad", "Hosur", "Hubli"]
+
+
+def test_a_town_listing_pages(client):
+    answer = client.get("/v1/places/towns?country=IN&state=19&district=Dharwad&offset=2")
+    assert answer.json()["result"]["total"] == 3
+    assert len(answer.json()["result"]["candidates"]) == 1
+
+
+def test_both_new_routes_refuse_a_malformed_country(client):
+    # The app turns a validation error into its own 400 envelope, as every
+    # other route here does, rather than FastAPI's 422.
+    for path in ("districts?country=iN&state=19", "towns?country=iN&state=19&district=A"):
+        answer = client.get(f"/v1/places/{path}")
+        assert answer.status_code == 400
+        assert answer.json()["error"]["code"] == "INVALID_INPUT"
+
