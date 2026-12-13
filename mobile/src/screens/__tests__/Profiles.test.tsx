@@ -3,7 +3,9 @@ import React from 'react';
 
 import { copy } from '../../copy';
 import type { Profile, Store } from '../../store/store';
+import { useSelectedProfile } from '../../services';
 import { ProfileSwitcher } from '../../ui/ProfileSwitcher';
+import { Text } from '../../ui/Text';
 import { ProfilesScreen } from '../ProfilesScreen';
 import { CHART, freshStore, HUBLI_PLACE, renderScreen, screenApi, VERSIONS } from './harness';
 
@@ -82,6 +84,27 @@ it('moves which profile is the reader\'s own when they ask', async () => {
 
   expect(await store.getDefaultProfileId()).toBe('ravi');
   expect(row('ravi').getByText(copy.profileIsMine)).toBeTruthy();
+});
+
+it('tells the rest of the app, which says whose chapter is whose', async () => {
+  function Own() {
+    return <Text>{`own: ${useSelectedProfile().ownId}`}</Text>;
+  }
+  await renderScreen(
+    <>
+      <Own />
+      <ProfilesScreen onAdd={jest.fn()} onEdit={jest.fn()} onDone={jest.fn()} />
+    </>,
+    screenApi(),
+    store,
+  );
+  expect(screen.getByText('own: asha')).toBeTruthy();
+
+  await act(async () => {
+    await fireEvent.press(row('ravi').getByRole('button', { name: copy.profileMakeMine }));
+  });
+
+  expect(screen.getByText('own: ravi')).toBeTruthy();
 });
 
 it('shows another profile without making it the default', async () => {

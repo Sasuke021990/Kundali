@@ -51,7 +51,7 @@ export const NOTABLE_LABEL: Record<NotableKind, string> = {
   combustion: copy.chartCombust,
   friction: copy.futureTermTaraBala,
   peak: copy.futureTermTaraBala,
-  'dasha-change': copy.todayDasha,
+  'dasha-change': copy.futureTermPeriod,
   'sign-change': copy.futureTermSignChange,
 };
 

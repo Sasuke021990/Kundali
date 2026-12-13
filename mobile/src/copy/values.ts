@@ -146,11 +146,12 @@ export const DAY_LORD: Record<DayLord, string> = {
   SATURN: 'Saturday, ruled by Shani. Discipline, labour, repair and endings.',
 };
 
+/** Each names the planet it is about, filled at the point of use. */
 export const DIGNITY: Record<Dignity, string> = {
-  Exalted: 'In its strongest sign. The planet gives its best here.',
-  Debilitated: 'In its weakest sign. The planet works, but against the grain.',
-  Own: 'In a sign it rules. Comfortable and effective.',
-  Neutral: 'In an ordinary sign for it. Neither helped nor hindered.',
+  Exalted: '{planet} sits in its strongest sign, so it gives its best here.',
+  Debilitated: '{planet} sits in its weakest sign, so it works against the grain.',
+  Own: '{planet} sits in a sign it rules, so it works comfortably and effectively.',
+  Neutral: '{planet} sits in a sign that neither helps it nor hinders it.',
 };
 
 export const TARA: Record<TaraBala, string> = {
@@ -221,16 +222,17 @@ export function grahaName(name: string): string {
   return (GRAHA as Record<string, string | undefined>)[name] ?? name;
 }
 
+/** What each graha stands for, in a sentence that names it. */
 export const PLANET: Record<PlanetName, string> = {
-  Sun: 'Standing, authority, the father, and how you are recognised.',
-  Moon: 'Mind, mood, the mother, and what makes you feel safe.',
-  Mars: 'Energy, courage, siblings, tools, and how you fight.',
-  Mercury: 'Speech, writing, trade, calculation, and how you learn.',
-  Jupiter: 'Teaching, advice, growth, children, and what you believe.',
-  Venus: 'Comfort, art, partnership, money, and what you enjoy.',
-  Saturn: 'Work, delay, discipline, repair, and what you must earn slowly.',
-  Rahu: 'Appetite and ambition — the pull towards what you do not yet have.',
-  Ketu: 'Detachment and old skill — the push away from what you have already finished.',
+  Sun: 'Surya stands for authority, reputation, the father, and how you are recognised.',
+  Moon: 'Chandra stands for the mind, mood, the mother, and what makes you feel safe.',
+  Mars: 'Mangala stands for energy, courage, siblings, tools, and how you fight.',
+  Mercury: 'Budha stands for speech, writing, trade, calculation, and how you learn.',
+  Jupiter: 'Guru stands for teaching, advice, growth, children, and what you believe.',
+  Venus: 'Shukra stands for comfort, art, partnership, money, and what you enjoy.',
+  Saturn: 'Shani stands for work, delay, discipline, repair, and what you must earn slowly.',
+  Rahu: 'Rahu stands for appetite and ambition, the pull towards what you don’t yet have.',
+  Ketu: 'Ketu stands for detachment and old skill, the push away from what you’ve already finished.',
 };
 
 export const RISK: Record<RiskCode, string> = {

@@ -113,7 +113,6 @@ export const copy = {
   chartTransitIn: '{planet} in {sign}',
   chartSignBindus: 'This sign has {bindus} points in your chart.',
   chartOwnBindus: 'Its own table gives the sign {bindus}.',
-  todayNextChange: 'Changes on {date}, when {planet} takes over.',
 
   // Place picker.
   placeCountry: 'Country',
@@ -213,9 +212,20 @@ export const copy = {
   todayOld: 'This is the day of {date}, the last one saved.',
   todayRetry: 'Retry',
   todayLoading: 'Working out today…',
-  todayDasha: 'Running period',
-  /** The chapter a reader is in, before the word for it. */
-  todayChapterLine: 'The {planet} chapter of your life is running.',
+  /** Whose chapter it is: the reader's own, or someone they keep a chart for. */
+  todayChapterSelf: 'Your {planet} chapter runs to {until}.',
+  todayChapterOther: '{name}’s {planet} chapter runs to {until}.',
+  /** The same two, for a saved answer that carries no dates. */
+  todayChapterSelfUndated: 'Your {planet} chapter is running.',
+  todayChapterOtherUndated: '{name}’s {planet} chapter is running.',
+  /** One per level, so the date can never be read against the wrong one. */
+  todayNextChapter: 'Next change on {date}, when {planet} takes over the current chapter.',
+  todayNextPeriod: 'Next change on {date}, when {planet} takes over the current period.',
+  todayNextStretch: 'Next change on {date}, when {planet} takes over the current stretch.',
+  todayLevelChapter: 'Chapter',
+  todayLevelPeriod: 'Period',
+  todayLevelStretch: 'Stretch',
+  todayLevelValue: '{planet}, to {date}',
   todayAddProfile: 'Add your birth details',
 
   // Failures.
@@ -298,6 +308,7 @@ export const copy = {
   futureNotableSummary: '{n} dates stand out between now and {until}.',
   futureNotableSummaryOne: 'One date stands out between now and {until}.',
   futureSaturnNow: 'Shani is in {sign} at the moment.',
+  futureTermPeriod: 'Running period',
   futureTermTaraBala: 'Tara Bala',
   futureTermSignChange: 'Houses',
   futureTermChandrashtama: 'Chandrashtama',

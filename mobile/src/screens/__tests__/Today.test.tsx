@@ -19,7 +19,6 @@ import {
   copy,
   DIGNITY,
   fill,
-  GRAHA,
   KARANA,
   NAKSHATRA,
   PLANET,
@@ -421,9 +420,29 @@ it('adds the running period for the profile on screen', async () => {
 
   const dasha = within(await screen.findByTestId('dasha'));
   await fireEvent.press(dasha.getByTestId('dasha-why-control'));
-  expect(dasha.getByText('Asha')).toBeTruthy();
-  expect(dasha.getByText('Saturn-Moon-Saturn')).toBeTruthy();
+  // The first profile saved is the reader's own, so it is addressed as theirs.
+  expect(dasha.getByText('Your Shani chapter runs to April 2034.')).toBeTruthy();
+  expect(dasha.getByText('Chandra, to 10 October 2027')).toBeTruthy();
   expect(dasha.queryByText(/Asia\/Kolkata/)).toBeNull();
+});
+
+it('calls a chapter yours only on the profile marked as the reader’s own', async () => {
+  await settled();
+  await store.saveProfile(profile(), CHART, VERSIONS);
+  await store.saveProfile({ ...profile(), id: 'ravi', name: 'Ravi' }, CHART, VERSIONS);
+  await show();
+
+  const dasha = within(await screen.findByTestId('dasha'));
+  expect(dasha.getByText('Your Shani chapter runs to April 2034.')).toBeTruthy();
+
+  await fireEvent.press(screen.getByText(copy.profileChange));
+  await act(async () => {
+    await fireEvent.press(screen.getByText('Ravi'));
+  });
+  expect(
+    await within(screen.getByTestId('dasha')).findByText('Ravi’s Shani chapter runs to April 2034.'),
+  ).toBeTruthy();
+  expect(screen.queryByText(/Your Shani chapter/)).toBeNull();
 });
 
 it('asks for the period at the birth place’s own clock, not the phone’s', async () => {
@@ -449,7 +468,7 @@ it('falls back to the last period it worked out, with its date', async () => {
 
   const dasha = within(await screen.findByTestId('dasha'));
   await fireEvent.press(dasha.getByTestId('dasha-why-control'));
-  expect(dasha.getByText('Saturn-Moon-Saturn')).toBeTruthy();
+  expect(dasha.getByText('Chandra, to 10 October 2027')).toBeTruthy();
   expect(
     dasha.getByText(fill(copy.chartCalculatedOn, { date: describeDob('2026-12-05') })),
   ).toBeTruthy();
@@ -517,20 +536,16 @@ describe('the period card', () => {
     // What the chapter is about, from the mahadasha lord.
     expect(card.getByText(PLANET.Saturn)).toBeTruthy();
     // Strong in this chart, read from the saved chart and not a new call.
-    expect(card.getByText(DIGNITY.Own)).toBeTruthy();
+    expect(card.getByText(fill(DIGNITY.Own, { planet: 'Shani' }))).toBeTruthy();
     // The soonest change, with the lord that takes over.
-    const next = TIMING.active_dasha.periods!.pratyantardasha;
     expect(
       card.getByText(
-        fill(copy.todayNextChange, {
-          date: describeDob(next.end),
-          planet: GRAHA[TIMING.active_dasha.next_lords!.pratyantardasha],
-        }),
+        'Next change on 11 February 2027, when Budha takes over the current stretch.',
       ),
     ).toBeTruthy();
   });
 
-  it('a response without period dates renders the card it always did', async () => {
+  it('a response without period dates names the lords and gives no dates', async () => {
     await settled();
     await store.saveProfile(profile(), CHART, VERSIONS);
     const older = {
@@ -546,8 +561,9 @@ describe('the period card', () => {
 
     const card = within(await screen.findByTestId('dasha'));
     await fireEvent.press(card.getByTestId('dasha-why-control'));
-    expect(card.getByText('Saturn-Moon-Saturn')).toBeTruthy();
-    expect(card.queryByText(new RegExp(copy.todayNextChange.split('{')[0].trim()))).toBeNull();
+    expect(card.getByText('Your Shani chapter is running.')).toBeTruthy();
+    expect(card.getByText('Chandra')).toBeTruthy();
+    expect(card.queryByText(/Next change/)).toBeNull();
   });
 });
 

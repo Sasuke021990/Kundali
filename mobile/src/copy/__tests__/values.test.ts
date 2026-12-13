@@ -3,6 +3,7 @@ import {
   DAY_LORD,
   DAY_LORD_LABEL,
   DIGNITY,
+  GRAHA,
   KARANA,
   NAKSHATRA,
   PLANET,
@@ -47,8 +48,23 @@ it.each(TABLES)('every %s sentence is a whole sentence', (_name, table) => {
   expect(unfinished).toEqual([]);
 });
 
-it.each(TABLES)('no %s sentence leaves a placeholder unfilled', (_name, table) => {
-  expect(Object.values(table).filter((s) => s.includes('{'))).toEqual([]);
+it.each(TABLES.filter(([name]) => name !== 'dignity'))(
+  'no %s sentence leaves a placeholder unfilled',
+  (_name, table) => {
+    expect(Object.values(table).filter((s) => s.includes('{'))).toEqual([]);
+  },
+);
+
+it('every dignity sentence names the planet it is about, and nothing else', () => {
+  for (const sentence of Object.values(DIGNITY)) {
+    expect(sentence.match(/\{\w+\}/g)).toEqual(['{planet}']);
+  }
+});
+
+it('every planet sentence says whose themes they are', () => {
+  for (const [planet, sentence] of Object.entries(PLANET)) {
+    expect(sentence.startsWith(`${GRAHA[planet as keyof typeof GRAHA]} stands for `)).toBe(true);
+  }
 });
 
 it('an unknown code falls back to something readable', () => {

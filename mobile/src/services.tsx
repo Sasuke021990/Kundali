@@ -25,6 +25,11 @@ export interface SelectedProfile {
   profiles: Profile[];
   /** The one every personal screen is showing. */
   selected: Profile | null;
+  /**
+   * The profile marked as the reader's own, null before one is. A card that
+   * says "your" checks against this: the profile on screen is often someone else.
+   */
+  ownId: string | null;
   /** Shows another profile for this session only; the default is untouched. */
   select(id: string): void;
   reload(): Promise<void>;
@@ -125,6 +130,7 @@ export function ServicesProvider({ api, store, children, sink }: ServicesProvide
       profiles,
       profilesLoaded,
       selected,
+      ownId: defaultId,
       select: setChosenId,
       reload,
       versions,
@@ -138,6 +144,7 @@ export function ServicesProvider({ api, store, children, sink }: ServicesProvide
       profiles,
       profilesLoaded,
       selected,
+      defaultId,
       reload,
       versions,
       noteVersions,
@@ -161,8 +168,8 @@ export function useServices(): Services {
 }
 
 export function useSelectedProfile(): SelectedProfile {
-  const { profiles, selected, select, reload } = useContextOrThrow();
-  return { profiles, selected, select, reload };
+  const { profiles, selected, ownId, select, reload } = useContextOrThrow();
+  return { profiles, selected, ownId, select, reload };
 }
 
 /**

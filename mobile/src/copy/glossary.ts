@@ -41,15 +41,15 @@ export const GLOSSARY = {
     why: 'It is the clock of the chart: the same birth chart reads differently depending on whose period you are in.',
   },
   mahadasha: {
-    what: 'The outermost dasha, lasting from six to twenty years depending on the planet.',
+    what: 'The mahadasha is the outermost of the dashas, lasting from six to twenty years depending on the planet.',
     why: 'It sets the theme of a long stretch of life, so it is the backdrop everything else is read against.',
   },
   antardasha: {
-    what: 'A sub-period inside a mahadasha, usually some months to a few years.',
+    what: 'The antardasha is a period inside a mahadasha, usually some months to a few years long.',
     why: 'It narrows the mahadasha down to something you can plan around.',
   },
   pratyantardasha: {
-    what: 'A sub-period inside an antardasha, usually weeks to a few months.',
+    what: 'The pratyantardasha is a shorter stretch inside an antardasha, usually weeks to a few months long.',
     why: 'It is the finest of the three levels, and the one that lines up with what a given month feels like.',
   },
   bindu: {

@@ -15,6 +15,7 @@ import { dateInZone, describeDob, describeTime, nowInZone } from '../domain/time
 import { loadToday, nextChange, wallClock, type TodayView } from '../domain/today';
 import { PlacePicker } from '../places/PlacePicker';
 import { useAppState, useSelectedProfile, useServices } from '../services';
+import type { Profile } from '../store/store';
 import { Button } from '../ui/Button';
 import { DashaCard, type DashaCardProps } from '../ui/DashaCard';
 import { LocationGate } from '../ui/LocationGate';
@@ -39,7 +40,8 @@ export interface TodayScreenProps {
   onAdd(): void;
 }
 
-type Dasha = DashaCardProps;
+/** A reading and whose it is; the card needs to know if that is the reader. */
+type Dasha = Omit<DashaCardProps, 'isSelf'> & { profileId: string };
 
 const OBSERVER_KEY = 'observer';
 
@@ -47,7 +49,7 @@ type Stage = 'loading' | 'gate' | 'picking' | 'ready';
 
 export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
   const { api, store } = useServices();
-  const { selected } = useSelectedProfile();
+  const { selected, ownId } = useSelectedProfile();
   const { reportUpdateRequired } = useAppState();
   const [stage, setStage] = useState<Stage>('loading');
   const [observer, setObserver] = useState<Observer | null>(null);
@@ -154,7 +156,7 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
         if (live) {
           setDasha(
             toDasha(
-              profile.name,
+              profile,
               answer.data,
               null,
               saved?.value ?? null,
@@ -171,7 +173,7 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
       setDasha(
         kept
           ? toDasha(
-              profile.name,
+              profile,
               kept.value,
               dateInZone(kept.savedAt, profile.place.timezone),
               saved?.value ?? null,
@@ -260,7 +262,7 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
           means={verdictMeans(verdict, timing)}
         />
       ) : null}
-      {dasha ? <DashaCard {...dasha} /> : null}
+      {dasha ? <DashaCard {...dasha} isSelf={dasha.profileId === ownId} /> : null}
       {selected ? null : <Button title={copy.todayAddProfile} onPress={onAdd} />}
 
       {view?.kind === 'live' && view.beforeSunrise ? (
@@ -284,34 +286,54 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
   );
 }
 
+/** The server's three levels, in the words the card uses for them. */
+const LEVEL_NAME = {
+  mahadasha: 'chapter',
+  antardasha: 'period',
+  pratyantardasha: 'stretch',
+} as const;
+
 /**
  * The card's content from one timing answer and the chart already on the phone.
  *
  * The next change is the soonest boundary ahead, which is the innermost level
- * that reported one — a chapter nobody can plan around is not news.
+ * that reported one — a chapter nobody can plan around is not news. It carries
+ * the level it came from: its date printed under the chapter's name once read
+ * as the chapter ending seven years early.
  */
 function toDasha(
-  name: string,
+  profile: Profile,
   timing: TimingResult,
   savedOn: string | null,
   chart: NatalChartResult | null,
 ): Dasha {
   const dasha = timing.active_dasha;
-  const lord = dasha.mahadasha;
   const periods = dasha.periods ?? null;
   const nextLords = dasha.next_lords ?? null;
   const soonest = (['pratyantardasha', 'antardasha', 'mahadasha'] as const).find(
     (level) => periods?.[level] !== undefined && nextLords?.[level] !== undefined,
   );
+  const levelOf = (name: keyof typeof LEVEL_NAME) => ({
+    lord: dasha[name],
+    end: periods?.[name]?.end ?? null,
+  });
   return {
-    name,
-    period: dasha.active_period_string,
+    profileId: profile.id,
+    name: profile.name,
     savedOn,
-    lord,
-    dignity: chart?.planets[lord]?.dignity ?? null,
+    levels: {
+      chapter: levelOf('mahadasha'),
+      period: levelOf('antardasha'),
+      stretch: levelOf('pratyantardasha'),
+    },
+    dignity: chart?.planets[dasha.mahadasha]?.dignity ?? null,
     nextChange:
       soonest && periods && nextLords
-        ? { date: periods[soonest]!.end, planet: nextLords[soonest]! }
+        ? {
+            date: periods[soonest]!.end,
+            planet: nextLords[soonest]!,
+            level: LEVEL_NAME[soonest],
+          }
         : null,
   };
 }
