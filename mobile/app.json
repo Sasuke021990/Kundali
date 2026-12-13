@@ -21,7 +21,11 @@
       "typedRoutes": true
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "app.grahaganita.mobile",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -33,7 +37,8 @@
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
         "android.permission.ACCESS_FINE_LOCATION"
-      ]
+      ],
+      "package": "app.grahaganita.mobile"
     }
   }
 }

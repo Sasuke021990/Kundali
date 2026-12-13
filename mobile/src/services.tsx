@@ -158,6 +158,32 @@ function parseVersions(raw: string): Versions | null {
 const FALLBACK_API = 'http://localhost:8000';
 
 /**
+ * Where this build talks to, or a refusal it cannot ship past.
+ *
+ * `EXPO_PUBLIC_API_URL` is baked in at build time. Unset, the fallback is a
+ * development URL: on a phone `localhost` is the phone itself, so every
+ * request fails with nothing on screen to say why. A release build pointed at
+ * a cleartext server fails the same way, because App Transport Security
+ * blocks it on iOS and Android has blocked it by default since API 28.
+ *
+ * Both are build mistakes rather than conditions a reader can do anything
+ * about, so they are refused here, where the failure names itself.
+ */
+export function resolveApiUrl(configured: string | undefined, dev: boolean): string {
+  if (configured === undefined) {
+    if (dev) return FALLBACK_API;
+    throw new Error(
+      'EXPO_PUBLIC_API_URL is unset. A release build must name the server; ' +
+        'the development fallback is unreachable from a phone.',
+    );
+  }
+  if (!dev && !configured.startsWith('https://')) {
+    throw new Error(`EXPO_PUBLIC_API_URL must be https in a release build, not ${configured}`);
+  }
+  return configured;
+}
+
+/**
  * The real services on the phone: the database file and a client for the
  * server named by EXPO_PUBLIC_API_URL. Tests use ServicesProvider with fakes.
  */
@@ -170,7 +196,7 @@ export function AppServices({ children }: { children: React.ReactNode }) {
     void (async () => {
       const store = createStore(await openStoreDb());
       const api = createApiClient({
-        baseUrl: process.env.EXPO_PUBLIC_API_URL ?? FALLBACK_API,
+        baseUrl: resolveApiUrl(process.env.EXPO_PUBLIC_API_URL, __DEV__),
         appVersion: Constants.expoConfig?.version ?? '0.2.0',
         fetch: (url, init) => fetch(url, init),
         tokens: secureTokenStore,
