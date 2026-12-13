@@ -21,15 +21,15 @@ export interface GlossaryEntry {
 
 export const GLOSSARY = {
   tithi: {
-    what: 'A lunar day: one of thirty steps the Moon takes as it moves away from the Sun and back again.',
+    what: 'A lunar day: one of thirty steps Chandra takes as it moves away from Surya and back again.',
     why: 'Each step has its own character, so the tithi is the first thing traditional timing looks at when judging a day.',
   },
   nakshatra: {
-    what: 'One of twenty-seven segments of the sky, each about thirteen degrees wide, that the Moon passes through in a month.',
-    why: 'The nakshatra the Moon is in colours the day, and the one it was in at your birth anchors most of your timing.',
+    what: 'One of twenty-seven segments of the sky, each about thirteen degrees wide, that Chandra passes through in a month.',
+    why: 'The nakshatra Chandra is in colours the day, and the one it was in at your birth anchors most of your timing.',
   },
   yoga: {
-    what: 'One of twenty-seven combinations of where the Sun and Moon are, counted together.',
+    what: 'One of twenty-seven combinations of where Surya and Chandra are, counted together.',
     why: 'A few of the twenty-seven are traditionally avoided outright, so it is worth a glance before fixing a date.',
   },
   karana: {
@@ -73,7 +73,7 @@ export const GLOSSARY = {
     why: 'The planet still acts, but against the grain — useful to know before relying on it.',
   },
   combust: {
-    what: 'A planet so close to the Sun from our view that it is lost in the glare.',
+    what: 'A planet so close to Surya from our view that it is lost in the glare.',
     why: 'What that planet governs is muffled while it lasts, which is often a reason to wait.',
   },
   retrograde: {
@@ -109,7 +109,7 @@ export const GLOSSARY = {
     why: 'Shown alongside the other two so a whole day can be read at a glance.',
   },
   chandrashtama: {
-    what: 'A day when the Moon is passing the eighth sign counted from the sign your Moon was in at birth.',
+    what: 'A day when Chandra is passing the eighth sign counted from the sign your Chandra was in at birth.',
     why: 'Judgement is traditionally held to be least reliable on these days, so the app says so plainly.',
   },
   taraBala: {
@@ -117,16 +117,16 @@ export const GLOSSARY = {
     why: 'It is the quickest read on whether a particular day is working with you or against you.',
   },
   sadeSati: {
-    what: 'The roughly seven-and-a-half years Saturn spends crossing the sign before your Moon, your Moon, and the sign after.',
+    what: 'The roughly seven-and-a-half years Shani spends crossing the sign before your Chandra, your Chandra, and the sign after.',
     why: 'It is the longest pressure a chart reports, and knowing which phase you are in explains a great deal.',
   },
   ashtamaShani: {
-    what: 'Saturn transiting the eighth sign from the sign your Moon was in at birth.',
-    why: 'A separate stretch of Saturn pressure from Sade Sati, shown so the two are not confused.',
+    what: 'Shani transiting the eighth sign from the sign your Chandra was in at birth.',
+    why: 'A separate stretch of Shani pressure from Sade Sati, shown so the two are not confused.',
   },
   kantakaShani: {
-    what: 'Saturn transiting the fourth or the seventh sign from your birth Moon.',
-    why: 'Another named Saturn transit, traditionally felt at home and in partnership.',
+    what: 'Shani transiting the fourth or the seventh sign from your birth Chandra.',
+    why: 'Another named Shani transit, traditionally felt at home and in partnership.',
   },
   navamsha: {
     what: 'A chart built by dividing each sign into nine parts, also called D9.',
@@ -153,7 +153,7 @@ export const GLOSSARY = {
     why: 'It is why the app can show you yesterday’s date before dawn, and it is the correct reading.',
   },
   dayLord: {
-    what: 'The planet that rules the weekday — the Moon on Monday, Mars on Tuesday, and so on.',
+    what: 'The planet that rules the weekday — Chandra on Monday, Mangala on Tuesday, and so on.',
     why: 'It tilts the day towards what that planet governs, and it is the simplest piece of timing there is.',
   },
   rikta: {
@@ -165,11 +165,11 @@ export const GLOSSARY = {
     why: 'Both names are in common use, so the app notes it to save confusion.',
   },
   sunrise: {
-    what: 'The moment the Sun’s upper edge clears the horizon where you are, adjusted for height above sea level.',
+    what: 'The moment Surya’s upper edge clears the horizon where you are, adjusted for height above sea level.',
     why: 'The traditional day begins here, and every daily window is measured from it.',
   },
   sunset: {
-    what: 'The moment the Sun’s upper edge drops below the horizon where you are.',
+    what: 'The moment Surya’s upper edge drops below the horizon where you are.',
     why: 'Together with sunrise it fixes the length of the day the inauspicious windows are cut from.',
   },
   ashtakoota: {
@@ -181,11 +181,11 @@ export const GLOSSARY = {
     why: 'The total is the usual summary of a match, so the app shows it — along with the eight figures behind it, because two pairs on the same total can differ entirely.',
   },
   varna: {
-    what: 'A grouping of the Moon’s sign into one of four classes, from the element the sign belongs to.',
+    what: 'A grouping of Chandra’s sign into one of four classes, from the element the sign belongs to.',
     why: 'It is the first of the eight measures, and the only one worth a single point.',
   },
   vashya: {
-    what: 'A grouping of the Moon’s sign by the kind of creature the sign stands for — four-footed, human, water-dwelling, wild or insect.',
+    what: 'A grouping of Chandra’s sign by the kind of creature the sign stands for — four-footed, human, water-dwelling, wild or insect.',
     why: 'It is the second of the eight measures and asks how readily each of the two accommodates the other.',
   },
   taraKoota: {
@@ -197,7 +197,7 @@ export const GLOSSARY = {
     why: 'It is the fourth of the eight measures, and some of the fourteen are traditionally held to sit badly together.',
   },
   grahaMaitri: {
-    what: 'The friendship between the two planets that rule the two Moon signs.',
+    what: 'The friendship between the two planets that rule the two Chandra signs.',
     why: 'It is the fifth of the eight measures and the one most about temperament, which is why it carries five points.',
   },
   gana: {
@@ -205,7 +205,7 @@ export const GLOSSARY = {
     why: 'It is the sixth of the eight measures and worth six points, so it moves the total more than most.',
   },
   bhakoot: {
-    what: 'The distance between the two Moon signs, counted each way.',
+    what: 'The distance between the two Chandra signs, counted each way.',
     why: 'It is the seventh of the eight measures, worth seven points, and certain distances are traditionally read as a dosha that other measures can cancel.',
   },
   nadiKoota: {
@@ -213,7 +213,7 @@ export const GLOSSARY = {
     why: 'It is the eighth measure and the largest at eight points, so it alone can swing almost a quarter of the total.',
   },
   manglik: {
-    what: 'The state of having Mars in certain houses, counted from the rising sign and from the Moon.',
+    what: 'The state of having Mangala in certain houses, counted from the rising sign and from Chandra.',
     why: 'It is read separately from the thirty-six points, because a high total does not settle it and the tradition treats it as its own question.',
   },
   dosha: {

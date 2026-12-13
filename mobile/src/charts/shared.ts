@@ -1,3 +1,4 @@
+import { grahaName } from '../copy';
 import type { ChartHouse, ChartModel } from './model';
 import { signName } from './model';
 
@@ -15,6 +16,6 @@ export interface ChartProps {
 
 /** What a screen reader says for one house. */
 export function houseLabel(house: ChartHouse): string {
-  const who = house.grahas.map((graha) => graha.name).join(', ');
+  const who = house.grahas.map((graha) => grahaName(graha.name)).join(', ');
   return `House ${house.house}, ${signName(house.sign)}, ${who || 'empty'}`;
 }

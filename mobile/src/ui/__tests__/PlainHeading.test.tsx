@@ -7,8 +7,8 @@ import { PlainHeading } from '../PlainHeading';
 const show = (ui: React.ReactElement) => render(<ThemeProvider>{ui}</ThemeProvider>);
 
 it('renders the line as a heading and the term beneath it', async () => {
-  await show(<PlainHeading line="Your Saturn chapter runs to April 2034" term="mahadasha" />);
-  expect(screen.getByText('Your Saturn chapter runs to April 2034').props.accessibilityRole).toBe(
+  await show(<PlainHeading line="Your Shani chapter runs to April 2034" term="mahadasha" />);
+  expect(screen.getByText('Your Shani chapter runs to April 2034').props.accessibilityRole).toBe(
     'header',
   );
   expect(screen.getByText('Mahadasha')).toBeTruthy();
@@ -26,7 +26,7 @@ it('reads a two-word term out of its key', async () => {
 });
 
 it('prefers the word a caller gives over the one it would derive', async () => {
-  await show(<PlainHeading line="Saturn is crossing your Moon sign" term="sadeSati" termWord="Sade Sati, peak phase" />);
+  await show(<PlainHeading line="Shani is crossing your Chandra sign" term="sadeSati" termWord="Sade Sati, peak phase" />);
   expect(screen.getByText('Sade Sati, peak phase')).toBeTruthy();
   expect(screen.queryByText('Sade Sati')).toBeNull();
 });

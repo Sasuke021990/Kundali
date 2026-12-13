@@ -30,22 +30,22 @@ export type RiskCode = Schemas['RiskFlag']['code'];
 export const VALUE_UNKNOWN = 'We don’t have a description for this yet.';
 
 export const TITHI: Record<TithiName, string> = {
-  'Shukla Pratipada': 'The first day of the bright half, when the Moon begins to fill again. A day for starting things rather than finishing them.',
-  'Shukla Dwitiya': 'The Moon is growing and steady. Good for laying foundations and making first approaches.',
+  'Shukla Pratipada': 'The first day of the bright half, when Chandra begins to fill again. A day for starting things rather than finishing them.',
+  'Shukla Dwitiya': 'Chandra is growing and steady. Good for laying foundations and making first approaches.',
   'Shukla Tritiya': 'A day of easy momentum, traditionally favoured for anything you want to last.',
   'Shukla Chaturthi': 'A day that resists new beginnings. Clear obstacles and finish old business instead.',
   'Shukla Panchami': 'Bright and productive. Learning, money matters and agreements go well.',
   'Shukla Shashthi': 'Energy runs high and arguments come easily. Good for contests, less good for negotiations.',
   'Shukla Saptami': 'Balanced and forward-moving. A reliable day for travel and ordinary work.',
-  'Shukla Ashtami': 'The Moon is half full and the day feels divided. Avoid committing to anything you cannot revisit.',
+  'Shukla Ashtami': 'Chandra is half full and the day feels divided. Avoid committing to anything you cannot revisit.',
   'Shukla Navami': 'Forceful and impatient. Push on work already under way rather than opening something new.',
   'Shukla Dashami': 'Settled and favourable. One of the better days for signing, buying and formal steps.',
   'Shukla Ekadashi': 'A traditional day of restraint and clear thinking. Suited to planning and quiet work.',
   'Shukla Dwadashi': 'Generous and outward-facing. Good for giving, hosting and repairing relations.',
   'Shukla Trayodashi': 'Quick and persuasive. Useful for conversations that need to move.',
-  'Shukla Chaturdashi': 'Restless just before the full Moon. Keep decisions small.',
-  Purnima: 'The full Moon. Feelings run loud and clear; good for completing things, poor for first judgements.',
-  'Krishna Pratipada': 'The first day of the dark half. The Moon starts to empty, and so does momentum.',
+  'Shukla Chaturdashi': 'Restless just before Chandra is full. Keep decisions small.',
+  Purnima: 'Chandra is full. Feelings run loud and clear; good for completing things, poor for first judgements.',
+  'Krishna Pratipada': 'The first day of the dark half. Chandra starts to empty, and so does momentum.',
   'Krishna Dwitiya': 'A quiet, workable day. Continue rather than launch.',
   'Krishna Tritiya': 'Steady and unremarkable. Routine work goes through.',
   'Krishna Chaturthi': 'Friction and delay. Finish and clear instead of beginning.',
@@ -58,8 +58,8 @@ export const TITHI: Record<TithiName, string> = {
   'Krishna Ekadashi': 'A day for restraint, reflection and clearing the decks.',
   'Krishna Dwadashi': 'Letting go comes more easily than taking on.',
   'Krishna Trayodashi': 'Nervy and talkative. Good for loose ends, not for commitments.',
-  'Krishna Chaturdashi': 'The darkest stretch before the new Moon. Rest and finish; start nothing.',
-  Amavasya: 'The new Moon. Traditionally a day for remembrance and rest, not for launches or decisions.',
+  'Krishna Chaturdashi': 'The darkest stretch, just before Chandra begins again. Rest and finish; start nothing.',
+  Amavasya: 'Chandra has gone dark. Traditionally a day for remembrance and rest, not for launches or decisions.',
 };
 
 export const NAKSHATRA: Record<NakshatraName, string> = {
@@ -137,13 +137,13 @@ export const KARANA: Record<KaranaName, string> = {
 };
 
 export const DAY_LORD: Record<DayLord, string> = {
-  SUN: 'Sunday, ruled by the Sun. Authority, health and matters of standing.',
-  MOON: 'Monday, ruled by the Moon. Home, feelings, water and the mind.',
-  MARS: 'Tuesday, ruled by Mars. Energy, contest, tools and courage.',
-  MERCURY: 'Wednesday, ruled by Mercury. Talking, writing, trade and study.',
-  JUPITER: 'Thursday, ruled by Jupiter. Teaching, advice, growth and ceremony.',
-  VENUS: 'Friday, ruled by Venus. Comfort, art, partnership and money.',
-  SATURN: 'Saturday, ruled by Saturn. Discipline, labour, repair and endings.',
+  SUN: 'Sunday, ruled by Surya. Authority, health and matters of standing.',
+  MOON: 'Monday, ruled by Chandra. Home, feelings, water and the mind.',
+  MARS: 'Tuesday, ruled by Mangala. Energy, contest, tools and courage.',
+  MERCURY: 'Wednesday, ruled by Budha. Talking, writing, trade and study.',
+  JUPITER: 'Thursday, ruled by Guru. Teaching, advice, growth and ceremony.',
+  VENUS: 'Friday, ruled by Shukra. Comfort, art, partnership and money.',
+  SATURN: 'Saturday, ruled by Shani. Discipline, labour, repair and endings.',
 };
 
 export const DIGNITY: Record<Dignity, string> = {
@@ -174,25 +174,52 @@ export const POTENCY: Record<Potency, string> = {
 };
 
 export const SADE_SATI_PHASE: Record<SadeSatiPhase, string> = {
-  RISING: 'The first of the three phases, as Saturn enters the sign before your Moon. Pressure builds and obligations gather.',
-  PEAK: 'The middle phase, with Saturn on your Moon itself. The most demanding stretch, and the one that asks for patience.',
-  SETTING: 'The last phase, with Saturn in the sign after your Moon. The weight eases and what was learned stays.',
+  RISING: 'The first of the three phases, as Shani enters the sign before your Chandra. Pressure builds and obligations gather.',
+  PEAK: 'The middle phase, with Shani on your Chandra itself. The most demanding stretch, and the one that asks for patience.',
+  SETTING: 'The last phase, with Shani in the sign after your Chandra. The weight eases and what was learned stays.',
 };
 
 export const SIGN: Record<SignName, string> = {
-  Aries: 'A fire sign ruled by Mars. Direct, quick to start, impatient with detail.',
-  Taurus: 'An earth sign ruled by Venus. Steady, comfort-loving, slow to change.',
-  Gemini: 'An air sign ruled by Mercury. Talkative, adaptable, easily diverted.',
-  Cancer: 'A water sign ruled by the Moon. Protective, attached to home, guided by feeling.',
-  Leo: 'A fire sign ruled by the Sun. Proud, generous, needs to be seen.',
-  Virgo: 'An earth sign ruled by Mercury. Precise, useful, hard on itself.',
-  Libra: 'An air sign ruled by Venus. Fair-minded, sociable, slow to decide alone.',
-  Scorpio: 'A water sign ruled by Mars. Intense, private, holds on.',
-  Sagittarius: 'A fire sign ruled by Jupiter. Broad-minded, blunt, dislikes being fenced in.',
-  Capricorn: 'An earth sign ruled by Saturn. Disciplined, ambitious, patient with the long way round.',
-  Aquarius: 'An air sign ruled by Saturn. Independent, systematic, keeps its distance.',
-  Pisces: 'A water sign ruled by Jupiter. Imaginative, obliging, dislikes hard edges.',
+  Aries: 'A fire sign ruled by Mangala. Direct, quick to start, impatient with detail.',
+  Taurus: 'An earth sign ruled by Shukra. Steady, comfort-loving, slow to change.',
+  Gemini: 'An air sign ruled by Budha. Talkative, adaptable, easily diverted.',
+  Cancer: 'A water sign ruled by Chandra. Protective, attached to home, guided by feeling.',
+  Leo: 'A fire sign ruled by Surya. Proud, generous, needs to be seen.',
+  Virgo: 'An earth sign ruled by Budha. Precise, useful, hard on itself.',
+  Libra: 'An air sign ruled by Shukra. Fair-minded, sociable, slow to decide alone.',
+  Scorpio: 'A water sign ruled by Mangala. Intense, private, holds on.',
+  Sagittarius: 'A fire sign ruled by Guru. Broad-minded, blunt, dislikes being fenced in.',
+  Capricorn: 'An earth sign ruled by Shani. Disciplined, ambitious, patient with the long way round.',
+  Aquarius: 'An air sign ruled by Shani. Independent, systematic, keeps its distance.',
+  Pisces: 'A water sign ruled by Guru. Imaginative, obliging, dislikes hard edges.',
 };
+
+/**
+ * The nine, by the names the tradition uses.
+ *
+ * Display only. The server, the saved charts and every testID keep the English
+ * name, so this is the one place the two meet: a component that shows a planet
+ * reads it through here, or through `grahaName` where the type is a plain string.
+ */
+export const GRAHA: Record<PlanetName, string> = {
+  Sun: 'Surya',
+  Moon: 'Chandra',
+  Mars: 'Mangala',
+  Mercury: 'Budha',
+  Jupiter: 'Guru',
+  Venus: 'Shukra',
+  Saturn: 'Shani',
+  Rahu: 'Rahu',
+  Ketu: 'Ketu',
+};
+
+/**
+ * The same lookup for a field typed as a plain string. A body this build has
+ * never heard of keeps the server's word for it: unlike a code, that is a name.
+ */
+export function grahaName(name: string): string {
+  return (GRAHA as Record<string, string | undefined>)[name] ?? name;
+}
 
 export const PLANET: Record<PlanetName, string> = {
   Sun: 'Standing, authority, the father, and how you are recognised.',
@@ -207,10 +234,10 @@ export const PLANET: Record<PlanetName, string> = {
 };
 
 export const RISK: Record<RiskCode, string> = {
-  CHANDRASHTAMA: 'The Moon is passing the eighth sign from your birth Moon. Judgement is less reliable today, so avoid deciding anything you cannot revisit.',
+  CHANDRASHTAMA: 'Chandra is passing the eighth sign from your birth Chandra. Judgement is less reliable today, so avoid deciding anything you cannot revisit.',
   NAIDHANA_TARA: 'Today falls on the hardest of the nine stars counted from your birth star. Postpone anything that matters.',
   VIPAT_TARA: 'Today falls on the setback star counted from your birth star. Expect delays and leave room in the schedule.',
-  COMBUSTION: 'A planet is too close to the Sun to act clearly. What it governs is muffled until it separates.',
+  COMBUSTION: 'A planet is too close to Surya to act clearly. What it governs is muffled until it separates.',
 };
 
 /**
@@ -234,13 +261,13 @@ export function describe<K extends string>(table: Record<K, string>, value: stri
  */
 
 export const DAY_LORD_LABEL: Record<DayLord, string> = {
-  SUN: 'Sun',
-  MOON: 'Moon',
-  MARS: 'Mars',
-  MERCURY: 'Mercury',
-  JUPITER: 'Jupiter',
-  VENUS: 'Venus',
-  SATURN: 'Saturn',
+  SUN: 'Surya',
+  MOON: 'Chandra',
+  MARS: 'Mangala',
+  MERCURY: 'Budha',
+  JUPITER: 'Guru',
+  VENUS: 'Shukra',
+  SATURN: 'Shani',
 };
 
 export const TARA_LABEL: Record<TaraBala, string> = {
@@ -270,8 +297,8 @@ export const SADE_SATI_PHASE_LABEL: Record<SadeSatiPhase, string> = {
 };
 
 export const RISK_LABEL: Record<RiskCode, string> = {
-  CHANDRASHTAMA: 'Moon on the eighth',
+  CHANDRASHTAMA: 'Chandra on the eighth',
   NAIDHANA_TARA: 'Hardest star',
   VIPAT_TARA: 'Setback star',
-  COMBUSTION: 'Lost in the Sun',
+  COMBUSTION: 'Lost in Surya’s glare',
 };

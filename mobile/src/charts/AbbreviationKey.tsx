@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { copy } from '../copy';
+import { copy, GRAHA } from '../copy';
 import { space } from '../theme/tokens';
 import { Text } from '../ui/Text';
 import { ABBREVIATIONS, GRAHA_ORDER } from './model';
@@ -15,7 +15,7 @@ export function AbbreviationKey() {
       <View style={styles.row}>
         {GRAHA_ORDER.map((name) => (
           <Text key={name} variant="label" tone="muted">
-            {`${ABBREVIATIONS[name]} ${name}`}
+            {`${ABBREVIATIONS[name]} ${GRAHA[name]}`}
           </Text>
         ))}
       </View>

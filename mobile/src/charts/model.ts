@@ -14,15 +14,16 @@ export const GRAHA_ORDER = [
 ] as const;
 
 export type GrahaName = (typeof GRAHA_ORDER)[number];
-export type GrahaAbbr = 'Su' | 'Mo' | 'Ma' | 'Me' | 'Ju' | 'Ve' | 'Sa' | 'Ra' | 'Ke';
+export type GrahaAbbr = 'Su' | 'Ch' | 'Ma' | 'Bu' | 'Gu' | 'Sk' | 'Sa' | 'Ra' | 'Ke';
 
+/** Shukra is `Sk`: both it and Shani begin "Sh", so neither may take that. */
 export const ABBREVIATIONS: Record<GrahaName, GrahaAbbr> = {
   Sun: 'Su',
-  Moon: 'Mo',
+  Moon: 'Ch',
   Mars: 'Ma',
-  Mercury: 'Me',
-  Jupiter: 'Ju',
-  Venus: 'Ve',
+  Mercury: 'Bu',
+  Jupiter: 'Gu',
+  Venus: 'Sk',
   Saturn: 'Sa',
   Rahu: 'Ra',
   Ketu: 'Ke',

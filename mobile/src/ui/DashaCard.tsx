@@ -1,4 +1,4 @@
-import { copy, describe, DIGNITY, fill, PLANET } from '../copy';
+import { copy, describe, DIGNITY, fill, GRAHA, PLANET } from '../copy';
 import type { Dignity, PlanetName } from '../copy/values';
 import { describeDob } from '../domain/time';
 import { Card } from './Card';
@@ -47,7 +47,7 @@ export function DashaCard({
   return (
     <Card testID="dasha">
       <PlainHeading
-        line={lord ? fill(copy.todayChapterLine, { planet: lord }) : period}
+        line={lord ? fill(copy.todayChapterLine, { planet: GRAHA[lord] }) : period}
         term={lord ? 'mahadasha' : undefined}
       />
       <Text variant="label" tone="muted">
@@ -57,7 +57,7 @@ export function DashaCard({
         <Text>
           {fill(copy.todayNextChange, {
             date: describeDob(nextChange.date),
-            planet: nextChange.planet,
+            planet: GRAHA[nextChange.planet],
           })}
         </Text>
       ) : null}

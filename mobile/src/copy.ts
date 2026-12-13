@@ -36,7 +36,7 @@ export const copy = {
   placeHint: 'Type the town name in English letters for best results.',
   placeNotFound:
     'No match. Try the nearest town, pick the district above, or enter coordinates under Advanced.',
-  noSunrise: 'The Sun does not rise here today, so there are no daytime windows.',
+  noSunrise: 'Surya does not rise here today, so there are no daytime windows.',
   beforeSunrise: 'The traditional day changes at sunrise. This is the coming day.',
   chartChanged: 'This chart was recalculated and some positions changed.',
   timeNote: 'This result depends on the exact birth time.',
@@ -47,7 +47,7 @@ export const copy = {
   matchRoles:
     '{groom} was taken as the groom and {bride} as the bride. Several of the measures are counted in that order, so swapping the two can change the figures.',
   matchStandingNote:
-    'Two things are read apart from the total: a measure reporting a dosha nothing cancelled, and a Mars reading that differs between the two. At least one of those applies here, and each has its own figure.',
+    'Two things are read apart from the total: a measure reporting a dosha nothing cancelled, and a Mangala reading that differs between the two. At least one of those applies here, and each has its own figure.',
   matchKootaTitle: 'Measure by measure',
   matchMeasure: '{score} of {max}.',
   matchDoshaStands: 'This measure reports a dosha, and nothing cancelled it.',
@@ -59,9 +59,9 @@ export const copy = {
     'A reading came out Manglik and was then cancelled, so neither one stands.',
   matchManglikOneOfTwo: 'One of the two readings came out Manglik.',
   matchManglikBothRead: 'Both readings came out Manglik.',
-  matchManglikTitle: 'Mars',
-  matchManglikIs: '{name} has Mars in one of the houses this reading counts, from the rising sign or from the Moon.',
-  matchManglikNot: '{name} has Mars in none of the houses this reading counts.',
+  matchManglikTitle: 'Mangala',
+  matchManglikIs: '{name} has Mangala in one of the houses this reading counts, from the rising sign or from Chandra.',
+  matchManglikNot: '{name} has Mangala in none of the houses this reading counts.',
   matchManglikCancelled:
     'For {name} the reading was raised and then cancelled, so it does not stand.',
   matchManglikBoth:
@@ -96,11 +96,11 @@ export const copy = {
   ladderYes: 'Applies',
   ladderNo: 'No',
   ladderDecided: 'This decided the day',
-  reasonChandrashtama: 'Moon on your eighth',
+  reasonChandrashtama: 'Chandra on your eighth',
   reasonTaraHard: 'A difficult star today',
   reasonTaraKind: 'A favourable star today',
   reasonWindow: 'A window running now',
-  reasonCombust: 'Mercury or the Moon in the Sun’s glare',
+  reasonCombust: 'Budha or Chandra in Surya’s glare',
   reasonOrdinary: 'Nothing else applies',
   todayAddDetails: 'Save your birth details to have your own chart checked too.',
 
@@ -269,7 +269,7 @@ export const copy = {
   futureTitle: 'What is ahead',
   futureTimelineTitle: 'The chapters of your life',
   futureNotableTitle: 'Dates worth knowing',
-  futureSaturnTitle: 'Saturn',
+  futureSaturnTitle: 'Shani',
   futureRunningNow: 'Running now',
   futureChapter: '{lord}, from {start} to {end}.',
   futureSubPeriod: '{lord}, from {start} to {end}.',
@@ -278,12 +278,12 @@ export const copy = {
   futureNothingNotable:
     'Nothing stands out between now and {until}. The chart marks no date in this stretch either way.',
   futureLoading: 'Working out what is ahead…',
-  futureNotableChandrashtamaDay: 'On {date}, the Moon crosses the eighth sign from your birth Moon.',
+  futureNotableChandrashtamaDay: 'On {date}, Chandra crosses the eighth sign from your birth Chandra.',
   futureNotableChandrashtamaSpan:
-    'From {date} to {until}, the Moon crosses the eighth sign from your birth Moon.',
-  futureNotableCombustionDay: 'On {date}, a planet sits too close to the Sun to be read clearly.',
+    'From {date} to {until}, Chandra crosses the eighth sign from your birth Chandra.',
+  futureNotableCombustionDay: 'On {date}, a planet sits too close to Surya to be read clearly.',
   futureNotableCombustionSpan:
-    'From {date} to {until}, a planet sits too close to the Sun to be read clearly.',
+    'From {date} to {until}, a planet sits too close to Surya to be read clearly.',
   futureNotableFrictionDay: 'On {date}, the day-star count reads against you.',
   futureNotableFrictionSpan: 'From {date} to {until}, the day-star count reads against you.',
   futureNotablePeakDay: 'On {date}, the day-star count reads in your favour.',
@@ -293,13 +293,13 @@ export const copy = {
   futureNotableSignChangeDay: 'On {date}, {planet} moves into {sign}.',
   futureNotableSignChangeSpan: 'From {date} to {until}, {planet} moves into {sign}.',
   /** What Saturn is doing, before the names for it. */
-  futureSaturnCrossing: 'Saturn is crossing your Moon sign.',
-  futureSaturnPressing: 'Saturn is standing on a place it presses from.',
+  futureSaturnCrossing: 'Shani is crossing your Chandra sign.',
+  futureSaturnPressing: 'Shani is standing on a place it presses from.',
   futureSaturnClear:
-    'Saturn is in {sign}, and none of the transits this app watches is running.',
+    'Shani is in {sign}, and none of the transits this app watches is running.',
   futureNotableSummary: '{n} dates stand out between now and {until}.',
   futureNotableSummaryOne: 'One date stands out between now and {until}.',
-  futureSaturnNow: 'Saturn is in {sign} at the moment.',
+  futureSaturnNow: 'Shani is in {sign} at the moment.',
   futureTermTaraBala: 'Tara Bala',
   futureTermSignChange: 'Houses',
   futureTermChandrashtama: 'Chandrashtama',
@@ -324,6 +324,7 @@ export {
   DAY_LORD,
   DAY_LORD_LABEL,
   DIGNITY,
+  GRAHA,
   KARANA,
   NAKSHATRA,
   PLANET,
@@ -339,6 +340,7 @@ export {
   TITHI,
   YOGA,
   describe,
+  grahaName,
 } from './copy/values';
 export type {
   DayLord,

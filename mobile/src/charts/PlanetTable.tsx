@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { NatalChartResult } from '../api/client';
-import { copy } from '../copy';
+import { copy, GRAHA } from '../copy';
 import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Term } from '../ui/Term';
@@ -22,7 +22,7 @@ export function PlanetTable({ chart }: PlanetTableProps) {
         const planet = chart.planets[name];
         return (
           <View key={name} style={[styles.row, { borderBottomColor: palette.border }]}>
-            <Text variant="title">{name}</Text>
+            <Text variant="title">{GRAHA[name]}</Text>
             <Text>{`${planet.sign} ${planet.degree_in_sign.toFixed(2)}°`}</Text>
             <Text tone="muted">
               {`${planet.nakshatra}, `}

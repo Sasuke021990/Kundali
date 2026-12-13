@@ -19,6 +19,7 @@ import {
   copy,
   DIGNITY,
   fill,
+  GRAHA,
   KARANA,
   NAKSHATRA,
   PLANET,
@@ -489,7 +490,7 @@ describe('the day verdict', () => {
     await show();
 
     const card = within(await screen.findByTestId('day-running'));
-    expect(card.getByText('Moon')).toBeTruthy();
+    expect(card.getByText('Chandra')).toBeTruthy();
     expect(card.queryByText('MOON')).toBeNull();
   });
 
@@ -523,7 +524,7 @@ describe('the period card', () => {
       card.getByText(
         fill(copy.todayNextChange, {
           date: describeDob(next.end),
-          planet: TIMING.active_dasha.next_lords!.pratyantardasha,
+          planet: GRAHA[TIMING.active_dasha.next_lords!.pratyantardasha],
         }),
       ),
     ).toBeTruthy();

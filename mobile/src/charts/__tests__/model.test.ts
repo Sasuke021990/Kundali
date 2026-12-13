@@ -28,7 +28,7 @@ it('puts each graha in the house the server gave it', () => {
   const inHouse = (house: number) =>
     model.houses[house - 1].grahas.map((graha) => graha.abbr);
   expect(inHouse(1)).toEqual(['Su']);
-  expect(inHouse(4)).toEqual(['Mo', 'Ju']);
+  expect(inHouse(4)).toEqual(['Ch', 'Gu']);
   expect(inHouse(11)).toEqual(['Ma', 'Sa', 'Ra']);
   expect(inHouse(3)).toEqual([]);
 });

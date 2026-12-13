@@ -44,7 +44,7 @@ it('says when the next change comes and who takes over', async () => {
   const card = await show();
   expect(
     card.getByText(
-      fill(copy.todayNextChange, { date: describeDob('2027-02-11'), planet: 'Mercury' }),
+      fill(copy.todayNextChange, { date: describeDob('2027-02-11'), planet: 'Budha' }),
     ),
   ).toBeTruthy();
 });
@@ -72,7 +72,7 @@ it('says nothing about the lord when the server sent no lord', async () => {
 it('leads with the chapter in plain words and the term beneath', async () => {
   const card = await show();
 
-  const line = card.getByText(fill(copy.todayChapterLine, { planet: 'Saturn' }));
+  const line = card.getByText(fill(copy.todayChapterLine, { planet: 'Shani' }));
   expect(line.props.accessibilityRole).toBe('header');
   expect(card.getByText('Mahadasha')).toBeTruthy();
 });

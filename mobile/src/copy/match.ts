@@ -146,13 +146,13 @@ export const KOOTA_TERM: Record<KootaName, GlossaryKey> = {
  * the other way round reverses both halves of the sentence.
  */
 export const KOOTA_SENTENCE: Record<KootaName, string> = {
-  varna: 'His Moon sign falls in {male}; hers falls in {female}.',
-  vashya: 'His Moon sign belongs to {male}; hers belongs to {female}.',
+  varna: 'His Chandra sign falls in {male}; hers falls in {female}.',
+  vashya: 'His Chandra sign belongs to {male}; hers belongs to {female}.',
   tara: 'Counted from his birth star to hers and back again, {direction}.',
   yoni: 'His birth star carries {male}; hers carries {female}.',
-  graha_maitri: 'His Moon sign is ruled by {male}, hers by {female}.',
+  graha_maitri: 'His Chandra sign is ruled by {male}, hers by {female}.',
   gana: 'His birth star is {male}; hers is {female}.',
-  bhakoot: 'His Moon sign stands {forward} signs from hers, and hers {back} from his.',
+  bhakoot: 'His Chandra sign stands {forward} signs from hers, and hers {back} from his.',
   nadi: 'His birth star falls in {male}; hers falls in {female}.',
 };
 
