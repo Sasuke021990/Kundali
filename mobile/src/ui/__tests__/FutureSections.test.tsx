@@ -122,6 +122,7 @@ it('makes every entry term tappable', async () => {
 
 it('names the three Saturn transits, each as a tappable term', async () => {
   await show(<SaturnCycles cycles={SATURN} />);
+  await fireEvent.press(screen.getByTestId('saturn-cycles-why-control'));
   const card = within(screen.getByTestId('saturn-cycles'));
   for (const label of [copy.futureSadeSati, copy.futureAshtamaShani, copy.futureKantakaShani]) {
     expect(card.getByText(label)).toBeTruthy();
@@ -131,11 +132,15 @@ it('names the three Saturn transits, each as a tappable term', async () => {
 
 it('says which sign Saturn is in now', async () => {
   await show(<SaturnCycles cycles={SATURN} />);
-  expect(within(screen.getByTestId('saturn-cycles')).getByText(/Pisces/)).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('saturn-cycles-why-control'));
+  // The heading names the sign too when nothing is running, so this asks for
+  // the working's own line rather than for any mention of Pisces.
+  expect(screen.getByText(fill(copy.futureSaturnNow, { sign: 'Pisces' }))).toBeTruthy();
 });
 
 it('dates a transit that is not running from when it next comes', async () => {
   await show(<SaturnCycles cycles={SATURN} />);
+  await fireEvent.press(screen.getByTestId('saturn-cycles-why-control'));
   const card = within(screen.getByTestId('saturn-cycles'));
   // Sade Sati is not active in this chart; its next cycle opens in 2029.
   expect(card.getByText(/8 August 2029/)).toBeTruthy();
@@ -147,6 +152,7 @@ it('says a transit is running when it is', async () => {
     sade_sati: { ...SATURN.sade_sati, is_active: true, current_phase: 'PEAK' },
   } as unknown as typeof SATURN;
   await show(<SaturnCycles cycles={active} />);
+  await fireEvent.press(screen.getByTestId('saturn-cycles-why-control'));
   const card = within(screen.getByTestId('saturn-cycles'));
   expect(card.getByText(copy.futureSaturnActive)).toBeTruthy();
   expect(card.getByText(/Peak phase/)).toBeTruthy();
@@ -236,6 +242,7 @@ it('names a Sade Sati phase in the words this app owns, not the server enum', as
     sade_sati: { ...SATURN.sade_sati, is_active: true, current_phase: 'PEAK' },
   } as unknown as typeof SATURN;
   await show(<SaturnCycles cycles={active} />);
+  await fireEvent.press(screen.getByTestId('saturn-cycles-why-control'));
   const card = within(screen.getByTestId('saturn-cycles'));
   expect(card.getByText(fill(copy.futureSaturnPhase, { phase: SADE_SATI_PHASE_LABEL.PEAK }))).toBeTruthy();
 });
@@ -246,6 +253,7 @@ it('dates the next transit from a timestamp as well as a bare date', async () =>
     ashtama_shani: { ...SATURN.ashtama_shani, next_occurrence: '2049-03-06T04:12:00+05:30' },
   } as unknown as typeof SATURN;
   await show(<SaturnCycles cycles={stamped} />);
+  await fireEvent.press(screen.getByTestId('saturn-cycles-why-control'));
   const card = within(screen.getByTestId('saturn-cycles'));
   expect(card.getByText(/6 March 2049/)).toBeTruthy();
   expect(card.queryByText(/NaN/)).toBeNull();
@@ -258,6 +266,71 @@ it('heads its sections, so the reader can move between them', async () => {
       <SaturnCycles cycles={SATURN} />
     </>,
   );
-  expect(screen.getByRole('header', { name: copy.futureNotableTitle })).toBeTruthy();
-  expect(screen.getByRole('header', { name: copy.futureSaturnTitle })).toBeTruthy();
+  // Each card heads itself with what it has to say, not with a label naming
+  // its subject: a reader moving by heading hears the claims.
+  expect(
+    screen.getByRole('header', {
+      name: fill(copy.futureNotableSummary, { n: NOTABLES.length, until: '20 December 2026' }),
+    }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole('header', { name: fill(copy.futureSaturnClear, { sign: 'Pisces' }) }),
+  ).toBeTruthy();
+});
+
+describe('the plain claim each card leads with', () => {
+  it('heads the timeline with what it is, and the term beside it', async () => {
+    await show(timeline());
+
+    // The title was wrapped in a Term, so it could not also be a heading: a
+    // node is a button or a header, never both. Now it is both, as siblings.
+    expect(screen.getByText(copy.futureTimelineTitle).props.accessibilityRole).toBe('header');
+    expect(screen.getByText('Mahadasha')).toBeTruthy();
+  });
+
+  it('says Saturn is clear when none of its transits is running', async () => {
+    await show(<SaturnCycles cycles={SATURN} />);
+
+    const line = screen.getByText(fill(copy.futureSaturnClear, { sign: 'Pisces' }));
+    expect(line.props.accessibilityRole).toBe('header');
+  });
+
+  it('says Saturn is crossing the Moon sign when it is', async () => {
+    const crossing = {
+      ...SATURN,
+      sade_sati: { ...SATURN.sade_sati, is_active: true, phase: 'peak' },
+    } as typeof SATURN;
+
+    await show(<SaturnCycles cycles={crossing} />);
+
+    expect(screen.getByText(copy.futureSaturnCrossing).props.accessibilityRole).toBe('header');
+    expect(screen.getByText('Sade Sati')).toBeTruthy();
+  });
+
+  it('keeps the three transits as the working behind the tap', async () => {
+    await show(<SaturnCycles cycles={SATURN} />);
+
+    expect(screen.queryByText(fill(copy.futureSaturnNow, { sign: 'Pisces' }))).toBeNull();
+    await fireEvent.press(screen.getByTestId('saturn-cycles-why-control'));
+    expect(screen.getByText(fill(copy.futureSaturnNow, { sign: 'Pisces' }))).toBeTruthy();
+    expect(screen.getByText('Ashtama Shani')).toBeTruthy();
+  });
+
+  it('counts the notable dates in its heading', async () => {
+    await show(<NotableDates entries={NOTABLES} through="2027-03-06" />);
+
+    const line = screen.getByText(
+      fill(copy.futureNotableSummary, { n: NOTABLES.length, until: '6 March 2027' }),
+    );
+    expect(line.props.accessibilityRole).toBe('header');
+  });
+
+  it('says a quiet stretch is quiet, as its heading', async () => {
+    await show(<NotableDates entries={[]} through="2027-03-06" />);
+
+    expect(
+      screen.getByText(fill(copy.futureNothingNotable, { until: '6 March 2027' })).props
+        .accessibilityRole,
+    ).toBe('header');
+  });
 });

@@ -290,6 +290,13 @@ export const copy = {
   futureNotableDashaChangeSpan: 'From {date} to {until}, your periods turn over.',
   futureNotableSignChangeDay: 'On {date}, {planet} moves into {sign}.',
   futureNotableSignChangeSpan: 'From {date} to {until}, {planet} moves into {sign}.',
+  /** What Saturn is doing, before the names for it. */
+  futureSaturnCrossing: 'Saturn is crossing your Moon sign.',
+  futureSaturnPressing: 'Saturn is standing on a place it presses from.',
+  futureSaturnClear:
+    'Saturn is in {sign}, and none of the transits this app watches is running.',
+  futureNotableSummary: '{n} dates stand out between now and {until}.',
+  futureNotableSummaryOne: 'One date stands out between now and {until}.',
   futureSaturnNow: 'Saturn is in {sign} at the moment.',
   futureTermTaraBala: 'Tara Bala',
   futureTermSignChange: 'Houses',
