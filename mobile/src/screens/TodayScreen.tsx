@@ -155,7 +155,6 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
           setDasha(
             toDasha(
               profile.name,
-              profile.place.timezone,
               answer.data,
               null,
               saved?.value ?? null,
@@ -173,7 +172,6 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
         kept
           ? toDasha(
               profile.name,
-              profile.place.timezone,
               kept.value,
               dateInZone(kept.savedAt, profile.place.timezone),
               saved?.value ?? null,
@@ -294,7 +292,6 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
  */
 function toDasha(
   name: string,
-  timezone: string,
   timing: TimingResult,
   savedOn: string | null,
   chart: NatalChartResult | null,
@@ -308,7 +305,6 @@ function toDasha(
   );
   return {
     name,
-    timezone,
     period: dasha.active_period_string,
     savedOn,
     lord,

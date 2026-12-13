@@ -40,7 +40,6 @@ export function ConfirmCard({
       <Line label={copy.profileDob} value={describeDob(dob)} />
       <Line label={copy.profileTob} value={describeTime(tob)} />
       <Line label={copy.profilePlace} value={place.name} />
-      <Line label={copy.profileZone} value={place.timezone} />
       {offsetMinutes === null ? null : (
         <Line label={copy.profileOffset} value={formatOffset(offsetMinutes)} />
       )}

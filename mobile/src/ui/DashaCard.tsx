@@ -11,8 +11,6 @@ export interface DashaCardProps {
   name: string;
   /** The running mahadasha, antardasha and pratyantardasha, as one line. */
   period: string;
-  /** The birth place's zone, which the period is worked out in. */
-  timezone: string;
   /** Set when this is a saved period rather than a fresh one: `YYYY-MM-DD`. */
   savedOn?: string | null;
   /** The mahadasha's lord, whose themes the chapter runs on. */
@@ -38,7 +36,6 @@ export interface DashaCardProps {
 export function DashaCard({
   name,
   period,
-  timezone,
   savedOn = null,
   lord = null,
   dignity = null,
@@ -68,7 +65,6 @@ export function DashaCard({
         <Text>{period}</Text>
         {lord ? <Text tone="muted">{describe(PLANET, lord)}</Text> : null}
         {lord && dignity ? <Text tone="muted">{describe(DIGNITY, dignity)}</Text> : null}
-        <Text tone="muted">{fill(copy.todayCalculatedIn, { zone: timezone })}</Text>
         {savedOn ? (
           <Text tone="muted">{fill(copy.chartCalculatedOn, { date: describeDob(savedOn) })}</Text>
         ) : null}

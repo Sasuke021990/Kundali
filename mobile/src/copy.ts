@@ -142,7 +142,6 @@ export const copy = {
   profileOffsetWhy: 'Only for a birth place whose recorded clock differed from the zone.',
   profileContinue: 'Continue',
   profileCheck: 'Check these details',
-  profileZone: 'Time zone',
   profileOffset: 'Offset from UTC',
   profileSave: 'Save',
   profileBack: 'Back',
@@ -217,7 +216,6 @@ export const copy = {
   todayDasha: 'Running period',
   /** The chapter a reader is in, before the word for it. */
   todayChapterLine: 'The {planet} chapter of your life is running.',
-  todayCalculatedIn: 'Calculated in {zone}',
   todayAddProfile: 'Add your birth details',
 
   // Failures.

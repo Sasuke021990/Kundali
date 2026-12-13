@@ -423,7 +423,7 @@ it('adds the running period for the profile on screen', async () => {
   await fireEvent.press(dasha.getByTestId('dasha-why-control'));
   expect(dasha.getByText('Asha')).toBeTruthy();
   expect(dasha.getByText('Saturn-Moon-Saturn')).toBeTruthy();
-  expect(dasha.getByText(fill(copy.todayCalculatedIn, { zone: 'Asia/Kolkata' }))).toBeTruthy();
+  expect(dasha.queryByText(/Asia\/Kolkata/)).toBeNull();
 });
 
 it('asks for the period at the birth place’s own clock, not the phone’s', async () => {

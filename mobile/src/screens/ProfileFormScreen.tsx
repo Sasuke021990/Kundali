@@ -195,9 +195,6 @@ export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps)
         {place ? (
           <Card>
             <Text>{place.name}</Text>
-            <Text variant="label" tone="muted">
-              {place.timezone}
-            </Text>
             <Button
               title={copy.placeChange}
               variant="quiet"

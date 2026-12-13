@@ -9,7 +9,6 @@ import { DashaCard, type DashaCardProps } from '../DashaCard';
 const BASE: DashaCardProps = {
   name: 'Asha',
   period: 'Saturn-Moon-Saturn',
-  timezone: 'Asia/Kolkata',
   lord: 'Saturn',
   dignity: 'Own',
   nextChange: { date: '2027-02-11', planet: 'Mercury' },
