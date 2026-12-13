@@ -27,15 +27,15 @@ export const copy = {
   exactTimeNeeded: 'Enter the exact birth time. A guessed time gives a wrong chart.',
   firstSave:
     'Saved on this phone. This profile is stored on your phone and its backup, not in an account.',
-  placeSomeOfMany:
-    'Showing the first {shown} of {total} places in this district. Choose a nearer district, ' +
-    'or type the name instead.',
+  placeSomeOfMany: 'Showing {shown} of {total} places in this district.',
   placeNoTowns: 'No places are listed in this district.',
-  placeTypeInstead: 'This place is not in a district list, so type its name.',
+  placeTypeInstead: 'Type the name instead',
+  placeNoDistricts: 'This place is in no district list, so type its name.',
+  placeTownByName: 'Type the town name.',
 
   placeHint: 'Type the town name in English letters for best results.',
   placeNotFound:
-    'No match. Try the present-day state name or the nearest town, or enter coordinates under Advanced.',
+    'No match. Try the nearest town, pick the district above, or enter coordinates under Advanced.',
   noSunrise: 'The Sun does not rise here today, so there are no daytime windows.',
   beforeSunrise: 'The traditional day changes at sunrise. This is the coming day.',
   chartChanged: 'This chart was recalculated and some positions changed.',
@@ -118,7 +118,6 @@ export const copy = {
   placeState: 'State or region',
   placeDistrict: 'District',
   placeTown: 'Town or village',
-  placeAnywhere: 'Anywhere',
   placeChange: 'Change',
   placeSearching: 'Searching…',
   placeMore: 'Show more',
@@ -162,8 +161,6 @@ export const copy = {
   profileMine: 'Mine',
   profileOthers: 'Others',
   profileNone: 'No profiles yet.',
-  profileLoading: 'Opening your profiles…',
-  profileFirstRun: 'Add a birth to begin.',
   profileShowing: 'Showing',
   profileChange: 'Change',
 

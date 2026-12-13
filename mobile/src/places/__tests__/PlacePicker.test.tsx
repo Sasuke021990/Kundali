@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 
+import { messageFor } from '../../api/failures';
 import { copy, fill } from '../../copy';
 import { PlacePicker } from '../PlacePicker';
 import { candidate, fakePlacesApi, page, VERSIONS } from './fakePlacesApi';
@@ -200,5 +201,85 @@ it('offers the town field in a state whose places carry no district', async () =
 
   expect(screen.queryByText(copy.placeDistrict)).toBeNull();
   expect(screen.getByLabelText(copy.placeTown)).toBeTruthy();
+});
+
+
+it('reaches a town past the first page of a large district', async () => {
+  // Hassan district holds 2,431 places and the town of Hassan is row 853, so
+  // a list that stops at its first 20 cannot reach most of its own district.
+  const api = fakePlacesApi({
+    townsFor: (offset) => (offset === 0 ? page(20, 2431) : page(20, 2431, 20)),
+  });
+  await render(<PlacePicker api={api} onPick={jest.fn()} />);
+  await settle();
+  await chooseChip('Karnataka');
+  await chooseChip('Dharwad');
+
+  expect(screen.queryByText('Town 25')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: copy.placeMore }));
+  await settle();
+
+  expect(screen.getByText('Town 25')).toBeTruthy();
+  expect(api.townCalls.map((call) => call.offset)).toEqual([0, 20]);
+});
+
+it('opens the town field when the reader asks to type instead', async () => {
+  // A place with no district at all - 81 of them in Karnataka - is in no
+  // district list, so typing has to stay reachable from the cascade.
+  const api = fakePlacesApi();
+  await render(<PlacePicker api={api} onPick={jest.fn()} />);
+  await settle();
+  await chooseChip('Karnataka');
+
+  expect(screen.queryByLabelText(copy.placeTown)).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: copy.placeTypeInstead }));
+
+  expect(screen.getByLabelText(copy.placeTown)).toBeTruthy();
+});
+
+it('stops saying it is searching when the reader changes state', async () => {
+  const api = fakePlacesApi({
+    states: [
+      { code: '19', name: 'Karnataka' },
+      { code: '16', name: 'Tamil Nadu' },
+    ],
+  });
+  await render(<PlacePicker api={api} onPick={jest.fn()} />);
+  await settle();
+  await chooseChip('Karnataka');
+  await chooseChip('Dharwad');
+  // The state list collapses to the chosen chip, so changing it goes through
+  // its Change - the second of the three, after the country's - and that is
+  // the sequence that leaves the old district set for a render.
+  await fireEvent.press(screen.getAllByText(copy.placeChange)[1]);
+  await settle();
+  await chooseChip('Tamil Nadu');
+
+  expect(screen.queryByText(copy.placeSearching)).toBeNull();
+});
+
+it('says so when the district list cannot be read', async () => {
+  const api = fakePlacesApi({
+    districtsResult: { ok: false, failure: { kind: 'offline' } },
+  });
+  await render(<PlacePicker api={api} onPick={jest.fn()} />);
+  await settle();
+  await chooseChip('Karnataka');
+
+  expect(screen.getByText(messageFor({ kind: 'offline' }))).toBeTruthy();
+});
+
+
+it('does not blame the district list when the state list is what failed', async () => {
+  // Offline in India, `states` fails and the list stays empty, which looks
+  // exactly like a country that has no states. Saying "this place is in no
+  // district list" would be untrue and would send the reader to a field whose
+  // search is just as offline.
+  const api = fakePlacesApi({ statesResult: { ok: false, failure: { kind: 'offline' } } });
+  await render(<PlacePicker api={api} onPick={jest.fn()} />);
+  await settle();
+
+  expect(screen.getByText(messageFor({ kind: 'offline' }))).toBeTruthy();
+  expect(screen.queryByText(copy.placeNoDistricts)).toBeNull();
 });
 

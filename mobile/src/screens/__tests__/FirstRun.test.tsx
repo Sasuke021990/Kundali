@@ -1,11 +1,25 @@
 import { screen } from '@testing-library/react-native';
 import React from 'react';
 
-import { copy } from '../../copy';
-import { useProfilesLoaded, useSelectedProfile } from '../../services';
 import type { Profile, Store } from '../../store/store';
-import { Text } from '../../ui/Text';
 import { CHART, freshStore, HUBLI_PLACE, renderScreen, screenApi, VERSIONS } from './harness';
+
+// Only the two navigation primitives are stood in for: Tabs renders its
+// children's absence, and a Redirect says where it would have sent the reader.
+// What is under test is the layout's own decision, not expo-router.
+jest.mock('expo-router', () => {
+  const { Text } = jest.requireActual('react-native');
+  const React = jest.requireActual('react') as typeof import('react');
+  const Tabs = () => React.createElement(Text, null, 'tabs');
+  (Tabs as unknown as { Screen: () => null }).Screen = () => null;
+  return {
+    Tabs,
+    Redirect: ({ href }: { href: string }) => React.createElement(Text, null, `redirect ${href}`),
+  };
+});
+
+// eslint-disable-next-line import/first
+import TabsLayout from '../../app/(tabs)/_layout';
 
 let store: Store & { close(): void };
 
@@ -27,39 +41,48 @@ afterEach(() => {
   store.close();
 });
 
-/** Stands in for a tab: says whether the app would send the reader to the form. */
-function Gate() {
-  const { profiles } = useSelectedProfile();
-  const loaded = useProfilesLoaded();
-  if (!loaded) return <Text>{copy.profileLoading}</Text>;
-  return <Text>{profiles.length === 0 ? copy.profileFirstRun : 'has profiles'}</Text>;
-}
+it('sends a reader with nothing saved to the profile form', async () => {
+  await renderScreen(<TabsLayout />, screenApi(), store);
 
-it('sends a reader with nothing saved to the form', async () => {
-  await renderScreen(<Gate />, screenApi(), store);
-
-  expect(screen.getByText(copy.profileFirstRun)).toBeTruthy();
+  expect(screen.getByText('redirect /profile/new')).toBeTruthy();
+  expect(screen.queryByText('tabs')).toBeNull();
 });
 
-it('does not send a reader whose profiles are still loading', async () => {
-  // The list starts empty before the store answers. Redirecting on that would
-  // throw every reader with a saved profile at the form on each cold start.
+it('does not redirect while the profiles are still being read', async () => {
+  // The list starts empty before the store answers. Acting on that would throw
+  // every reader with a saved profile at the form on each cold start.
   await store.saveProfile(ASHA, CHART, VERSIONS);
   const slow = {
     ...store,
     listProfiles: () => new Promise<Profile[]>(() => {}),
   } as unknown as Store;
 
-  await renderScreen(<Gate />, screenApi(), slow);
+  await renderScreen(<TabsLayout />, screenApi(), slow);
 
-  expect(screen.getByText(copy.profileLoading)).toBeTruthy();
-  expect(screen.queryByText(copy.profileFirstRun)).toBeNull();
+  expect(screen.getByText('tabs')).toBeTruthy();
+  expect(screen.queryByText('redirect /profile/new')).toBeNull();
 });
 
-it('leaves a reader with a saved profile where they are', async () => {
+it('leaves a reader with a saved profile on the tabs', async () => {
   await store.saveProfile(ASHA, CHART, VERSIONS);
 
-  await renderScreen(<Gate />, screenApi(), store);
+  await renderScreen(<TabsLayout />, screenApi(), store);
 
-  expect(screen.getByText('has profiles')).toBeTruthy();
+  expect(screen.getByText('tabs')).toBeTruthy();
+  expect(screen.queryByText('redirect /profile/new')).toBeNull();
 });
+
+
+it('sends a reader to the form when they delete their last profile', async () => {
+  // Review Focus 4. The redirect does not distinguish a first run from this,
+  // and should not: the app can do nothing either way. What it must not do is
+  // strand them in a form with no way out, which is why Done falls back to
+  // replacing the tabs.
+  await store.saveProfile(ASHA, CHART, VERSIONS);
+  await store.deleteProfile(ASHA.id);
+
+  await renderScreen(<TabsLayout />, screenApi(), store);
+
+  expect(screen.getByText('redirect /profile/new')).toBeTruthy();
+});
+

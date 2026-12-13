@@ -47,7 +47,11 @@ That needs `data/places.sqlite`, which is built once from GeoNames and is about
 ```
 
 For a quick run without that download, point the server at a small database
-built from the test fixtures (Hubli, Gadag and a handful more):
+built from the test fixtures. It holds six places in all - Hubli, Dharwad and
+two Hosurs in Karnataka, London, and Taveuni Village in Fiji - so searching
+for anywhere else correctly finds nothing, and the district and town
+dropdowns have almost nothing to offer. Build the real database for any run
+that exercises the place picker:
 
 ```powershell
 .venv\Scripts\python -c "import sys; sys.path.insert(0,'.'); from pathlib import Path; from scripts import build_places; build_places.build(Path('tests/places/fixtures'), Path('places-fixture.sqlite'))"

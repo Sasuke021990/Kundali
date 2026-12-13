@@ -8,10 +8,12 @@ import { useTheme } from '../../theme/ThemeProvider';
  * Profiles - and nothing at all until one birth is saved.
  *
  * Every tab reads a chart, so with nothing on the phone all five show the
- * same sentence asking for a profile. The form is where the reader has to
- * end up, so they are sent there instead of being given four tabs that
- * cannot answer. The tabs keep their own empty sentences for the case where
- * every profile is later deleted.
+ * same sentence asking for a profile. The form is where the reader has to end
+ * up, so they are sent there instead of being given five tabs that cannot
+ * answer - on a first run and equally after the last profile is deleted,
+ * since the app can do nothing either way. The tabs keep their own empty
+ * sentences for the moment between a deletion and this redirect, and for any
+ * screen reached outside the tabs.
  *
  * The redirect waits for the store: an empty list before it answers is not
  * the same as an empty list after, and acting on the first would throw a

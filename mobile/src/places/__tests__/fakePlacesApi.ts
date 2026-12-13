@@ -44,9 +44,15 @@ export interface FakePlacesOptions {
   locate?: ApiResult<LocatedRecord>;
   /** Left out, one state: Karnataka, as the fixture has it. */
   states?: { code: string; name: string }[];
+  /** Answers `states` outright, failure included, in place of the list. */
+  statesResult?: ApiResult<{ code: string; name: string }[]>;
   /** Left out, the two districts of the test fixture. */
   districts?: string[];
+  /** Answers `districts` outright, failure included, in place of the list. */
+  districtsResult?: ApiResult<string[]>;
   towns?: ApiResult<SearchResult>;
+  /** Answers each `towns` call, so paging can be followed. */
+  townsFor?: (offset: number) => ApiResult<SearchResult>;
 }
 
 const LOCATED: ApiResult<LocatedRecord> = {
@@ -64,14 +70,17 @@ export function fakePlacesApi(options: FakePlacesOptions = {}): FakePlacesApi {
     searchCalls,
     locateCalls,
     townCalls,
-    states: async () => ({ ok: true, data: options.states ?? STATES, versions: VERSIONS }),
-    districts: async () => ({
-      ok: true,
-      data: options.districts ?? ['Belagavi', 'Dharwad'],
-      versions: VERSIONS,
-    }),
+    states: async () =>
+      options.statesResult ?? { ok: true, data: options.states ?? STATES, versions: VERSIONS },
+    districts: async () =>
+      options.districtsResult ?? {
+        ok: true,
+        data: options.districts ?? ['Belagavi', 'Dharwad'],
+        versions: VERSIONS,
+      },
     towns(country, state, district, offset = 0) {
       townCalls.push({ country, state, district, offset });
+      if (options.townsFor) return Promise.resolve(options.townsFor(offset));
       return Promise.resolve(
         options.towns ?? { ok: true, data: { candidates: [candidate()], total: 1 }, versions: VERSIONS },
       );

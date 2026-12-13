@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import type { ApiClient, SearchResult, StateRecord } from '../api/client';
+import type { Failure } from '../api/failures';
 import { messageFor } from '../api/failures';
 import type { components } from '../api/generated/contract';
 import { copy, fill } from '../copy';
@@ -46,7 +47,10 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
   const [districts, setDistricts] = useState<string[] | null>(null);
   const [district, setDistrict] = useState<string | null>(null);
   const [towns, setTowns] = useState<SearchResult | null>(null);
+  const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [problem, setProblem] = useState<Failure | null>(null);
+  const [typing, setTyping] = useState(false);
   const search = usePlaceSearch(api, country, state);
 
   useEffect(() => {
@@ -56,8 +60,11 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
     setDistricts(null);
     setDistrict(null);
     setTowns(null);
+    setProblem(null);
     void api.states(country).then((result) => {
-      if (current && result.ok) setStates(result.data);
+      if (!current) return;
+      if (result.ok) setStates(result.data);
+      else setProblem(result.failure);
     });
     return () => {
       current = false;
@@ -69,33 +76,68 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
     setDistricts(null);
     setDistrict(null);
     setTowns(null);
+    setProblem(null);
     if (state === null) return;
     void api.districts(country, state).then((result) => {
-      if (current && result.ok) setDistricts(result.data);
+      if (!current) return;
+      if (result.ok) setDistricts(result.data);
+      else setProblem(result.failure);
     });
     return () => {
       current = false;
     };
   }, [api, country, state]);
 
+  // Reset the paging whenever the district changes, so page 2 of one district
+  // is never appended to page 1 of another.
+  useEffect(() => {
+    setTowns(null);
+    setOffset(0);
+  }, [country, state, district]);
+
   useEffect(() => {
     let current = true;
-    setTowns(null);
-    if (state === null || district === null) return;
+    if (state === null || district === null) {
+      // Changing state leaves the old district set for one render, so this
+      // branch is reached with a request already in flight: clearing the flag
+      // here is what stops "Searching..." from sticking with nothing to wait for.
+      setLoading(false);
+      return;
+    }
     setLoading(true);
-    void api.towns(country, state, district).then((result) => {
+    void api.towns(country, state, district, offset).then((result) => {
       if (!current) return;
       setLoading(false);
-      if (result.ok) setTowns(result.data);
+      if (!result.ok) {
+        setProblem(result.failure);
+        return;
+      }
+      // Pages accumulate: a reader walking a 2,431-place district keeps what
+      // they have already scrolled past.
+      setTowns((held) =>
+        held === null || offset === 0
+          ? result.data
+          : { candidates: [...held.candidates, ...result.data.candidates], total: result.data.total },
+      );
     });
     return () => {
       current = false;
+      setLoading(false);
     };
-  }, [api, country, state, district]);
+  }, [api, country, state, district, offset]);
 
-  // Typing is the way through only where the cascade has nowhere to go: a
-  // country with no states, or a state whose places carry no district.
-  const byTyping = states.length === 0 || (districts !== null && districts.length === 0);
+  // The cascade cannot reach everything, so the field stays reachable. It is
+  // shown outright where the cascade has nowhere to go - a country with no
+  // states, a state whose places carry no district - and behind a button
+  // otherwise, for the 2,718 Indian places that are in no district at all and
+  // for a reader who does not know which present-day state holds their
+  // village.
+  // A list that failed is empty too, and the two must not read alike: a
+  // request that could not be made says so, rather than telling the reader
+  // their birth place is in no district.
+  const stranded =
+    problem === null && (states.length === 0 || (districts !== null && districts.length === 0));
+  const byTyping = stranded || typing;
   const nothingFound = search.status === 'done' && search.candidates.length === 0;
 
   return (
@@ -126,10 +168,12 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
         />
       ) : null}
 
+      {problem ? <Notice kind="warning" message={messageFor(problem)} /> : null}
+
       {byTyping ? (
         <View style={styles.group}>
           <Text variant="label" tone="muted">
-            {copy.placeTypeInstead}
+            {stranded ? copy.placeNoDistricts : copy.placeTownByName}
           </Text>
           <Field
             label={copy.placeTown}
@@ -164,18 +208,26 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
             <Notice message={copy.placeNoTowns} />
           ) : null}
           {towns !== null && towns.total > towns.candidates.length ? (
-            <Notice
-              message={fill(copy.placeSomeOfMany, {
+            <Text variant="label" tone="muted">
+              {fill(copy.placeSomeOfMany, {
                 shown: towns.candidates.length,
                 total: towns.total,
               })}
-            />
+            </Text>
           ) : null}
           <View>
             {(towns?.candidates ?? []).map((found) => (
               <Row key={found.id} candidate={found} onPress={() => onPick(toPlace(found))} />
             ))}
           </View>
+          {towns !== null && towns.total > towns.candidates.length ? (
+            <Button
+              title={copy.placeMore}
+              variant="secondary"
+              onPress={() => setOffset(towns.candidates.length)}
+            />
+          ) : null}
+          <Button title={copy.placeTypeInstead} variant="quiet" onPress={() => setTyping(true)} />
         </View>
       )}
 
