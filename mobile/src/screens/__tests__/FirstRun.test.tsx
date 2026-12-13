@@ -4,14 +4,17 @@ import React from 'react';
 import type { Profile, Store } from '../../store/store';
 import { CHART, freshStore, HUBLI_PLACE, renderScreen, screenApi, VERSIONS } from './harness';
 
-// Only the two navigation primitives are stood in for: Tabs renders its
-// children's absence, and a Redirect says where it would have sent the reader.
-// What is under test is the layout's own decision, not expo-router.
+// Only the two navigation primitives are stood in for: Tabs marks itself and
+// renders its screens' titles, and a Redirect says where it would have sent
+// the reader. What is under test is the layout's own decision, not
+// expo-router.
 jest.mock('expo-router', () => {
   const { Text } = jest.requireActual('react-native');
   const React = jest.requireActual('react') as typeof import('react');
-  const Tabs = () => React.createElement(Text, null, 'tabs');
-  (Tabs as unknown as { Screen: () => null }).Screen = () => null;
+  const Tabs = ({ children }: { children?: React.ReactNode }) =>
+    React.createElement(React.Fragment, null, React.createElement(Text, null, 'tabs'), children);
+  (Tabs as unknown as { Screen: (p: { options?: { title?: string } }) => React.ReactElement }).Screen =
+    ({ options }) => React.createElement(Text, null, `tab ${options?.title ?? ''}`);
   return {
     Tabs,
     Redirect: ({ href }: { href: string }) => React.createElement(Text, null, `redirect ${href}`),
@@ -86,3 +89,18 @@ it('sends a reader to the form when they delete their last profile', async () =>
   expect(screen.getByText('redirect /profile/new')).toBeTruthy();
 });
 
+
+
+it('offers five tabs, and Profiles is not one of them', async () => {
+  await store.saveProfile(ASHA, CHART, VERSIONS);
+
+  await renderScreen(<TabsLayout />, screenApi(), store);
+
+  for (const title of ['Today', 'Reading', 'Chart', 'Future', 'Match']) {
+    expect(screen.getByText(`tab ${title}`)).toBeTruthy();
+  }
+  // Switching person is what a reader does often and the header already does
+  // it; managing profiles is rare, and was spending a slot in the bar on it.
+  expect(screen.queryByText('tab Profiles')).toBeNull();
+  expect(screen.getAllByText(/^tab /)).toHaveLength(5);
+});

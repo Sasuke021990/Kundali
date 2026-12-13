@@ -245,6 +245,7 @@ export const copy = {
    * where the effort goes without saying what it does not claim. This is about
    * the method rather than the area, so it is one sentence and not five.
    */
+  profileManageHint: 'Opens the list of saved profiles',
   chartTitle: 'Chart',
   readingTitle: 'Reading',
   areaStrainHedge: 'A chart says where the effort goes, not what will happen.',

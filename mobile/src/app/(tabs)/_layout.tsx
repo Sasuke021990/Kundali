@@ -4,8 +4,12 @@ import { useProfilesLoaded, useSelectedProfile } from '../../services';
 import { useTheme } from '../../theme/ThemeProvider';
 
 /**
- * Five tabs, in the order the design sets: Today, Chart, Future, Match,
- * Profiles - and nothing at all until one birth is saved.
+ * Five tabs, in the order the design sets: Today, Reading, Chart, Future,
+ * Match - and nothing at all until one birth is saved.
+ *
+ * Profiles is not among them. Switching person is what a reader does often,
+ * and the name at the top of every screen already does it; managing profiles
+ * is rare, and the slot it held in the bar now belongs to the reading.
  *
  * Every tab reads a chart, so with nothing on the phone all five show the
  * same sentence asking for a profile. The form is where the reader has to end
@@ -36,10 +40,10 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Today' }} />
+      <Tabs.Screen name="reading" options={{ title: 'Reading' }} />
       <Tabs.Screen name="chart" options={{ title: 'Chart' }} />
       <Tabs.Screen name="future" options={{ title: 'Future' }} />
       <Tabs.Screen name="match" options={{ title: 'Match' }} />
-      <Tabs.Screen name="profiles" options={{ title: 'Profiles' }} />
     </Tabs>
   );
 }
