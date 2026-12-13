@@ -6,6 +6,11 @@ export interface ChartProps {
   /** Width and height in points; the chart is square. */
   size: number;
   onPressHouse(house: number): void;
+  /**
+   * Defaults to the style's own name. The flattened Chart draws the birth
+   * chart and its navamsha on one screen, so the two need telling apart.
+   */
+  testID?: string;
 }
 
 /** What a screen reader says for one house. */

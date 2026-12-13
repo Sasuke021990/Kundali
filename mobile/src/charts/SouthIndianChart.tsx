@@ -8,11 +8,11 @@ import { signName } from './model';
 import { houseLabel, type ChartProps } from './shared';
 
 /** The fixed grid: every sign always in the same place, lagna marked "As". */
-export function SouthIndianChart({ model, size, onPressHouse }: ChartProps) {
+export function SouthIndianChart({ model, size, onPressHouse, testID = 'south-chart' }: ChartProps) {
   const { palette } = useTheme();
   const cell = Math.max(MIN_TAP, size / 4);
   return (
-    <View testID="south-chart" style={{ width: cell * 4, height: cell * 4 }}>
+    <View testID={testID} style={{ width: cell * 4, height: cell * 4 }}>
       {model.houses.map((house) => {
         const { col, row } = SOUTH_CELLS[house.sign];
         const isLagna = house.sign === model.lagnaSign;

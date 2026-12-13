@@ -4,7 +4,7 @@ import React from 'react';
 import timingFixture from '../../api/__fixtures__/timing.json';
 import type { TimingResult } from '../../api/client';
 import { copy, fill } from '../../copy';
-import { ChartScreen } from '../ChartScreen';
+import { ReadingScreen } from '../ReadingScreen';
 import type { Profile } from '../../store/store';
 import { CHART, freshStore, HUBLI_PLACE, renderScreen, screenApi, VERSIONS } from './harness';
 
@@ -34,12 +34,10 @@ async function openAreas(withTiming = true) {
   await store.saveProfile(ASHA, CHART, VERSIONS);
   if (withTiming) await store.putResult('timing:asha:2026-12-07', TIMING, VERSIONS, 'asha');
   await renderScreen(
-    <ChartScreen onAdd={jest.fn()} />,
+    <ReadingScreen onAdd={jest.fn()} />,
     screenApi([{ ok: false, failure: { kind: 'offline' } }]),
     store,
   );
-  await screen.findByTestId('north-chart');
-  await fireEvent.press(screen.getByRole('button', { name: copy.chartTabAreas }));
   return within(await screen.findByTestId('areas'));
 }
 

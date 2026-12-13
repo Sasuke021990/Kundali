@@ -56,7 +56,6 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
 
   return (
     <View testID="areas" style={styles.list}>
-      <Text variant="title">{copy.chartTabAreas}</Text>
       {ranked.map((verdict, index) => (
         <AreaCard
           key={verdict.area}

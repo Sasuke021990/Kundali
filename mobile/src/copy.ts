@@ -179,7 +179,6 @@ export const copy = {
   chartKeyRetrograde: '(R) means the planet is moving backwards against the stars.',
   chartNone: 'No chart yet. Add a profile to see one.',
   chartLoading: 'Working out the chart…',
-  chartTabChart: 'Chart',
   chartTabNavamsha: 'Navamsha',
   chartTabAshtakavarga: 'Ashtakavarga',
   chartCalculatedOn: 'Calculated on {date}.',
@@ -224,7 +223,6 @@ export const copy = {
   serviceBusy: 'Service busy, try again in {seconds} seconds.',
   updateRequired: 'Update the app to continue. Your saved charts are still here.',
   // The Areas section.
-  chartTabAreas: 'Areas',
   areaSelf: 'Self and vitality',
   areaMoney: 'Money and income',
   areaHome: 'Home and family',
@@ -247,6 +245,8 @@ export const copy = {
    * where the effort goes without saying what it does not claim. This is about
    * the method rather than the area, so it is one sentence and not five.
    */
+  chartTitle: 'Chart',
+  readingTitle: 'Reading',
   areaStrainHedge: 'A chart says where the effort goes, not what will happen.',
   areaSupporting: 'What supports it',
   areaOpposing: 'What works against it',

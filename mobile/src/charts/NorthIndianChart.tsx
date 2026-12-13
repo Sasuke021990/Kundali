@@ -7,11 +7,11 @@ import { cellLabels, centreOf, NORTH_HOUSES } from './geometry';
 import { houseLabel, type ChartProps } from './shared';
 
 /** The diamond: house 1 at top centre, the rest anticlockwise. */
-export function NorthIndianChart({ model, size, onPressHouse }: ChartProps) {
+export function NorthIndianChart({ model, size, onPressHouse, testID = 'north-chart' }: ChartProps) {
   const { palette } = useTheme();
   const tap = Math.max(MIN_TAP, size / 8);
   return (
-    <View testID="north-chart" style={{ width: size, height: size }}>
+    <View testID={testID} style={{ width: size, height: size }}>
       <Svg width={size} height={size}>
         {model.houses.map((house) => (
           <Polygon
