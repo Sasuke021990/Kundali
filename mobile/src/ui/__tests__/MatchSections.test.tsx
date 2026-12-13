@@ -253,18 +253,11 @@ it('heads each of its three cards, so the reader can move between them', async (
       }),
     }),
   ).toBeTruthy();
-  expect(
-    screen.getByRole('header', { name: leadingManglik(ANSWER.manglik_analysis) }),
-  ).toBeTruthy();
+  // The recorded answer has the groom's reading standing and the bride's
+  // raised then cancelled. Stated as a literal rather than derived: a helper
+  // repeating the component's own rule would assert it twice and pin nothing.
+  expect(screen.getByRole('header', { name: copy.matchManglikOneOfTwo })).toBeTruthy();
 });
-
-/** The heading the Mars card is expected to carry, from the two readings. */
-function leadingManglik(analysis: CompatibilityResult['manglik_analysis']): string {
-  const standing = [analysis.male, analysis.female].filter((person) => person.is_manglik).length;
-  if (standing === 0) return copy.matchManglikNeither;
-  if (standing === 1) return copy.matchManglikOneOfTwo;
-  return copy.matchManglikBothRead;
-}
 
 describe('the score states itself, the measures explain it', () => {
   it('heads the score with the verdict, and the term beneath', async () => {
@@ -311,5 +304,68 @@ describe('the score states itself, the measures explain it', () => {
 
     expect(screen.queryByTestId('manglik-why-control')).toBeNull();
     expect(screen.queryByText(copy.whyThis)).toBeNull();
+  });
+});
+
+describe('the Mars heading tells a cancelled reading from one never raised', () => {
+  /** One person's reading, as the engine reports it. */
+  function reading(raw: boolean, stands: boolean) {
+    return { ...ANSWER.manglik_analysis.male, raw_manglik: raw, is_manglik: stands };
+  }
+
+  function withReadings(male: [boolean, boolean], female: [boolean, boolean]) {
+    return {
+      ...ANSWER.manglik_analysis,
+      male: reading(...male),
+      female: { ...ANSWER.manglik_analysis.female, raw_manglik: female[0], is_manglik: female[1] },
+    };
+  }
+
+  it('says neither only when neither was ever raised', async () => {
+    await show(
+      <ManglikCard
+        analysis={withReadings([false, false], [false, false])}
+        groomName="Ravi"
+        brideName="Asha"
+      />,
+    );
+
+    expect(screen.getByRole('header', { name: copy.matchManglikNeither })).toBeTruthy();
+  });
+
+  it('does not say neither when a reading was raised and cancelled', async () => {
+    // compatibility.py:303 - is_manglik is `raw_manglik and not cancelled`, so
+    // a cancelled reading counts as nothing standing. The card's own sentences
+    // exist to tell those two apart; its heading must not flatten them again.
+    const cancelled = withReadings([true, false], [false, false]);
+
+    await show(<ManglikCard analysis={cancelled} groomName="Ravi" brideName="Asha" />);
+
+    expect(screen.queryByText(copy.matchManglikNeither)).toBeNull();
+    expect(screen.getByRole('header', { name: copy.matchManglikCancelledHead })).toBeTruthy();
+  });
+
+  it('says one of the two when exactly one stands', async () => {
+    await show(
+      <ManglikCard
+        analysis={withReadings([true, true], [false, false])}
+        groomName="Ravi"
+        brideName="Asha"
+      />,
+    );
+
+    expect(screen.getByRole('header', { name: copy.matchManglikOneOfTwo })).toBeTruthy();
+  });
+
+  it('says both when both stand', async () => {
+    await show(
+      <ManglikCard
+        analysis={withReadings([true, true], [true, true])}
+        groomName="Ravi"
+        brideName="Asha"
+      />,
+    );
+
+    expect(screen.getByRole('header', { name: copy.matchManglikBothRead })).toBeTruthy();
   });
 });

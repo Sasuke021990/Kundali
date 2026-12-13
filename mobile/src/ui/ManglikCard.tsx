@@ -34,13 +34,23 @@ function sentenceFor(person: Person, name: string): string {
 /**
  * What the two readings came to, in one line.
  *
- * `is_manglik` is the reading that stood, so a cancelled one does not count
- * here: the heading says what holds, and the two sentences beneath say for
- * whom and whether anything undid it.
+ * `is_manglik` is already `raw_manglik and not cancelled`
+ * (`compatibility.py:303`), so counting only what stands would head a
+ * cancelled reading "Neither reading came out Manglik." - the very conflation
+ * `sentenceFor` exists to prevent, printed in the largest type on the card and
+ * read by someone the plain line is meant to satisfy on its own. A reading
+ * that was raised and undone is a judgement another placement cancelled, not
+ * nothing found, and a reader told "no" for both cannot check either against
+ * another source.
  */
 function leading(analysis: Analysis): string {
-  const standing = [analysis.male, analysis.female].filter((person) => person.is_manglik).length;
-  if (standing === 0) return copy.matchManglikNeither;
+  const both = [analysis.male, analysis.female];
+  const standing = both.filter((person) => person.is_manglik).length;
+  if (standing === 0) {
+    return both.some((person) => person.raw_manglik)
+      ? copy.matchManglikCancelledHead
+      : copy.matchManglikNeither;
+  }
   if (standing === 1) return copy.matchManglikOneOfTwo;
   return copy.matchManglikBothRead;
 }

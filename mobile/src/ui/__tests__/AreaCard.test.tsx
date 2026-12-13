@@ -65,7 +65,7 @@ it('shows both sides of a divided area and names neither a winner', async () => 
   const panel = within(screen.getByTestId('area-money-why'));
   expect(panel.getByTestId('area-money-why-for')).toBeTruthy();
   expect(panel.getByTestId('area-money-why-against')).toBeTruthy();
-  expect(screen.getByText(copy.whyAgainst)).toBeTruthy();
+  expect(screen.getByText(copy.areaOpposing)).toBeTruthy();
 });
 
 it('says nothing notable rather than a ratio for a quiet area', async () => {
@@ -197,9 +197,34 @@ it('still says how many rules it stands on', async () => {
   expect(card.getByText(fill(copy.areaBasedOn, { n: 3 }))).toBeTruthy();
 });
 
-it('keeps the panel tappable when the line wraps to two', async () => {
-  await show(verdict({ band: 'strain', ratio: 1 / 3 }));
-  const control = screen.getByTestId('area-money-why-control');
-  const flat = StyleSheet.flatten(control.props.style) as { minHeight?: number };
+it('lets the longest line wrap rather than clipping it', async () => {
+  // The band words and the ratio do not change the layout, so asserting the
+  // control's own minHeight here would read back a constant and pass for any
+  // line at any text size. What a long line actually needs is a heading that
+  // is allowed to grow: no line cap and no fixed height anywhere on it.
+  const longest = AREA_LINE.partnership.favourable;
+  expect(longest.length).toBeGreaterThan(55);
+
+  await show(verdict({ area: 'partnership', band: 'favourable' }));
+
+  const heading = screen.getByText(longest);
+  expect(heading.props.numberOfLines).toBeUndefined();
+  const style = StyleSheet.flatten(heading.props.style) as {
+    height?: number;
+    maxHeight?: number;
+    lineHeight?: number;
+  };
+  expect(style.height).toBeUndefined();
+  expect(style.maxHeight).toBeUndefined();
+});
+
+it('keeps the panel tappable at a text size that wraps the line', async () => {
+  // The tap target is a minimum, not a height, so it survives a heading that
+  // grows. Measured on the rendered control rather than read off the module.
+  await show(verdict({ area: 'partnership', band: 'favourable' }));
+
+  const control = screen.getByTestId('area-partnership-why-control');
+  const flat = StyleSheet.flatten(control.props.style) as { minHeight?: number; height?: number };
   expect(flat.minHeight).toBeGreaterThanOrEqual(MIN_TAP);
+  expect(flat.height).toBeUndefined();
 });

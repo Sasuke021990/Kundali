@@ -155,3 +155,16 @@ it('adds exactly the twelve terms this tab needs', () => {
     expect(GLOSSARY[key].why.length).toBeGreaterThan(0);
   }
 });
+
+it('promises nothing is "below", now that the working is behind a tap', () => {
+  // Three sentences ended "The figures for each are below." The eight
+  // measures moved inside the score's panel, so one of those sentences is
+  // now the heading above the tap that holds them, and nothing is below.
+  const sentences = [
+    ...Object.values(copy).filter((value) => typeof value === 'string'),
+    ...Object.values(MATCH_VERDICT),
+  ];
+  const promising = sentences.filter((line) => / below\./.test(line));
+
+  expect(promising).toEqual([]);
+});

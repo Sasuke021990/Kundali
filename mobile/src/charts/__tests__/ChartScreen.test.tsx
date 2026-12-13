@@ -404,3 +404,46 @@ it('draws a chart that carries no ashtakavarga of its own', async () => {
   expect(await screen.findByTestId('north-chart')).toBeTruthy();
   expect(screen.queryByTestId('ashtakavarga')).toBeNull();
 });
+
+it('opens the navamsha house that was tapped, not the birth chart’s', async () => {
+  // Both diagrams report house numbers and both are on screen, so a bare
+  // number loses which chart it came from. Navamsha house 1 is Sagittarius
+  // with Sun, Jupiter and Ketu; the birth chart's is Pisces with the Sun.
+  await withProfile();
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+
+  await fireEvent.press(
+    await screen.findByLabelText('House 1, Sagittarius, Sun, Jupiter, Ketu'),
+  );
+
+  const sheet = within(screen.getByTestId('house-sheet'));
+  expect(sheet.getByText('Sagittarius')).toBeTruthy();
+  expect(sheet.getByText('Jupiter')).toBeTruthy();
+  expect(sheet.queryByText('Pisces')).toBeNull();
+});
+
+it('names the chart a house came from, both being on screen', async () => {
+  await withProfile();
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+
+  await fireEvent.press(
+    await screen.findByLabelText('House 1, Sagittarius, Sun, Jupiter, Ketu'),
+  );
+
+  expect(within(screen.getByTestId('house-sheet')).getByText(copy.chartTabNavamsha)).toBeTruthy();
+});
+
+it('puts the house sheet with the diagram it was tapped on', async () => {
+  // The sheet is an inline card, not a modal, and the screen does not scroll
+  // to it: rendered last it would appear below the planet table, the
+  // navamsha and the ashtakavarga, so a tap at the top moves nothing.
+  await withProfile();
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+
+  await fireEvent.press(await screen.findByLabelText('House 1, Pisces, Sun'));
+
+  const order = screen
+    .getAllByTestId(/^(north-chart|house-sheet|planet-table|north-navamsha|ashtakavarga)$/)
+    .map((node) => String(node.props.testID));
+  expect(order.indexOf('house-sheet')).toBe(order.indexOf('north-chart') + 1);
+});

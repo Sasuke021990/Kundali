@@ -57,11 +57,14 @@ export function WhyPanel({ reasons, against = [], children, testID }: WhyPanelPr
         <View testID={testID} style={styles.body}>
           {children}
           {reasons.length > 0 ? (
-            <EvidenceList reasons={reasons} testID={`${testID}-for`} />
+            <>
+              <Text variant="label">{copy.areaSupporting}</Text>
+              <EvidenceList reasons={reasons} testID={`${testID}-for`} />
+            </>
           ) : null}
           {against.length > 0 ? (
             <>
-              <Text variant="label">{copy.whyAgainst}</Text>
+              <Text variant="label">{copy.areaOpposing}</Text>
               <EvidenceList reasons={against} testID={`${testID}-against`} />
             </>
           ) : null}

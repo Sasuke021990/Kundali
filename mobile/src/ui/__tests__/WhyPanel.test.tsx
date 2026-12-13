@@ -37,7 +37,7 @@ it('opens to its reasons and closes again', async () => {
 it('puts the rules that point the other way under their own label', async () => {
   await show(<WhyPanel reasons={forIt} against={against} testID="why" />);
   await fireEvent.press(screen.getByText(copy.whyThis));
-  expect(screen.getByText(copy.whyAgainst)).toBeTruthy();
+  expect(screen.getByText(copy.areaOpposing)).toBeTruthy();
   expect(screen.getByText(against[0].claim)).toBeTruthy();
 });
 
@@ -90,4 +90,14 @@ it('offers nothing when it has neither rows nor reasons', async () => {
   await show(<WhyPanel testID="bare" reasons={[]} />);
 
   expect(screen.queryByTestId('bare-control')).toBeNull();
+});
+
+it('names both lists, not only the one pointing the other way', async () => {
+  // An unnamed group above a named one reads as if the second were a footnote
+  // to the first. Both are groups of rules, and both say which.
+  await show(<WhyPanel reasons={forIt} against={against} testID="why" />);
+  await fireEvent.press(screen.getByTestId('why-control'));
+
+  expect(screen.getByText(copy.areaSupporting)).toBeTruthy();
+  expect(screen.getByText(copy.areaOpposing)).toBeTruthy();
 });

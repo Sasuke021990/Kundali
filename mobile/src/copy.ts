@@ -47,7 +47,7 @@ export const copy = {
   matchRoles:
     '{groom} was taken as the groom and {bride} as the bride. Several of the measures are counted in that order, so swapping the two can change the figures.',
   matchStandingNote:
-    'Two things are read apart from the total: a measure reporting a dosha nothing cancelled, and a Mars reading that differs between the two. At least one of those applies here, and the figures for each are below.',
+    'Two things are read apart from the total: a measure reporting a dosha nothing cancelled, and a Mars reading that differs between the two. At least one of those applies here, and each has its own figure.',
   matchKootaTitle: 'Measure by measure',
   matchMeasure: '{score} of {max}.',
   matchDoshaStands: 'This measure reports a dosha, and nothing cancelled it.',
@@ -55,6 +55,8 @@ export const copy = {
   matchBhakootUnknown: 'The count between the two signs did not come through in a form the app can read.',
   /** What the two Mars readings came to, before the word for them. */
   matchManglikNeither: 'Neither reading came out Manglik.',
+  matchManglikCancelledHead:
+    'A reading came out Manglik and was then cancelled, so neither one stands.',
   matchManglikOneOfTwo: 'One of the two readings came out Manglik.',
   matchManglikBothRead: 'Both readings came out Manglik.',
   matchManglikTitle: 'Mars',
@@ -241,15 +243,14 @@ export const copy = {
   areaWeighting: 'The rules are counted, not weighed: each one here carries the same weight.',
   /** The one affordance every card that states a verdict carries. */
   whyThis: 'Why this?',
-  whyAgainst: 'What works against it',
+  profileManageHint: 'Opens the list of saved profiles',
+  chartTitle: 'Chart',
+  readingTitle: 'Reading',
   /**
    * Row five is the harshest thing on the screen, and the per-area line says
    * where the effort goes without saying what it does not claim. This is about
    * the method rather than the area, so it is one sentence and not five.
    */
-  profileManageHint: 'Opens the list of saved profiles',
-  chartTitle: 'Chart',
-  readingTitle: 'Reading',
   areaStrainHedge: 'A chart says where the effort goes, not what will happen.',
   areaSupporting: 'What supports it',
   areaOpposing: 'What works against it',

@@ -1,5 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { copy } from '../../copy';
 import type { Profile, Store } from '../../store/store';
@@ -51,4 +52,25 @@ it('tells a screen reader that the name leads somewhere', async () => {
 
   const name = await screen.findByRole('button', { name: ASHA.name });
   expect(name.props.accessibilityHint).toBe(copy.profileManageHint);
+});
+
+it('looks tappable, not just to a screen reader', async () => {
+  // The Profiles tab is gone and this is the only way in. A title with no
+  // underline, no accent and no chevron is a control a sighted reader cannot
+  // see - and with one profile saved, the "Change" link is not there either,
+  // so the row would hold nothing but a name.
+  await renderScreen(<ProfileSwitcher />, screenApi(), store);
+
+  const name = await screen.findByText(ASHA.name);
+  const style = StyleSheet.flatten(name.props.style) as { textDecorationLine?: string };
+  expect(style.textDecorationLine).toBe('underline');
+});
+
+it('offers the way in even when only one profile is saved', async () => {
+  // profiles.length > 1 gates the switcher's own "Change" link, which is the
+  // common first-run state: one profile, and this the only control.
+  await renderScreen(<ProfileSwitcher />, screenApi(), store);
+
+  expect(await screen.findByRole('button', { name: ASHA.name })).toBeTruthy();
+  expect(screen.queryByText(copy.profileChange)).toBeNull();
 });

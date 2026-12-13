@@ -50,7 +50,9 @@ const STYLE_KEY = 'chart_style';
 export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
   const { store } = useServices();
   const [style, setStyle] = useState<ChartStyle>('north');
-  const [openHouse, setOpenHouse] = useState<number | null>(null);
+  // Which house, and which of the two diagrams it was read from. A bare
+  // number would resolve against whichever chart the sheet happened to use.
+  const [openHouse, setOpenHouse] = useState<{ house: number; division: Division } | null>(null);
 
   useEffect(() => {
     void store.getMeta(STYLE_KEY).then((saved) => {
@@ -94,7 +96,14 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
             division="d1"
             style={style}
             size={size}
-            onPressHouse={setOpenHouse}
+            onPressHouse={(house) => setOpenHouse({ house, division: 'd1' })}
+          />
+          <OpenHouse
+            chart={chart}
+            open={openHouse}
+            division="d1"
+            from={copy.chartTitle}
+            onClose={() => setOpenHouse(null)}
           />
           <PlanetTable chart={chart} />
           <AbbreviationKey />
@@ -108,8 +117,15 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
             division="d9"
             style={style}
             size={size}
-            onPressHouse={setOpenHouse}
+            onPressHouse={(house) => setOpenHouse({ house, division: 'd9' })}
             testIDSuffix="navamsha"
+          />
+          <OpenHouse
+            chart={chart}
+            open={openHouse}
+            division="d9"
+            from={copy.chartTabNavamsha}
+            onClose={() => setOpenHouse(null)}
           />
 
           {chart.ashtakavarga ? (
@@ -124,13 +140,6 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
               />
             </>
           ) : null}
-
-          <OpenHouse
-            chart={chart}
-            style={style}
-            openHouse={openHouse}
-            onClose={() => setOpenHouse(null)}
-          />
         </>
       )}
     </ChartGate>
@@ -162,26 +171,35 @@ function Diagram({
 }
 
 /**
- * The house a reader tapped, read out of the birth chart.
+ * The house a reader tapped, read out of the chart they tapped it on.
  *
- * Both diagrams report house numbers, and the navamsha's ninth house is not the
- * birth chart's, so the sheet names the division it came from rather than
- * guessing.
+ * One of these sits under each diagram and renders only for taps on that one,
+ * so the sheet appears where the reader is looking. The sheet is an inline
+ * card rather than a modal and the screen does not scroll to it: rendered once
+ * at the foot it would open below the planet table, the navamsha and the
+ * ashtakavarga, and a tap at the top of the screen would move nothing.
+ *
+ * The navamsha's ninth house is not the birth chart's, so the division decides
+ * which model the number is resolved against, and the sheet says which chart
+ * it came from.
  */
 function OpenHouse({
   chart,
-  openHouse,
+  open,
+  division,
+  from,
   onClose,
 }: {
   chart: NatalChartResult;
-  style: ChartStyle;
-  openHouse: number | null;
+  open: { house: number; division: Division } | null;
+  division: Division;
+  from: string;
   onClose: () => void;
 }) {
-  if (openHouse === null) return null;
-  const model = chartModel(chart, 'd1');
-  const house: ChartHouse | null = model.houses[openHouse - 1] ?? null;
-  return house ? <HouseSheet house={house} onClose={onClose} /> : null;
+  if (!open || open.division !== division) return null;
+  const model = chartModel(chart, division);
+  const house: ChartHouse | null = model.houses[open.house - 1] ?? null;
+  return house ? <HouseSheet house={house} from={from} onClose={onClose} /> : null;
 }
 
 const styles = StyleSheet.create({
