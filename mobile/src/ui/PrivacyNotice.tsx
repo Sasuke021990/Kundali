@@ -16,6 +16,7 @@ export function PrivacyNotice({ onAccept }: PrivacyNoticeProps) {
       <Text variant="title" accessibilityRole="header">
         {copy.appName}
       </Text>
+      <Text>{copy.disclaimer}</Text>
       <Text>{copy.privacyNotice}</Text>
       <Button
         title={copy.privacyAccept}

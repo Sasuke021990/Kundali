@@ -12,6 +12,11 @@ export const copy = {
   appName: 'GrahaGanita',
   tagline: 'Simple Planetary Math. No Guesswork.',
 
+  disclaimer:
+    'GrahaGanita works out the traditional figures of Vedic astrology and says what each one ' +
+    'is called. It does not predict what will happen, and nothing here is professional advice. ' +
+    'Use it to read your chart, not to make a decision for you.',
+
   privacyNotice:
     'To work out your results, the app sends birth details and places to our server. ' +
     'The server does not keep them. It keeps an anonymous ID for this install and, for up to ' +
