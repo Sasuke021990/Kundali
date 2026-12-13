@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { copy } from '../copy';
@@ -12,6 +12,12 @@ export interface WhyPanelProps {
   reasons: Reason[];
   /** Rules pointing the other way. Left out, the panel shows none. */
   against?: Reason[];
+  /**
+   * The card's own rows, in place of the reason list. A ladder has a yes or a
+   * no and a deciding marker per row, a tally has scores: shapes a flat list
+   * of claims cannot carry.
+   */
+  children?: ReactNode;
   testID: string;
 }
 
@@ -27,11 +33,11 @@ export interface WhyPanelProps {
  * It fetches nothing. Every reason is derived from a payload the card already
  * holds, so the working is there offline too.
  */
-export function WhyPanel({ reasons, against = [], testID }: WhyPanelProps) {
+export function WhyPanel({ reasons, against = [], children, testID }: WhyPanelProps) {
   const [open, setOpen] = useState(false);
   // A tap that opens nothing is worse than no tap at all: a quiet area and an
   // ordinary day have nothing to justify, and the card says so by staying flat.
-  if (reasons.length === 0 && against.length === 0) {
+  if (reasons.length === 0 && against.length === 0 && !children) {
     return null;
   }
   return (
@@ -49,6 +55,7 @@ export function WhyPanel({ reasons, against = [], testID }: WhyPanelProps) {
       </Pressable>
       {open ? (
         <View testID={testID} style={styles.body}>
+          {children}
           {reasons.length > 0 ? (
             <EvidenceList reasons={reasons} testID={`${testID}-for`} />
           ) : null}

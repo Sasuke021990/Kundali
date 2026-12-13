@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { copy } from '../copy';
@@ -6,10 +5,11 @@ import { GLOSSARY } from '../copy/glossary';
 import type { DayBand, DayVerdict, RungName } from '../domain/dayVerdict';
 import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
-import { Button } from './Button';
 import { Card } from './Card';
+import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
+import { WhyPanel } from './WhyPanel';
 
 const BAND_WORD: Record<DayBand, string> = {
   'avoid-deciding': copy.bandAvoidDeciding,
@@ -46,6 +46,11 @@ export interface VerdictBandProps {
  * The whole ladder is shown on request, in the order the app judges in, with
  * each row's own outcome. A verdict the reader cannot take apart is the hidden
  * priority table the design rules out.
+ *
+ * The band word leads and the technique behind it sits quiet beneath, so a
+ * reader who has never met a tara bala still learns what the day is for. The
+ * ladder keeps its own shape - a yes or a no and a deciding marker per row is
+ * not a list of claims - and only the way in is shared with every other card.
  */
 export function VerdictBand({
   verdict,
@@ -53,26 +58,22 @@ export function VerdictBand({
   means = null,
   testID = 'day-band',
 }: VerdictBandProps) {
-  const [why, setWhy] = useState(false);
   const { palette } = useTheme();
   // The first row that matched is the one that decided it; -1 when none did.
   const decidedAt = verdict.seen.findIndex((rung) => rung.matched);
   return (
     <Card testID={testID}>
-      <Text variant="title" accessibilityRole="header" testID={`${testID}-word`}>
-        {BAND_WORD[verdict.band]}
-      </Text>
+      <PlainHeading
+        line={BAND_WORD[verdict.band]}
+        term={verdict.term ?? undefined}
+        testID={`${testID}-word`}
+      />
       {means ? <Text>{means}</Text> : null}
       <Text tone="muted">
         {verdict.term ? GLOSSARY[verdict.term].why : copy.bandOrdinaryNote}
       </Text>
       {partial ? <Text tone="muted">{copy.todayAddDetails}</Text> : null}
-      <Button
-        title={why ? copy.todayWhyHide : copy.todayWhy}
-        variant="quiet"
-        onPress={() => setWhy((open) => !open)}
-      />
-      {why ? (
+      <WhyPanel reasons={[]} testID={`${testID}-why`}>
         <View testID={`${testID}-ladder`} style={styles.ladder}>
           <Text tone="muted">{copy.todayLadder}</Text>
           {verdict.seen.map((row, index) => (
@@ -99,7 +100,7 @@ export function VerdictBand({
             </View>
           ))}
         </View>
-      ) : null}
+      </WhyPanel>
     </Card>
   );
 }

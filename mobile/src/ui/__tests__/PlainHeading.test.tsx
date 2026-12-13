@@ -36,3 +36,9 @@ it('keeps the heading and the term as siblings, never one inside the other', asy
   const heading = screen.getByText('Mostly good for money.');
   expect(JSON.stringify(heading.props.children)).not.toContain('Mahadasha');
 });
+
+it('can be found by a testID, for cards whose tests name their heading', async () => {
+  await show(<PlainHeading line="A good day" testID="day-band-word" />);
+
+  expect(screen.getByTestId('day-band-word')).toHaveTextContent('A good day');
+});

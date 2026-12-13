@@ -88,8 +88,6 @@ export const copy = {
   bandGood: 'A good day',
   bandOrdinary: 'An ordinary day',
   bandOrdinaryNote: 'Nothing in your chart or the day marks this one out, either way.',
-  todayWhy: 'Why?',
-  todayWhyHide: 'Hide why',
   todayLadder: 'Checked in this order. The first one that applies decides the day.',
   ladderYes: 'Applies',
   ladderNo: 'No',
@@ -214,6 +212,8 @@ export const copy = {
   todayRetry: 'Retry',
   todayLoading: 'Working out today…',
   todayDasha: 'Running period',
+  /** The chapter a reader is in, before the word for it. */
+  todayChapterLine: 'The {planet} chapter of your life is running.',
   todayCalculatedIn: 'Calculated in {zone}',
   todayAddProfile: 'Add your birth details',
 

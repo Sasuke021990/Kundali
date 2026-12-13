@@ -6,6 +6,7 @@ import type { GlossaryKey } from '../../copy/glossary';
 import { MIN_TAP } from '../../theme/tokens';
 import { ThemeProvider } from '../../theme/ThemeProvider';
 import type { Reason } from '../reason';
+import { Text } from '../Text';
 import { WhyPanel } from '../WhyPanel';
 
 const show = (ui: React.ReactElement) => render(<ThemeProvider>{ui}</ThemeProvider>);
@@ -68,3 +69,25 @@ it('says whether it is open, and is big enough to hit', async () => {
 function StyleSheetFlatten(style: unknown): { minHeight?: number } {
   return Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean)) : (style ?? {});
 }
+
+it('shows a card its own rows when it brings them', async () => {
+  // A ladder has a yes or no and a deciding marker per row, and a tally has
+  // scores: shapes a flat list of claims cannot carry. The gesture, the label
+  // and the testID stay this component's; the body is the card's.
+  await show(
+    <WhyPanel testID="own" reasons={[]}>
+      <Text testID="own-body">the card&apos;s own working</Text>
+    </WhyPanel>,
+  );
+
+  expect(screen.queryByTestId('own-body')).toBeNull();
+  await fireEvent.press(screen.getByTestId('own-control'));
+
+  expect(screen.getByTestId('own-body')).toBeTruthy();
+});
+
+it('offers nothing when it has neither rows nor reasons', async () => {
+  await show(<WhyPanel testID="bare" reasons={[]} />);
+
+  expect(screen.queryByTestId('bare-control')).toBeNull();
+});

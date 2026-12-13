@@ -16,6 +16,8 @@ export interface PlainHeadingProps {
    * out of the key itself.
    */
   termWord?: string;
+  /** For a card whose own tests name its heading. */
+  testID?: string;
 }
 
 /**
@@ -28,10 +30,10 @@ export interface PlainHeadingProps {
  * vocabulary still sees their word, and a reader who does not never has to
  * learn it to understand the card.
  */
-export function PlainHeading({ line, term, termWord }: PlainHeadingProps) {
+export function PlainHeading({ line, term, termWord, testID }: PlainHeadingProps) {
   return (
     <View style={styles.group}>
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="title" accessibilityRole="header" testID={testID}>
         {line}
       </Text>
       {term ? <Term name={term}>{termWord ?? wordFor(term)}</Term> : null}
