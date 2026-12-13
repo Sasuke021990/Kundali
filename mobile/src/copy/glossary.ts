@@ -102,11 +102,11 @@ export const GLOSSARY = {
   },
   gulikaKaalam: {
     what: 'Another daily stretch counted the same way as Rahu Kaalam, from a different part of the day.',
-    why: 'Also avoided for beginnings, though it is treated as the milder of the two.',
+    why: 'Also avoided for beginnings, though it is treated as the mildest of the three.',
   },
   yamaganda: {
     what: 'A third inauspicious daily stretch, again an eighth of the time between sunrise and sunset.',
-    why: 'Shown alongside the other two so a whole day can be read at a glance.',
+    why: 'It is traditionally avoided for journeys, and for anything that has to be carried through to a finish.',
   },
   chandrashtama: {
     what: 'A day when Chandra is passing the eighth sign counted from the sign your Chandra was in at birth.',

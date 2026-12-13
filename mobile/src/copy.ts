@@ -210,6 +210,13 @@ export const copy = {
   todayRahu: 'Rahu Kaalam',
   todayGulika: 'Gulika Kaalam',
   todayYamaganda: 'Yamaganda',
+  /** What each window is, and what the tradition avoids it for. */
+  todayRahuMeans:
+    'About ninety minutes of each day, falling at a different hour depending on the weekday. Traditionally avoided for starting anything new, signing, or setting out.',
+  todayYamagandaMeans:
+    'Another eighth of the daylight, counted the same way. Traditionally avoided for journeys and for anything you need to carry through to a finish.',
+  todayGulikaMeans:
+    'The mildest of the three, again an eighth of the daylight. Avoided for beginnings too, though what is done in it is said to repeat, so it’s sometimes chosen deliberately for things you want to recur.',
   todayWindowNow: '{window} now, until {time}',
   todayWindowTimes: '{start} to {end}',
   todayEnded: 'Ended',
