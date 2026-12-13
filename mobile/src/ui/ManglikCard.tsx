@@ -4,7 +4,7 @@ import type { CompatibilityResult } from '../api/client';
 import { copy, fill } from '../copy';
 import { space } from '../theme/tokens';
 import { Card } from './Card';
-import { Term } from './Term';
+import { PlainHeading } from './PlainHeading';
 import { Text } from './Text';
 
 type Analysis = CompatibilityResult['manglik_analysis'];
@@ -32,21 +32,37 @@ function sentenceFor(person: Person, name: string): string {
 }
 
 /**
+ * What the two readings came to, in one line.
+ *
+ * `is_manglik` is the reading that stood, so a cancelled one does not count
+ * here: the heading says what holds, and the two sentences beneath say for
+ * whom and whether anything undid it.
+ */
+function leading(analysis: Analysis): string {
+  const standing = [analysis.male, analysis.female].filter((person) => person.is_manglik).length;
+  if (standing === 0) return copy.matchManglikNeither;
+  if (standing === 1) return copy.matchManglikOneOfTwo;
+  return copy.matchManglikBothRead;
+}
+
+/**
  * The Mars reading for both people, kept apart from the thirty-six points.
  *
  * It is shown separately because the tradition treats it as its own question -
  * the engine's own docstring says a high total does not erase an uncancelled
  * mismatch. Nothing here says what a reading means for anyone's life: it says
  * which houses Mars fell in and whether the reading stood.
+ *
+ * It gets no panel. Its sentences already carry their own reasoning - each
+ * names the houses the reading counts and where they are counted from - so a
+ * panel would restate what the card says.
  */
 export function ManglikCard({ analysis, groomName, brideName }: ManglikCardProps) {
   return (
     <Card testID="manglik">
-      <Text variant="label" tone="muted" accessibilityRole="header">
+      <PlainHeading line={leading(analysis)} term="manglik" />
+      <Text variant="label" tone="muted">
         {copy.matchManglikTitle}
-      </Text>
-      <Text>
-        <Term name="manglik">{copy.matchTermManglik}</Term>
       </Text>
       <View style={styles.readings}>
         <Text>{sentenceFor(analysis.male, groomName)}</Text>

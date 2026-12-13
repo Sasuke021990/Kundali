@@ -53,6 +53,10 @@ export const copy = {
   matchDoshaStands: 'This measure reports a dosha, and nothing cancelled it.',
   matchDoshaCancelled: 'This measure reports a dosha, and another measure cancelled it.',
   matchBhakootUnknown: 'The count between the two signs did not come through in a form the app can read.',
+  /** What the two Mars readings came to, before the word for them. */
+  matchManglikNeither: 'Neither reading came out Manglik.',
+  matchManglikOneOfTwo: 'One of the two readings came out Manglik.',
+  matchManglikBothRead: 'Both readings came out Manglik.',
   matchManglikTitle: 'Mars',
   matchManglikIs: '{name} has Mars in one of the houses this reading counts, from the rising sign or from the Moon.',
   matchManglikNot: '{name} has Mars in none of the houses this reading counts.',
@@ -61,9 +65,7 @@ export const copy = {
   matchManglikBoth:
     'Both readings came out Manglik, which this reading treats as settled between the two.',
   matchTermGunMilan: 'Guna Milan',
-  matchTermManglik: 'Manglik',
   matchTermDosha: 'dosha',
-  matchTermAshtakoota: 'the eight measures',
   matchManglikOneSided:
     'One of the two readings came out Manglik and the other did not. This reckoning treats that as unsettled, whatever the total says.',
   matchNoChart:

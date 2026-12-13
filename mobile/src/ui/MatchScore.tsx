@@ -4,8 +4,11 @@ import { MATCH_VERDICT } from '../copy/match';
 import { describe } from '../copy/values';
 import { standingConcerns } from '../domain/match';
 import { Card } from './Card';
+import { KootaList } from './KootaList';
+import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
+import { WhyPanel } from './WhyPanel';
 
 export interface MatchScoreProps {
   result: CompatibilityResult;
@@ -26,26 +29,27 @@ export function MatchScore({ result, groomName, brideName }: MatchScoreProps) {
   const summary = result.gun_milan_summary;
   return (
     <Card testID="match-score">
-      <Text variant="label" tone="muted" accessibilityRole="header">
-        {copy.matchScoreTitle}
-      </Text>
-      <Text>
-        <Term name="gunMilan">{copy.matchTermGunMilan}</Term>
-      </Text>
-      <Text>
-        <Term name="ashtakoota">{copy.matchTermAshtakoota}</Term>
-      </Text>
-      <Text variant="title">
-        {fill(copy.matchTotal, { total: summary.total_score, maximum: summary.maximum_score })}
-      </Text>
-      <Text>
-        {fill(describe(MATCH_VERDICT, summary.verdict), {
+      <PlainHeading
+        line={fill(describe(MATCH_VERDICT, summary.verdict), {
           total: summary.total_score,
           maximum: summary.maximum_score,
         })}
+        term="ashtakoota"
+      />
+      <Text variant="title">
+        {fill(copy.matchTotal, { total: summary.total_score, maximum: summary.maximum_score })}
       </Text>
       <Text tone="muted">{fill(copy.matchRoles, { groom: groomName, bride: brideName })}</Text>
       {standingConcerns(result) ? <Text tone="muted">{copy.matchStandingNote}</Text> : null}
+      <WhyPanel reasons={[]} testID="match-score-why">
+        <Text variant="label" tone="muted">
+          {copy.matchScoreTitle}
+        </Text>
+        <Text>
+          <Term name="gunMilan">{copy.matchTermGunMilan}</Term>
+        </Text>
+        <KootaList breakdown={result.ashtakoota_breakdown} />
+      </WhyPanel>
     </Card>
   );
 }

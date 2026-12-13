@@ -4,6 +4,7 @@ import React from 'react';
 import compatibilityFixture from '../../api/__fixtures__/compatibility.json';
 import type { CompatibilityResult } from '../../api/client';
 import { copy, fill } from '../../copy';
+import { describe as describeValue } from '../../copy/values';
 import { GLOSSARY } from '../../copy/glossary';
 import { KOOTA_LABEL, KOOTA_ORDER, MATCH_VERDICT } from '../../copy/match';
 import { ThemeProvider } from '../../theme/ThemeProvider';
@@ -184,7 +185,9 @@ it('lets the reader look up a dosha, which four of its sentences name', async ()
 
 it('lets the reader look up the eight measures as a set', async () => {
   await show(<MatchScore result={ANSWER} groomName="B" brideName="A" />);
-  await fireEvent.press(within(screen.getByTestId('match-score')).getByText(copy.matchTermAshtakoota));
+  // The term sits beneath the verdict now, as its own control, rather than
+  // inside a sentence of its own.
+  await fireEvent.press(within(screen.getByTestId('match-score')).getByText('Ashtakoota'));
   expect(screen.getByText(GLOSSARY.ashtakoota.what)).toBeTruthy();
 });
 
@@ -236,11 +239,77 @@ it('heads each of its three cards, so the reader can move between them', async (
   await show(
     <>
       <MatchScore result={ANSWER} groomName="Asha" brideName="Bharat" />
-      <KootaList breakdown={ANSWER.ashtakoota_breakdown} />
       <ManglikCard analysis={ANSWER.manglik_analysis} groomName="Asha" brideName="Bharat" />
     </>,
   );
-  expect(screen.getByRole('header', { name: copy.matchScoreTitle })).toBeTruthy();
-  expect(screen.getByRole('header', { name: copy.matchKootaTitle })).toBeTruthy();
-  expect(screen.getByRole('header', { name: copy.matchManglikTitle })).toBeTruthy();
+  // Two cards now, not three: the eight measures are the score's working.
+  // Each heads itself with its claim rather than with a label.
+  const summary = ANSWER.gun_milan_summary;
+  expect(
+    screen.getByRole('header', {
+      name: fill(describeValue(MATCH_VERDICT, summary.verdict), {
+        total: summary.total_score,
+        maximum: summary.maximum_score,
+      }),
+    }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole('header', { name: leadingManglik(ANSWER.manglik_analysis) }),
+  ).toBeTruthy();
+});
+
+/** The heading the Mars card is expected to carry, from the two readings. */
+function leadingManglik(analysis: CompatibilityResult['manglik_analysis']): string {
+  const standing = [analysis.male, analysis.female].filter((person) => person.is_manglik).length;
+  if (standing === 0) return copy.matchManglikNeither;
+  if (standing === 1) return copy.matchManglikOneOfTwo;
+  return copy.matchManglikBothRead;
+}
+
+describe('the score states itself, the measures explain it', () => {
+  it('heads the score with the verdict, and the term beneath', async () => {
+    await show(<MatchScore result={ANSWER} groomName="Ravi" brideName="Asha" />);
+
+    const summary = ANSWER.gun_milan_summary;
+    const line = screen.getByText(
+      fill(describeValue(MATCH_VERDICT, summary.verdict), {
+        total: summary.total_score,
+        maximum: summary.maximum_score,
+      }),
+    );
+    expect(line.props.accessibilityRole).toBe('header');
+    expect(screen.getByText('Ashtakoota')).toBeTruthy();
+  });
+
+  it('keeps the eight measures behind the tap', async () => {
+    await show(<MatchScore result={ANSWER} groomName="Ravi" brideName="Asha" />);
+
+    expect(screen.queryByTestId('koota-list')).toBeNull();
+    await fireEvent.press(screen.getByTestId('match-score-why-control'));
+
+    const list = within(screen.getByTestId('koota-list'));
+    expect(list.getAllByTestId(/^koota-/)).toHaveLength(8);
+  });
+
+  it('heads the Mars card with what the two readings came to', async () => {
+    const neither = {
+      ...ANSWER.manglik_analysis,
+      male: { ...ANSWER.manglik_analysis.male, is_manglik: false, raw_manglik: false },
+      female: { ...ANSWER.manglik_analysis.female, is_manglik: false, raw_manglik: false },
+    };
+
+    await show(<ManglikCard analysis={neither} groomName="Ravi" brideName="Asha" />);
+
+    expect(screen.getByText(copy.matchManglikNeither).props.accessibilityRole).toBe('header');
+    expect(screen.getByText('Manglik')).toBeTruthy();
+  });
+
+  it('gives the Mars card no panel, its sentences being their own reasons', async () => {
+    await show(
+      <ManglikCard analysis={ANSWER.manglik_analysis} groomName="Ravi" brideName="Asha" />,
+    );
+
+    expect(screen.queryByTestId('manglik-why-control')).toBeNull();
+    expect(screen.queryByText(copy.whyThis)).toBeNull();
+  });
 });
