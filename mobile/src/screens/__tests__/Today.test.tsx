@@ -382,6 +382,11 @@ it('shows the last day it has, dated, when the connection is gone', async () => 
   expect(screen.queryByText(copy.todayNow)).toBeNull();
   expect(screen.getAllByText(copy.todayEnded)).toHaveLength(3);
   expect(screen.getByRole('button', { name: copy.todayRetry })).toBeTruthy();
+  // It is Tuesday. A paragraph headed "Today's summary" that opens on Monday
+  // would be read before the notice that explains it.
+  expect(screen.queryByTestId('day-summary')).toBeNull();
+  expect(screen.queryByText(copy.todayVerdictName)).toBeNull();
+  expect(screen.getByText(copy.todayVerdictNamePast)).toBeTruthy();
 });
 
 it('says plainly when there is nothing saved and no connection', async () => {
@@ -545,6 +550,33 @@ describe('the period card', () => {
     ).toBeTruthy();
   });
 
+  it.each([
+    ['only the stretch', { pratyantardasha: 'A' }, 'stretch'],
+    ['the stretch and the period', { pratyantardasha: 'A', antardasha: 'A' }, 'period'],
+    ['all three', { pratyantardasha: 'A', antardasha: 'A', mahadasha: 'A' }, 'chapter'],
+  ])('when %s end together, says the widest one is what changes', async (_name, sooner, level) => {
+    // The last stretch of a chapter ends on the day the chapter does. Calling
+    // that a change of stretch would hide the larger news.
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    const periods = { ...TIMING.active_dasha.periods! };
+    for (const key of Object.keys(periods) as (keyof typeof periods)[]) {
+      periods[key] = { ...periods[key]!, end: key in sooner ? '2027-02-11' : '2030-01-01' };
+    }
+    const timing = {
+      ...TIMING,
+      active_dasha: { ...TIMING.active_dasha, periods },
+    } as TimingResult;
+    await show(todayApi([day(LIVE)], [{ ok: true, data: timing, versions: VERSIONS }]));
+
+    const card = within(await screen.findByTestId('dasha'));
+    expect(
+      card.getByText(
+        new RegExp(`^Next change on 11 February 2027, when \\w+ takes over the current ${level}\\.$`),
+      ),
+    ).toBeTruthy();
+  });
+
   it('a response without period dates names the lords and gives no dates', async () => {
     await settled();
     await store.saveProfile(profile(), CHART, VERSIONS);
@@ -619,8 +651,8 @@ describe('the day in a paragraph', () => {
     expect(
       summary.getByText(
         'A mixed day, and you are in your Shani chapter. ' +
-          'Monday belongs to Chandra, good for home and family, ' +
-          'and the tithi is Krishna Chaturdashi, dark and winding down. ' +
+          'Monday belongs to Chandra, good for home and family. ' +
+          'At sunrise the tithi is Krishna Chaturdashi, a day for winding down; ' +
           'Chandra sits in Vishakha, which favours a determined push; ' +
           'the yoga is Atiganda, which is obstructed; ' +
           'the karana is Vishti, traditionally avoided for auspicious work.',
@@ -631,6 +663,31 @@ describe('the day in a paragraph', () => {
         .getAllByTestId(/^(day-summary|day-band|dasha|day-running|windows)$/)
         .map((card) => card.props.testID)[0],
     ).toBe('day-summary');
+  });
+
+  it('does not contradict the limbs of this moment, which have moved on since', async () => {
+    // By evening the karana always has. The card below shows both, labelled;
+    // the paragraph has to say which of the two it is reading.
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    const evening = {
+      ...LIVE,
+      daily_panchanga: {
+        ...LIVE.daily_panchanga!,
+        instant: {
+          ...LIVE.daily_panchanga!.instant!,
+          tithi: { ...LIVE.daily_panchanga!.instant!.tithi, name: 'Amavasya' },
+          karana: { ...LIVE.daily_panchanga!.instant!.karana, name: 'Chatushpada' },
+        },
+      },
+    } as PanchangaResult;
+    await show(todayApi([day(evening)]));
+
+    const now = within(await screen.findByTestId('day-running-now'));
+    expect(now.getByText('Amavasya')).toBeTruthy();
+    expect(
+      within(screen.getByTestId('day-summary')).getByText(/At sunrise the tithi is Krishna Chaturdashi/),
+    ).toBeTruthy();
   });
 
   it('reads the day about to begin while it is still before sunrise', async () => {

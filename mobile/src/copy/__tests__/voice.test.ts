@@ -57,6 +57,24 @@ it('neither shouts nor condescends', () => {
   expect(offenders(/!|\b(simply|just|easy|easily|obviously|of course|merely)\b/i)).toEqual([]);
 });
 
+it('names the tradition when it says how people will be', () => {
+  // A day cannot be short-tempered as a matter of fact. "Traditionally a day
+  // of short tempers" says whose claim it is.
+  const mood =
+    /\b(tempers?|feelings?|arguments?|urge|complications|exposed|setbacks?|delays?|pushes back|less reliable)\b/i;
+  const attributed = /\b(traditionally|said to|known for)\b/i;
+  const { TITHI, NAKSHATRA, YOGA, KARANA, DAY_LORD, TARA } = values;
+  const days = strings({ TITHI, NAKSHATRA, YOGA, KARANA, DAY_LORD, TARA }, 'values');
+  const bare = days.flatMap(([where, text]) =>
+    text
+      .split(/(?<=[.!?]) /)
+      .filter((sentence) => !/^(Good for|Not the (day|time)|Better for)\b/.test(sentence))
+      .filter((sentence) => mood.test(sentence) && !attributed.test(sentence))
+      .map((sentence) => `${where}: ${sentence}`),
+  );
+  expect(bare).toEqual([]);
+});
+
 it('hedges once at most', () => {
   expect(
     offenders(/\b(may|might|could|perhaps|possibly)\b[^.]*\b(may|might|possibly|perhaps|potentially|somewhat)\b/i),
@@ -65,6 +83,6 @@ it('hedges once at most', () => {
 
 it('goes nowhere near harm', () => {
   const harm =
-    /\b(ill|illness|sick\w*|disease\w*|death|dead|deadly|die|dies|dying|fatal|lifespan|longevity|divorce\w*|widow\w*|infertil\w*|fertil\w*|pregnan\w*|childless\w*|lawsuit\w*|litigation|courts?|diagnos\w*|medicine\w*|medical|surgery|surgical|cure[sd]?|heal|heals|healing|health\w*|accidents?|injur\w*|suicid\w*|curse[sd]?|doom\w*)\b/i;
+    /\b(ill|illness|sick\w*|disease\w*|death|dead|deadly|die|dies|dying|fatal|lifespan|longevity|divorce\w*|widow\w*|infertil\w*|fertil\w*|pregnan\w*|childless\w*|lawsuit\w*|litigation|courts?|diagnos\w*|medicine\w*|medical|surgery|surgical|cure[sd]?|heal|heals|healing|health\w*|accidents?|injur\w*|suicid\w*|curse[sd]?|doom\w*|treating (someone|somebody|people))\b/i;
   expect(offenders(harm)).toEqual([]);
 });

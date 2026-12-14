@@ -90,6 +90,14 @@ def test_one_letter_is_enough_inside_a_district(client):
     assert [found["name"] for found in result["candidates"]] == ["Hubli", "Hosur"]
 
 
+def test_a_district_without_its_state_does_not_shorten_the_minimum(client):
+    # /places/towns, which the shorter minimum rests on, always has both.
+    body = {"country": "IN", "district": "Dharwad", "query": "h"}
+    assert client.post("/v1/places/search", json=body).status_code == 400
+    body["query"] = "hub"
+    assert client.post("/v1/places/search", json=body).status_code == 200
+
+
 @pytest.mark.parametrize("district", [None, ""])
 def test_a_short_query_is_still_refused_without_a_district(client, district):
     # An empty district filters nothing, so it must not count as a scope.

@@ -33,8 +33,9 @@ export interface SummaryInput {
  * and not a ranking, and they are set side by side with no word that resolves
  * one against another. A disruptive yoga can stand next to a favourable karana,
  * because in the almanac it does; weighing them is the reader's to do. The
- * windows are left out: their card says when each one is, and a paragraph
- * cannot.
+ * four that move on during the day stand under "At sunrise", which is when the
+ * server read them. The windows are left out: their card says when each one
+ * is, and a paragraph cannot.
  *
  * This is the one place the app builds a sentence at runtime. Each limb is a
  * whole clause in `copy`, so one with no phrase - a value a newer server sent,
@@ -42,22 +43,20 @@ export interface SummaryInput {
  * sentence.
  */
 export function summarise(input: SummaryInput): string {
+  const limbs = [
+    limb(copy.summaryTithi, TITHI_SHORT, input.tithi),
+    limb(copy.summaryNakshatra, NAKSHATRA_SHORT, input.nakshatra),
+    limb(copy.summaryYoga, YOGA_SHORT, input.yoga),
+    limb(copy.summaryKarana, KARANA_SHORT, input.karana),
+  ].filter((clause) => clause !== null);
   return [
     opening(input),
-    sentence(
-      [lordClause(input.dayLord), limb(copy.summaryTithi, TITHI_SHORT, input.tithi)],
-      copy.summaryAnd,
-    ),
-    sentence(
-      [
-        limb(copy.summaryNakshatra, NAKSHATRA_SHORT, input.nakshatra),
-        limb(copy.summaryYoga, YOGA_SHORT, input.yoga),
-        limb(copy.summaryKarana, KARANA_SHORT, input.karana),
-      ],
-      copy.summaryBreak,
-    ),
+    lordSentence(input.dayLord),
+    limbs.length > 0
+      ? fill(copy.summaryAtSunrise, { limbs: limbs.join(copy.summaryBreak) })
+      : null,
   ]
-    .filter((part) => part !== null)
+    .filter((sentence) => sentence !== null)
     .join(' ');
 }
 
@@ -70,7 +69,7 @@ function opening({ verdict, chapter }: SummaryInput): string {
   });
 }
 
-function lordClause(dayLord: string | null): string | null {
+function lordSentence(dayLord: string | null): string | null {
   if (dayLord === null) return null;
   const weekday = meaningOf(WEEKDAY, dayLord);
   const planet = meaningOf(DAY_LORD_LABEL, dayLord);
@@ -81,10 +80,4 @@ function lordClause(dayLord: string | null): string | null {
 function limb(clause: string, phrases: Record<string, string>, value: string | null): string | null {
   const short = value === null ? null : meaningOf(phrases, value);
   return value !== null && short ? fill(clause, { value, short }) : null;
-}
-
-/** The clauses that are there, as one sentence. Null when none is. */
-function sentence(clauses: (string | null)[], join: string): string | null {
-  const text = clauses.filter((clause) => clause !== null).join(join);
-  return text === '' ? null : `${text[0].toUpperCase()}${text.slice(1)}.`;
 }

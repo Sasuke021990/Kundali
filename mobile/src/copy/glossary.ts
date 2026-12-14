@@ -33,7 +33,7 @@ export const GLOSSARY = {
     why: 'A few of the twenty-seven are traditionally avoided outright, so it is worth a glance before fixing a date.',
   },
   karana: {
-    what: 'A half-tithi: one of eleven names that repeat through the lunar month.',
+    what: 'A half-tithi: one of eleven names. Seven repeat through the lunar month, and four come once in it.',
     why: 'One of the eleven, Vishti, is widely avoided for anything auspicious, which is the main reason it is shown.',
   },
   dasha: {

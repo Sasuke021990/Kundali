@@ -95,20 +95,24 @@ export const copy = {
 
   // The day in a paragraph. The one place a sentence is built at runtime: each
   // limb is a whole clause, so one can go missing and leave the rest standing.
+  // The four limbs stand under "At sunrise", because all four move on during
+  // the day and the paragraph is read at any hour of it.
   todaySummaryName: 'Today’s summary',
   summaryOpenSelf: '{verdict}, and you are in your {planet} chapter.',
   summaryOpenOther: '{verdict}, and {name} is in their {planet} chapter.',
   summaryOpenAlone: '{verdict}.',
-  summaryDayLord: '{weekday} belongs to {planet}, {short}',
+  summaryDayLord: '{weekday} belongs to {planet}, {short}.',
+  summaryAtSunrise: 'At sunrise {limbs}.',
   summaryTithi: 'the tithi is {value}, {short}',
   summaryNakshatra: 'Chandra sits in {value}, which {short}',
   summaryYoga: 'the yoga is {value}, which is {short}',
   summaryKarana: 'the karana is {value}, {short}',
-  summaryAnd: ', and ',
   summaryBreak: '; ',
 
   // The day's verdict, and the ladder behind it.
   todayVerdictName: 'Today’s verdict',
+  /** The same card over a saved day that is already past. */
+  todayVerdictNamePast: 'Verdict for that day',
   bandAvoidDeciding: 'Not a day for deciding',
   bandMixed: 'A mixed day',
   bandGood: 'A good day',
@@ -160,7 +164,7 @@ export const copy = {
   profileNotChosen: 'Not chosen yet',
   profileAdvanced: 'Advanced time options',
   profileOffsetMinutes: 'Offset from UTC in minutes',
-  profileOffsetWhy: 'Only for a birth place whose recorded clock differed from the zone.',
+  profileOffsetWhy: 'Only if the clock used at the birth was not the usual one for that place.',
   profileContinue: 'Continue',
   profileCheck: 'Check these details',
   profileOffset: 'Offset from UTC',
@@ -235,9 +239,9 @@ export const copy = {
   todayRahuMeans:
     'About ninety minutes of each day, falling at a different hour depending on the weekday. Traditionally avoided for starting anything new, signing, or setting out.',
   todayYamagandaMeans:
-    'Another eighth of the daylight, counted the same way. Traditionally avoided for journeys and for anything you need to carry through to a finish.',
+    'An eighth of the daylight, at an hour set by the weekday. Traditionally avoided for journeys and for anything you need to carry through to a finish.',
   todayGulikaMeans:
-    'The mildest of the three, again an eighth of the daylight. Avoided for beginnings too, though what is done in it is said to repeat, so it’s sometimes chosen deliberately for things you want to recur.',
+    'The mildest of the three, an eighth of the daylight at an hour set by the weekday. Traditionally avoided for beginnings, though what is done in it is said to repeat, so it’s sometimes chosen deliberately for things you want to recur.',
   todayWindowNow: '{window} now, until {time}',
   todayWindowTimes: '{start} to {end}',
   todayEnded: 'Ended',

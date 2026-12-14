@@ -151,9 +151,9 @@ def towns(
 @router.post("/places/search", response_model=Envelope[SearchResult])
 def search(body: SearchRequest, request: Request):
     # The minimum stops a caller walking the whole table by name. One district
-    # is listed in full by /places/towns, so inside one a single letter will
-    # do. An empty district filters nothing and is no scope at all.
-    shortest = 1 if body.district else MIN_SEARCH_LENGTH
+    # of one state is listed in full by /places/towns, so inside one a single
+    # letter will do. An empty name filters nothing and is no scope at all.
+    shortest = 1 if body.state and body.district else MIN_SEARCH_LENGTH
     if len(normalise(body.query)) < shortest:
         raise ApiError("INVALID_INPUT", "Invalid value for: query.")
     return _answer(

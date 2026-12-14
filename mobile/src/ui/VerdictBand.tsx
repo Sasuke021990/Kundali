@@ -38,6 +38,8 @@ export interface VerdictBandProps {
    * says what today's is.
    */
   means?: string | null;
+  /** True over a saved day that has ended, which is no longer today. */
+  past?: boolean;
   testID?: string;
 }
 
@@ -57,6 +59,7 @@ export function VerdictBand({
   verdict,
   partial,
   means = null,
+  past = false,
   testID = 'day-band',
 }: VerdictBandProps) {
   const { palette } = useTheme();
@@ -65,7 +68,7 @@ export function VerdictBand({
   return (
     <Card testID={testID}>
       <PlainHeading
-        name={copy.todayVerdictName}
+        name={past ? copy.todayVerdictNamePast : copy.todayVerdictName}
         line={BAND_WORD[verdict.band]}
         term={verdict.term ?? undefined}
         testID={`${testID}-word`}

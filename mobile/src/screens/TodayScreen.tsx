@@ -258,7 +258,7 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
 
       <ProfileSwitcher />
 
-      {judged && verdict ? (
+      {judged && verdict && !expired ? (
         <Card testID="day-summary">
           <PlainHeading name={copy.todaySummaryName} />
           <Text>
@@ -285,6 +285,7 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
           verdict={verdict}
           partial={selected === null}
           means={verdictMeans(verdict, timing)}
+          past={expired !== null}
         />
       ) : null}
       {dasha ? <DashaCard {...dasha} isSelf={dasha.profileId === ownId} /> : null}
@@ -311,7 +312,7 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
   );
 }
 
-/** The server's three levels, in the words the card uses for them. */
+/** The server's three levels, widest first, in the words the card uses for them. */
 const LEVEL_NAME = {
   mahadasha: 'chapter',
   antardasha: 'period',
@@ -321,10 +322,11 @@ const LEVEL_NAME = {
 /**
  * The card's content from one timing answer and the chart already on the phone.
  *
- * The next change is the soonest boundary ahead, which is the innermost level
- * that reported one — a chapter nobody can plan around is not news. It carries
- * the level it came from: its date printed under the chapter's name once read
- * as the chapter ending seven years early.
+ * The next change is the soonest boundary ahead, and it carries the level it
+ * came from: its date printed under the chapter's name once read as the chapter
+ * ending seven years early. The last stretch of a period ends on the day the
+ * period does, so where levels share the date it is the widest one that is said
+ * to change.
  */
 function toDasha(
   profile: Profile,
@@ -335,9 +337,15 @@ function toDasha(
   const dasha = timing.active_dasha;
   const periods = dasha.periods ?? null;
   const nextLords = dasha.next_lords ?? null;
-  const soonest = (['pratyantardasha', 'antardasha', 'mahadasha'] as const).find(
-    (level) => periods?.[level] !== undefined && nextLords?.[level] !== undefined,
-  );
+  const soonest = (['mahadasha', 'antardasha', 'pratyantardasha'] as const)
+    .filter((level) => periods?.[level] !== undefined && nextLords?.[level] !== undefined)
+    // Strictly sooner, so a tie stays with the wider level already held. The
+    // dates are YYYY-MM-DD, which sort as text.
+    .reduce<keyof typeof LEVEL_NAME | null>(
+      (held, level) =>
+        held === null || periods![level]!.end < periods![held]!.end ? level : held,
+      null,
+    );
   const levelOf = (name: keyof typeof LEVEL_NAME) => ({
     lord: dasha[name],
     end: periods?.[name]?.end ?? null,

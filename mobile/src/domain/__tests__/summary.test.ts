@@ -20,8 +20,8 @@ const FIXTURE: SummaryInput = {
 it('reads as the paragraph that was agreed', () => {
   expect(summarise(FIXTURE)).toBe(
     'An ordinary day, and you are in your Shani chapter. ' +
-      'Monday belongs to Chandra, good for home and family, ' +
-      'and the tithi is Shukla Panchami, bright and productive. ' +
+      'Monday belongs to Chandra, good for home and family. ' +
+      'At sunrise the tithi is Shukla Panchami, bright and productive; ' +
       'Chandra sits in Shravana, which favours study and listening; ' +
       'the yoga is Vyaghata, which is disruptive; ' +
       'the karana is Balava, favourable and energetic.',
@@ -75,6 +75,10 @@ it('still reads as sentences with any set of limbs missing', () => {
       const text = summarise(input);
       readsWhole(text);
       expect(text).not.toContain('Not A Value');
+      // Whichever limb comes first, the moment they were read at comes before
+      // it: all four move on during the day, and the karana every evening.
+      const named = /the tithi is|Chandra sits in|the yoga is|the karana is/.exec(text);
+      if (named) expect(text.slice(0, named.index)).toMatch(/At sunrise $/);
     }
   }
 });

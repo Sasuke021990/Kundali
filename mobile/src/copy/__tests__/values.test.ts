@@ -112,6 +112,19 @@ it('says of every weekday what it is, what it favours and what it does not', () 
   }
 });
 
+it('calls a karana a time and not a day, since it is half a tithi', () => {
+  // The glossary says so, and by evening the one at sunrise is always over.
+  const wrong = Object.entries(KARANA).filter(
+    ([, text]) => /\bday\b/i.test(text) || !/ Not the time (for|to) /.test(text),
+  );
+  expect(wrong).toEqual([]);
+});
+
+it('never calls a karana "fixed", a word the glossary does not explain', () => {
+  const texts = [...Object.values(KARANA), ...Object.values(KARANA_SHORT)];
+  expect(texts.filter((text) => /\bfixed\b/i.test(text))).toEqual([]);
+});
+
 // The point shows the long form; the summary paragraph inlines the short one.
 const LONG_AND_SHORT: [string, Record<string, string>, Record<string, string>][] = [
   ['day lord', DAY_LORD, DAY_LORD_SHORT],

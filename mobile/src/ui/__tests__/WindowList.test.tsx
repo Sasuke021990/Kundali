@@ -53,6 +53,12 @@ it('says what each window is, and what it is avoided for, while it is ahead', as
   }
 });
 
+it('explains each window without leaning on another, which may have folded away', () => {
+  for (const [, means] of MEANS) {
+    expect(means).not.toMatch(/\b(another|again|same way|also|too)\b/i);
+  }
+});
+
 it('goes on explaining the one that is running', async () => {
   const list = await show('2026-12-07T09:00:00+05:30');
   const rahu = within(list.getByTestId('window-rahu_kaalam'));
