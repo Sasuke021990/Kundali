@@ -174,7 +174,7 @@ export const GLOSSARY = {
   },
   ashtakoota: {
     what: 'The set of eight measures compared between two birth charts, worth thirty-six points between them.',
-    why: 'It is where the Match score comes from, and each of the eight is shown with its own figure so the total is never just a number.',
+    why: 'It is where the Match score comes from, and each of the eight is shown with its own figure, so the total never stands alone.',
   },
   gunMilan: {
     what: 'The adding up of those eight measures into one total out of thirty-six.',

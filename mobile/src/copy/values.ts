@@ -293,14 +293,14 @@ export const DIGNITY: Record<Dignity, string> = {
 };
 
 export const TARA: Record<TaraBala, string> = {
-  JANMA: 'The birth star itself. You are more exposed than usual, so keep the day simple.',
+  JANMA: 'The birth star itself, when a person is said to be more exposed than usual. Better for a simple day than a crowded one.',
   SAMPAT: 'A day that tends to bring in rather than take away. Good for money and material steps.',
-  VIPAT: 'A day of unplanned setbacks. Leave room in the schedule and avoid risk.',
+  VIPAT: 'Traditionally a day of small setbacks. Good for plans with room in them. Not the day for a risk.',
   KSHEMA: 'A comfortable, protected day. Routine things go smoothly.',
-  PRATYAK: 'A day that pushes back. Expect to repeat yourself and meet resistance.',
+  PRATYAK: 'Traditionally a day that pushes back. Good for patience, and for saying a thing twice. Not the day to force a point.',
   SADHANA: 'A day for getting things done. The best of the nine for execution.',
-  NAIDHANA: 'The hardest of the nine. Postpone anything that matters and avoid confrontation.',
-  MITRA: 'A friendly day. Co-operation and help come easily.',
+  NAIDHANA: 'Traditionally the hardest of the nine. Good for rest and routine. Not the day for a confrontation, or for anything important you can move.',
+  MITRA: 'A friendly day. Good for working together and for asking a favour.',
   PARAMA_MITRA: 'The most favourable of the nine. Good for asking, launching and meeting people.',
 };
 
@@ -308,7 +308,7 @@ export const POTENCY: Record<Potency, string> = {
   VERY_HIGH: 'This sign is very strongly supported in your chart. A planet crossing it has little to work against.',
   HIGH: 'This sign is well supported in your chart. A planet crossing it is held up rather than held back.',
   AVERAGE: 'This sign sits at the usual level of support. Nothing is amplified either way.',
-  BELOW_AVERAGE: 'This sign has less support than usual in your chart. Expect a planet crossing it to feel heavier.',
+  BELOW_AVERAGE: 'This sign has less support than usual in your chart. A planet crossing it is said to feel heavier.',
   WEAK: 'This sign has little support in your chart. A planet crossing it is at its least cushioned.',
 };
 
@@ -321,7 +321,7 @@ export const SADE_SATI_PHASE: Record<SadeSatiPhase, string> = {
 export const SIGN: Record<SignName, string> = {
   Aries: 'A fire sign ruled by Mangala. Direct, quick to start, impatient with detail.',
   Taurus: 'An earth sign ruled by Shukra. Steady, comfort-loving, slow to change.',
-  Gemini: 'An air sign ruled by Budha. Talkative, adaptable, easily diverted.',
+  Gemini: 'An air sign ruled by Budha. Talkative, adaptable, quick to change the subject.',
   Cancer: 'A water sign ruled by Chandra. Protective, attached to home, guided by feeling.',
   Leo: 'A fire sign ruled by Surya. Proud, generous, needs to be seen.',
   Virgo: 'An earth sign ruled by Budha. Precise, useful, hard on itself.',
@@ -374,9 +374,9 @@ export const PLANET: Record<PlanetName, string> = {
 };
 
 export const RISK: Record<RiskCode, string> = {
-  CHANDRASHTAMA: 'Chandra is passing the eighth sign from your birth Chandra. Judgement is less reliable today, so avoid deciding anything you cannot revisit.',
-  NAIDHANA_TARA: 'Today falls on the hardest of the nine stars counted from your birth star. Postpone anything that matters.',
-  VIPAT_TARA: 'Today falls on the setback star counted from your birth star. Expect delays and leave room in the schedule.',
+  CHANDRASHTAMA: 'Chandra is passing the eighth sign from your birth Chandra. Judgement is traditionally held to be less reliable now. Not the day to decide something you can’t revisit.',
+  NAIDHANA_TARA: 'Today falls on the hardest of the nine stars counted from your birth star. Not the day for anything important you can move.',
+  VIPAT_TARA: 'Today falls on the setback star counted from your birth star. Traditionally a day of delays, and better for plans with room in them.',
   COMBUSTION: 'A planet is too close to Surya to act clearly. What it governs is muffled until it separates.',
 };
 
