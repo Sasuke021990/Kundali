@@ -608,8 +608,61 @@ describe('what the values mean', () => {
   });
 });
 
+describe('the day in a paragraph', () => {
+  it('opens the tab, and says what the cards below it say', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await show();
+
+    await screen.findByTestId('dasha');
+    const summary = within(screen.getByTestId('day-summary'));
+    expect(
+      summary.getByText(
+        'A mixed day, and you are in your Shani chapter. ' +
+          'Monday belongs to Chandra, good for home and family, ' +
+          'and the tithi is Krishna Chaturdashi, dark and winding down. ' +
+          'Chandra sits in Vishakha, which favours a determined push; ' +
+          'the yoga is Atiganda, which is obstructed; ' +
+          'the karana is Vishti, traditionally avoided for auspicious work.',
+      ),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getAllByTestId(/^(day-summary|day-band|dasha|day-running|windows)$/)
+        .map((card) => card.props.testID)[0],
+    ).toBe('day-summary');
+  });
+
+  it('reads the day about to begin while it is still before sunrise', async () => {
+    await settled();
+    at('2026-12-07T05:00:00+05:30');
+    const sunday = startedYesterday(LIVE);
+    sunday.daily_panchanga!.solar_day.day_lord = 'SUN';
+    await show(todayApi([day(sunday), day(DAY)]));
+
+    const summary = within(await screen.findByTestId('day-summary'));
+    expect(summary.getByText(/Monday belongs to Chandra/)).toBeTruthy();
+  });
+
+  it('says nothing of a chapter when no birth is saved', async () => {
+    await settled();
+    await show();
+
+    const summary = within(await screen.findByTestId('day-summary'));
+    expect(summary.getByText(/^A mixed day\. Monday belongs/)).toBeTruthy();
+  });
+
+  it('is not there when there is no day to sum up', async () => {
+    await settled();
+    await show(todayApi([OFFLINE]));
+
+    await screen.findByText(copy.offline);
+    expect(screen.queryByTestId('day-summary')).toBeNull();
+  });
+});
+
 describe('every section says what it is', () => {
-  it('gives each of the five a centred name, and one heading apiece', async () => {
+  it('gives each of the six a centred name, and one heading apiece', async () => {
     await settled();
     await store.saveProfile(profile(), CHART, VERSIONS);
     at('2026-12-07T05:00:00+05:30');
@@ -617,6 +670,7 @@ describe('every section says what it is', () => {
     await screen.findByTestId('dasha');
 
     for (const [id, name] of [
+      ['day-summary', copy.todaySummaryName],
       ['day-band', copy.todayVerdictName],
       ['dasha', copy.todayPeriodName],
       ['day-coming', copy.todayComingDay],

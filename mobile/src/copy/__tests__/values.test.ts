@@ -2,6 +2,7 @@ import { copy } from '../../copy';
 import {
   DAY_LORD,
   DAY_LORD_LABEL,
+  DAY_LORD_SHORT,
   DIGNITY,
   GRAHA,
   KARANA,
@@ -113,6 +114,7 @@ it('says of every weekday what it is, what it favours and what it does not', () 
 
 // The point shows the long form; the summary paragraph inlines the short one.
 const LONG_AND_SHORT: [string, Record<string, string>, Record<string, string>][] = [
+  ['day lord', DAY_LORD, DAY_LORD_SHORT],
   ['tithi', TITHI, TITHI_SHORT],
   ['nakshatra', NAKSHATRA, NAKSHATRA_SHORT],
   ['yoga', YOGA, YOGA_SHORT],

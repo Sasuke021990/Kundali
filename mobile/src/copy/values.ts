@@ -263,6 +263,27 @@ export const DAY_LORD: Record<DayLord, string> = {
   SATURN: 'Saturday is Shani’s day. Good for repairs, clearing debts, finishing old work, and anything slow and careful. Not the day to start something new or hurry it.',
 };
 
+/** The same seven, as the phrase that follows "Monday belongs to Chandra,". */
+export const DAY_LORD_SHORT: Record<DayLord, string> = {
+  SUN: 'good for taking the lead',
+  MOON: 'good for home and family',
+  MARS: 'good for hard effort',
+  MERCURY: 'good for talking and writing',
+  JUPITER: 'good for advice and teaching',
+  VENUS: 'good for partnership and comfort',
+  SATURN: 'good for finishing old work',
+};
+
+export const WEEKDAY: Record<DayLord, string> = {
+  SUN: 'Sunday',
+  MOON: 'Monday',
+  MARS: 'Tuesday',
+  MERCURY: 'Wednesday',
+  JUPITER: 'Thursday',
+  VENUS: 'Friday',
+  SATURN: 'Saturday',
+};
+
 /** Each names the planet it is about, filled at the point of use. */
 export const DIGNITY: Record<Dignity, string> = {
   Exalted: '{planet} sits in its strongest sign, so it gives its best here.',

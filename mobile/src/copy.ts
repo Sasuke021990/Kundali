@@ -86,6 +86,20 @@ export const copy = {
   termHint: 'Explains this word.',
   termClose: 'Close',
 
+  // The day in a paragraph. The one place a sentence is built at runtime: each
+  // limb is a whole clause, so one can go missing and leave the rest standing.
+  todaySummaryName: 'Today’s summary',
+  summaryOpenSelf: '{verdict}, and you are in your {planet} chapter.',
+  summaryOpenOther: '{verdict}, and {name} is in their {planet} chapter.',
+  summaryOpenAlone: '{verdict}.',
+  summaryDayLord: '{weekday} belongs to {planet}, {short}',
+  summaryTithi: 'the tithi is {value}, {short}',
+  summaryNakshatra: 'Chandra sits in {value}, which {short}',
+  summaryYoga: 'the yoga is {value}, which is {short}',
+  summaryKarana: 'the karana is {value}, {short}',
+  summaryAnd: ', and ',
+  summaryBreak: '; ',
+
   // The day's verdict, and the ladder behind it.
   todayVerdictName: 'Today’s verdict',
   bandAvoidDeciding: 'Not a day for deciding',
@@ -344,6 +358,7 @@ export type CopyKey = keyof typeof copy;
 export {
   DAY_LORD,
   DAY_LORD_LABEL,
+  DAY_LORD_SHORT,
   DIGNITY,
   GRAHA,
   KARANA,
@@ -362,6 +377,7 @@ export {
   TARA_LABEL,
   TITHI,
   TITHI_SHORT,
+  WEEKDAY,
   YOGA,
   YOGA_SHORT,
   describe,

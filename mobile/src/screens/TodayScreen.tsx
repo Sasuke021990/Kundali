@@ -12,17 +12,20 @@ import {
   type Observer,
 } from '../domain/observer';
 import { dateInZone, describeDob, describeTime, nowInZone } from '../domain/time';
+import { summarise } from '../domain/summary';
 import { loadToday, nextChange, wallClock, type TodayView } from '../domain/today';
 import { PlacePicker } from '../places/PlacePicker';
 import { useAppState, useSelectedProfile, useServices } from '../services';
 import type { Profile } from '../store/store';
 import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
 import { DashaCard, type DashaCardProps } from '../ui/DashaCard';
 import { LocationGate } from '../ui/LocationGate';
 import { Notice } from '../ui/Notice';
 import { dayVerdict, type DayVerdict } from '../domain/dayVerdict';
 import { PanchangaCard } from '../ui/PanchangaCard';
-import { VerdictBand } from '../ui/VerdictBand';
+import { PlainHeading } from '../ui/PlainHeading';
+import { BAND_WORD, VerdictBand } from '../ui/VerdictBand';
 import { ProfileSwitcher } from '../ui/ProfileSwitcher';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
@@ -255,6 +258,28 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
 
       <ProfileSwitcher />
 
+      {judged && verdict ? (
+        <Card testID="day-summary">
+          <PlainHeading name={copy.todaySummaryName} />
+          <Text>
+            {summarise({
+              verdict: BAND_WORD[verdict.band],
+              chapter: dasha
+                ? {
+                    lord: dasha.levels.chapter.lord,
+                    name: dasha.name,
+                    isSelf: dasha.profileId === ownId,
+                  }
+                : null,
+              dayLord: judged.solar_day.day_lord,
+              tithi: judged.attributes.tithi.name,
+              nakshatra: judged.attributes.nakshatra.name,
+              yoga: judged.attributes.yoga.name,
+              karana: judged.attributes.karana.name,
+            })}
+          </Text>
+        </Card>
+      ) : null}
       {verdict ? (
         <VerdictBand
           verdict={verdict}

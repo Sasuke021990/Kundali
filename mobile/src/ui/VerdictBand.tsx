@@ -11,7 +11,8 @@ import { Term } from './Term';
 import { Text } from './Text';
 import { WhyPanel } from './WhyPanel';
 
-const BAND_WORD: Record<DayBand, string> = {
+/** The day in a few words. The summary above the card opens on the same ones. */
+export const BAND_WORD: Record<DayBand, string> = {
   'avoid-deciding': copy.bandAvoidDeciding,
   mixed: copy.bandMixed,
   good: copy.bandGood,
