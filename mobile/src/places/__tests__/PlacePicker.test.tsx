@@ -283,3 +283,167 @@ it('does not blame the district list when the state list is what failed', async 
   expect(screen.queryByText(copy.placeNoDistricts)).toBeNull();
 });
 
+describe('finding a district by typing', () => {
+  const DISTRICTS = ['Bangalore Urban', 'Bijāpur', 'Dakshina Kannada', 'Gadag', 'Hassan'];
+
+  async function filterDistricts(text: string) {
+    const api = fakePlacesApi({ districts: DISTRICTS });
+    await render(<PlacePicker api={api} onPick={jest.fn()} />);
+    await settle();
+    await chooseChip('Karnataka');
+    await fireEvent.changeText(screen.getByTestId('district-filter'), text);
+    return api;
+  }
+
+  const shown = () => DISTRICTS.filter((name) => screen.queryByText(name) !== null);
+
+  it('narrows the list as letters arrive, and asks the server nothing', async () => {
+    const api = await filterDistricts('HAS');
+    expect(shown()).toEqual(['Hassan']);
+    await settle();
+    expect(api.searchCalls).toEqual([]);
+  });
+
+  it('finds an accented name from the letters a keyboard has', async () => {
+    // Karnataka's list says Bijāpur and Bīdar; nobody types it that way.
+    await filterDistricts('bijapur');
+    expect(shown()).toEqual(['Bijāpur']);
+  });
+
+  it('puts a name that starts with the letters before one that holds them', async () => {
+    await filterDistricts('da');
+    const labels = screen.getAllByText(/^(Dakshina Kannada|Gadag)$/).map((node) => node.children[0]);
+    expect(labels).toEqual(['Dakshina Kannada', 'Gadag']);
+    expect(shown()).toEqual(['Dakshina Kannada', 'Gadag']);
+  });
+
+  it('matches letters, not patterns', async () => {
+    await filterDistricts('.*');
+    expect(shown()).toEqual([]);
+  });
+
+  it('says what to do when no district matches', async () => {
+    await filterDistricts('Shivamogga');
+    expect(shown()).toEqual([]);
+    expect(screen.getByText(copy.placeNoDistrictMatch)).toBeTruthy();
+  });
+
+  it('shows the whole list again once the box is cleared', async () => {
+    await filterDistricts('has');
+    await fireEvent.changeText(screen.getByTestId('district-filter'), '');
+    expect(shown()).toEqual(DISTRICTS);
+  });
+
+  it('puts the box away with a choice, and brings it back empty', async () => {
+    await filterDistricts('has');
+    await chooseChip('Hassan');
+    expect(screen.queryByTestId('district-filter')).toBeNull();
+
+    // Country, state, district: the third Change is the district's.
+    await fireEvent.press(screen.getAllByText(copy.placeChange)[2]);
+    expect(screen.getByTestId('district-filter').props.value).toBe('');
+    expect(shown()).toEqual(DISTRICTS);
+  });
+});
+
+describe('finding a town by typing', () => {
+  const HASSAN = candidate({ id: 900, name: 'Hassan', district: 'Hassan' });
+
+  async function inHassan(options: Parameters<typeof fakePlacesApi>[0] = {}) {
+    const onPick = jest.fn();
+    const api = fakePlacesApi({
+      districts: ['Gadag', 'Hassan'],
+      towns: page(20, 2431),
+      search: async () => ({
+        ok: true,
+        data: { candidates: [HASSAN], total: 1 },
+        versions: VERSIONS,
+      }),
+      ...options,
+    });
+    await render(<PlacePicker api={api} onPick={onPick} />);
+    await settle();
+    await chooseChip('Karnataka');
+    await chooseChip('Hassan');
+    return { api, onPick };
+  }
+
+  const typeTown = (text: string) =>
+    fireEvent.changeText(screen.getByTestId('town-filter'), text);
+
+  it('searches inside the chosen district, once, when the typing stops', async () => {
+    const { api, onPick } = await inHassan();
+    await typeTown('h');
+    await settle(100);
+    await typeTown('ha');
+    await settle();
+
+    expect(api.searchCalls).toEqual([
+      { country: 'IN', state: '19', district: 'Hassan', query: 'ha', offset: 0 },
+    ]);
+    expect(screen.queryByText('Town 0')).toBeNull();
+    await fireEvent.press(screen.getByText('Hassan, Karnataka'));
+    expect(onPick).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Hassan, Karnataka, India' }),
+    );
+  });
+
+  it('never says nothing matched before it has looked', async () => {
+    await inHassan({ search: async () => page(0, 0) });
+    await typeTown('zz');
+    expect(screen.queryByText(copy.placeNoTownMatch)).toBeNull();
+    expect(screen.getByText(copy.placeSearching)).toBeTruthy();
+
+    await settle();
+    expect(screen.getByText(copy.placeNoTownMatch)).toBeTruthy();
+  });
+
+  it('counts the matches as matches, and pages through them', async () => {
+    const { api } = await inHassan({
+      search: async (request) => page(request.offset === 0 ? 20 : 5, 25, 100 + (request.offset ?? 0)),
+    });
+    await typeTown('town');
+    await settle();
+    expect(
+      screen.getByText(fill(copy.placeSomeOfMatches, { shown: 20, total: 25 })),
+    ).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: copy.placeMore }));
+    await settle();
+    expect(screen.getByText('Town 124')).toBeTruthy();
+    expect(api.searchCalls.map((call) => call.offset)).toEqual([0, 20]);
+    // The district's own list was not paged along with it.
+    expect(api.townCalls.map((call) => call.offset)).toEqual([0]);
+  });
+
+  it('returns to the paged list when the box is cleared', async () => {
+    const { api } = await inHassan();
+    await typeTown('has');
+    await settle();
+    await typeTown('');
+
+    expect(screen.getByText(fill(copy.placeSomeOfMany, { shown: 20, total: 2431 }))).toBeTruthy();
+    expect(screen.getByText('Town 0')).toBeTruthy();
+    expect(api.townCalls).toHaveLength(1);
+  });
+
+  it('forgets the letters when another district is chosen', async () => {
+    await inHassan();
+    await typeTown('has');
+    await settle();
+    await fireEvent.press(screen.getAllByText(copy.placeChange)[2]);
+    await chooseChip('Gadag');
+
+    expect(screen.getByTestId('town-filter').props.value).toBe('');
+    expect(screen.getByText('Town 0')).toBeTruthy();
+  });
+
+  it('says so when the search could not be made', async () => {
+    await inHassan({ search: async () => ({ ok: false, failure: { kind: 'offline' } }) });
+    await typeTown('has');
+    await settle();
+
+    expect(screen.getByText(messageFor({ kind: 'offline' }))).toBeTruthy();
+    expect(screen.queryByText(copy.placeNoTownMatch)).toBeNull();
+  });
+});

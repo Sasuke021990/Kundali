@@ -28,6 +28,13 @@ export const copy = {
   firstSave:
     'Saved on this phone. This profile is stored on your phone and its backup, not in an account.',
   placeSomeOfMany: 'Showing {shown} of {total} places in this district.',
+  placeSomeOfMatches: 'Showing {shown} of {total} matches.',
+  placeDistrictFilter: 'Type a few letters of the district',
+  placeNoDistrictMatch:
+    'No district here matches those letters. Some are listed under an older name, such as Shimoga for Shivamogga.',
+  placeTownFilter: 'Type the first letters of the town or village',
+  placeNoTownMatch:
+    'Nothing in this district starts with those letters. Try fewer letters, or the nearest town.',
   placeNoTowns: 'No places are listed in this district.',
   placeTypeInstead: 'Type the name instead',
   placeNoDistricts: 'This place is in no district list, so type its name.',

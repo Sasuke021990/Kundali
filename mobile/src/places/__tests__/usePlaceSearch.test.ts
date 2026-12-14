@@ -31,6 +31,18 @@ it('waits until there is enough to search for', async () => {
   expect(result.current.status).toBe('idle');
 });
 
+it('asks from the first letter inside a district, which the server lists in full', async () => {
+  const api = fakePlacesApi();
+  const { result } = await renderHook(() => usePlaceSearch(api, 'IN', '19', 'Dharwad'));
+
+  await act(async () => result.current.setQuery(' h '));
+  await settle();
+
+  expect(api.searchCalls).toEqual([
+    { country: 'IN', state: '19', district: 'Dharwad', query: 'h', offset: 0 },
+  ]);
+});
+
 it('asks once for what the reader stopped typing', async () => {
   const api = fakePlacesApi();
   const { result } = await renderHook(() => usePlaceSearch(api, 'IN', null));
@@ -89,12 +101,15 @@ it('keeps the newer answer when an older one arrives late', async () => {
 
 it('starts again from the first result when a district is chosen', async () => {
   const api = fakePlacesApi({ search: async () => page(20, 25) });
-  const { result } = await renderHook(() => usePlaceSearch(api, 'IN', '19'));
+  const { result, rerender } = await renderHook(
+    ({ district }: { district: string | null }) => usePlaceSearch(api, 'IN', '19', district),
+    { initialProps: { district: null as string | null } },
+  );
 
   await act(async () => result.current.setQuery('hubli'));
   await settle();
   await act(async () => result.current.loadMore());
-  await act(async () => result.current.setDistrict('Dharwad'));
+  await rerender({ district: 'Dharwad' });
   await settle();
 
   expect(api.searchCalls.at(-1)).toMatchObject({ district: 'Dharwad', offset: 0 });
