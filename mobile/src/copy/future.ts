@@ -163,18 +163,19 @@ export const LEAN_READING: Readonly<Record<AreaBand, string>> = {
 };
 
 /**
- * What tradition links each planet's period with, inside "Tradition links
- * {planet}’s period with {theme}." The same theme serves a sub-period.
- * Positive or neutral.
+ * What tradition links each planet's period with, two words at most, so the
+ * line reads at a glance. Each fits both "a time of {theme}" for the period
+ * and "with {theme} in focus" for the sub-period inside it. Positive or
+ * neutral.
  */
 export const PERIOD_THEME: Readonly<Record<PlanetName, string>> = {
-  Sun: 'authority, confidence and public life',
-  Moon: 'home, feelings and care for others',
-  Mars: 'energy, courage, land and property',
-  Mercury: 'learning, trade and communication',
-  Jupiter: 'growth, teachers, wisdom and family',
-  Venus: 'comfort, art, relationships and pleasures',
-  Saturn: 'hard work, patience and responsibility',
-  Rahu: 'ambition, change and the unfamiliar',
-  Ketu: 'letting go, inner study and detachment',
+  Sun: 'confidence and recognition',
+  Moon: 'home and family',
+  Mars: 'energy and courage',
+  Mercury: 'learning and communication',
+  Jupiter: 'growth and wisdom',
+  Venus: 'comfort and relationships',
+  Saturn: 'hard work and patience',
+  Rahu: 'ambition and change',
+  Ketu: 'letting go and inner study',
 };

@@ -84,7 +84,7 @@ describe('Life chapters', () => {
     ).toBeTruthy();
     expect(
       now().getByText(
-        'Tradition links Shani’s period with hard work, patience and responsibility, and Chandra’s sub-period with home, feelings and care for others.',
+        'Tradition sees it as a time of hard work and patience, with home and family in focus.',
       ),
     ).toBeTruthy();
   });
@@ -96,7 +96,7 @@ describe('Life chapters', () => {
     expect(
       now().getByText('Now: Shani’s period, until 7 April 2034, starting with its own sub-period until 10 April 2018.'),
     ).toBeTruthy();
-    expect(now().getByText('Tradition links Shani’s period with hard work, patience and responsibility.')).toBeTruthy();
+    expect(now().getByText('Tradition sees it as a time of hard work and patience.')).toBeTruthy();
   });
 
   it('names the next chapter in one line', async () => {

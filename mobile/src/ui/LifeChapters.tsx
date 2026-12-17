@@ -105,10 +105,10 @@ function nowLine(running: DashaMahadasha, sub: DashaPeriod | null): string {
 
 /** What tradition links the period with, and the sub-period when it is another planet's. */
 function noteLine(running: DashaMahadasha, sub: DashaPeriod | null): string {
-  const base = { planet: GRAHA[running.lord], theme: PERIOD_THEME[running.lord] };
+  const theme = PERIOD_THEME[running.lord];
   return sub && sub.lord !== running.lord
-    ? fill(copy.futurePeriodNoteWithSub, { ...base, sub: GRAHA[sub.lord], subTheme: PERIOD_THEME[sub.lord] })
-    : fill(copy.futurePeriodNote, base);
+    ? fill(copy.futurePeriodNoteWithSub, { theme, subTheme: PERIOD_THEME[sub.lord] })
+    : fill(copy.futurePeriodNote, { theme });
 }
 
 const styles = StyleSheet.create({
