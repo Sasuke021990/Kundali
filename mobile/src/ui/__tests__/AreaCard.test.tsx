@@ -52,17 +52,17 @@ async function show(
 ) {
   return render(
     <ThemeProvider>
-      <AreaCard verdict={verdictValue} rank={1} of={5} live={null} coming={[]} {...extra} />
+      <AreaCard verdict={verdictValue} live={null} liveUntil={null} coming={[]} {...extra} />
     </ThemeProvider>,
   );
 }
 
-it('says where the area stands and how many rules said so', async () => {
+it('says where the area stands in a plain word, with no rank and no count', async () => {
   await show(verdict());
   const card = within(screen.getByTestId('area-money'));
-  expect(card.getByText(copy.areaFavourable)).toBeTruthy();
-  expect(card.getByText(fill(copy.areaRank, { n: 1, of: 5 }))).toBeTruthy();
-  expect(card.getByText(fill(copy.areaBasedOn, { n: 3 }))).toBeTruthy();
+  expect(card.getByText('Mostly good')).toBeTruthy();
+  expect(card.queryByText(/\d of \d/)).toBeNull();
+  expect(card.queryByText(/Based on/)).toBeNull();
 });
 
 it('shows both sides of a divided area and names neither a winner', async () => {
@@ -80,7 +80,6 @@ it('says nothing notable rather than a ratio for a quiet area', async () => {
   const card = within(screen.getByTestId('area-money'));
   expect(card.getByText(AREA_LINE.money.quiet)).toBeTruthy();
   expect(card.getByText(copy.areaQuiet)).toBeTruthy();
-  expect(card.queryByText(fill(copy.areaBasedOn, { n: 0 }))).toBeNull();
 });
 
 it('opens the rules behind a verdict, each with the word it turns on', async () => {
@@ -137,31 +136,59 @@ it('shows no marker when nothing is live and nothing is coming', async () => {
   expect(screen.queryByTestId('area-money-coming')).toBeNull();
 });
 
-it('says which period makes an area active, and who runs it', async () => {
-  await show(verdict(), { live: { level: 'now', planet: 'Saturn' } });
+it('says which period makes an area active, and until when', async () => {
+  await show(verdict(), { live: { level: 'now', planet: 'Saturn' }, liveUntil: '2034-04-07' });
   expect(screen.getByTestId('area-money-live')).toHaveTextContent(
-    fill(copy.areaLiveNow, { planet: 'Shani' }),
+    'Active now: Shani’s period, until 7 April 2034, works through this area.',
   );
-  expect(copy.areaLiveNow).toMatch(/main period/);
 });
 
 it('says a sub-period makes it active when that is the tie', async () => {
-  await show(verdict(), { live: { level: 'this-sub-period', planet: 'Mercury' } });
+  await show(verdict(), { live: { level: 'this-sub-period', planet: 'Mercury' }, liveUntil: '2027-10-10' });
   expect(screen.getByTestId('area-money-live')).toHaveTextContent(
-    fill(copy.areaLiveSubPeriod, { planet: 'Budha' }),
+    'Active now: Budha’s sub-period, until 10 October 2027, works through this area.',
   );
-  expect(copy.areaLiveSubPeriod).toMatch(/sub-period/);
 });
 
-it('dates what is coming in words, not as a code', async () => {
+it('leaves the end out when the period has no end date saved', async () => {
+  await show(verdict(), { live: { level: 'now', planet: 'Saturn' } });
+  expect(screen.getByTestId('area-money-live')).toHaveTextContent(
+    'Active now: Shani’s period works through this area.',
+  );
+});
+
+const COMING = [
+  { date: '2027-02-11', kind: 'period-changing', planet: 'Mercury', house: 2, level: 'pratyantardasha' },
+  { date: '2034-04-07', kind: 'period-changing', planet: 'Mercury', house: 2, level: 'mahadasha' },
+] as const;
+
+it('dates only the nearest thing coming, in words, not as a code', async () => {
+  await show(verdict(), { coming: [...COMING] });
+  const coming = screen.getByTestId('area-money-coming');
+  expect(coming).toHaveTextContent(
+    'Coming: from 11 February 2027, this area comes under Budha’s short sub-period.',
+  );
+  expect(coming).not.toHaveTextContent(/2034|2027-02-11/);
+});
+
+it('says a slow planet arriving in its own words', async () => {
   await show(verdict(), {
     coming: [{ date: '2027-02-11', kind: 'planet-arriving', planet: 'Jupiter', house: 2 }],
   });
-  const coming = screen.getByTestId('area-money-coming');
-  expect(coming).toHaveTextContent(
-    fill(copy.areaComingTransit, { date: '11 February 2027', planet: 'Guru' }),
+  expect(screen.getByTestId('area-money-coming')).toHaveTextContent(
+    'Coming: from 11 February 2027, Guru moves into this part of the chart.',
   );
-  expect(coming).not.toHaveTextContent(/2027-02-11/);
+});
+
+it('says only what is active while something is', async () => {
+  await show(verdict(), { live: { level: 'now', planet: 'Saturn' }, liveUntil: '2034-04-07', coming: [...COMING] });
+  expect(screen.getByTestId('area-money-live')).toBeTruthy();
+  expect(screen.queryByTestId('area-money-coming')).toBeNull();
+});
+
+it('reads the same on anyone’s chart: the card never says "your"', async () => {
+  await show(verdict(), { coming: [...COMING] });
+  expect(within(screen.getByTestId('area-money')).queryByText(/\byour\b/i)).toBeNull();
 });
 
 it.each(['strong', 'favourable', 'divided', 'quiet', 'strain'] as const)(
@@ -173,45 +200,18 @@ it.each(['strong', 'favourable', 'divided', 'quiet', 'strain'] as const)(
   },
 );
 
-it('hedges the paragraph for an area under strain', async () => {
-  // Row 5 is the harshest thing on the screen, and a bare label is harsher
-  // still. The hedge has to say what the reading does not claim. It avoids the
-  // word "forecast", which in this app names a different screen.
-  await show(verdict({ band: 'strain', supporting: [SUPPORT], opposing: [AGAINST, AGAINST, AGAINST] }));
-  const card = within(screen.getByTestId('area-money'));
-  expect(card.getByText(copy.areaStrainHedge)).toHaveTextContent(/not what will happen/);
-});
-
-it('hedges only the harshest band', async () => {
-  await show(verdict({ band: 'favourable' }));
-  expect(screen.queryByText(copy.areaStrainHedge)).toBeNull();
-});
-
 it('offers a quiet area nothing to open', async () => {
   await show(verdict({ band: 'quiet', supporting: [], opposing: [], ratio: null }));
   expect(screen.queryByTestId('area-money-why-control')).toBeNull();
 });
 
-it('leaves the note on how rules are counted to the screen, not each card', async () => {
-  // Five cards saying the same sentence read as noise. The Reading screen
-  // says it once, above them.
+it('keeps the note on how rules are counted inside Why this', async () => {
+  // A note on method, so it sits with the rules a reader opens, not on the face
+  // of five cards where it read as the same sentence five times.
   await show(verdict());
-  expect(within(screen.getByTestId('area-money')).queryByText(copy.areaWeighting)).toBeNull();
-});
-
-it('counts one rule in the singular', async () => {
-  await show(verdict({ band: 'strong', supporting: [SUPPORT], opposing: [], ratio: 1 }));
-  const card = within(screen.getByTestId('area-money'));
-  expect(card.getByText(copy.areaBasedOnOne)).toBeTruthy();
-});
-
-it('lets the band word wrap rather than collide with the rank', async () => {
-  // The largest system text size has to hold: React Native defaults flexShrink
-  // to 0, so without this the band word and the rank overflow the row instead
-  // of reflowing. The project's other space-between rows set a gap.
-  await show(verdict());
-  const band = within(screen.getByTestId('area-money')).getByText(copy.areaFavourable);
-  expect(StyleSheet.flatten(band.props.style).flexShrink).toBe(1);
+  expect(screen.queryByText(copy.areaWeighting)).toBeNull();
+  await fireEvent.press(screen.getByTestId('area-money-why-control'));
+  expect(within(screen.getByTestId('area-money-why')).getByText(copy.areaWeighting)).toBeTruthy();
 });
 
 it('names the area above its line, centred, as the card’s one heading', async () => {
@@ -223,15 +223,11 @@ it('names the area above its line, centred, as the card’s one heading', async 
   expect(StyleSheet.flatten(headings[0].props.style).textAlign).toBe('center');
 });
 
-it('puts the line straight under the name, then the band and the rank', async () => {
+it('puts the band word under the name, then the line about the area', async () => {
   await show(verdict());
   const card = within(screen.getByTestId('area-money'));
   const texts = card.getAllByText(/./).map((node) => String(node.props.children));
-  const at = (text: string) => texts.indexOf(text);
-  expect(at(copy.areaMoney)).toBe(0);
-  expect(at(AREA_LINE.money.favourable)).toBe(1);
-  expect(at(copy.areaFavourable)).toBeGreaterThan(1);
-  expect(card.getByText(fill(copy.areaRank, { n: 1, of: 5 }))).toBeTruthy();
+  expect(texts.slice(0, 3)).toEqual([copy.areaMoney, copy.areaFavourable, AREA_LINE.money.favourable]);
 });
 
 it('prints each rule once when the band is divided', async () => {
@@ -247,12 +243,6 @@ it('offers nothing to open when no rule fired', async () => {
   await show(verdict({ band: 'quiet', supporting: [], opposing: [], ratio: 0, printBothSides: false }));
   expect(screen.getByText(AREA_LINE.money.quiet)).toBeTruthy();
   expect(screen.queryByText(copy.whyThis)).toBeNull();
-});
-
-it('still says how many rules it stands on', async () => {
-  await show(verdict());
-  const card = within(screen.getByTestId('area-money'));
-  expect(card.getByText(fill(copy.areaBasedOn, { n: 3 }))).toBeTruthy();
 });
 
 it('lets the longest line wrap rather than clipping it', async () => {

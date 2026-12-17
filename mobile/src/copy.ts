@@ -332,14 +332,11 @@ export const copy = {
   areaHome: 'Home and family',
   areaCareer: 'Career and standing',
   areaPartnership: 'Partnership',
-  areaStrong: 'Strongly supported',
-  areaFavourable: 'Favourable',
-  areaDivided: 'Divided',
-  areaStrain: 'Under strain',
-  areaQuiet: 'Nothing notable',
-  areaRank: '{n} of {of}',
-  areaBasedOn: 'Based on {n} rules',
-  areaBasedOnOne: 'Based on 1 rule',
+  areaStrong: 'Strong',
+  areaFavourable: 'Mostly good',
+  areaDivided: 'Mixed',
+  areaStrain: 'Needs effort',
+  areaQuiet: 'Little to say',
   areaWeighting: 'The rules are counted, not weighed: each one here carries the same weight.',
   /** The one affordance every card that states a verdict carries. */
   whyThis: 'Why this?',
@@ -352,18 +349,15 @@ export const copy = {
    * names, joined by `readingListLast`.
    */
   readingSummaryName: 'Summary',
-  readingChartSelf: 'Your chart',
-  readingChartOther: '{name}’s chart',
-  readingChartAgain: 'It',
-  readingStrong: '{chart} is clearest about {areas}.',
-  readingFavourable: '{chart} is mostly good for {areas}.',
-  readingDivided: '{chart} is split on {areas}.',
-  readingStrain: '{chart} asks for effort in {areas}.',
-  readingQuiet: '{chart} says little about {areas}.',
-  readingLiveMainSelf: 'Your current main period, run by {planet}, works through {areas}.',
-  readingLiveMainOther: '{name}’s current main period, run by {planet}, works through {areas}.',
-  readingLiveSubSelf: 'Your current sub-period, run by {planet}, works through {areas}.',
-  readingLiveSubOther: '{name}’s current sub-period, run by {planet}, works through {areas}.',
+  readingRowStrong: 'Strongest:',
+  readingRowFavourable: 'Mostly good:',
+  readingRowDivided: 'Mixed:',
+  readingRowStrain: 'Needs effort:',
+  readingRowQuiet: 'Little to say:',
+  readingRowLive: 'Active now:',
+  readingLiveBoth: '{main}’s period works through {mainAreas}, and {sub}’s sub-period through {subAreas}.',
+  readingLiveMain: '{planet}’s period works through {areas}.',
+  readingLiveSub: '{planet}’s sub-period works through {areas}.',
   readingListLast: '{rest}, and {last}',
   readingListBreak: ', ',
   /**
@@ -371,18 +365,16 @@ export const copy = {
    * where the effort goes without saying what it does not claim. This is about
    * the method rather than the area, so it is one sentence and not five.
    */
-  areaStrainHedge: 'A chart says where the effort goes, not what will happen.',
   areaSupporting: 'What supports it',
   areaOpposing: 'What works against it',
-  areaLiveNow: 'Active now. The current main period is run by {planet}, which is tied to this area.',
-  areaLiveSubPeriod:
-    'Active now. The current sub-period is run by {planet}, which is tied to this area.',
-  areaComingTransit: 'From {date}, {planet} moves into this part of your chart.',
-  areaComingPeriodMain:
-    'From {date}, this part of your chart comes under {planet} for a main period.',
-  areaComingPeriodSub: 'From {date}, this part of your chart comes under {planet} for a sub-period.',
-  areaComingPeriodShort:
-    'From {date}, this part of your chart comes under {planet} for a shorter sub-period.',
+  areaLiveNow: 'Active now: {planet}’s period, until {end}, works through this area.',
+  areaLiveNowOpen: 'Active now: {planet}’s period works through this area.',
+  areaLiveSubPeriod: 'Active now: {planet}’s sub-period, until {end}, works through this area.',
+  areaLiveSubPeriodOpen: 'Active now: {planet}’s sub-period works through this area.',
+  areaComingTransit: 'Coming: from {date}, {planet} moves into this part of the chart.',
+  areaComingPeriodMain: 'Coming: from {date}, this area comes under {planet}’s period.',
+  areaComingPeriodSub: 'Coming: from {date}, this area comes under {planet}’s sub-period.',
+  areaComingPeriodShort: 'Coming: from {date}, this area comes under {planet}’s short sub-period.',
   areaNoProfile: 'Save your birth details to see how your chart reads.',
 
   // The Future tab. Each sentence is whole: the dates are filled in, but no

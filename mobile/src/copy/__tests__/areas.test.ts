@@ -52,3 +52,28 @@ it('no longer carries the generic band notes', () => {
     expect(key in copy).toBe(false);
   }
 });
+
+it('reads the same on anyone’s chart: no line says "your"', () => {
+  for (const area of AREA_ORDER) {
+    for (const band of AREA_BANDS) {
+      expect(AREA_LINE[area][band]).not.toMatch(/\byour\b/i);
+    }
+  }
+});
+
+it('says in the strain line itself what the chart does not claim', () => {
+  for (const area of AREA_ORDER) {
+    expect(AREA_LINE[area].strain).toMatch(/not what will happen\.$/);
+  }
+  expect('areaStrainHedge' in copy).toBe(false);
+});
+
+it('labels each band in plain words', () => {
+  expect([copy.areaStrong, copy.areaFavourable, copy.areaDivided, copy.areaStrain, copy.areaQuiet]).toEqual([
+    'Strong',
+    'Mostly good',
+    'Mixed',
+    'Needs effort',
+    'Little to say',
+  ]);
+});

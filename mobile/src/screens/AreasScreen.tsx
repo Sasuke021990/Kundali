@@ -8,9 +8,9 @@ import { summariseReading } from '../domain/readingSummary';
 import { dateInZone } from '../domain/time';
 import { AREA_ORDER } from '../domain/rules/areas';
 import { chartFacts } from '../domain/rules/facts';
-import { comingMarkers, liveLord } from '../domain/rules/markers';
+import { comingMarkers, liveLord, type LiveLord } from '../domain/rules/markers';
 import { areaVerdict, rankAreas } from '../domain/rules/verdict';
-import { useSelectedProfile, useServices } from '../services';
+import { useServices } from '../services';
 import type { Profile } from '../store/store';
 import { space } from '../theme/tokens';
 import { AreaCard } from '../ui/AreaCard';
@@ -27,10 +27,7 @@ export interface AreasScreenProps {
 
 /**
  * The five life areas, ranked, each with the rules behind it, under a short
- * summary of all five.
- *
- * The summary carries the one note on method the cards share - the rules are
- * counted, not weighed - so it is said once rather than on every card.
+ * summary of all five in labelled lines.
  *
  * The facts are derived once per chart: the families are pure and the
  * derivation is twelve houses and nine planets, so a memo on the saved chart
@@ -38,7 +35,6 @@ export interface AreasScreenProps {
  */
 export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
   const { api, store } = useServices();
-  const { ownId } = useSelectedProfile();
   const [forecast, setForecast] = useState<ForecastResult | null>(null);
 
   const facts = useMemo(() => chartFacts(chart, timing), [chart, timing]);
@@ -67,28 +63,33 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
     [ranked, facts],
   );
 
-  const summary = summariseReading({
-    ranked,
-    live,
-    whose: { isSelf: profile.id === ownId, name: profile.name },
-  });
+  const summary = summariseReading({ ranked, live });
+
+  // The day each running level hands over, which is the day it ends.
+  const until = (lord: LiveLord | null): string | null =>
+    lord
+      ? (facts.periodChanges.find(
+          (change) => change.level === (lord.level === 'now' ? 'mahadasha' : 'antardasha'),
+        )?.date ?? null)
+      : null;
 
   return (
     <View testID="areas" style={styles.list}>
       <Card testID="reading-summary">
         <PlainHeading name={copy.readingSummaryName} />
-        <Text>{summary}</Text>
-        <Text variant="label" tone="muted">
-          {copy.areaWeighting}
-        </Text>
+        {summary.map((row) => (
+          <View key={row.key} testID={`summary-${row.key}`} style={styles.line}>
+            <Text variant="label">{row.label}</Text>
+            <Text style={styles.value}>{row.text}</Text>
+          </View>
+        ))}
       </Card>
-      {ranked.map((verdict, index) => (
+      {ranked.map((verdict) => (
         <AreaCard
           key={verdict.area}
           verdict={verdict}
-          rank={index + 1}
-          of={ranked.length}
           live={live[verdict.area]}
+          liveUntil={until(live[verdict.area])}
           coming={comingMarkers(verdict.area, facts, forecast, today)}
         />
       ))}
@@ -98,4 +99,6 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
 
 const styles = StyleSheet.create({
   list: { gap: space.md },
+  line: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.sm, alignItems: 'baseline' },
+  value: { flexShrink: 1 },
 });

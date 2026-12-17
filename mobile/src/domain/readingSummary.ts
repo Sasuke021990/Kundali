@@ -9,68 +9,76 @@ export interface ReadingSummaryInput {
   ranked: { area: AreaId; band: AreaBand }[];
   /** The period lord tied to each area now, where one is. */
   live: Partial<Record<AreaId, LiveLord | null>>;
-  /** Whose chart this is, so someone else's is not read to the reader as theirs. */
-  whose: { isSelf: boolean; name: string };
+}
+
+/** One labelled line: a band and the areas in it, or what is active now. */
+export interface SummaryRow {
+  key: AreaBand | 'live';
+  label: string;
+  text: string;
 }
 
 /** The bands from the clearest support to the least said, which is the order they are told in. */
 const BAND_ORDER: readonly AreaBand[] = ['strong', 'favourable', 'divided', 'strain', 'quiet'];
 
-const BAND_SENTENCE: Record<AreaBand, string> = {
-  strong: copy.readingStrong,
-  favourable: copy.readingFavourable,
-  divided: copy.readingDivided,
-  strain: copy.readingStrain,
-  quiet: copy.readingQuiet,
-};
-
-const LIVE_SENTENCE: Record<LiveLord['level'], { self: string; other: string }> = {
-  now: { self: copy.readingLiveMainSelf, other: copy.readingLiveMainOther },
-  'this-sub-period': { self: copy.readingLiveSubSelf, other: copy.readingLiveSubOther },
+const BAND_LABEL: Record<AreaBand, string> = {
+  strong: copy.readingRowStrong,
+  favourable: copy.readingRowFavourable,
+  divided: copy.readingRowDivided,
+  strain: copy.readingRowStrain,
+  quiet: copy.readingRowQuiet,
 };
 
 /**
- * The whole reading in a few sentences: each band once, with the areas that
- * fell in it, then the period running and the areas it works through.
+ * The whole reading as short labelled lines: each band once, with the areas
+ * that fell in it, then the period and sub-period running and the areas each
+ * works through.
  *
- * Like Today's summary this builds sentences at runtime, and for the same
- * reason it builds them only from whole templates in `copy`: the area names go
- * into a slot, as a planet or a date does, and the list is joined by a
- * template rather than by English written here. The cards below still carry
- * the 25 finished lines; this paragraph only says which card is which.
+ * Labelled lines and not a paragraph, as on Future: a reader looking for one
+ * area finds it by its label. No line names whose chart it is - the profile
+ * switcher above already does - so none says "your".
  *
- * It names no rule and weighs no area against another. The bands are the
- * cards' own, told in order from the clearest support to the least said.
+ * It builds lines only from whole templates in `copy`: the area names go into
+ * a slot, as a planet does. It names no rule and weighs no area against
+ * another.
  */
-export function summariseReading({ ranked, live, whose }: ReadingSummaryInput): string {
-  const sentences: string[] = [];
+export function summariseReading({ ranked, live }: ReadingSummaryInput): SummaryRow[] {
+  const rows: SummaryRow[] = [];
   for (const band of BAND_ORDER) {
-    const areas = ranked.filter((verdict) => verdict.band === band).map((verdict) => verdict.area);
+    const areas = ranked.filter((verdict) => verdict.band === band).map((verdict) => AREA_NOUN[verdict.area]);
     if (areas.length === 0) continue;
-    const chart =
-      sentences.length > 0
-        ? copy.readingChartAgain
-        : whose.isSelf
-          ? copy.readingChartSelf
-          : fill(copy.readingChartOther, { name: whose.name });
-    sentences.push(fill(BAND_SENTENCE[band], { chart, areas: list(areas) }));
+    rows.push({ key: band, label: BAND_LABEL[band], text: areas.join(copy.readingListBreak) });
   }
 
-  for (const level of ['now', 'this-sub-period'] as const) {
-    // One sentence per lord: a lord tied to two areas runs through both.
-    const byPlanet = new Map<LiveLord['planet'], AreaId[]>();
-    for (const { area } of ranked) {
-      const lord = live[area];
-      if (!lord || lord.level !== level) continue;
-      byPlanet.set(lord.planet, [...(byPlanet.get(lord.planet) ?? []), area]);
-    }
-    for (const [planet, areas] of byPlanet) {
-      const template = LIVE_SENTENCE[level][whose.isSelf ? 'self' : 'other'];
-      sentences.push(fill(template, { name: whose.name, planet: GRAHA[planet], areas: list(areas) }));
-    }
-  }
+  const main = tiedAt('now', ranked, live);
+  const sub = tiedAt('this-sub-period', ranked, live);
+  const text =
+    main && sub
+      ? fill(copy.readingLiveBoth, {
+          main: GRAHA[main.planet],
+          mainAreas: list(main.areas),
+          sub: GRAHA[sub.planet],
+          subAreas: list(sub.areas),
+        })
+      : main
+        ? fill(copy.readingLiveMain, { planet: GRAHA[main.planet], areas: list(main.areas) })
+        : sub
+          ? fill(copy.readingLiveSub, { planet: GRAHA[sub.planet], areas: list(sub.areas) })
+          : null;
+  if (text) rows.push({ key: 'live', label: copy.readingRowLive, text });
 
-  return sentences.join(' ');
+  return rows;
+}
+
+/** The lord running at one level and the areas it is tied to, in rank order. */
+function tiedAt(
+  level: LiveLord['level'],
+  ranked: ReadingSummaryInput['ranked'],
+  live: ReadingSummaryInput['live'],
+): { planet: LiveLord['planet']; areas: AreaId[] } | null {
+  const areas = ranked.map(({ area }) => area).filter((area) => live[area]?.level === level);
+  const planet = areas.length > 0 ? live[areas[0]]?.planet : undefined;
+  return planet ? { planet, areas } : null;
 }
 
 /**

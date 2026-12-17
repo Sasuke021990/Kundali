@@ -18,6 +18,8 @@ export interface WhyPanelProps {
    * of claims cannot carry.
    */
   children?: ReactNode;
+  /** A note on how the reasons were counted, shown first once the panel is open. */
+  note?: string;
   testID: string;
 }
 
@@ -33,7 +35,7 @@ export interface WhyPanelProps {
  * It fetches nothing. Every reason is derived from a payload the card already
  * holds, so the working is there offline too.
  */
-export function WhyPanel({ reasons, against = [], children, testID }: WhyPanelProps) {
+export function WhyPanel({ reasons, against = [], children, note, testID }: WhyPanelProps) {
   const [open, setOpen] = useState(false);
   // A tap that opens nothing is worse than no tap at all: a quiet area and an
   // ordinary day have nothing to justify, and the card says so by staying flat.
@@ -55,6 +57,7 @@ export function WhyPanel({ reasons, against = [], children, testID }: WhyPanelPr
       </Pressable>
       {open ? (
         <View testID={testID} style={styles.body}>
+          {note ? <Text tone="muted">{note}</Text> : null}
           {children}
           {reasons.length > 0 ? (
             <>

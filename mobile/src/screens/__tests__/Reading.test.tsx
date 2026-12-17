@@ -49,7 +49,6 @@ it('reads the five areas without going through a chart', async () => {
   const areas = within(await screen.findByTestId('areas'));
   expect(areas.getAllByTestId(/^area-[a-z]+$/)).toHaveLength(5);
   expect(areas.getByText(AREA_LINE.money.favourable)).toBeTruthy();
-  expect(areas.getByText(fill(copy.areaRank, { n: 1, of: 5 }))).toBeTruthy();
 });
 
 it('shows no chart diagram of its own', async () => {
