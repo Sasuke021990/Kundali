@@ -132,52 +132,50 @@ describe('Life chapters', () => {
 });
 
 describe('Shani', () => {
-  it('says where Shani is and how it moves, then Sade Sati first', async () => {
+  it('says where Shani is, then the three passes with Sade Sati first', async () => {
     await show(<ShaniCard cycles={CYCLES} />);
     expect(screen.getByRole('header', { name: copy.futureShaniName })).toBeTruthy();
     expect(screen.getByText('Shani is now in Meena.')).toBeTruthy();
-    expect(screen.getByText(copy.futureShaniPace)).toBeTruthy();
     const rows = screen.getAllByTestId(/^cycle-/).map((node) => node.props.testID);
     expect(rows).toEqual(['cycle-sadeSati', 'cycle-ashtamaShani', 'cycle-kantakaShani']);
   });
 
-  it('explains Sade Sati: what it is, what tradition reads in it, and this chart’s signs and last one', async () => {
+  it('gives each pass two statements: when it is, and what tradition sees in it', async () => {
     await show(<ShaniCard cycles={CYCLES} />);
     const sade = row('cycle-sadeSati');
     expect(sade.getByRole('button', { name: copy.futureSadeSati })).toBeTruthy();
     expect(sade.getByText('Not now. The next one starts on 8 August 2029.')).toBeTruthy();
-    expect(sade.getByText(copy.futureSadeSatiWhat)).toBeTruthy();
-    expect(sade.getByText(copy.futureSadeSatiTradition)).toBeTruthy();
-    expect(sade.getByText('For this chart, Shani passes Vrishabha, then Mithuna, then Karka.')).toBeTruthy();
-    expect(sade.getByText('The last one ran from 7 June 2000 to 16 July 2007.')).toBeTruthy();
-  });
+    expect(sade.getByText(copy.futureSadeSatiShort)).toBeTruthy();
 
-  it('explains Ashtama Shani and names its sign for this chart', async () => {
-    await show(<ShaniCard cycles={CYCLES} />);
     const ashtama = row('cycle-ashtamaShani');
     expect(ashtama.getByText('Not now. The next one starts on 6 March 2049.')).toBeTruthy();
-    expect(ashtama.getByText(copy.futureAshtamaWhat)).toBeTruthy();
-    expect(ashtama.getByText(copy.futureAshtamaTradition)).toBeTruthy();
-    expect(ashtama.getByText('For this chart, that sign is Makara.')).toBeTruthy();
-  });
+    expect(ashtama.getByText(copy.futureAshtamaShort)).toBeTruthy();
 
-  it('explains Kantaka Shani as the engine counts it: the fourth from Chandra or from the rising sign', async () => {
-    await show(<ShaniCard cycles={CYCLES} />);
     const kantaka = row('cycle-kantakaShani');
-    expect(kantaka.getByText(copy.futureKantakaWhat)).toBeTruthy();
-    expect(kantaka.getByText(copy.futureKantakaTradition)).toBeTruthy();
-    expect(
-      kantaka.getByText('For this chart, that is Kanya from the Chandra sign, or Mithuna from the rising sign.'),
-    ).toBeTruthy();
+    expect(kantaka.getByText('Not now. The next one starts on 31 May 2032.')).toBeTruthy();
+    expect(kantaka.getByText(copy.futureKantakaShort)).toBeTruthy();
   });
 
-  it('says a cycle is running, with its phase, and no "last one" while it runs', async () => {
+  it('leaves the long explanation, the signs and the last one off the card', async () => {
+    await show(<ShaniCard cycles={CYCLES} />);
+    expect(screen.queryByText(/seven and a half”/)).toBeNull();
+    expect(screen.queryByText(/Vrishabha|Makara|Kanya/)).toBeNull();
+    expect(screen.queryByText(/The last one ran/)).toBeNull();
+    expect(screen.queryByText(/30 years/)).toBeNull();
+  });
+
+  it('explains what Sade Sati is when its word is tapped', async () => {
+    await show(<ShaniCard cycles={CYCLES} />);
+    await fireEvent.press(row('cycle-sadeSati').getByRole('button', { name: copy.futureSadeSati }));
+    expect(screen.getByText(/^Sade Sati means “seven and a half”/)).toBeTruthy();
+  });
+
+  it('says a pass is running, with its phase', async () => {
     const cycles = {
       ...CYCLES,
       sade_sati: { ...CYCLES.sade_sati, is_active: true, current_phase: 'RISING' },
     } as typeof CYCLES;
     await show(<ShaniCard cycles={cycles} />);
     expect(row('cycle-sadeSati').getByText('Running now, in its rising phase.')).toBeTruthy();
-    expect(row('cycle-sadeSati').queryByText(/^The last one ran/)).toBeNull();
   });
 });

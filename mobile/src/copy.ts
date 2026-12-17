@@ -473,28 +473,13 @@ export const copy = {
 
   futureShaniName: 'Shani',
   futureShaniNow: 'Shani is now in {sign}.',
-  futureShaniPace:
-    'Shani takes about two and a half years to cross a sign, and about 30 years to go round all twelve. Three of its passes have names.',
   futureCycleNext: 'Not now. The next one starts on {date}.',
   futureCycleNone: 'Not now.',
   futureCycleRunning: 'Running now.',
   futureCyclePhase: 'Running now, in its {phase} phase.',
-  futureSadeSatiWhat:
-    'Sade Sati means “seven and a half”. It is the roughly seven and a half years Shani takes to pass the sign before the Chandra sign, the Chandra sign itself and the sign after it, about two and a half years in each.',
-  futureSadeSatiTradition:
-    'Tradition reads it as a time of hard work, slower results and more responsibility, which builds patience. The middle stretch, over the Chandra sign, is held to be the most demanding. It comes round about every 30 years.',
-  futureSadeSatiSigns: 'For this chart, Shani passes {rising}, then {peak}, then {setting}.',
-  futureSadeSatiLast: 'The last one ran from {start} to {end}.',
-  futureAshtamaWhat:
-    'Ashtama means “eighth”. It is the roughly two and a half years Shani spends in the eighth sign from the Chandra sign.',
-  futureAshtamaTradition:
-    'Tradition reads it as a time when plans meet hidden obstacles and progress is slow, so steady routine tends to serve better than big changes. It comes round about every 30 years.',
-  futureAshtamaSign: 'For this chart, that sign is {sign}.',
-  futureKantakaWhat:
-    'Kantaka means “thorn”. It is the roughly two and a half years Shani spends in the fourth sign from the Chandra sign, or from the rising sign.',
-  futureKantakaTradition:
-    'Tradition reads it as a time of small, nagging troubles, like a thorn underfoot, felt most at home and in family matters. Patience is held to help most.',
-  futureKantakaSign: 'For this chart, that is {moon} from the Chandra sign, or {lagna} from the rising sign.',
+  futureSadeSatiShort: 'Tradition sees it as a time of hard work and patience, lasting about seven and a half years.',
+  futureAshtamaShort: 'Tradition sees it as a time of slow progress, lasting about two and a half years.',
+  futureKantakaShort: 'Tradition sees it as a time of small troubles at home, lasting about two and a half years.',
   futureTimelineTitle: 'The chapters of your life',
   futureNotableTitle: 'Dates worth knowing',
   futureSaturnTitle: 'Shani',
