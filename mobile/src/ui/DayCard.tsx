@@ -12,7 +12,6 @@ import type { FutureDay } from '../domain/futureDay';
 import { describeDate, describeWeekday } from '../domain/time';
 import { TERM_WORD, type GlossaryKey } from '../copy/glossary';
 import { MIN_TAP, space } from '../theme/tokens';
-import { Card } from './Card';
 import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
@@ -34,8 +33,8 @@ export interface DayCardProps {
 }
 
 /**
- * The day chosen on the calendar, in a card of its own under it, as
- * something to plan around.
+ * The day chosen on the calendar, as something to plan around. It opens over
+ * the tab in a DaySheet.
  *
  * The plan comes first: why the day reads as it does, then what it suits,
  * what suits another day, and what helps. The reasons in full - the day's
@@ -48,7 +47,7 @@ export function DayCard({ day, lean, nextGood, lastDate }: DayCardProps) {
   const opening = [plan.why, plan.weight, plan.lean].filter(Boolean).join(' ');
 
   return (
-    <Card testID="day-card" style={styles.card}>
+    <View testID="day-card" style={styles.card}>
       <PlainHeading name={copy.futureDayName} />
       <Text variant="label" tone="muted">
         {describeWeekday(day.date)}
@@ -92,7 +91,7 @@ export function DayCard({ day, lean, nextGood, lastDate }: DayCardProps) {
         <Text tone="accent">{open ? copy.futureFewerDetails : copy.futureMoreDetails}</Text>
       </Pressable>
       {open ? <Details day={day} lean={lean} /> : null}
-    </Card>
+    </View>
   );
 }
 

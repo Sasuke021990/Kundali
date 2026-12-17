@@ -7,6 +7,7 @@ import type { ForecastResult } from '../../api/client';
 import { copy } from '../../copy';
 import { leanFor } from '../../domain/dayPlan';
 import { readForecastDays } from '../../domain/futureDay';
+import { describeDate } from '../../domain/time';
 import { ThemeProvider } from '../../theme/ThemeProvider';
 import { DaysAhead } from '../DaysAhead';
 
@@ -24,6 +25,11 @@ async function show(today = '2026-12-10', days = DAYS) {
 
 const card = () => within(screen.getByTestId('day-card'));
 
+/** Taps a date on the calendar, which opens its day over the calendar. */
+async function tap(date: string) {
+  await fireEvent.press(screen.getByLabelText(new RegExp(`^${describeDate(date)}, `)));
+}
+
 it('names the card and the month, and labels each date with its verdict', async () => {
   await show();
   expect(screen.getByRole('header', { name: copy.futureDaysName })).toBeTruthy();
@@ -39,22 +45,38 @@ it('greys the days the forecast does not cover, and the days already past', asyn
   expect(screen.getByLabelText('25 December 2026, outside the forecast')).toBeTruthy();
 });
 
-it('shows the chosen day in a card of its own, below the calendar', async () => {
-  await show();
+it('shows no day until a date is tapped', async () => {
+  await show('2026-12-18');
   expect(screen.getByText(copy.futureTapHint)).toBeTruthy();
-  expect(screen.getByRole('header', { name: copy.futureDayName })).toBeTruthy();
-  expect(within(screen.getByTestId('days-ahead')).queryByTestId('day-card')).toBeNull();
-  expect(within(screen.getByTestId('day-card')).getByRole('header', { name: copy.futureDayName })).toBeTruthy();
+  expect(screen.queryByTestId('day-card')).toBeNull();
+  // Today is marked as today in what a screen reader says.
+  expect(screen.getByLabelText('18 December 2026, a mixed day, today')).toBeTruthy();
 });
 
-it('opens on today', async () => {
-  await show('2026-12-18');
-  expect(card().getByText('Friday, 18 December 2026')).toBeTruthy();
+it('opens the tapped day over the calendar, and Back returns to it', async () => {
+  await show();
+  await tap('2026-12-18');
+  const sheet = within(screen.getByTestId('day-sheet'));
+  expect(sheet.getByRole('header', { name: copy.futureDayName })).toBeTruthy();
+  expect(sheet.getByText('Friday, 18 December 2026')).toBeTruthy();
+
+  await fireEvent.press(sheet.getByRole('button', { name: copy.futureBackLabel }));
+  expect(screen.queryByTestId('day-sheet')).toBeNull();
+  expect(screen.queryByTestId('day-card')).toBeNull();
+  expect(screen.getByTestId('days-ahead')).toBeTruthy();
+});
+
+it('opens another day after going back', async () => {
+  await show();
+  await tap('2026-12-18');
+  await fireEvent.press(screen.getByRole('button', { name: copy.futureBackLabel }));
+  await tap('2026-12-13');
+  expect(card().getByText('Sunday, 13 December 2026')).toBeTruthy();
 });
 
 it('shows the plan for the day that is tapped', async () => {
   await show();
-  await fireEvent.press(screen.getByLabelText('18 December 2026, a mixed day'));
+  await tap('2026-12-18');
 
   expect(card().getByText('Friday, 18 December 2026')).toBeTruthy();
   expect(card().getByText(copy.bandMixed)).toBeTruthy();
@@ -74,12 +96,14 @@ it('shows the plan for the day that is tapped', async () => {
 it('says when no good day falls inside the forecast', async () => {
   // Budha is close to Surya on every fixture day, so none of them is good.
   await show();
+  await tap('2026-12-10');
   expect(card().getByText('No good day falls before 20 December 2026.')).toBeTruthy();
 });
 
 it('names the next good day when there is one', async () => {
   const days = DAYS.map((day) => (day.date === '2026-12-15' ? { ...day, band: 'good' as const } : day));
   await show('2026-12-10', days);
+  await tap('2026-12-10');
   expect(card().getByText(copy.futureNextGood)).toBeTruthy();
   expect(card().getByText('Tuesday, 15 December 2026, for anything moved from this day.')).toBeTruthy();
 });
@@ -89,11 +113,13 @@ it('names a slow planet changing sign by its Sanskrit rashi', async () => {
     day.date === '2026-12-18' ? { ...day, signChanges: [{ planet: 'Jupiter' as const, sign: 'Virgo' as const }] } : day,
   );
   await show('2026-12-18', days);
+  await tap('2026-12-18');
   expect(card().getByText('Guru moves into Kanya on this day.')).toBeTruthy();
 });
 
 it('keeps the explanations behind More details', async () => {
   await show('2026-12-18');
+  await tap('2026-12-18');
   expect(card().queryByText(copy.futureDetailTara)).toBeNull();
 
   await fireEvent.press(card().getByRole('button', { name: copy.futureMoreDetails }));
@@ -110,6 +136,7 @@ it('keeps the explanations behind More details', async () => {
 
 it('explains Chandra on the eighth on a day it applies', async () => {
   await show('2026-12-13');
+  await tap('2026-12-13');
   await fireEvent.press(card().getByRole('button', { name: copy.futureMoreDetails }));
   expect(card().getByText(copy.futureDetailChandrashtama)).toBeTruthy();
   expect(card().getByText(copy.futureDetailChandrashtamaText)).toBeTruthy();

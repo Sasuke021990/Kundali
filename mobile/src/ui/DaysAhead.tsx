@@ -8,7 +8,7 @@ import { describeDate, describeMonth } from '../domain/time';
 import { MIN_TAP, radius, space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Card } from './Card';
-import { DayCard } from './DayCard';
+import { DaySheet } from './DaySheet';
 import { PlainHeading } from './PlainHeading';
 import { Text } from './Text';
 
@@ -31,8 +31,8 @@ const BAND_WORD: Record<FutureDay['band'], string> = {
 };
 
 /**
- * The days ahead as a month calendar, with the chosen day's plan in a card
- * of its own beneath it.
+ * The days ahead as a month calendar. Tapping a date opens its plan over the
+ * tab (DaySheet); Back returns to the calendar.
  *
  * Only the forecast's own days can be chosen: the rest of the month is drawn
  * greyed, so the grid still reads as a calendar. A tapped date never fetches
@@ -56,12 +56,15 @@ export function DaysAhead({ days, today, leanOf }: DaysAheadProps) {
   const months = useMemo(() => monthsBetween(ahead[0]?.date, ahead[ahead.length - 1]?.date), [ahead]);
 
   const [monthIndex, setMonthIndex] = useState(0);
-  const [chosen, setChosen] = useState(() => (byDate.has(today) ? today : (ahead[0]?.date ?? today)));
+  // The last date tapped stays chosen after Back, so the sheet can slide away
+  // with its day still in it; `open` is what shows it.
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   const month = months[monthIndex];
-  const day = byDate.get(chosen) ?? ahead[0];
+  const day = chosen ? byDate.get(chosen) : undefined;
   const last = ahead[ahead.length - 1];
-  if (!month || !day || !last) return null;
+  if (!month || !last) return null;
 
   return (
     <>
@@ -97,8 +100,11 @@ export function DaysAhead({ days, today, leanOf }: DaysAheadProps) {
               date={date}
               day={byDate.get(date) ?? null}
               isToday={date === today}
-              isChosen={date === day.date}
-              onPress={() => setChosen(date)}
+              isChosen={open && date === chosen}
+              onPress={() => {
+                setChosen(date);
+                setOpen(true);
+              }}
             />
           ) : (
             <View key={`blank-${index}`} style={styles.cell} />
@@ -108,12 +114,16 @@ export function DaysAhead({ days, today, leanOf }: DaysAheadProps) {
       <Legend />
       <Text tone="muted">{copy.futureTapHint}</Text>
     </Card>
-    <DayCard
-      day={day}
-      lean={leanOf(day.moonHouse)}
-      nextGood={nextGoodDay(ahead, day.date)}
-      lastDate={last.date}
-    />
+    {day ? (
+      <DaySheet
+        visible={open}
+        onClose={() => setOpen(false)}
+        day={day}
+        lean={leanOf(day.moonHouse)}
+        nextGood={nextGoodDay(ahead, day.date)}
+        lastDate={last.date}
+      />
+    ) : null}
     </>
   );
 }

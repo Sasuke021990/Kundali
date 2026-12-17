@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import React from 'react';
 
 import dashaFixture from '../../api/__fixtures__/dasha.json';
@@ -53,7 +53,7 @@ async function openFuture(
   await settle();
 }
 
-it('shows five cards, in order, for a saved profile', async () => {
+it('shows four cards, in order, for a saved profile', async () => {
   await openFuture();
   const names = screen
     .getAllByRole('header')
@@ -67,10 +67,10 @@ it('shows five cards, in order, for a saved profile', async () => {
         copy.futureShaniName,
       ].includes(name),
     );
+  // The selected day is not a card on the page: it opens over it, on a tap.
   expect(names).toEqual([
     copy.futureSummaryName,
     copy.futureDaysName,
-    copy.futureDayName,
     copy.futureChaptersName,
     copy.futureShaniName,
   ]);
@@ -92,8 +92,9 @@ describe('on 18 December 2026', () => {
     jest.useRealTimers();
   });
 
-  it('opens the calendar on today, and reads where it leans against the saved chart', async () => {
+  it('opens today on a tap, and reads where it leans against the saved chart', async () => {
     await openFuture();
+    await fireEvent.press(screen.getByLabelText('18 December 2026, a mixed day, today'));
     const card = within(screen.getByTestId('day-card'));
     expect(card.getByText('Friday, 18 December 2026')).toBeTruthy();
     // Chandra is in the first house that day: the self, which Reading finds
@@ -145,7 +146,7 @@ it('asks for a profile before it can show anything', async () => {
 
 it('renders no card twice when both answers arrive', async () => {
   await openFuture();
-  for (const id of ['future-summary', 'days-ahead', 'day-card', 'life-chapters', 'shani-card']) {
+  for (const id of ['future-summary', 'days-ahead', 'life-chapters', 'shani-card']) {
     expect(screen.getAllByTestId(id)).toHaveLength(1);
   }
 });

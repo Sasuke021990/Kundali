@@ -411,6 +411,8 @@ export const copy = {
   futureDaysName: 'Days ahead',
   futureTapHint: 'Tap a date to see its plan.',
   futureDayName: 'Selected day',
+  futureBack: '‹ Back',
+  futureBackLabel: 'Back to the calendar',
   futurePrevMonth: 'Previous month',
   futureNextMonth: 'Next month',
   futureDayLabel: '{date}, {band}',
