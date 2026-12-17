@@ -45,6 +45,12 @@ export function describeDob(dob: string): string {
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
+/** `2034-04-07` → `April 2034`, for a date years off where the day is noise. */
+export function describeMonth(date: string): string {
+  const [year, month] = date.split('-').map(Number);
+  return `${MONTHS[month - 1]} ${year}`;
+}
+
 /** `18:25` → `6:25 PM`. Midnight and noon are named, since 12 AM confuses. */
 export function describeTime(tob: string): string {
   const [hours, minutes] = tob.split(':').map(Number);

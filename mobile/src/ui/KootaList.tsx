@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { CompatibilityResult } from '../api/client';
-import { copy, fill } from '../copy';
+import { copy, fill, grahaName } from '../copy';
 import {
   GANA,
   KOOTA_LABEL,
@@ -75,8 +75,8 @@ function sentenceFor(breakdown: Breakdown, koota: KootaName): string | null {
       });
     case 'graha_maitri':
       return fill(KOOTA_SENTENCE.graha_maitri, {
-        male: breakdown.graha_maitri.male_moon_lord,
-        female: breakdown.graha_maitri.female_moon_lord,
+        male: grahaName(breakdown.graha_maitri.male_moon_lord),
+        female: grahaName(breakdown.graha_maitri.female_moon_lord),
       });
     case 'gana':
       return fill(KOOTA_SENTENCE.gana, {

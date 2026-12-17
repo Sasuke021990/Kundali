@@ -83,6 +83,33 @@ def test_bad_search(client, body):
     assert (response.status_code, response.json()["error"]["code"]) == (400, "INVALID_INPUT")
 
 
+def test_one_letter_is_enough_inside_a_district(client):
+    # /places/towns lists the same district with no query at all, so a minimum
+    # here would guard nothing and would leave a type-ahead box silent.
+    result = search(client, query="h", district="Dharwad").json()["result"]
+    assert [found["name"] for found in result["candidates"]] == ["Hubli", "Hosur"]
+
+
+def test_a_district_without_its_state_does_not_shorten_the_minimum(client):
+    # /places/towns, which the shorter minimum rests on, always has both.
+    body = {"country": "IN", "district": "Dharwad", "query": "h"}
+    assert client.post("/v1/places/search", json=body).status_code == 400
+    body["query"] = "hub"
+    assert client.post("/v1/places/search", json=body).status_code == 200
+
+
+@pytest.mark.parametrize("district", [None, ""])
+def test_a_short_query_is_still_refused_without_a_district(client, district):
+    # An empty district filters nothing, so it must not count as a scope.
+    response = search(client, query="hu", district=district)
+    assert (response.status_code, response.json()["error"]["code"]) == (400, "INVALID_INPUT")
+    assert "query" in response.json()["error"]["message"]
+
+
+def test_a_blank_query_is_refused_inside_a_district_too(client):
+    assert search(client, query="   ", district="Dharwad").status_code == 400
+
+
 def test_search_cannot_be_sent_in_a_url(client):
     assert client.get("/v1/places/search?query=hubli").status_code == 405
 

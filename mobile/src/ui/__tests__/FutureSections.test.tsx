@@ -29,6 +29,7 @@ const timeline = (today = '2026-12-12') => (
 it('marks the chapter running today and opens it to its sub-periods', async () => {
   await show(timeline());
   const current = within(screen.getByTestId('mahadasha-Saturn'));
+  expect(current.getByText(/^Shani, from /)).toBeTruthy();
   expect(current.getByText(copy.futureRunningNow)).toBeTruthy();
   await fireEvent.press(current.getByRole('button'));
   expect(
@@ -110,7 +111,8 @@ it('names a planet and the sign it arrives in', async () => {
   ];
   await show(<NotableDates entries={entries} through="2026-12-20" />);
   const card = within(screen.getByTestId('notable-dates'));
-  expect(card.getByText(/Jupiter/)).toBeTruthy();
+  expect(card.getByText(/Guru/)).toBeTruthy();
+  expect(card.queryByText(/Jupiter/)).toBeNull();
   expect(card.getByText(/Taurus/)).toBeTruthy();
 });
 

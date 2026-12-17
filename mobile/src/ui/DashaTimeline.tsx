@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { copy, fill } from '../copy';
+import { copy, fill, GRAHA } from '../copy';
 import { currentPeriod, dayOf, startedAt, type DashaMahadasha } from '../domain/dasha';
 import { describeDob } from '../domain/time';
 import { MIN_TAP, space } from '../theme/tokens';
@@ -50,7 +50,7 @@ export function DashaTimeline({ mahadashas, birthDate, today }: DashaTimelinePro
             >
               <Text>
                 {fill(copy.futureChapter, {
-                  lord: chapter.lord,
+                  lord: GRAHA[chapter.lord],
                   start: describeDob(startedAt(chapter, birthDate)),
                   end: describeDob(dayOf(chapter.end)),
                 })}
@@ -68,7 +68,7 @@ export function DashaTimeline({ mahadashas, birthDate, today }: DashaTimelinePro
                   >
                     <Text tone="muted">
                       {fill(copy.futureSubPeriod, {
-                        lord: sub.lord,
+                        lord: GRAHA[sub.lord],
                         start: describeDob(startedAt(sub, birthDate)),
                         end: describeDob(dayOf(sub.end)),
                       })}

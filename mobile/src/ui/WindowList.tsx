@@ -8,6 +8,7 @@ import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import type { GlossaryKey } from '../copy/glossary';
 import { Card } from './Card';
+import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
 
@@ -18,11 +19,11 @@ export interface WindowListProps {
   now: Date;
 }
 
-/** The three daytime windows, in the order they fall on a weekday. */
-const ORDER: [keyof InauspiciousWindows, string, GlossaryKey][] = [
-  ['rahu_kaalam', copy.todayRahu, 'rahuKaalam'],
-  ['yamaganda', copy.todayYamaganda, 'yamaganda'],
-  ['gulika_kaalam', copy.todayGulika, 'gulikaKaalam'],
+/** The three daytime windows: each one's name, its word to look up, its reading. */
+const ORDER: [keyof InauspiciousWindows, string, GlossaryKey, string][] = [
+  ['rahu_kaalam', copy.todayRahu, 'rahuKaalam', copy.todayRahuMeans],
+  ['yamaganda', copy.todayYamaganda, 'yamaganda', copy.todayYamagandaMeans],
+  ['gulika_kaalam', copy.todayGulika, 'gulikaKaalam', copy.todayGulikaMeans],
 ];
 
 /** The window `now` falls inside, if any. At most one is ever running. */
@@ -36,14 +37,18 @@ export function activeWindow(
   return null;
 }
 
+/**
+ * The windows, each saying what it is for as long as that is any use.
+ *
+ * One that has ended folds back to its name and its times: by evening the card
+ * would otherwise spend half its height explaining hours that are over.
+ */
 export function WindowList({ windows, now }: WindowListProps) {
   const { palette } = useTheme();
   return (
     <Card testID="windows">
-      <Text variant="title" accessibilityRole="header">
-        {copy.todayWindows}
-      </Text>
-      {ORDER.map(([key, name, term]) => {
+      <PlainHeading name={copy.todayWindows} />
+      {ORDER.map(([key, name, term, means]) => {
         const window = windows[key];
         const status = windowStatus(window, now);
         return (
@@ -52,17 +57,20 @@ export function WindowList({ windows, now }: WindowListProps) {
             testID={`window-${key}`}
             style={[styles.row, { borderBottomColor: palette.border }]}
           >
-            <View style={styles.name}>
-              <Term name={term}>{name}</Term>
-              <Text tone="muted">
-                {fill(copy.todayWindowTimes, {
-                  start: describeTime(wallClock(window.start).time),
-                  end: describeTime(wallClock(window.end).time),
-                })}
-              </Text>
+            <View style={styles.line}>
+              <View style={styles.name}>
+                <Term name={term}>{name}</Term>
+                <Text tone="muted">
+                  {fill(copy.todayWindowTimes, {
+                    start: describeTime(wallClock(window.start).time),
+                    end: describeTime(wallClock(window.end).time),
+                  })}
+                </Text>
+              </View>
+              {status === 'active' ? <Text tone="danger">{copy.todayNow}</Text> : null}
+              {status === 'elapsed' ? <Text tone="muted">{copy.todayEnded}</Text> : null}
             </View>
-            {status === 'active' ? <Text tone="danger">{copy.todayNow}</Text> : null}
-            {status === 'elapsed' ? <Text tone="muted">{copy.todayEnded}</Text> : null}
+            {status === 'elapsed' ? null : <Text tone="muted">{means}</Text>}
           </View>
         );
       })}
@@ -72,12 +80,16 @@ export function WindowList({ windows, now }: WindowListProps) {
 
 const styles = StyleSheet.create({
   row: {
+    gap: space.xs,
+    paddingVertical: space.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  line: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.md,
-    paddingVertical: space.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  name: { gap: 2 },
+  // So the times wrap at the largest text size and leave the status its room.
+  name: { gap: 2, flexShrink: 1 },
 });

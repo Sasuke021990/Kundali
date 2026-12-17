@@ -6,7 +6,7 @@ from dataclasses import asdict
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Request
-from pydantic import AfterValidator, Field
+from pydantic import Field
 
 from jyotish_api.public.errors import ApiError, from_engine
 from jyotish_api.public.models import (
@@ -23,15 +23,9 @@ MIN_SEARCH_LENGTH = 3
 PAGE_SIZE = 20
 
 
-def _long_enough(text: str) -> str:
-    if len(normalise(text)) < MIN_SEARCH_LENGTH:
-        raise ValueError(f"at least {MIN_SEARCH_LENGTH} characters")
-    return text
-
-
 Country = Annotated[str, Field(pattern=r"^[A-Z]{2}$")]
 State = Annotated[str, Field(max_length=20)]
-SearchText = Annotated[str, Field(max_length=100), AfterValidator(_long_enough)]
+SearchText = Annotated[str, Field(max_length=100)]
 Offset = Annotated[int, Field(ge=0, le=100_000)]
 
 
@@ -156,6 +150,12 @@ def towns(
 
 @router.post("/places/search", response_model=Envelope[SearchResult])
 def search(body: SearchRequest, request: Request):
+    # The minimum stops a caller walking the whole table by name. One district
+    # of one state is listed in full by /places/towns, so inside one a single
+    # letter will do. An empty name filters nothing and is no scope at all.
+    shortest = 1 if body.state and body.district else MIN_SEARCH_LENGTH
+    if len(normalise(body.query)) < shortest:
+        raise ApiError("INVALID_INPUT", "Invalid value for: query.")
     return _answer(
         _found(request, body.country, body.state, body.query, body.district, body.offset)
     )

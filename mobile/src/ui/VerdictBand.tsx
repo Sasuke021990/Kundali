@@ -11,7 +11,8 @@ import { Term } from './Term';
 import { Text } from './Text';
 import { WhyPanel } from './WhyPanel';
 
-const BAND_WORD: Record<DayBand, string> = {
+/** The day in a few words. The summary above the card opens on the same ones. */
+export const BAND_WORD: Record<DayBand, string> = {
   'avoid-deciding': copy.bandAvoidDeciding,
   mixed: copy.bandMixed,
   good: copy.bandGood,
@@ -37,6 +38,8 @@ export interface VerdictBandProps {
    * says what today's is.
    */
   means?: string | null;
+  /** True over a saved day that has ended, which is no longer today. */
+  past?: boolean;
   testID?: string;
 }
 
@@ -56,6 +59,7 @@ export function VerdictBand({
   verdict,
   partial,
   means = null,
+  past = false,
   testID = 'day-band',
 }: VerdictBandProps) {
   const { palette } = useTheme();
@@ -64,6 +68,7 @@ export function VerdictBand({
   return (
     <Card testID={testID}>
       <PlainHeading
+        name={past ? copy.todayVerdictNamePast : copy.todayVerdictName}
         line={BAND_WORD[verdict.band]}
         term={verdict.term ?? undefined}
         testID={`${testID}-word`}

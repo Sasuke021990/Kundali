@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AREA_LINE } from '../copy/areas';
-import { copy, fill } from '../copy';
+import { copy, fill, GRAHA } from '../copy';
 import type { AreaId } from '../domain/rules/areas';
 import type { DashaLevel } from '../domain/rules/facts';
 import type { Coming, Live } from '../domain/rules/markers';
@@ -106,7 +106,7 @@ export function AreaCard({ verdict, rank, of, live, coming }: AreaCardProps) {
               key={`${marker.kind}-${marker.date}-${marker.planet}-${marker.house}`}
               tone="muted"
             >
-              {fill(sentenceFor(marker), { date: marker.date, planet: marker.planet })}
+              {fill(sentenceFor(marker), { date: marker.date, planet: GRAHA[marker.planet] })}
             </Text>
           ))}
         </View>

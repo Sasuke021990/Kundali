@@ -64,14 +64,14 @@ it('draws the saved chart even when the server cannot be reached', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
 
-  expect(await screen.findByLabelText('House 1, Pisces, Sun')).toBeTruthy();
+  expect(await screen.findByLabelText('House 1, Pisces, Surya')).toBeTruthy();
 });
 
 it('gives every house a tap target big enough to hit', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} size={320} />, offlineApi(), store);
 
-  const tap = await screen.findByLabelText('House 1, Pisces, Sun');
+  const tap = await screen.findByLabelText('House 1, Pisces, Surya');
   const style = StyleSheet.flatten(tap.props.style);
   expect(style.width).toBeGreaterThanOrEqual(44);
   expect(style.height).toBeGreaterThanOrEqual(44);
@@ -81,7 +81,7 @@ it('names the house, its sign and its grahas for a screen reader', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
 
-  expect(await screen.findByLabelText('House 11, Capricorn, Mars, Saturn, Rahu')).toBeTruthy();
+  expect(await screen.findByLabelText('House 11, Capricorn, Mangala, Shani, Rahu')).toBeTruthy();
   expect(screen.getByLabelText('House 3, Taurus, empty')).toBeTruthy();
 });
 
@@ -89,18 +89,18 @@ it('lists a house in full when it is tapped', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
 
-  await fireEvent.press(await screen.findByLabelText('House 11, Capricorn, Mars, Saturn, Rahu'));
+  await fireEvent.press(await screen.findByLabelText('House 11, Capricorn, Mangala, Shani, Rahu'));
 
   const sheet = within(screen.getByTestId('house-sheet'));
-  expect(sheet.getByText('Mars')).toBeTruthy();
-  expect(sheet.getByText('Saturn')).toBeTruthy();
+  expect(sheet.getByText('Mangala')).toBeTruthy();
+  expect(sheet.getByText('Shani')).toBeTruthy();
   expect(sheet.getByText('Rahu')).toBeTruthy();
 });
 
 it('remembers the chart style the reader chose', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
-  await screen.findByLabelText('House 1, Pisces, Sun');
+  await screen.findByLabelText('House 1, Pisces, Surya');
 
   expect(screen.getByTestId('north-chart')).toBeTruthy();
 
@@ -125,17 +125,17 @@ it('opens in the style that was saved last time', async () => {
 it('lists all nine planets with where they stand', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
-  await screen.findByLabelText('House 1, Pisces, Sun');
+  await screen.findByLabelText('House 1, Pisces, Surya');
 
   const table = within(screen.getByTestId('planet-table'));
   for (const name of [
-    'Sun',
-    'Moon',
-    'Mars',
-    'Mercury',
-    'Jupiter',
-    'Venus',
-    'Saturn',
+    'Surya',
+    'Chandra',
+    'Mangala',
+    'Budha',
+    'Guru',
+    'Shukra',
+    'Shani',
     'Rahu',
     'Ketu',
   ]) {
@@ -149,7 +149,7 @@ it('lists all nine planets with where they stand', async () => {
 it('says in words which planets are backwards or burnt by the Sun', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
-  await screen.findByLabelText('House 1, Pisces, Sun');
+  await screen.findByLabelText('House 1, Pisces, Surya');
 
   const table = within(screen.getByTestId('planet-table'));
   expect(table.getAllByText(copy.chartRetrograde)).toHaveLength(2);
@@ -159,11 +159,11 @@ it('says in words which planets are backwards or burnt by the Sun', async () => 
 it('draws the navamsha below the birth chart, not instead of it', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
-  await screen.findByLabelText('House 1, Pisces, Sun');
+  await screen.findByLabelText('House 1, Pisces, Surya');
 
   // Navamsha lagna is Sagittarius, with the Moon in Capricorn in house 2.
-  expect(screen.getByLabelText('House 1, Sagittarius, Sun, Jupiter, Ketu')).toBeTruthy();
-  expect(screen.getByLabelText('House 2, Capricorn, Moon, Saturn')).toBeTruthy();
+  expect(screen.getByLabelText('House 1, Sagittarius, Surya, Guru, Ketu')).toBeTruthy();
+  expect(screen.getByLabelText('House 2, Capricorn, Chandra, Shani')).toBeTruthy();
   expect(screen.getByTestId('north-chart')).toBeTruthy();
   expect(screen.getByTestId('ashtakavarga')).toBeTruthy();
 });
@@ -171,7 +171,7 @@ it('draws the navamsha below the birth chart, not instead of it', async () => {
 it('shows the ashtakavarga totals, the benchmark and a row per planet', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
-  await screen.findByLabelText('House 1, Pisces, Sun');
+  await screen.findByLabelText('House 1, Pisces, Surya');
 
   const table = within(screen.getByTestId('ashtakavarga'));
   expect(table.getAllByTestId(/^sarva-/)).toHaveLength(12);
@@ -185,7 +185,7 @@ it('shows the ashtakavarga totals, the benchmark and a row per planet', async ()
 it('mentions the exact birth time only beside the chart it changes', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
-  await screen.findByLabelText('House 1, Pisces, Sun');
+  await screen.findByLabelText('House 1, Pisces, Surya');
 
   // The fixture lagna sits mid-sign but close to a navamsha edge, so the note
   // belongs to the navamsha and to nothing else. One note at the top of a
@@ -213,7 +213,7 @@ it('says nothing when the new chart agrees with the old one', async () => {
   const api = screenApi([{ ok: true, data: CHART, versions: VERSIONS }]);
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, api, store);
 
-  await screen.findByLabelText('House 1, Pisces, Sun');
+  await screen.findByLabelText('House 1, Pisces, Surya');
   expect(api.chartCalls).toHaveLength(1);
   expect(screen.queryByText(copy.chartChanged)).toBeNull();
 });
@@ -226,7 +226,7 @@ it('keeps the old chart and dates it when the refresh cannot be done', async () 
   const saved = await store.getChart('asha');
   const when = describeDob(dateInZone(saved!.savedAt, HUBLI_PLACE.timezone));
   expect(await screen.findByText(fill(copy.chartCalculatedOn, { date: when }))).toBeTruthy();
-  expect(screen.getByLabelText('House 1, Pisces, Sun')).toBeTruthy();
+  expect(screen.getByLabelText('House 1, Pisces, Surya')).toBeTruthy();
 });
 
 it('asks the reader to update, and still shows the chart it has', async () => {
@@ -238,7 +238,7 @@ it('asks the reader to update, and still shows the chart it has', async () => {
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, api, store);
 
   expect(await screen.findByText(copy.updateRequired)).toBeTruthy();
-  expect(screen.getByLabelText('House 1, Pisces, Sun')).toBeTruthy();
+  expect(screen.getByLabelText('House 1, Pisces, Surya')).toBeTruthy();
 });
 
 it('leaves a chart alone when it was worked out under the versions in use', async () => {
@@ -247,17 +247,17 @@ it('leaves a chart alone when it was worked out under the versions in use', asyn
   const api = screenApi();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, api, store);
 
-  await screen.findByLabelText('House 1, Pisces, Sun');
+  await screen.findByLabelText('House 1, Pisces, Surya');
   expect(api.chartCalls).toHaveLength(0);
 });
 
 it('explains the short names used in the chart', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
-  await screen.findByLabelText('House 1, Pisces, Sun');
+  await screen.findByLabelText('House 1, Pisces, Surya');
 
   const key = within(screen.getByTestId('abbreviation-key'));
-  expect(key.getByText('Su Sun')).toBeTruthy();
+  expect(key.getByText('Su Surya')).toBeTruthy();
   expect(key.getByText('Ke Ketu')).toBeTruthy();
 });
 
@@ -333,6 +333,9 @@ describe('ashtakavarga in plain words', () => {
     for (const planet of ['Jupiter', 'Saturn', 'Rahu', 'Ketu']) {
       expect(transits.getByTestId(`sav-transit-${planet}`)).toBeTruthy();
     }
+    // Keyed by the server's name, shown by the app's.
+    expect(transits.getByText(/Guru, Shani, Rahu and Ketu/)).toBeTruthy();
+    expect(table.getByText('Shukra')).toBeTruthy();
     // Not "the major planets": the server covers these four and no others.
     expect(transits.queryByTestId('sav-transit-Mars')).toBeNull();
   });
@@ -413,12 +416,12 @@ it('opens the navamsha house that was tapped, not the birth chart’s', async ()
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
 
   await fireEvent.press(
-    await screen.findByLabelText('House 1, Sagittarius, Sun, Jupiter, Ketu'),
+    await screen.findByLabelText('House 1, Sagittarius, Surya, Guru, Ketu'),
   );
 
   const sheet = within(screen.getByTestId('house-sheet'));
   expect(sheet.getByText('Sagittarius')).toBeTruthy();
-  expect(sheet.getByText('Jupiter')).toBeTruthy();
+  expect(sheet.getByText('Guru')).toBeTruthy();
   expect(sheet.queryByText('Pisces')).toBeNull();
 });
 
@@ -427,7 +430,7 @@ it('names the chart a house came from, both being on screen', async () => {
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
 
   await fireEvent.press(
-    await screen.findByLabelText('House 1, Sagittarius, Sun, Jupiter, Ketu'),
+    await screen.findByLabelText('House 1, Sagittarius, Surya, Guru, Ketu'),
   );
 
   expect(within(screen.getByTestId('house-sheet')).getByText(copy.chartTabNavamsha)).toBeTruthy();
@@ -440,7 +443,7 @@ it('puts the house sheet with the diagram it was tapped on', async () => {
   await withProfile();
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
 
-  await fireEvent.press(await screen.findByLabelText('House 1, Pisces, Sun'));
+  await fireEvent.press(await screen.findByLabelText('House 1, Pisces, Surya'));
 
   const order = screen
     .getAllByTestId(/^(north-chart|house-sheet|planet-table|north-navamsha|ashtakavarga)$/)

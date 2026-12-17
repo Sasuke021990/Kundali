@@ -90,16 +90,22 @@ it('shows the details back for checking', async () => {
   await fillForm();
   await continueToConfirm();
 
-  for (const shown of [
-    'Asha',
-    '2 April 1990',
-    '6:30 AM',
-    HUBLI_PLACE.name,
-    'Asia/Kolkata',
-    'UTC+5:30',
-  ]) {
+  for (const shown of ['Asha', '2 April 1990', '6:30 AM', HUBLI_PLACE.name, 'UTC+5:30']) {
     expect(screen.getByText(shown)).toBeTruthy();
   }
+});
+
+it('names the zone neither under the chosen place nor in the check', async () => {
+  await seen();
+  await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+
+  await fillForm();
+  expect(screen.getByText(HUBLI_PLACE.name)).toBeTruthy();
+  expect(screen.queryByText(/Asia\/Kolkata/)).toBeNull();
+
+  await continueToConfirm();
+  expect(screen.getByRole('button', { name: copy.profileSave })).toBeTruthy();
+  expect(screen.queryByText(/Asia\/Kolkata/)).toBeNull();
 });
 
 it('offers both clocks when the birth time happened twice', async () => {

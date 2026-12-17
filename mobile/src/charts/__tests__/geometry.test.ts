@@ -17,11 +17,11 @@ function graha(name: string, abbr: Graha['abbr'], retrograde = false): Graha {
 
 const NINE: Graha[] = [
   graha('Sun', 'Su'),
-  graha('Moon', 'Mo'),
+  graha('Moon', 'Ch'),
   graha('Mars', 'Ma'),
-  graha('Mercury', 'Me'),
-  graha('Jupiter', 'Ju'),
-  graha('Venus', 'Ve'),
+  graha('Mercury', 'Bu'),
+  graha('Jupiter', 'Gu'),
+  graha('Venus', 'Sk'),
   graha('Saturn', 'Sa'),
   graha('Rahu', 'Ra'),
   graha('Ketu', 'Ke'),
@@ -70,9 +70,9 @@ it('runs the signs clockwise from Pisces at the top left', () => {
 });
 
 it('shows up to four grahas in a cell and counts the rest', () => {
-  expect(cellLabels(NINE)).toEqual(['Su', 'Mo', 'Ma', '+6']);
-  expect(cellLabels(NINE.slice(0, 4))).toEqual(['Su', 'Mo', 'Ma', 'Me']);
-  expect(cellLabels(NINE.slice(0, 5))).toEqual(['Su', 'Mo', 'Ma', '+2']);
+  expect(cellLabels(NINE)).toEqual(['Su', 'Ch', 'Ma', '+6']);
+  expect(cellLabels(NINE.slice(0, 4))).toEqual(['Su', 'Ch', 'Ma', 'Bu']);
+  expect(cellLabels(NINE.slice(0, 5))).toEqual(['Su', 'Ch', 'Ma', '+2']);
   expect(cellLabels([])).toEqual([]);
 });
 

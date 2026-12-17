@@ -1,4 +1,4 @@
-import { fill } from '../copy';
+import { fill, grahaName } from '../copy';
 import type { GlossaryKey } from '../copy/glossary';
 import { RULE_COPY } from '../copy/rules';
 import type { Rule } from '../domain/rules/rule';
@@ -24,7 +24,14 @@ export interface Reason {
 export function reasonsFromRules(rules: Rule[]): Reason[] {
   return rules.map((rule) => ({
     id: rule.id,
-    claim: fill(RULE_COPY[rule.sentence], rule.values),
+    claim: fill(RULE_COPY[rule.sentence], displayed(rule.values)),
     term: rule.explain,
   }));
+}
+
+/** A rule carries the server's planet name; the sentence shows the app's. */
+function displayed(values: Rule['values']): Rule['values'] {
+  return values.planet === undefined
+    ? values
+    : { ...values, planet: grahaName(values.planet) };
 }

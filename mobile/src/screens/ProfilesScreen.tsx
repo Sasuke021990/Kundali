@@ -49,6 +49,8 @@ export function ProfilesScreen({ onAdd, onEdit, onDone }: ProfilesScreenProps) {
 
   async function makeDefault(id: string) {
     await store.setDefaultProfile(id);
+    // Every card that says "your" reads this from the provider.
+    await reload();
     await readDefault();
   }
 

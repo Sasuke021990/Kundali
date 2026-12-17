@@ -6,7 +6,9 @@ import {
   DAY_LORD,
   DAY_LORD_LABEL,
   describe,
+  fill,
   KARANA,
+  meaningOf,
   NAKSHATRA,
   TITHI,
   YOGA,
@@ -14,9 +16,10 @@ import {
 import type { GlossaryKey } from '../copy/glossary';
 import { describeTime } from '../domain/time';
 import { wallClock } from '../domain/today';
-import { space } from '../theme/tokens';
+import { MIN_TAP, space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Card } from './Card';
+import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
 
@@ -31,14 +34,19 @@ export interface PanchangaCardProps {
   testID: string;
 }
 
-/** One solar day: its sunrise, its limbs, and what is true at this moment. */
+/**
+ * One solar day: its sunrise, its five limbs, and what is true at this moment.
+ *
+ * The limbs come in the order the word panchanga counts them, the day lord
+ * first. Sunrise and sunset stay rows because they are times: a point with
+ * nothing to say under it would be worse than a row. What holds now is names
+ * alone, since its readings would be the ones printed just above.
+ */
 export function PanchangaCard({ day, instant = null, heading, testID }: PanchangaCardProps) {
   const { solar_day: solar, attributes } = day;
   return (
     <Card testID={testID}>
-      <Text variant="title" accessibilityRole="header">
-        {heading}
-      </Text>
+      <PlainHeading name={heading} />
       <Row
         label={copy.todaySunrise}
         term="sunrise"
@@ -49,40 +57,45 @@ export function PanchangaCard({ day, instant = null, heading, testID }: Panchang
         term="sunset"
         value={describeTime(wallClock(solar.sunset).time)}
       />
-      <Row
-        label={copy.todayDayLord}
+      <Point
+        kind={copy.todayDayLord}
         term="dayLord"
         value={describe(DAY_LORD_LABEL, solar.day_lord)}
-        means={describe(DAY_LORD, solar.day_lord)}
+        means={meaningOf(DAY_LORD, solar.day_lord)}
+        testID={`${testID}-dayLord`}
       />
 
       <View testID={`${testID}-at-sunrise`} style={styles.section}>
         <Text variant="label" tone="muted">
           {copy.todayAtSunrise}
         </Text>
-        <Row
-          label={copy.todayTithi}
+        <Point
+          kind={copy.todayTithi}
           term="tithi"
           value={attributes.tithi.name}
-          means={describe(TITHI, attributes.tithi.name)}
+          means={meaningOf(TITHI, attributes.tithi.name)}
+          testID={`${testID}-tithi`}
         />
-        <Row
-          label={copy.todayNakshatra}
+        <Point
+          kind={copy.todayNakshatra}
           term="nakshatra"
           value={attributes.nakshatra.name}
-          means={describe(NAKSHATRA, attributes.nakshatra.name)}
+          means={meaningOf(NAKSHATRA, attributes.nakshatra.name)}
+          testID={`${testID}-nakshatra`}
         />
-        <Row
-          label={copy.todayYoga}
+        <Point
+          kind={copy.todayYoga}
           term="yoga"
           value={attributes.yoga.name}
-          means={describe(YOGA, attributes.yoga.name)}
+          means={meaningOf(YOGA, attributes.yoga.name)}
+          testID={`${testID}-yoga`}
         />
-        <Row
-          label={copy.todayKarana}
+        <Point
+          kind={copy.todayKarana}
           term="karana"
           value={attributes.karana.name}
-          means={describe(KARANA, attributes.karana.name)}
+          means={meaningOf(KARANA, attributes.karana.name)}
+          testID={`${testID}-karana`}
         />
       </View>
 
@@ -99,32 +112,52 @@ export function PanchangaCard({ day, instant = null, heading, testID }: Panchang
   );
 }
 
-/**
- * A labelled value, what that value means, and the word to look up.
- *
- * The sentence is the point of the row: a reader who is told "Tithi — Krishna
- * Chaturdashi" and nothing else has learnt nothing. The label explains the
- * kind of thing; the sentence explains this particular one.
- */
-function Row({
-  label,
-  term,
-  value,
-  means = null,
-}: {
-  label: string;
-  term: GlossaryKey;
-  value: string;
-  means?: string | null;
-}) {
+/** A time or a name, with the word to look up beside it. */
+function Row({ label, term, value }: { label: string; term: GlossaryKey; value: string }) {
   const { palette } = useTheme();
   return (
     <View style={[styles.row, { borderBottomColor: palette.border }]}>
-      <View style={styles.line}>
-        <Term name={term}>{label}</Term>
-        <Text>{value}</Text>
+      <Term name={term}>{label}</Term>
+      <Text>{value}</Text>
+    </View>
+  );
+}
+
+/**
+ * One limb: what it is today, the kind of thing that is, and what it is good for.
+ *
+ * The reading is the point of it: a reader told "Krishna Chaturdashi (Tithi)"
+ * and nothing else has learnt nothing. A value this build has no reading for
+ * keeps its line and says no more, rather than apologising where three
+ * sentences should be.
+ */
+function Point({
+  value,
+  kind,
+  term,
+  means,
+  testID,
+}: {
+  value: string;
+  kind: string;
+  term: GlossaryKey;
+  means: string | null;
+  testID: string;
+}) {
+  return (
+    <View testID={testID} style={styles.point}>
+      <View style={styles.mark} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Text>{copy.todayPointMark}</Text>
       </View>
-      {means ? <Text tone="muted">{means}</Text> : null}
+      <View style={styles.body}>
+        <View style={styles.claim}>
+          <Text style={styles.value}>{value}</Text>
+          <Term name={term} shown={fill(copy.todayKind, { kind })}>
+            {kind}
+          </Term>
+        </View>
+        {means ? <Text tone="muted">{means}</Text> : null}
+      </View>
     </View>
   );
 }
@@ -132,14 +165,18 @@ function Row({
 const styles = StyleSheet.create({
   section: { gap: space.xs, paddingTop: space.sm },
   row: {
-    gap: 2,
-    paddingVertical: space.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  line: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: space.md,
+    paddingVertical: space.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  point: { flexDirection: 'row', gap: space.sm, paddingVertical: space.xs },
+  // Level with the value beside it, whose line is at least a tap target tall.
+  mark: { minHeight: MIN_TAP, justifyContent: 'center' },
+  body: { flex: 1 },
+  // Wraps, so the kind drops below a long value at the largest text size.
+  claim: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.sm },
+  value: { fontWeight: '600' },
 });

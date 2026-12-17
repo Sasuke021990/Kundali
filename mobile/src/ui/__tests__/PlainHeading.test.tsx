@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { ThemeProvider } from '../../theme/ThemeProvider';
 import { PlainHeading } from '../PlainHeading';
@@ -7,8 +8,8 @@ import { PlainHeading } from '../PlainHeading';
 const show = (ui: React.ReactElement) => render(<ThemeProvider>{ui}</ThemeProvider>);
 
 it('renders the line as a heading and the term beneath it', async () => {
-  await show(<PlainHeading line="Your Saturn chapter runs to April 2034" term="mahadasha" />);
-  expect(screen.getByText('Your Saturn chapter runs to April 2034').props.accessibilityRole).toBe(
+  await show(<PlainHeading line="Your Shani chapter runs to April 2034" term="mahadasha" />);
+  expect(screen.getByText('Your Shani chapter runs to April 2034').props.accessibilityRole).toBe(
     'header',
   );
   expect(screen.getByText('Mahadasha')).toBeTruthy();
@@ -26,7 +27,7 @@ it('reads a two-word term out of its key', async () => {
 });
 
 it('prefers the word a caller gives over the one it would derive', async () => {
-  await show(<PlainHeading line="Saturn is crossing your Moon sign" term="sadeSati" termWord="Sade Sati, peak phase" />);
+  await show(<PlainHeading line="Shani is crossing your Chandra sign" term="sadeSati" termWord="Sade Sati, peak phase" />);
   expect(screen.getByText('Sade Sati, peak phase')).toBeTruthy();
   expect(screen.queryByText('Sade Sati')).toBeNull();
 });
@@ -41,4 +42,33 @@ it('can be found by a testID, for cards whose tests name their heading', async (
   await show(<PlainHeading line="A good day" testID="day-band-word" />);
 
   expect(screen.getByTestId('day-band-word')).toHaveTextContent('A good day');
+});
+
+describe('a card that also says which section it is', () => {
+  it('makes the name the heading, and leaves the claim as text', async () => {
+    await show(<PlainHeading name="Today’s verdict" line="A good day" />);
+    expect(screen.getByRole('header', { name: 'Today’s verdict' })).toBeTruthy();
+    expect(screen.queryByRole('header', { name: 'A good day' })).toBeNull();
+    expect(screen.getByText('A good day')).toBeTruthy();
+  });
+
+  it('centres the name and not the claim', async () => {
+    await show(<PlainHeading name="Today’s verdict" line="A good day" />);
+    expect(StyleSheet.flatten(screen.getByText('Today’s verdict').props.style).textAlign).toBe(
+      'center',
+    );
+    expect(
+      StyleSheet.flatten(screen.getByText('A good day').props.style).textAlign,
+    ).toBeUndefined();
+  });
+
+  it('can stand alone, for a card whose rows are the claim', async () => {
+    await show(<PlainHeading name="Windows to avoid" />);
+    expect(screen.getAllByRole('header')).toHaveLength(1);
+  });
+
+  it('leaves a card with no name led by its claim', async () => {
+    await show(<PlainHeading line="A good day" />);
+    expect(screen.getByRole('header', { name: 'A good day' })).toBeTruthy();
+  });
 });

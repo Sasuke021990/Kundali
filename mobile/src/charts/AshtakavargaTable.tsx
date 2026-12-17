@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { NatalChartResult, TimingResult } from '../api/client';
-import { copy, describe, fill, POTENCY, POTENCY_LABEL } from '../copy';
+import { copy, describe, fill, grahaName, POTENCY, POTENCY_LABEL } from '../copy';
 import { describeDob } from '../domain/time';
 import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
@@ -22,9 +22,9 @@ export interface AshtakavargaTableProps {
   transitsOn?: string | null;
 }
 
-/** Lists the planets a row covers as prose: "Jupiter, Saturn, Rahu and Ketu". */
+/** Lists the planets a row covers as prose: "Guru, Shani, Rahu and Ketu". */
 function listPlanets(rows: TransitRow[]): string {
-  const names = rows.map((row) => row.planet);
+  const names = rows.map((row) => grahaName(row.planet));
   if (names.length < 2) return names.join('');
   return `${names.slice(0, -1).join(', ')} ${copy.and} ${names[names.length - 1]}`;
 }
@@ -89,7 +89,9 @@ export function AshtakavargaTable({
               testID={`sav-transit-${row.planet}`}
               style={[styles.giver, { borderBottomColor: palette.border }]}
             >
-              <Text variant="title">{fill(copy.chartTransitIn, { planet: row.planet, sign: row.sign })}</Text>
+              <Text variant="title">
+                {fill(copy.chartTransitIn, { planet: grahaName(row.planet), sign: row.sign })}
+              </Text>
               <Text>{describe(POTENCY, row.transit_potency)}</Text>
               <Text tone="muted">
                 {fill(copy.chartSignBindus, { bindus: row.bindus })}
@@ -114,7 +116,7 @@ export function AshtakavargaTable({
             testID={`bhinna-${planet}`}
             style={[styles.giver, { borderBottomColor: palette.border }]}
           >
-            <Text variant="title">{planet}</Text>
+            <Text variant="title">{grahaName(planet)}</Text>
             <Text tone="muted">
               {SIGN_NAMES.map((sign) => `${sign.slice(0, 3)} ${points[sign] ?? 0}`).join('  ')}
             </Text>

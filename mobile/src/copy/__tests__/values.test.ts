@@ -2,9 +2,13 @@ import { copy } from '../../copy';
 import {
   DAY_LORD,
   DAY_LORD_LABEL,
+  DAY_LORD_SHORT,
   DIGNITY,
+  GRAHA,
   KARANA,
+  KARANA_SHORT,
   NAKSHATRA,
+  NAKSHATRA_SHORT,
   PLANET,
   POTENCY,
   POTENCY_LABEL,
@@ -16,7 +20,9 @@ import {
   TARA,
   TARA_LABEL,
   TITHI,
+  TITHI_SHORT,
   YOGA,
+  YOGA_SHORT,
   describe as describeValue,
 } from '../values';
 
@@ -47,8 +53,23 @@ it.each(TABLES)('every %s sentence is a whole sentence', (_name, table) => {
   expect(unfinished).toEqual([]);
 });
 
-it.each(TABLES)('no %s sentence leaves a placeholder unfilled', (_name, table) => {
-  expect(Object.values(table).filter((s) => s.includes('{'))).toEqual([]);
+it.each(TABLES.filter(([name]) => name !== 'dignity'))(
+  'no %s sentence leaves a placeholder unfilled',
+  (_name, table) => {
+    expect(Object.values(table).filter((s) => s.includes('{'))).toEqual([]);
+  },
+);
+
+it('every dignity sentence names the planet it is about, and nothing else', () => {
+  for (const sentence of Object.values(DIGNITY)) {
+    expect(sentence.match(/\{\w+\}/g)).toEqual(['{planet}']);
+  }
+});
+
+it('every planet sentence says whose themes they are', () => {
+  for (const [planet, sentence] of Object.entries(PLANET)) {
+    expect(sentence.startsWith(`${GRAHA[planet as keyof typeof GRAHA]} stands for `)).toBe(true);
+  }
 });
 
 it('an unknown code falls back to something readable', () => {
@@ -71,6 +92,83 @@ it('no sentence predicts illness, death or the end of a marriage', () => {
       .map(([key, sentence]) => `${name}.${key}: ${sentence}`),
   );
   expect(offenders).toEqual([]);
+});
+
+it('says of every weekday what it is, what it favours and what it does not', () => {
+  const DAYS = {
+    SUN: 'Sunday is Surya’s day.',
+    MOON: 'Monday is Chandra’s day.',
+    MARS: 'Tuesday is Mangala’s day.',
+    MERCURY: 'Wednesday is Budha’s day.',
+    JUPITER: 'Thursday is Guru’s day.',
+    VENUS: 'Friday is Shukra’s day.',
+    SATURN: 'Saturday is Shani’s day.',
+  };
+  for (const [lord, opening] of Object.entries(DAYS)) {
+    const text = DAY_LORD[lord as keyof typeof DAY_LORD];
+    expect(text.startsWith(`${opening} Good for `)).toBe(true);
+    expect(text).toMatch(/\. Not the day /);
+    expect(text.match(/\.(\s|$)/g)).toHaveLength(3);
+  }
+});
+
+it('calls a karana a time and not a day, since it is half a tithi', () => {
+  // The glossary says so, and by evening the one at sunrise is always over.
+  const wrong = Object.entries(KARANA).filter(
+    ([, text]) => /\bday\b/i.test(text) || !/ Not the time (for|to) /.test(text),
+  );
+  expect(wrong).toEqual([]);
+});
+
+it('never calls a karana "fixed", a word the glossary does not explain', () => {
+  const texts = [...Object.values(KARANA), ...Object.values(KARANA_SHORT)];
+  expect(texts.filter((text) => /\bfixed\b/i.test(text))).toEqual([]);
+});
+
+// The point shows the long form; the summary paragraph inlines the short one.
+const LONG_AND_SHORT: [string, Record<string, string>, Record<string, string>][] = [
+  ['day lord', DAY_LORD, DAY_LORD_SHORT],
+  ['tithi', TITHI, TITHI_SHORT],
+  ['nakshatra', NAKSHATRA, NAKSHATRA_SHORT],
+  ['yoga', YOGA, YOGA_SHORT],
+  ['karana', KARANA, KARANA_SHORT],
+];
+
+describe.each(LONG_AND_SHORT)('the long and short forms of every %s', (_name, long, short) => {
+  it('cover the same values', () => {
+    expect(Object.keys(short).sort()).toEqual(Object.keys(long).sort());
+  });
+
+  it('give the long form two sentences or three', () => {
+    // Three is the shape. Two is allowed where a third would be invented.
+    const misshapen = Object.entries(long).filter(([, text]) => {
+      const stops = text.match(/[.!?](\s|$)/g)?.length ?? 0;
+      return stops < 2 || stops > 3;
+    });
+    expect(misshapen).toEqual([]);
+  });
+
+  it('give the short form five words at most, and no full stop', () => {
+    const misshapen = Object.entries(short).filter(
+      ([, text]) => /[.!?]$/.test(text) || text.split(' ').length > 5 || !/^[a-z]/.test(text),
+    );
+    expect(misshapen).toEqual([]);
+  });
+
+  it('never say the same thing of two values', () => {
+    expect(new Set(Object.values(long)).size).toBe(Object.keys(long).length);
+  });
+
+  it('never weigh one thing against another in the short form', () => {
+    // The paragraph sets five of these side by side and must not rank them.
+    const weighing = /\b(but|however|though|despite|outweighs?|overall)\b/i;
+    expect(Object.entries(short).filter(([, text]) => weighing.test(text))).toEqual([]);
+  });
+});
+
+it('phrases every nakshatra to follow "Chandra sits in Shravana, which"', () => {
+  const odd = Object.entries(NAKSHATRA_SHORT).filter(([, text]) => !text.startsWith('favours '));
+  expect(odd).toEqual([]);
 });
 
 // A row value needs a word; the sentence is a tap away.

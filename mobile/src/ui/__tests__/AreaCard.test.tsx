@@ -81,7 +81,7 @@ it('opens the rules behind a verdict, each with the word it turns on', async () 
   await fireEvent.press(screen.getByTestId('area-money-why-control'));
   const evidence = within(screen.getByTestId('area-money-why'));
   expect(
-    evidence.getByText(fill(RULE_COPY['occupant-dignity-2-Debilitated'], { planet: 'Jupiter' })),
+    evidence.getByText(fill(RULE_COPY['occupant-dignity-2-Debilitated'], { planet: 'Guru' })),
   ).toBeTruthy();
   expect(evidence.getAllByRole('button').length).toBeGreaterThan(0);
 });
@@ -99,7 +99,7 @@ it('marks an area active now, and dates what is coming', async () => {
   });
   expect(screen.getByTestId('area-money-live')).toHaveTextContent(copy.areaLiveNow);
   expect(screen.getByTestId('area-money-coming')).toHaveTextContent(
-    new RegExp(fill(copy.areaComingTransit, { date: '2027-02-11', planet: 'Jupiter' })),
+    new RegExp(fill(copy.areaComingTransit, { date: '2027-02-11', planet: 'Guru' })),
   );
 });
 
@@ -181,7 +181,7 @@ it('prints each rule once when the band is divided', async () => {
     verdict({ band: 'divided', printBothSides: true, ratio: 0.5, opposing: [AGAINST, AGAINST] }),
   );
   await fireEvent.press(screen.getByTestId('area-money-why-control'));
-  const sentence = fill(RULE_COPY[SUPPORT.sentence], SUPPORT.values);
+  const sentence = fill(RULE_COPY[SUPPORT.sentence], { planet: 'Guru' });
   expect(screen.getAllByText(sentence)).toHaveLength(2);
 });
 

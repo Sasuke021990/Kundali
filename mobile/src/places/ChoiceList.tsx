@@ -4,7 +4,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { copy } from '../copy';
 import { MIN_TAP, radius, space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
+import { Notice } from '../ui/Notice';
 import { Text } from '../ui/Text';
+import { Field } from './Field';
+import { matching } from './matching';
 
 export interface Choice {
   value: string;
@@ -20,6 +23,8 @@ export interface ChoiceListProps {
   anyLabel?: string;
   /** Shows only the chosen chip until the reader asks to change it. */
   collapsible?: boolean;
+  /** A box that narrows the choices as the reader types. Left out, there is none. */
+  filter?: { label: string; noMatch: string; testID: string };
 }
 
 /** A labelled row of chips. Every chip is at least 44 points high. */
@@ -30,12 +35,14 @@ export function ChoiceList({
   onChange,
   anyLabel,
   collapsible = false,
+  filter,
 }: ChoiceListProps) {
   const { palette } = useTheme();
   const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
   const chosen = choices.find((choice) => choice.value === value) ?? null;
   const collapsed = collapsible && !open && chosen !== null;
-  const shown = collapsed ? [chosen] : choices;
+  const shown = collapsed ? [chosen] : matching(choices, typed);
 
   if (choices.length === 0) return null;
 
@@ -44,6 +51,16 @@ export function ChoiceList({
       <Text variant="label" tone="muted">
         {label}
       </Text>
+      {filter && !collapsed ? (
+        <Field
+          label={filter.label}
+          value={typed}
+          onChangeText={setTyped}
+          autoCapitalize="words"
+          testID={filter.testID}
+        />
+      ) : null}
+      {filter && shown.length === 0 ? <Notice message={filter.noMatch} /> : null}
       <View style={styles.row}>
         {anyLabel && !collapsed ? (
           <Chip label={anyLabel} selected={value === null} onPress={() => onChange(null)} />
@@ -56,6 +73,7 @@ export function ChoiceList({
             onPress={() => {
               onChange(choice.value);
               setOpen(false);
+              setTyped('');
             }}
           />
         ))}

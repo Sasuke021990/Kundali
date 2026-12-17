@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { copy } from '../copy';
+import { copy, grahaName } from '../copy';
 import { space } from '../theme/tokens';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -32,7 +32,7 @@ export function HouseSheet({ house, from, onClose }: HouseSheetProps) {
       ) : (
         house.grahas.map((graha) => (
           <View key={graha.name} style={styles.line}>
-            <Text>{graha.name}</Text>
+            <Text>{grahaName(graha.name)}</Text>
             {graha.retrograde ? (
               <Text variant="label" tone="muted">
                 {copy.chartRetrograde}

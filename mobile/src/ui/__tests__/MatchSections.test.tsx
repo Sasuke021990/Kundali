@@ -102,6 +102,12 @@ it('shows all eight measures, each with its own score out of its own maximum', a
   }
 });
 
+it('names the two lords as the rest of the app does, not as the server sends them', async () => {
+  await show(<KootaList breakdown={ANSWER.ashtakoota_breakdown} />);
+  const row = within(screen.getByTestId('koota-graha_maitri'));
+  expect(row.getByText(/is ruled by Surya, hers by Budha/)).toBeTruthy();
+});
+
 it('opens the measure’s own term when its name is tapped', async () => {
   await show(<KootaList breakdown={ANSWER.ashtakoota_breakdown} />);
   await fireEvent.press(screen.getByText(KOOTA_LABEL.nadi));

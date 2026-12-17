@@ -1,5 +1,6 @@
 import {
   describeDob,
+  describeMonth,
   describeTime,
   formatOffset,
   nowInZone,
@@ -34,6 +35,10 @@ it.each([
 it('writes the birth date the way it is read aloud', () => {
   expect(describeDob('1990-04-02')).toBe('2 April 1990');
   expect(describeDob('2026-12-31')).toBe('31 December 2026');
+});
+
+it('writes a date far off by its month alone', () => {
+  expect(describeMonth('2034-04-07')).toBe('April 2034');
 });
 
 it('writes an offset from UTC', () => {

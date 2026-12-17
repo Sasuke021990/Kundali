@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { ApiClient, SearchResult, StateRecord } from '../api/client';
 import type { Failure } from '../api/failures';
@@ -7,13 +7,14 @@ import { messageFor } from '../api/failures';
 import type { components } from '../api/generated/contract';
 import { copy, fill } from '../copy';
 import type { ConfirmedPlace } from '../store/store';
-import { MIN_TAP, radius, space } from '../theme/tokens';
+import { MIN_TAP, space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Button } from '../ui/Button';
 import { Notice } from '../ui/Notice';
 import { Text } from '../ui/Text';
 import { ChoiceList } from './ChoiceList';
 import countries from './countries.json';
+import { Field } from './Field';
 import { coordinatePlace, toPlace } from './toPlace';
 import { usePlaceSearch } from './usePlaceSearch';
 
@@ -30,9 +31,10 @@ const COUNTRY_CHOICES = countries.map((country) => ({
 }));
 
 /**
- * Country, then state, then district, then the town itself - four choices and
- * no typing, which is how a reader who does not know how a place is spelt gets
- * to it.
+ * Country, then state, then district, then the town itself: four choices. The
+ * district and the town each have a box that narrows them by a few letters, and
+ * neither needs it, which is how a reader who does not know how a place is
+ * spelt still gets to it.
  *
  * The cascade needs data at every step, and two of them can be empty: 19
  * countries have places but no states at all, and 36,842 rows carry no
@@ -46,9 +48,6 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
   const [state, setState] = useState<string | null>(null);
   const [districts, setDistricts] = useState<string[] | null>(null);
   const [district, setDistrict] = useState<string | null>(null);
-  const [towns, setTowns] = useState<SearchResult | null>(null);
-  const [offset, setOffset] = useState(0);
-  const [loading, setLoading] = useState(false);
   const [problem, setProblem] = useState<Failure | null>(null);
   const [typing, setTyping] = useState(false);
   const search = usePlaceSearch(api, country, state);
@@ -59,7 +58,6 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
     setState(null);
     setDistricts(null);
     setDistrict(null);
-    setTowns(null);
     setProblem(null);
     void api.states(country).then((result) => {
       if (!current) return;
@@ -75,7 +73,6 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
     let current = true;
     setDistricts(null);
     setDistrict(null);
-    setTowns(null);
     setProblem(null);
     if (state === null) return;
     void api.districts(country, state).then((result) => {
@@ -87,44 +84,6 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
       current = false;
     };
   }, [api, country, state]);
-
-  // Reset the paging whenever the district changes, so page 2 of one district
-  // is never appended to page 1 of another.
-  useEffect(() => {
-    setTowns(null);
-    setOffset(0);
-  }, [country, state, district]);
-
-  useEffect(() => {
-    let current = true;
-    if (state === null || district === null) {
-      // Changing state leaves the old district set for one render, so this
-      // branch is reached with a request already in flight: clearing the flag
-      // here is what stops "Searching..." from sticking with nothing to wait for.
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    void api.towns(country, state, district, offset).then((result) => {
-      if (!current) return;
-      setLoading(false);
-      if (!result.ok) {
-        setProblem(result.failure);
-        return;
-      }
-      // Pages accumulate: a reader walking a 2,431-place district keeps what
-      // they have already scrolled past.
-      setTowns((held) =>
-        held === null || offset === 0
-          ? result.data
-          : { candidates: [...held.candidates, ...result.data.candidates], total: result.data.total },
-      );
-    });
-    return () => {
-      current = false;
-      setLoading(false);
-    };
-  }, [api, country, state, district, offset]);
 
   // The cascade cannot reach everything, so the field stays reachable. It is
   // shown outright where the cascade has nowhere to go - a country with no
@@ -165,6 +124,11 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
           value={district}
           onChange={setDistrict}
           collapsible
+          filter={{
+            label: copy.placeDistrictFilter,
+            noMatch: copy.placeNoDistrictMatch,
+            testID: 'district-filter',
+          }}
         />
       ) : null}
 
@@ -203,28 +167,16 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
           <Text variant="label" tone="muted" accessibilityRole="header">
             {copy.placeTown}
           </Text>
-          {loading ? <Text tone="muted">{copy.placeSearching}</Text> : null}
-          {towns !== null && towns.candidates.length === 0 ? (
-            <Notice message={copy.placeNoTowns} />
-          ) : null}
-          {towns !== null && towns.total > towns.candidates.length ? (
-            <Text variant="label" tone="muted">
-              {fill(copy.placeSomeOfMany, {
-                shown: towns.candidates.length,
-                total: towns.total,
-              })}
-            </Text>
-          ) : null}
-          <View>
-            {(towns?.candidates ?? []).map((found) => (
-              <Row key={found.id} candidate={found} onPress={() => onPick(toPlace(found))} />
-            ))}
-          </View>
-          {towns !== null && towns.total > towns.candidates.length ? (
-            <Button
-              title={copy.placeMore}
-              variant="secondary"
-              onPress={() => setOffset(towns.candidates.length)}
+          {state !== null && district !== null ? (
+            <TownList
+              // A district's list, its paging and what was typed into it all
+              // belong to that district, so another one starts afresh.
+              key={[country, state, district].join('/')}
+              api={api}
+              country={country}
+              state={state}
+              district={district}
+              onPick={onPick}
             />
           ) : null}
           <Button title={copy.placeTypeInstead} variant="quiet" onPress={() => setTyping(true)} />
@@ -233,6 +185,103 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
 
       <Advanced api={api} onPick={onPick} />
     </View>
+  );
+}
+
+/**
+ * The towns of one district: all of them a page at a time, or those that start
+ * with what the reader has typed.
+ *
+ * The full list keeps its place while the box is in use, so clearing it goes
+ * back to where the reader was without asking again.
+ */
+function TownList({
+  api,
+  country,
+  state,
+  district,
+  onPick,
+}: PlacePickerProps & { country: string; state: string; district: string }) {
+  const [towns, setTowns] = useState<SearchResult | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [problem, setProblem] = useState<Failure | null>(null);
+  const search = usePlaceSearch(api, country, state, district);
+
+  useEffect(() => {
+    let current = true;
+    setLoading(true);
+    void api.towns(country, state, district, offset).then((result) => {
+      if (!current) return;
+      setLoading(false);
+      if (!result.ok) {
+        setProblem(result.failure);
+        return;
+      }
+      // Pages accumulate: a reader walking a 2,431-place district keeps what
+      // they have already scrolled past.
+      setTowns((held) =>
+        held === null || offset === 0
+          ? result.data
+          : { candidates: [...held.candidates, ...result.data.candidates], total: result.data.total },
+      );
+    });
+    return () => {
+      current = false;
+    };
+  }, [api, country, state, district, offset]);
+
+  const typed = search.query.trim() !== '';
+  const listed = towns?.candidates ?? [];
+  const found = typed
+    ? {
+        candidates: search.candidates,
+        total: search.total,
+        // Idle counts: the letters are in and the request is not out yet, and
+        // saying "nothing matches" in that gap would be a guess.
+        waiting: search.status === 'idle' || search.status === 'searching',
+        failure: search.failure,
+        none: copy.placeNoTownMatch,
+        some: copy.placeSomeOfMatches,
+        more: search.loadMore,
+      }
+    : {
+        candidates: listed,
+        total: towns?.total ?? 0,
+        waiting: loading,
+        failure: problem,
+        none: copy.placeNoTowns,
+        some: copy.placeSomeOfMany,
+        more: () => setOffset(listed.length),
+      };
+  const shown = found.candidates.length;
+
+  return (
+    <>
+      <Field
+        label={copy.placeTownFilter}
+        value={search.query}
+        onChangeText={search.setQuery}
+        autoCapitalize="words"
+        testID="town-filter"
+      />
+      {found.waiting ? <Text tone="muted">{copy.placeSearching}</Text> : null}
+      {found.failure ? <Notice kind="warning" message={messageFor(found.failure)} /> : null}
+      {!found.waiting && !found.failure && shown === 0 ? <Notice message={found.none} /> : null}
+      {found.total > shown ? (
+        <Text variant="label" tone="muted">
+          {fill(found.some, { shown, total: found.total })}
+        </Text>
+      ) : null}
+      <View>
+        {found.candidates.map((town) => (
+          <Row key={town.id} candidate={town} onPress={() => onPick(toPlace(town))} />
+        ))}
+      </View>
+      {found.total > shown ? (
+        <Button title={copy.placeMore} variant="secondary" onPress={found.more} />
+      ) : null}
+    </>
   );
 }
 
@@ -323,43 +372,9 @@ function Advanced({ api, onPick }: PlacePickerProps) {
   );
 }
 
-interface FieldProps {
-  label: string;
-  value: string;
-  onChangeText(text: string): void;
-  invalid?: boolean;
-  autoCapitalize?: 'none' | 'words';
-  keyboardType?: 'default' | 'numbers-and-punctuation';
-}
-
-function Field({ label, invalid = false, ...rest }: FieldProps) {
-  const { palette } = useTheme();
-  return (
-    <TextInput
-      accessibilityLabel={label}
-      aria-invalid={invalid}
-      placeholder={label}
-      placeholderTextColor={palette.textMuted}
-      autoCorrect={false}
-      style={[
-        styles.field,
-        { color: palette.text, borderColor: invalid ? palette.danger : palette.border },
-      ]}
-      {...rest}
-    />
-  );
-}
-
 const styles = StyleSheet.create({
   page: { gap: space.lg },
   group: { gap: space.sm },
-  field: {
-    minHeight: MIN_TAP,
-    borderWidth: 1,
-    borderRadius: radius.sm,
-    paddingHorizontal: space.md,
-    fontSize: 16,
-  },
   row: {
     minHeight: MIN_TAP,
     justifyContent: 'center',

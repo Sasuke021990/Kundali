@@ -116,7 +116,7 @@ One module owns all astronomy, so no other module imports an ephemeris library.
 ### Backend changes
 
 - **Install token:** issued without login. Tokens can be created freely, so per-IP limits, server caps and a forecast concurrency limit are the real control. A token failure re-issues once.
-- **Rate limits (starting values):** 60 per minute per install, 300 per minute per IP, 10 per minute for place resolve and forecast, 60 per minute for picker search. The picker waits 300 ms after typing stops and needs at least 3 characters. Reply 429 with `Retry-After`.
+- **Rate limits (starting values):** 60 per minute per install, 300 per minute per IP, 10 per minute for place resolve and forecast, 60 per minute for picker search. The picker waits 300 ms after typing stops and needs at least 3 characters, or 1 inside a chosen district. Reply 429 with `Retry-After`.
 - **Server caps:** public forecast at most 90 days. The app's forecast omits per-day Panchanga.
 - **Place resolve:** takes country, state and city, or latitude and longitude. Returns candidates with name, district, distance to the nearest large town, coordinates, elevation (`dem`) and IANA timezone. Data: GeoNames India dump plus `cities500`, with alternate names. All matches are reachable.
 - **Calculation routes:** take latitude, longitude, elevation and timezone, not place text. No external lookups in production. Unknown elevation uses 0 m and sets `elevation_assumed`.

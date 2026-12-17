@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { copy, fill } from '../copy';
+import { copy, fill, GRAHA } from '../copy';
 import type { Notable, NotableKind } from '../domain/future';
 import { describeDob } from '../domain/time';
 import { space } from '../theme/tokens';
@@ -51,7 +51,7 @@ export const NOTABLE_LABEL: Record<NotableKind, string> = {
   combustion: copy.chartCombust,
   friction: copy.futureTermTaraBala,
   peak: copy.futureTermTaraBala,
-  'dasha-change': copy.todayDasha,
+  'dasha-change': copy.futureTermPeriod,
   'sign-change': copy.futureTermSignChange,
 };
 
@@ -77,7 +77,7 @@ export function NotableDates({ entries, through }: NotableDatesProps) {
               {fill(entry.until ? shape.span : shape.day, {
                 date: describeDob(entry.date),
                 until: entry.until ? describeDob(entry.until) : '',
-                planet: entry.planet ?? '',
+                planet: entry.planet ? GRAHA[entry.planet] : '',
                 sign: entry.sign ?? '',
               })}
             </Text>

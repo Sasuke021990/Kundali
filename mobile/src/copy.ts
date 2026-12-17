@@ -28,6 +28,13 @@ export const copy = {
   firstSave:
     'Saved on this phone. This profile is stored on your phone and its backup, not in an account.',
   placeSomeOfMany: 'Showing {shown} of {total} places in this district.',
+  placeSomeOfMatches: 'Showing {shown} of {total} matches.',
+  placeDistrictFilter: 'Type a few letters of the district',
+  placeNoDistrictMatch:
+    'No district here matches those letters. Some are listed under an older name, such as Shimoga for Shivamogga.',
+  placeTownFilter: 'Type the first letters of the town or village',
+  placeNoTownMatch:
+    'Nothing in this district starts with those letters. Try fewer letters, or the nearest town.',
   placeNoTowns: 'No places are listed in this district.',
   placeTypeInstead: 'Type the name instead',
   placeNoDistricts: 'This place is in no district list, so type its name.',
@@ -36,7 +43,7 @@ export const copy = {
   placeHint: 'Type the town name in English letters for best results.',
   placeNotFound:
     'No match. Try the nearest town, pick the district above, or enter coordinates under Advanced.',
-  noSunrise: 'The Sun does not rise here today, so there are no daytime windows.',
+  noSunrise: 'Surya does not rise here today, so there are no daytime windows.',
   beforeSunrise: 'The traditional day changes at sunrise. This is the coming day.',
   chartChanged: 'This chart was recalculated and some positions changed.',
   timeNote: 'This result depends on the exact birth time.',
@@ -47,7 +54,7 @@ export const copy = {
   matchRoles:
     '{groom} was taken as the groom and {bride} as the bride. Several of the measures are counted in that order, so swapping the two can change the figures.',
   matchStandingNote:
-    'Two things are read apart from the total: a measure reporting a dosha nothing cancelled, and a Mars reading that differs between the two. At least one of those applies here, and each has its own figure.',
+    'Two things are read apart from the total: a measure reporting a dosha nothing cancelled, and a Mangala reading that differs between the two. At least one of those applies here, and each has its own figure.',
   matchKootaTitle: 'Measure by measure',
   matchMeasure: '{score} of {max}.',
   matchDoshaStands: 'This measure reports a dosha, and nothing cancelled it.',
@@ -59,9 +66,9 @@ export const copy = {
     'A reading came out Manglik and was then cancelled, so neither one stands.',
   matchManglikOneOfTwo: 'One of the two readings came out Manglik.',
   matchManglikBothRead: 'Both readings came out Manglik.',
-  matchManglikTitle: 'Mars',
-  matchManglikIs: '{name} has Mars in one of the houses this reading counts, from the rising sign or from the Moon.',
-  matchManglikNot: '{name} has Mars in none of the houses this reading counts.',
+  matchManglikTitle: 'Mangala',
+  matchManglikIs: '{name} has Mangala in one of the houses this reading counts, from the rising sign or from Chandra.',
+  matchManglikNot: '{name} has Mangala in none of the houses this reading counts.',
   matchManglikCancelled:
     'For {name} the reading was raised and then cancelled, so it does not stand.',
   matchManglikBoth:
@@ -86,7 +93,26 @@ export const copy = {
   termHint: 'Explains this word.',
   termClose: 'Close',
 
+  // The day in a paragraph. The one place a sentence is built at runtime: each
+  // limb is a whole clause, so one can go missing and leave the rest standing.
+  // The four limbs stand under "At sunrise", because all four move on during
+  // the day and the paragraph is read at any hour of it.
+  todaySummaryName: 'Today’s summary',
+  summaryOpenSelf: '{verdict}, and you are in your {planet} chapter.',
+  summaryOpenOther: '{verdict}, and {name} is in their {planet} chapter.',
+  summaryOpenAlone: '{verdict}.',
+  summaryDayLord: '{weekday} belongs to {planet}, {short}.',
+  summaryAtSunrise: 'At sunrise {limbs}.',
+  summaryTithi: 'the tithi is {value}, {short}',
+  summaryNakshatra: 'Chandra sits in {value}, which {short}',
+  summaryYoga: 'the yoga is {value}, which is {short}',
+  summaryKarana: 'the karana is {value}, {short}',
+  summaryBreak: '; ',
+
   // The day's verdict, and the ladder behind it.
+  todayVerdictName: 'Today’s verdict',
+  /** The same card over a saved day that is already past. */
+  todayVerdictNamePast: 'Verdict for that day',
   bandAvoidDeciding: 'Not a day for deciding',
   bandMixed: 'A mixed day',
   bandGood: 'A good day',
@@ -96,11 +122,11 @@ export const copy = {
   ladderYes: 'Applies',
   ladderNo: 'No',
   ladderDecided: 'This decided the day',
-  reasonChandrashtama: 'Moon on your eighth',
+  reasonChandrashtama: 'Chandra on your eighth',
   reasonTaraHard: 'A difficult star today',
   reasonTaraKind: 'A favourable star today',
   reasonWindow: 'A window running now',
-  reasonCombust: 'Mercury or the Moon in the Sun’s glare',
+  reasonCombust: 'Budha or Chandra in Surya’s glare',
   reasonOrdinary: 'Nothing else applies',
   todayAddDetails: 'Save your birth details to have your own chart checked too.',
 
@@ -113,7 +139,6 @@ export const copy = {
   chartTransitIn: '{planet} in {sign}',
   chartSignBindus: 'This sign has {bindus} points in your chart.',
   chartOwnBindus: 'Its own table gives the sign {bindus}.',
-  todayNextChange: 'Changes on {date}, when {planet} takes over.',
 
   // Place picker.
   placeCountry: 'Country',
@@ -139,10 +164,9 @@ export const copy = {
   profileNotChosen: 'Not chosen yet',
   profileAdvanced: 'Advanced time options',
   profileOffsetMinutes: 'Offset from UTC in minutes',
-  profileOffsetWhy: 'Only for a birth place whose recorded clock differed from the zone.',
+  profileOffsetWhy: 'Only if the clock used at the birth was not the usual one for that place.',
   profileContinue: 'Continue',
   profileCheck: 'Check these details',
-  profileZone: 'Time zone',
   profileOffset: 'Offset from UTC',
   profileSave: 'Save',
   profileBack: 'Back',
@@ -192,12 +216,14 @@ export const copy = {
   // Today.
   todayUseLocation: 'Use my location',
   todayChoosePlace: 'Choose a place',
-  todayFor: 'For {place}',
   todayChangePlace: 'Change place',
   todayAtSunrise: 'At sunrise',
   todayNow: 'Now',
   todayComingDay: 'The coming day',
   todayRunningDay: 'The day running now',
+  /** The kind of thing a value is, after it: "Shukla Panchami (Tithi)". */
+  todayKind: '({kind})',
+  todayPointMark: '•',
   todayTithi: 'Tithi',
   todayNakshatra: 'Nakshatra',
   todayYoga: 'Yoga',
@@ -209,16 +235,34 @@ export const copy = {
   todayRahu: 'Rahu Kaalam',
   todayGulika: 'Gulika Kaalam',
   todayYamaganda: 'Yamaganda',
+  /** What each window is, and what the tradition avoids it for. */
+  todayRahuMeans:
+    'About ninety minutes of each day, falling at a different hour depending on the weekday. Traditionally avoided for starting anything new, signing, or setting out.',
+  todayYamagandaMeans:
+    'An eighth of the daylight, at an hour set by the weekday. Traditionally avoided for journeys and for anything you need to carry through to a finish.',
+  todayGulikaMeans:
+    'The mildest of the three, an eighth of the daylight at an hour set by the weekday. Traditionally avoided for beginnings, though what is done in it is said to repeat, so it’s sometimes chosen deliberately for things you want to recur.',
   todayWindowNow: '{window} now, until {time}',
   todayWindowTimes: '{start} to {end}',
   todayEnded: 'Ended',
   todayOld: 'This is the day of {date}, the last one saved.',
   todayRetry: 'Retry',
   todayLoading: 'Working out today…',
-  todayDasha: 'Running period',
-  /** The chapter a reader is in, before the word for it. */
-  todayChapterLine: 'The {planet} chapter of your life is running.',
-  todayCalculatedIn: 'Calculated in {zone}',
+  todayPeriodName: 'Running period',
+  /** Whose chapter it is: the reader's own, or someone they keep a chart for. */
+  todayChapterSelf: 'Your {planet} chapter runs to {until}.',
+  todayChapterOther: '{name}’s {planet} chapter runs to {until}.',
+  /** The same two, for a saved answer that carries no dates. */
+  todayChapterSelfUndated: 'Your {planet} chapter is running.',
+  todayChapterOtherUndated: '{name}’s {planet} chapter is running.',
+  /** One per level, so the date can never be read against the wrong one. */
+  todayNextChapter: 'Next change on {date}, when {planet} takes over the current chapter.',
+  todayNextPeriod: 'Next change on {date}, when {planet} takes over the current period.',
+  todayNextStretch: 'Next change on {date}, when {planet} takes over the current stretch.',
+  todayLevelChapter: 'Chapter',
+  todayLevelPeriod: 'Period',
+  todayLevelStretch: 'Stretch',
+  todayLevelValue: '{planet}, to {date}',
   todayAddProfile: 'Add your birth details',
 
   // Failures.
@@ -270,7 +314,7 @@ export const copy = {
   futureTitle: 'What is ahead',
   futureTimelineTitle: 'The chapters of your life',
   futureNotableTitle: 'Dates worth knowing',
-  futureSaturnTitle: 'Saturn',
+  futureSaturnTitle: 'Shani',
   futureRunningNow: 'Running now',
   futureChapter: '{lord}, from {start} to {end}.',
   futureSubPeriod: '{lord}, from {start} to {end}.',
@@ -279,12 +323,12 @@ export const copy = {
   futureNothingNotable:
     'Nothing stands out between now and {until}. The chart marks no date in this stretch either way.',
   futureLoading: 'Working out what is ahead…',
-  futureNotableChandrashtamaDay: 'On {date}, the Moon crosses the eighth sign from your birth Moon.',
+  futureNotableChandrashtamaDay: 'On {date}, Chandra crosses the eighth sign from your birth Chandra.',
   futureNotableChandrashtamaSpan:
-    'From {date} to {until}, the Moon crosses the eighth sign from your birth Moon.',
-  futureNotableCombustionDay: 'On {date}, a planet sits too close to the Sun to be read clearly.',
+    'From {date} to {until}, Chandra crosses the eighth sign from your birth Chandra.',
+  futureNotableCombustionDay: 'On {date}, a planet sits too close to Surya to be read clearly.',
   futureNotableCombustionSpan:
-    'From {date} to {until}, a planet sits too close to the Sun to be read clearly.',
+    'From {date} to {until}, a planet sits too close to Surya to be read clearly.',
   futureNotableFrictionDay: 'On {date}, the day-star count reads against you.',
   futureNotableFrictionSpan: 'From {date} to {until}, the day-star count reads against you.',
   futureNotablePeakDay: 'On {date}, the day-star count reads in your favour.',
@@ -294,13 +338,14 @@ export const copy = {
   futureNotableSignChangeDay: 'On {date}, {planet} moves into {sign}.',
   futureNotableSignChangeSpan: 'From {date} to {until}, {planet} moves into {sign}.',
   /** What Saturn is doing, before the names for it. */
-  futureSaturnCrossing: 'Saturn is crossing your Moon sign.',
-  futureSaturnPressing: 'Saturn is standing on a place it presses from.',
+  futureSaturnCrossing: 'Shani is crossing your Chandra sign.',
+  futureSaturnPressing: 'Shani is standing on a place it presses from.',
   futureSaturnClear:
-    'Saturn is in {sign}, and none of the transits this app watches is running.',
+    'Shani is in {sign}, and none of the transits this app watches is running.',
   futureNotableSummary: '{n} dates stand out between now and {until}.',
   futureNotableSummaryOne: 'One date stands out between now and {until}.',
-  futureSaturnNow: 'Saturn is in {sign} at the moment.',
+  futureSaturnNow: 'Shani is in {sign} at the moment.',
+  futureTermPeriod: 'Running period',
   futureTermTaraBala: 'Tara Bala',
   futureTermSignChange: 'Houses',
   futureTermChandrashtama: 'Chandrashtama',
@@ -324,9 +369,13 @@ export type CopyKey = keyof typeof copy;
 export {
   DAY_LORD,
   DAY_LORD_LABEL,
+  DAY_LORD_SHORT,
   DIGNITY,
+  GRAHA,
   KARANA,
+  KARANA_SHORT,
   NAKSHATRA,
+  NAKSHATRA_SHORT,
   PLANET,
   POTENCY,
   POTENCY_LABEL,
@@ -338,8 +387,13 @@ export {
   TARA,
   TARA_LABEL,
   TITHI,
+  TITHI_SHORT,
+  WEEKDAY,
   YOGA,
+  YOGA_SHORT,
   describe,
+  grahaName,
+  meaningOf,
 } from './copy/values';
 export type {
   DayLord,

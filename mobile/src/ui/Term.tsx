@@ -10,7 +10,10 @@ import { Text } from './Text';
 
 export interface TermProps {
   name: GlossaryKey;
+  /** The word itself: what a screen reader says, and what the sheet is titled. */
   children: string;
+  /** What to print in its place, where the word sits in brackets. */
+  shown?: string;
 }
 
 /**
@@ -20,7 +23,7 @@ export interface TermProps {
  * the vocabulary is what the chart is actually made of, and a reader who wants
  * to check it against another source needs the real word. Tapping explains it.
  */
-export function Term({ name, children }: TermProps) {
+export function Term({ name, children, shown = children }: TermProps) {
   const [open, setOpen] = useState(false);
   const { palette } = useTheme();
   const entry = GLOSSARY[name];
@@ -28,18 +31,19 @@ export function Term({ name, children }: TermProps) {
   // the reader a tap, never the screen: without this the modal would read
   // `entry.what` off undefined and take the whole card down with it.
   if (!entry) {
-    return <Text>{children}</Text>;
+    return <Text>{shown}</Text>;
   }
   return (
     <>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={children}
         accessibilityHint={copy.termHint}
         onPress={() => setOpen(true)}
         style={styles.target}
       >
         <Text tone="accent" style={styles.word}>
-          {children}
+          {shown}
         </Text>
       </Pressable>
       <Modal

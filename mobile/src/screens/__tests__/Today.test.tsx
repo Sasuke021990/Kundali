@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import React from 'react';
-import { AppState, type AppStateStatus } from 'react-native';
+import { AppState, StyleSheet, type AppStateStatus } from 'react-native';
 
 import dayFixture from '../../api/__fixtures__/panchanga-day.json';
 import noSunriseFixture from '../../api/__fixtures__/panchanga-no-sunrise.json';
@@ -239,7 +239,6 @@ it('asks the phone where it is, then shows the day there', async () => {
   expect(await screen.findByTestId('day-running')).toBeTruthy();
   // The position is rounded before it leaves the phone.
   expect(api.panchangaCalls[0]).toMatchObject({ latitude: 15.43, longitude: 75.63 });
-  expect(screen.getByText(fill(copy.todayFor, { place: '15.43, 75.63' }))).toBeTruthy();
 });
 
 it('offers the place picker when the phone will not say where it is', async () => {
@@ -383,6 +382,11 @@ it('shows the last day it has, dated, when the connection is gone', async () => 
   expect(screen.queryByText(copy.todayNow)).toBeNull();
   expect(screen.getAllByText(copy.todayEnded)).toHaveLength(3);
   expect(screen.getByRole('button', { name: copy.todayRetry })).toBeTruthy();
+  // It is Tuesday. A paragraph headed "Today's summary" that opens on Monday
+  // would be read before the notice that explains it.
+  expect(screen.queryByTestId('day-summary')).toBeNull();
+  expect(screen.queryByText(copy.todayVerdictName)).toBeNull();
+  expect(screen.getByText(copy.todayVerdictNamePast)).toBeTruthy();
 });
 
 it('says plainly when there is nothing saved and no connection', async () => {
@@ -421,9 +425,29 @@ it('adds the running period for the profile on screen', async () => {
 
   const dasha = within(await screen.findByTestId('dasha'));
   await fireEvent.press(dasha.getByTestId('dasha-why-control'));
-  expect(dasha.getByText('Asha')).toBeTruthy();
-  expect(dasha.getByText('Saturn-Moon-Saturn')).toBeTruthy();
-  expect(dasha.getByText(fill(copy.todayCalculatedIn, { zone: 'Asia/Kolkata' }))).toBeTruthy();
+  // The first profile saved is the reader's own, so it is addressed as theirs.
+  expect(dasha.getByText('Your Shani chapter runs to April 2034.')).toBeTruthy();
+  expect(dasha.getByText('Chandra, to 10 October 2027')).toBeTruthy();
+  expect(dasha.queryByText(/Asia\/Kolkata/)).toBeNull();
+});
+
+it('calls a chapter yours only on the profile marked as the reader’s own', async () => {
+  await settled();
+  await store.saveProfile(profile(), CHART, VERSIONS);
+  await store.saveProfile({ ...profile(), id: 'ravi', name: 'Ravi' }, CHART, VERSIONS);
+  await show();
+
+  const dasha = within(await screen.findByTestId('dasha'));
+  expect(dasha.getByText('Your Shani chapter runs to April 2034.')).toBeTruthy();
+
+  await fireEvent.press(screen.getByText(copy.profileChange));
+  await act(async () => {
+    await fireEvent.press(screen.getByText('Ravi'));
+  });
+  expect(
+    await within(screen.getByTestId('dasha')).findByText('Ravi’s Shani chapter runs to April 2034.'),
+  ).toBeTruthy();
+  expect(screen.queryByText(/Your Shani chapter/)).toBeNull();
 });
 
 it('asks for the period at the birth place’s own clock, not the phone’s', async () => {
@@ -449,7 +473,7 @@ it('falls back to the last period it worked out, with its date', async () => {
 
   const dasha = within(await screen.findByTestId('dasha'));
   await fireEvent.press(dasha.getByTestId('dasha-why-control'));
-  expect(dasha.getByText('Saturn-Moon-Saturn')).toBeTruthy();
+  expect(dasha.getByText('Chandra, to 10 October 2027')).toBeTruthy();
   expect(
     dasha.getByText(fill(copy.chartCalculatedOn, { date: describeDob('2026-12-05') })),
   ).toBeTruthy();
@@ -490,7 +514,7 @@ describe('the day verdict', () => {
     await show();
 
     const card = within(await screen.findByTestId('day-running'));
-    expect(card.getByText('Moon')).toBeTruthy();
+    expect(card.getByText('Chandra')).toBeTruthy();
     expect(card.queryByText('MOON')).toBeNull();
   });
 
@@ -501,7 +525,7 @@ describe('the day verdict', () => {
     // The card names the tithi twice, at sunrise and now; either will do.
     await screen.findByTestId('day-running');
     const section = within(screen.getByTestId('day-running-at-sunrise'));
-    await fireEvent.press(section.getByText(copy.todayTithi));
+    await fireEvent.press(section.getByRole('button', { name: copy.todayTithi }));
     expect(screen.getByText(GLOSSARY.tithi.what)).toBeTruthy();
   });
 });
@@ -517,20 +541,43 @@ describe('the period card', () => {
     // What the chapter is about, from the mahadasha lord.
     expect(card.getByText(PLANET.Saturn)).toBeTruthy();
     // Strong in this chart, read from the saved chart and not a new call.
-    expect(card.getByText(DIGNITY.Own)).toBeTruthy();
+    expect(card.getByText(fill(DIGNITY.Own, { planet: 'Shani' }))).toBeTruthy();
     // The soonest change, with the lord that takes over.
-    const next = TIMING.active_dasha.periods!.pratyantardasha;
     expect(
       card.getByText(
-        fill(copy.todayNextChange, {
-          date: describeDob(next.end),
-          planet: TIMING.active_dasha.next_lords!.pratyantardasha,
-        }),
+        'Next change on 11 February 2027, when Budha takes over the current stretch.',
       ),
     ).toBeTruthy();
   });
 
-  it('a response without period dates renders the card it always did', async () => {
+  it.each([
+    ['only the stretch', { pratyantardasha: 'A' }, 'stretch'],
+    ['the stretch and the period', { pratyantardasha: 'A', antardasha: 'A' }, 'period'],
+    ['all three', { pratyantardasha: 'A', antardasha: 'A', mahadasha: 'A' }, 'chapter'],
+  ])('when %s end together, says the widest one is what changes', async (_name, sooner, level) => {
+    // The last stretch of a chapter ends on the day the chapter does. Calling
+    // that a change of stretch would hide the larger news.
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    const periods = { ...TIMING.active_dasha.periods! };
+    for (const key of Object.keys(periods) as (keyof typeof periods)[]) {
+      periods[key] = { ...periods[key]!, end: key in sooner ? '2027-02-11' : '2030-01-01' };
+    }
+    const timing = {
+      ...TIMING,
+      active_dasha: { ...TIMING.active_dasha, periods },
+    } as TimingResult;
+    await show(todayApi([day(LIVE)], [{ ok: true, data: timing, versions: VERSIONS }]));
+
+    const card = within(await screen.findByTestId('dasha'));
+    expect(
+      card.getByText(
+        new RegExp(`^Next change on 11 February 2027, when \\w+ takes over the current ${level}\\.$`),
+      ),
+    ).toBeTruthy();
+  });
+
+  it('a response without period dates names the lords and gives no dates', async () => {
     await settled();
     await store.saveProfile(profile(), CHART, VERSIONS);
     const older = {
@@ -546,8 +593,9 @@ describe('the period card', () => {
 
     const card = within(await screen.findByTestId('dasha'));
     await fireEvent.press(card.getByTestId('dasha-why-control'));
-    expect(card.getByText('Saturn-Moon-Saturn')).toBeTruthy();
-    expect(card.queryByText(new RegExp(copy.todayNextChange.split('{')[0].trim()))).toBeNull();
+    expect(card.getByText('Your Shani chapter is running.')).toBeTruthy();
+    expect(card.getByText('Chandra')).toBeTruthy();
+    expect(card.queryByText(/Next change/)).toBeNull();
   });
 });
 
@@ -589,6 +637,108 @@ describe('what the values mean', () => {
     const kind = within(band.getByTestId('day-band-rung-taraKind'));
     expect(kind.getByText(copy.ladderYes)).toBeTruthy();
     expect(kind.queryByText(copy.ladderDecided)).toBeNull();
+  });
+});
+
+describe('the day in a paragraph', () => {
+  it('opens the tab, and says what the cards below it say', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await show();
+
+    await screen.findByTestId('dasha');
+    const summary = within(screen.getByTestId('day-summary'));
+    expect(
+      summary.getByText(
+        'A mixed day, and you are in your Shani chapter. ' +
+          'Monday belongs to Chandra, good for home and family. ' +
+          'At sunrise the tithi is Krishna Chaturdashi, a day for winding down; ' +
+          'Chandra sits in Vishakha, which favours a determined push; ' +
+          'the yoga is Atiganda, which is obstructed; ' +
+          'the karana is Vishti, traditionally avoided for auspicious work.',
+      ),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getAllByTestId(/^(day-summary|day-band|dasha|day-running|windows)$/)
+        .map((card) => card.props.testID)[0],
+    ).toBe('day-summary');
+  });
+
+  it('does not contradict the limbs of this moment, which have moved on since', async () => {
+    // By evening the karana always has. The card below shows both, labelled;
+    // the paragraph has to say which of the two it is reading.
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    const evening = {
+      ...LIVE,
+      daily_panchanga: {
+        ...LIVE.daily_panchanga!,
+        instant: {
+          ...LIVE.daily_panchanga!.instant!,
+          tithi: { ...LIVE.daily_panchanga!.instant!.tithi, name: 'Amavasya' },
+          karana: { ...LIVE.daily_panchanga!.instant!.karana, name: 'Chatushpada' },
+        },
+      },
+    } as PanchangaResult;
+    await show(todayApi([day(evening)]));
+
+    const now = within(await screen.findByTestId('day-running-now'));
+    expect(now.getByText('Amavasya')).toBeTruthy();
+    expect(
+      within(screen.getByTestId('day-summary')).getByText(/At sunrise the tithi is Krishna Chaturdashi/),
+    ).toBeTruthy();
+  });
+
+  it('reads the day about to begin while it is still before sunrise', async () => {
+    await settled();
+    at('2026-12-07T05:00:00+05:30');
+    const sunday = startedYesterday(LIVE);
+    sunday.daily_panchanga!.solar_day.day_lord = 'SUN';
+    await show(todayApi([day(sunday), day(DAY)]));
+
+    const summary = within(await screen.findByTestId('day-summary'));
+    expect(summary.getByText(/Monday belongs to Chandra/)).toBeTruthy();
+  });
+
+  it('says nothing of a chapter when no birth is saved', async () => {
+    await settled();
+    await show();
+
+    const summary = within(await screen.findByTestId('day-summary'));
+    expect(summary.getByText(/^A mixed day\. Monday belongs/)).toBeTruthy();
+  });
+
+  it('is not there when there is no day to sum up', async () => {
+    await settled();
+    await show(todayApi([OFFLINE]));
+
+    await screen.findByText(copy.offline);
+    expect(screen.queryByTestId('day-summary')).toBeNull();
+  });
+});
+
+describe('every section says what it is', () => {
+  it('gives each of the six a centred name, and one heading apiece', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    at('2026-12-07T05:00:00+05:30');
+    await show(todayApi([day(startedYesterday(LIVE)), day(DAY)]));
+    await screen.findByTestId('dasha');
+
+    for (const [id, name] of [
+      ['day-summary', copy.todaySummaryName],
+      ['day-band', copy.todayVerdictName],
+      ['dasha', copy.todayPeriodName],
+      ['day-coming', copy.todayComingDay],
+      ['day-running', copy.todayRunningDay],
+      ['windows', copy.todayWindows],
+    ] as const) {
+      const headings = within(screen.getByTestId(id)).getAllByRole('header');
+      expect(headings).toHaveLength(1);
+      expect(headings[0]).toHaveTextContent(name);
+      expect(StyleSheet.flatten(headings[0].props.style).textAlign).toBe('center');
+    }
   });
 });
 
