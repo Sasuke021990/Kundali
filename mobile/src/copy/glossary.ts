@@ -52,6 +52,10 @@ export const GLOSSARY = {
     what: 'The pratyantardasha is a shorter stretch inside an antardasha, usually weeks to a few months long.',
     why: 'It is the finest of the three levels, and the one that lines up with what a given month feels like.',
   },
+  ashtakavarga: {
+    what: 'A traditional scoring of the chart. Each sign gets points from the seven planets, 337 in all, about 28 a sign.',
+    why: 'A sign with more points is read as more helpful to whatever passes through it. The Strengths card uses the scores to name the parts of life with most and least support.',
+  },
   bindu: {
     what: 'A point of support a planet gives to a sign, counted on a scale from zero to eight.',
     why: 'Added up across the chart, bindus say which signs are well supported for you, and so how a planet crossing them is likely to behave.',
@@ -143,6 +147,22 @@ export const GLOSSARY = {
   ayanamsa: {
     what: 'The gap between the zodiac measured from the stars and the zodiac measured from the equinox, currently about twenty-four degrees.',
     why: 'Indian astrology uses the star-based zodiac, so this correction is what makes the positions here Indian rather than Western.',
+  },
+  rashi: {
+    what: 'A sign of the zodiac. Said of a person, it usually means their Chandra sign: the sign Chandra was in at birth.',
+    why: 'Indian astrology reads much of its timing from the Chandra sign, including the day’s tara and Shani’s long transits.',
+  },
+  grahaYuddha: {
+    what: 'Two of Mangala, Budha, Guru, Shukra and Shani within one degree of each other.',
+    why: 'Tradition reads the two as contesting each other, so neither acts as freely as it would alone.',
+  },
+  pushkara: {
+    what: 'Two of the nine parts of each sign that tradition counts as especially good: twenty-four of the 108 in all.',
+    why: 'A planet in one is traditionally read as giving better results than its sign alone suggests.',
+  },
+  maleficYoga: {
+    what: 'A yoga that tradition counts as difficult, such as Vyaghata, Vajra or Vyatipata.',
+    why: 'Traditional timing avoids these for new beginnings, so the app marks the day when one is running.',
   },
   pada: {
     what: 'A quarter of a nakshatra, about three and a quarter degrees wide.',
@@ -240,6 +260,7 @@ export const TERM_WORD: Readonly<Record<GlossaryKey, string>> = {
   mahadasha: 'Mahadasha',
   antardasha: 'Antardasha',
   pratyantardasha: 'Pratyantardasha',
+  ashtakavarga: 'Ashtakavarga',
   bindu: 'Bindu',
   benchmark: 'Benchmark',
   exalted: 'Exalted',
@@ -263,6 +284,10 @@ export const TERM_WORD: Readonly<Record<GlossaryKey, string>> = {
   d1: 'D1',
   d9: 'D9',
   ayanamsa: 'Ayanamsa',
+  rashi: 'Rashi',
+  grahaYuddha: 'Planetary war',
+  pushkara: 'Pushkara',
+  maleficYoga: 'Difficult yoga',
   pada: 'Pada',
   solarDay: 'Solar day',
   dayLord: 'Day lord',
