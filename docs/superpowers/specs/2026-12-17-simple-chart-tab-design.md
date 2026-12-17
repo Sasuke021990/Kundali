@@ -5,8 +5,8 @@ Date: 2026-12-17. Branch: `claude/chart-details`. Status: design agreed, not yet
 ## Understanding summary
 
 - **What.** The Chart tab becomes one short page of four cards, each with a
-  large centred name like Today and Reading: At birth, Birth chart, Strengths,
-  Right now.
+  large centred name like Today and Reading: Birth chart, At birth, Strengths,
+  Right now. (The user moved the picture to the top after the first build.)
 - **Why.** An ordinary user opening the tab met a dozen sections full of
   astrology words and felt lost. The page should be something they want to
   read.
@@ -49,10 +49,10 @@ Date: 2026-12-17. Branch: `claude/chart-details`. Status: design agreed, not yet
 
 Top to bottom, under the unchanged title, profile switcher and notices:
 
-1. **At birth**
-2. **Birth chart**: the picture, the North / South buttons, the short-names
+1. **Birth chart**: the picture, the North / South buttons, the short-names
    key, and the exact-birth-time note when it applies. Tapping a box opens the
    same house sheet as now.
+2. **At birth**
 3. **Strengths**
 4. **Right now**
 

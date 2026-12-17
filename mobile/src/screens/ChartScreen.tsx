@@ -33,10 +33,10 @@ const STYLE_KEY = 'chart_style';
 /**
  * The chart for a reader new to astrology: four short parts, top to bottom.
  *
- * 1. At birth: the rising sign, Chandra sign and birth star, each with a line
+ * 1. Birth chart: the picture, its style, its short names, and the house a
+ *    reader taps. It leads because it is what a reader opens this tab to see.
+ * 2. At birth: the rising sign, Chandra sign and birth star, each with a line
  *    of what tradition says.
- * 2. Birth chart: the picture, its style, its short names, and the house a
- *    reader taps.
  * 3. Strengths: the parts of life the chart's points favour most and least.
  * 4. Right now: where the four slow planets are passing.
  *
@@ -78,8 +78,6 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
     <ChartGate title={copy.chartTitle} onAdd={onAdd}>
       {({ chart, timing }) => (
         <>
-          <AtBirth chart={chart} />
-
           <View style={styles.group} testID="chart-picture">
             <PlainHeading name={copy.chartPictureName} />
             <Text variant="label" tone="muted">
@@ -115,6 +113,7 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
           />
           <AbbreviationKey />
 
+          <AtBirth chart={chart} />
           <Strengths chart={chart} />
           <RightNow timing={timing} />
         </>

@@ -249,9 +249,10 @@ it('shows four cards, in the order a reader new to astrology looks for them', as
   await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
   await screen.findByTestId('now-Jupiter');
 
+  // The picture leads: it is what a reader opens the Chart tab to see.
   const names: string[] = [
-    copy.chartBirthName,
     copy.chartPictureName,
+    copy.chartBirthName,
     copy.chartStrengthsName,
     copy.chartRightNowName,
   ];
