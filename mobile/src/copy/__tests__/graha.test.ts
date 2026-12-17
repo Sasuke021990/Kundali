@@ -1,6 +1,7 @@
 import * as values from '../values';
 import { copy } from '../../copy';
 import { AREA_LINE } from '../areas';
+import * as birth from '../birth';
 import { GLOSSARY } from '../glossary';
 import * as match from '../match';
 import { RULE_COPY } from '../rules';
@@ -19,6 +20,7 @@ const EVERYTHING = [
   ...strings(GLOSSARY, 'glossary'),
   ...strings(RULE_COPY, 'rules'),
   ...strings(AREA_LINE, 'areas'),
+  ...strings({ ...birth }, 'birth'),
 ];
 
 it('gives every graha its Sanskrit name', () => {

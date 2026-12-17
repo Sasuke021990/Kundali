@@ -1,5 +1,6 @@
 import { copy } from '../../copy';
 import * as areas from '../areas';
+import * as birth from '../birth';
 import * as glossary from '../glossary';
 import * as match from '../match';
 import * as rules from '../rules';
@@ -18,6 +19,7 @@ function strings(node: unknown, path: string): Line[] {
 // without anybody having to remember it.
 const READINGS: Line[] = [
   ...strings(areas, 'areas'),
+  ...strings(birth, 'birth'),
   ...strings(glossary, 'glossary'),
   ...strings(match, 'match'),
   ...strings(rules, 'rules'),

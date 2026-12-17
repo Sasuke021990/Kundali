@@ -203,17 +203,25 @@ export const copy = {
    * The details the server already sends and no other tab shows, in plain
    * words. Each traditional word sits beside the sentence as a tappable term.
    */
-  chartFactsName: 'Key facts',
+  /**
+   * The four cards a reader new to astrology sees on the Chart tab. The
+   * detailed sections below them stay in the code but are not shown.
+   */
+  chartBirthName: 'At birth',
   chartRisingSign: 'Rising sign',
-  chartRisingDetail: '{nakshatra}, pada {pada}. Ruled by {planet}.',
-  chartRisingMeans:
-    'The sign rising in the east at the moment of birth. Every house in the chart is counted from it.',
   chartMoonSign: 'Chandra sign',
-  chartMoonSignMeans:
-    'The sign Chandra was in at birth. Much of Indian timing is read from it, including the day’s tara and Shani’s transits.',
   chartBirthStar: 'Birth star',
-  chartBirthStarValue: '{nakshatra}, pada {pada}',
-  chartBirthStarMeans: 'The nakshatra Chandra was in at birth. The dasha periods start from it.',
+  chartPictureName: 'Birth chart',
+  chartStrengthsName: 'Strengths',
+  chartStrengthsIntro:
+    'The chart’s points give each part of life a score. These have the most and the least.',
+  chartStrengthsMost: 'Most support',
+  chartStrengthsLeast: 'Least support',
+  chartStrengthsWhere: '({house})',
+  chartRightNowName: 'Right now',
+  chartRightNowAsOf: 'As of {date}.',
+  chartRightNowLine: '{planet} is passing through the {house}: {topic}.',
+  chartRightNowFuture: 'The Future tab has the dates each one moves on.',
   chartPlacing: '{sign} {degrees}°, house {house}',
   chartDignityExalted: 'In its strongest sign.',
   chartDignityOwn: 'In a sign it rules, where it is at home.',

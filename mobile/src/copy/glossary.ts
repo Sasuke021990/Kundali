@@ -52,6 +52,10 @@ export const GLOSSARY = {
     what: 'The pratyantardasha is a shorter stretch inside an antardasha, usually weeks to a few months long.',
     why: 'It is the finest of the three levels, and the one that lines up with what a given month feels like.',
   },
+  ashtakavarga: {
+    what: 'A traditional scoring of the chart. Each sign gets points from the seven planets, 337 in all, about 28 a sign.',
+    why: 'A sign with more points is read as more helpful to whatever passes through it. The Strengths card uses the scores to name the parts of life with most and least support.',
+  },
   bindu: {
     what: 'A point of support a planet gives to a sign, counted on a scale from zero to eight.',
     why: 'Added up across the chart, bindus say which signs are well supported for you, and so how a planet crossing them is likely to behave.',
@@ -256,6 +260,7 @@ export const TERM_WORD: Readonly<Record<GlossaryKey, string>> = {
   mahadasha: 'Mahadasha',
   antardasha: 'Antardasha',
   pratyantardasha: 'Pratyantardasha',
+  ashtakavarga: 'Ashtakavarga',
   bindu: 'Bindu',
   benchmark: 'Benchmark',
   exalted: 'Exalted',

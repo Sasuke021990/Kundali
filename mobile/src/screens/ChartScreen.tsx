@@ -3,24 +3,22 @@ import { StyleSheet, View } from 'react-native';
 
 import type { NatalChartResult } from '../api/client';
 import { AbbreviationKey } from '../charts/AbbreviationKey';
-import { AshtakavargaTable } from '../charts/AshtakavargaTable';
+import { AtBirth } from '../charts/AtBirth';
 import { exactTimeMatters } from '../charts/exactTime';
 import { HouseSheet } from '../charts/HouseSheet';
-import { HowWorkedOut } from '../charts/HowWorkedOut';
-import { KeyFacts } from '../charts/KeyFacts';
 import { chartModel, type ChartHouse, type Division } from '../charts/model';
-import { NavamshaDetails } from '../charts/NavamshaDetails';
 import { NorthIndianChart } from '../charts/NorthIndianChart';
-import { PlanetsNow } from '../charts/PlanetsNow';
-import { PlanetTable } from '../charts/PlanetTable';
+import { RightNow } from '../charts/RightNow';
 import { SouthIndianChart } from '../charts/SouthIndianChart';
+import { Strengths } from '../charts/Strengths';
 import { copy } from '../copy';
 import { useServices } from '../services';
 import { space } from '../theme/tokens';
 import { Button } from '../ui/Button';
 import { Notice } from '../ui/Notice';
+import { PlainHeading } from '../ui/PlainHeading';
 import { Text } from '../ui/Text';
-import { ChartGate, type Crossing } from './ChartGate';
+import { ChartGate } from './ChartGate';
 
 export type ChartStyle = 'north' | 'south';
 
@@ -33,28 +31,27 @@ const DEFAULT_SIZE = 320;
 const STYLE_KEY = 'chart_style';
 
 /**
- * The chart itself: the diagram, the planets, the navamsha, the ashtakavarga.
+ * The chart for a reader new to astrology: four short parts, top to bottom.
  *
- * One scroll, and no sub-tabs. The four buttons that used to sit at the top
- * were the literal cause of a reader having to navigate through charts to find
- * anything, and with the five life areas lifted out to their own tab, three of
- * the remaining four were views of the same chart with no reason to be
- * mutually exclusive.
+ * 1. At birth: the rising sign, Chandra sign and birth star, each with a line
+ *    of what tradition says.
+ * 2. Birth chart: the picture, its style, its short names, and the house a
+ *    reader taps.
+ * 3. Strengths: the parts of life the chart's points favour most and least.
+ * 4. Right now: where the four slow planets are passing.
  *
- * This tab keeps the traditional vocabulary - lagna, navamsha, ashtakavarga,
- * bindus, the sign and nakshatra names - where the rest of the app now leads
- * with plain words. That is a decision and not an oversight: the diagrams are
- * for a reader who already reads charts, and a practitioner checking this
- * against Jagannatha Hora needs the words that match it.
+ * The picture has a centred name like the cards but no card around it. A
+ * card's border and padding would take 34 points from a 320-point diagram,
+ * which then no longer fits a 360-point phone.
  *
- * The note about the exact birth time sits with the diagram it is about. A
- * lagna can be safe in the birth chart and close to an edge in the navamsha,
- * and one note at the top of a screen showing both would not say which.
+ * The detailed sections are kept in the code and not shown: `PlanetTable`,
+ * the navamsha (its diagram, notice, house sheet and `NavamshaDetails`),
+ * `PlanetsNow`, `AshtakavargaTable` and `HowWorkedOut`. Readers met a dozen
+ * sections of astrology words and felt lost; see
+ * docs/superpowers/specs/2026-12-17-simple-chart-tab-design.md. Their tests
+ * were removed with them, so only the type checker guards those files now.
  *
- * Every detail the server sends that no other tab shows is here, in plain
- * words with the traditional term beside it: the key facts first, then each
- * planet's strength, rulership and aspects, the navamsha in words, where the
- * planets are now, and last the settings the chart was worked out with.
+ * The note about the exact birth time sits with the diagram it is about.
  */
 export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
   const { store } = useServices();
@@ -79,14 +76,12 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
 
   return (
     <ChartGate title={copy.chartTitle} onAdd={onAdd}>
-      {({ chart, timing, transits }) => (
+      {({ chart, timing }) => (
         <>
-          <Text variant="heading" accessibilityRole="header">
-            {copy.chartFactsName}
-          </Text>
-          <KeyFacts chart={chart} />
+          <AtBirth chart={chart} />
 
-          <View style={styles.group}>
+          <View style={styles.group} testID="chart-picture">
+            <PlainHeading name={copy.chartPictureName} />
             <Text variant="label" tone="muted">
               {copy.chartStyle}
             </Text>
@@ -103,7 +98,6 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
               />
             </View>
           </View>
-
           {exactTimeMatters(chart, 'd1') ? <Notice message={copy.timeNote} /> : null}
           <Diagram
             chart={chart}
@@ -119,53 +113,10 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
             from={copy.chartTitle}
             onClose={() => setOpenHouse(null)}
           />
-          <PlanetTable chart={chart} />
           <AbbreviationKey />
 
-          <Text variant="heading" accessibilityRole="header">
-            {copy.chartTabNavamsha}
-          </Text>
-          {exactTimeMatters(chart, 'd9') ? <Notice message={copy.timeNote} /> : null}
-          <Diagram
-            chart={chart}
-            division="d9"
-            style={style}
-            size={size}
-            onPressHouse={(house) => setOpenHouse({ house, division: 'd9' })}
-            testIDSuffix="navamsha"
-          />
-          <OpenHouse
-            chart={chart}
-            open={openHouse}
-            division="d9"
-            from={copy.chartTabNavamsha}
-            onClose={() => setOpenHouse(null)}
-          />
-          <Text tone="muted">{copy.chartNavamshaMeans}</Text>
-          <NavamshaDetails chart={chart} />
-
-          <Text variant="heading" accessibilityRole="header">
-            {copy.chartNowName}
-          </Text>
-          <PlanetsNow timing={timing} />
-
-          {chart.ashtakavarga ? (
-            <>
-              <Text variant="heading" accessibilityRole="header">
-                {copy.chartTabAshtakavarga}
-              </Text>
-              <AshtakavargaTable
-                ashtakavarga={chart.ashtakavarga}
-                transits={transits?.rows ?? null}
-                transitsOn={transits?.savedOn ?? null}
-              />
-            </>
-          ) : null}
-
-          <Text variant="heading" accessibilityRole="header">
-            {copy.chartHowName}
-          </Text>
-          <HowWorkedOut chart={chart} />
+          <Strengths chart={chart} />
+          <RightNow timing={timing} />
         </>
       )}
     </ChartGate>
