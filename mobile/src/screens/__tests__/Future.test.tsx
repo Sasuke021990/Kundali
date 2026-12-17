@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native';
+import { screen, within } from '@testing-library/react-native';
 import React from 'react';
 
 import dashaFixture from '../../api/__fixtures__/dasha.json';
@@ -53,11 +53,51 @@ async function openFuture(
   await settle();
 }
 
-it('shows the three sections for a saved profile', async () => {
+it('shows four cards, in order, for a saved profile', async () => {
+  await openFuture();
+  const names = screen
+    .getAllByRole('header')
+    .map((node) => node.props.accessibilityLabel ?? node.props.children)
+    .filter((name) =>
+      [copy.futureSummaryName, copy.futureDaysName, copy.futureChaptersName, copy.futureShaniName].includes(name),
+    );
+  expect(names).toEqual([
+    copy.futureSummaryName,
+    copy.futureDaysName,
+    copy.futureChaptersName,
+    copy.futureShaniName,
+  ]);
+});
+
+it('no longer shows the old timeline, dates list or Saturn panel', async () => {
   await openFuture();
   for (const id of ['dasha-timeline', 'notable-dates', 'saturn-cycles']) {
-    expect(screen.getByTestId(id)).toBeTruthy();
+    expect(screen.queryByTestId(id)).toBeNull();
   }
+});
+
+describe('on 18 December 2026', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'queueMicrotask', 'nextTick'] });
+    jest.setSystemTime(new Date('2026-12-18T12:00:00+05:30'));
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('opens the calendar on today, and reads where it leans against the saved chart', async () => {
+    await openFuture();
+    const card = within(screen.getByTestId('day-card'));
+    expect(card.getByText('Friday, 18 December 2026')).toBeTruthy();
+    // Chandra is in the first house that day: the self, which Reading finds
+    // this chart strongest on. Without the saved chart the line names only the house.
+    expect(card.getByText(/Its attention leans towards the self, an area this chart supports strongly\.$/)).toBeTruthy();
+  });
+
+  it('counts the days left in the forecast from today', async () => {
+    await openFuture();
+    expect(within(screen.getByTestId('summary-days')).getByText('Next 3 days:')).toBeTruthy();
+  });
 });
 
 it('names whose future this is', async () => {
@@ -65,20 +105,22 @@ it('names whose future this is', async () => {
   expect(screen.getByText('Asha')).toBeTruthy();
 });
 
-it('still shows the timeline when no forecast is cached', async () => {
+it('still shows the chapters when no forecast is cached', async () => {
   await openFuture({ forecast: OFFLINE });
-  expect(screen.getByTestId('dasha-timeline')).toBeTruthy();
+  expect(screen.getByTestId('life-chapters')).toBeTruthy();
+  expect(screen.getByTestId('summary-period')).toBeTruthy();
   expect(screen.getByText(copy.futureNoForecast)).toBeTruthy();
-  expect(screen.queryByTestId('saturn-cycles')).toBeNull();
-  expect(screen.queryByTestId('notable-dates')).toBeNull();
+  expect(screen.queryByTestId('days-ahead')).toBeNull();
+  expect(screen.queryByTestId('shani-card')).toBeNull();
 });
 
-it('still shows the forecast sections when the cycle cannot be fetched', async () => {
+it('still shows the forecast cards when the cycle cannot be fetched', async () => {
   await openFuture({ dasha: OFFLINE });
-  expect(screen.getByTestId('notable-dates')).toBeTruthy();
-  expect(screen.getByTestId('saturn-cycles')).toBeTruthy();
+  expect(screen.getByTestId('days-ahead')).toBeTruthy();
+  expect(screen.getByTestId('shani-card')).toBeTruthy();
+  expect(screen.getByTestId('summary-sade-sati')).toBeTruthy();
   expect(screen.getByText(copy.futureNoCycle)).toBeTruthy();
-  expect(screen.queryByTestId('dasha-timeline')).toBeNull();
+  expect(screen.queryByTestId('life-chapters')).toBeNull();
 });
 
 it('says what it needs when nothing at all is cached', async () => {
@@ -91,13 +133,14 @@ it('asks for a profile before it can show anything', async () => {
   await renderScreen(<FutureScreen />, screenApi(), store);
   await settle();
   expect(screen.getByText(copy.futureNoProfile)).toBeTruthy();
-  expect(screen.queryByTestId('dasha-timeline')).toBeNull();
+  expect(screen.queryByTestId('life-chapters')).toBeNull();
 });
 
-it('renders no section twice when both answers arrive', async () => {
+it('renders no card twice when both answers arrive', async () => {
   await openFuture();
-  expect(screen.getAllByTestId('dasha-timeline')).toHaveLength(1);
-  expect(screen.getAllByTestId('notable-dates')).toHaveLength(1);
+  for (const id of ['future-summary', 'days-ahead', 'life-chapters', 'shani-card']) {
+    expect(screen.getAllByTestId(id)).toHaveLength(1);
+  }
 });
 
 it('says it is working, not that it has nothing, while the calls are in flight', async () => {

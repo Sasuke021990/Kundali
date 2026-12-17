@@ -48,6 +48,13 @@ export function describeDate(date: string): string {
 /** A birth date, written the same way as any other. */
 export const describeDob = describeDate;
 
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** `2026-12-18` → `Friday, 18 December 2026`. Read at noon UTC, so no zone moves the day. */
+export function describeWeekday(date: string): string {
+  return `${WEEKDAYS[new Date(`${date}T12:00:00Z`).getUTCDay()]}, ${describeDate(date)}`;
+}
+
 /** `2034-04-07` → `April 2034`, for a date years off where the day is noise. */
 export function describeMonth(date: string): string {
   const [year, month] = date.split('-').map(Number);

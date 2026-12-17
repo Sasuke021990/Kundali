@@ -1,27 +1,37 @@
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { ForecastResult } from '../api/client';
+import type { ForecastResult, NatalChartResult, TimingResult } from '../api/client';
 import { copy } from '../copy';
+import { leanFor } from '../domain/dayPlan';
 import { loadDashas, type DashaMahadasha } from '../domain/dasha';
 import { loadForecast } from '../domain/forecast';
-import { notableDates } from '../domain/future';
+import { readForecastDays } from '../domain/futureDay';
+import { AREA_ORDER } from '../domain/rules/areas';
+import { chartFacts } from '../domain/rules/facts';
+import { areaVerdict } from '../domain/rules/verdict';
 import { dateInZone } from '../domain/time';
 import { useSelectedProfile, useServices } from '../services';
 import { space } from '../theme/tokens';
-import { DashaTimeline } from '../ui/DashaTimeline';
-import { NotableDates } from '../ui/NotableDates';
+import { DaysAhead } from '../ui/DaysAhead';
+import { FutureSummary } from '../ui/FutureSummary';
+import { LifeChapters } from '../ui/LifeChapters';
 import { ProfileSwitcher } from '../ui/ProfileSwitcher';
-import { SaturnCycles } from '../ui/SaturnCycles';
+import { ShaniCard } from '../ui/ShaniCard';
 import { Text } from '../ui/Text';
 
 /**
- * What is ahead: the chapters of the life, the dates worth knowing in the next
- * three months, and the three named Saturn transits.
+ * What is ahead, as four cards: a summary, the coming days as a calendar,
+ * the chapters of life, and Shani.
  *
  * The two loads are separate states filled by one effect, so a cycle with no
- * forecast still shows its timeline and a forecast with no cycle still shows
- * its dates. Each missing half says what it needs rather than leaving a gap.
+ * forecast still shows its chapters and a forecast with no cycle still shows
+ * its days. Each missing half says what it needs rather than leaving a gap.
+ *
+ * Not shown, but kept in the code: the full chapter timeline (DashaTimeline),
+ * the list of dates worth knowing (NotableDates) and the Saturn panel
+ * (SaturnCycles). The calendar, Life chapters and Shani cards say what they
+ * said, in plainer words.
  */
 export function FutureScreen() {
   const { api, store } = useServices();
@@ -31,6 +41,10 @@ export function FutureScreen() {
   // slow connection that nothing was cached while two calls were in flight.
   const [mahadashas, setMahadashas] = useState<DashaMahadasha[] | 'loading' | null>('loading');
   const [forecast, setForecast] = useState<ForecastResult | 'loading' | null>('loading');
+  // The saved chart and Today's saved timing, for Reading's verdict on the area
+  // a day leans towards. Both are on the phone already; without them the day
+  // card names the house alone.
+  const [saved, setSaved] = useState<{ chart: NatalChartResult; timing: TimingResult | null } | null>(null);
 
   useEffect(() => {
     if (!selected) return;
@@ -43,6 +57,13 @@ export function FutureScreen() {
     });
     void loadForecast({ api, store }, selected, now).then((answer) => {
       if (live) setForecast(answer);
+    });
+    setSaved(null);
+    void Promise.all([
+      store.getChart(selected.id),
+      store.latestResult<TimingResult>(`timing:${selected.id}:`),
+    ]).then(([chart, timing]) => {
+      if (live && chart) setSaved({ chart: chart.value, timing: timing?.value ?? null });
     });
     return () => {
       live = false;
@@ -58,13 +79,15 @@ export function FutureScreen() {
 
   const ready = forecast !== 'loading' && forecast !== null ? forecast : null;
 
-  const notable = useMemo(
-    () => (ready && today ? notableDates(ready, today) : null),
-    [ready, today],
-  );
+  const days = useMemo(() => (ready ? readForecastDays(ready) : null), [ready]);
 
-  /** The last day the forecast covers, so a quiet stretch is worded honestly. */
-  const through = ready?.timeline[ready.timeline.length - 1]?.date ?? null;
+  const verdicts = useMemo(() => {
+    if (!saved) return null;
+    const facts = chartFacts(saved.chart, saved.timing);
+    return AREA_ORDER.map((id) => areaVerdict(id, facts));
+  }, [saved]);
+
+  const cycle = mahadashas === 'loading' ? null : mahadashas;
 
   if (!selected || !today) {
     return (
@@ -83,17 +106,29 @@ export function FutureScreen() {
         <Text tone="muted">{copy.futureLoading}</Text>
       ) : null}
 
+      {cycle || ready ? (
+        <FutureSummary
+          mahadashas={cycle}
+          today={today}
+          days={days}
+          cycles={ready?.saturn_cycles ?? null}
+        />
+      ) : null}
+
+      {days && days.length > 0 ? (
+        <DaysAhead days={days} today={today} leanOf={(house) => leanFor(house, verdicts)} />
+      ) : null}
+      {forecast === 'loading' || ready ? null : (
+        <Text tone="muted">{copy.futureNoForecast}</Text>
+      )}
+
       {mahadashas === 'loading' ? null : mahadashas ? (
-        <DashaTimeline mahadashas={mahadashas} birthDate={selected.dob} today={today} />
+        <LifeChapters mahadashas={mahadashas} birthDate={selected.dob} today={today} />
       ) : (
         <Text tone="muted">{copy.futureNoCycle}</Text>
       )}
 
-      {notable && through ? <NotableDates entries={notable} through={through} /> : null}
-      {ready ? <SaturnCycles cycles={ready.saturn_cycles} /> : null}
-      {forecast === 'loading' || ready ? null : (
-        <Text tone="muted">{copy.futureNoForecast}</Text>
-      )}
+      {ready ? <ShaniCard cycles={ready.saturn_cycles} /> : null}
     </View>
   );
 }
