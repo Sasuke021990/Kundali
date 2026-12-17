@@ -1,4 +1,4 @@
-import { NAKSHATRA } from '../values';
+import { NAKSHATRA, rashiName } from '../values';
 import { SIGN_NAMES } from '../../charts/model';
 import { CHANDRA_NOTE, HOUSE_ORDINAL, HOUSE_TOPIC, RISING_NOTE, STAR_NOTE } from '../birth';
 import { HOUSE_HEADING } from '../rules';
@@ -20,11 +20,12 @@ it('says whose claim each sentence is, and keeps it to one sentence', () => {
 });
 
 it('names the sign or star it describes', () => {
+  // By its Sanskrit name: the tables are keyed by the contract's English names.
   for (const [sign, sentence] of Object.entries(RISING_NOTE)) {
-    expect(sentence).toContain(`${sign} rising`);
+    expect(sentence).toContain(`${rashiName(sign)} rising`);
   }
   for (const [sign, sentence] of Object.entries(CHANDRA_NOTE)) {
-    expect(sentence).toContain(`Chandra in ${sign}`);
+    expect(sentence).toContain(`Chandra in ${rashiName(sign)}`);
   }
   for (const [star, sentence] of Object.entries(STAR_NOTE)) {
     expect(sentence).toContain(star);

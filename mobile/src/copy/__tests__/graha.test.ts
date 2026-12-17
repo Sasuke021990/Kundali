@@ -2,6 +2,7 @@ import * as values from '../values';
 import { copy } from '../../copy';
 import { AREA_LINE } from '../areas';
 import * as birth from '../birth';
+import * as future from '../future';
 import { GLOSSARY } from '../glossary';
 import * as match from '../match';
 import { RULE_COPY } from '../rules';
@@ -21,6 +22,7 @@ const EVERYTHING = [
   ...strings(RULE_COPY, 'rules'),
   ...strings(AREA_LINE, 'areas'),
   ...strings({ ...birth }, 'birth'),
+  ...strings({ ...future }, 'future'),
 ];
 
 it('gives every graha its Sanskrit name', () => {
@@ -40,6 +42,30 @@ it('gives every graha its Sanskrit name', () => {
 it('keeps no English graha name in any sentence, whichever table holds it', () => {
   const english = /\b(Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn)\b/;
   expect(EVERYTHING.length).toBeGreaterThan(400);
+  expect(EVERYTHING.filter(([, text]) => english.test(text)).map(([path]) => path)).toEqual([]);
+});
+
+it('gives every rashi its Sanskrit name', () => {
+  expect(values.RASHI).toEqual({
+    Aries: 'Mesha',
+    Taurus: 'Vrishabha',
+    Gemini: 'Mithuna',
+    Cancer: 'Karka',
+    Leo: 'Simha',
+    Virgo: 'Kanya',
+    Libra: 'Tula',
+    Scorpio: 'Vrishchika',
+    Sagittarius: 'Dhanu',
+    Capricorn: 'Makara',
+    Aquarius: 'Kumbha',
+    Pisces: 'Meena',
+  });
+  expect(values.rashiName('Pisces')).toBe('Meena');
+  expect(values.rashiName('Nowhere')).toBe('Nowhere');
+});
+
+it('keeps no English rashi name in any sentence, whichever table holds it', () => {
+  const english = /\b(Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)\b/;
   expect(EVERYTHING.filter(([, text]) => english.test(text)).map(([path]) => path)).toEqual([]);
 });
 

@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { NatalChartResult } from '../api/client';
-import { copy, fill, GRAHA } from '../copy';
+import { copy, fill, GRAHA, rashiName } from '../copy';
 import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Term } from '../ui/Term';
@@ -44,7 +44,7 @@ export function PlanetTable({ chart }: PlanetTableProps) {
             <Text variant="title">{GRAHA[name]}</Text>
             <Text>
               {fill(copy.chartPlacing, {
-                sign: planet.sign,
+                sign: rashiName(planet.sign),
                 degrees: degrees(planet.degree_in_sign),
                 house: planet.house,
               })}

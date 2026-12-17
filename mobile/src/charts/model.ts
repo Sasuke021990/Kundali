@@ -1,4 +1,5 @@
 import type { NatalChartResult } from '../api/client';
+import { rashiName } from '../copy';
 
 /** The order a chart is read in, not alphabetical. */
 export const GRAHA_ORDER = [
@@ -44,9 +45,10 @@ export const SIGN_NAMES = [
   'Pisces',
 ] as const;
 
-/** `number` is 1 to 12, Aries to Pisces. */
+/** `number` is 1 to 12, Mesha to Meena: the sign's Sanskrit name, as a reader sees it. */
 export function signName(number: number): string {
-  return SIGN_NAMES[number - 1] ?? String(number);
+  const name = SIGN_NAMES[number - 1];
+  return name ? rashiName(name) : String(number);
 }
 
 /** The other way round: `'Aries'` is 1. */

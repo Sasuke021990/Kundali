@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { TimingResult } from '../api/client';
-import { copy, fill, GRAHA } from '../copy';
+import { copy, fill, GRAHA, rashiName } from '../copy';
 import { describeDate } from '../domain/time';
 import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
@@ -35,7 +35,7 @@ export function PlanetsNow({ timing }: { timing: TimingResult | null }) {
             style={[styles.row, { borderBottomColor: palette.border }]}
           >
             <Text variant="title">{GRAHA[name]}</Text>
-            <Text>{`${planet.sign} ${degrees(planet.degree_in_sign)}°`}</Text>
+            <Text>{`${rashiName(planet.sign)} ${degrees(planet.degree_in_sign)}°`}</Text>
             <Text tone="muted">
               {fill(copy.chartNowPlace, {
                 fromRising: planet.house_from_lagna,

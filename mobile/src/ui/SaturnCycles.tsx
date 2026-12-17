@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { ForecastResult } from '../api/client';
-import { copy, fill } from '../copy';
+import { copy, fill, rashiName } from '../copy';
 import type { GlossaryKey } from '../copy/glossary';
 import { SADE_SATI_PHASE_LABEL } from '../copy/values';
 import type { SadeSatiPhase } from '../copy/values';
@@ -79,7 +79,7 @@ function leading(cycles: SaturnCyclesProps['cycles']): { line: string; term?: Gl
   }
   const pressing = TRANSITS.find(({ of }) => of(cycles).is_active);
   if (pressing) return { line: copy.futureSaturnPressing, term: pressing.term };
-  return { line: fill(copy.futureSaturnClear, { sign: cycles.saturn.sign }), term: undefined };
+  return { line: fill(copy.futureSaturnClear, { sign: rashiName(cycles.saturn.sign) }), term: undefined };
 }
 
 export function SaturnCycles({ cycles }: SaturnCyclesProps) {
@@ -91,7 +91,7 @@ export function SaturnCycles({ cycles }: SaturnCyclesProps) {
       <Text variant="label" tone="muted">
         {copy.futureSaturnTitle}
       </Text>
-      <Text>{fill(copy.futureSaturnNow, { sign: cycles.saturn.sign })}</Text>
+      <Text>{fill(copy.futureSaturnNow, { sign: rashiName(cycles.saturn.sign) })}</Text>
       {TRANSITS.map(({ label, term, of }) => {
         const state = of(cycles);
         return (

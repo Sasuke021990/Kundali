@@ -72,8 +72,8 @@ export interface DayVerdict {
   seen: Rung[];
 }
 
-const HARD_TARA = new Set(['NAIDHANA', 'VIPAT']);
-const KIND_TARA = new Set(['PARAMA_MITRA', 'SAMPAT', 'KSHEMA']);
+export const HARD_TARA = new Set(['NAIDHANA', 'VIPAT']);
+export const KIND_TARA = new Set(['PARAMA_MITRA', 'SAMPAT', 'KSHEMA']);
 /** The two whose combustion the app comments on: thinking, and mood. */
 const COMBUST_WATCHED = ['Mercury', 'Moon'] as const;
 

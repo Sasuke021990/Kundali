@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { NatalChartResult, TimingResult } from '../api/client';
-import { copy, describe, fill, grahaName, POTENCY, POTENCY_LABEL } from '../copy';
+import { copy, describe, fill, grahaName, POTENCY, POTENCY_LABEL, rashiName } from '../copy';
 import { describeDob } from '../domain/time';
 import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
@@ -55,7 +55,7 @@ export function AshtakavargaTable({
           testID={`sarva-${sign}`}
           style={[styles.row, { borderBottomColor: palette.border }]}
         >
-          <Text>{sign}</Text>
+          <Text>{rashiName(sign)}</Text>
           <View style={styles.value}>
             <Text>{String(ashtakavarga.sarvashtakavarga[sign] ?? 0)}</Text>
             <Text tone="muted">{describe(POTENCY_LABEL, ashtakavarga.sav_potency?.[sign] ?? '')}</Text>
@@ -90,7 +90,7 @@ export function AshtakavargaTable({
               style={[styles.giver, { borderBottomColor: palette.border }]}
             >
               <Text variant="title">
-                {fill(copy.chartTransitIn, { planet: grahaName(row.planet), sign: row.sign })}
+                {fill(copy.chartTransitIn, { planet: grahaName(row.planet), sign: rashiName(row.sign) })}
               </Text>
               <Text>{describe(POTENCY, row.transit_potency)}</Text>
               <Text tone="muted">
@@ -118,7 +118,7 @@ export function AshtakavargaTable({
           >
             <Text variant="title">{grahaName(planet)}</Text>
             <Text tone="muted">
-              {SIGN_NAMES.map((sign) => `${sign.slice(0, 3)} ${points[sign] ?? 0}`).join('  ')}
+              {SIGN_NAMES.map((sign) => `${rashiName(sign)} ${points[sign] ?? 0}`).join('  ')}
             </Text>
           </View>
         );
