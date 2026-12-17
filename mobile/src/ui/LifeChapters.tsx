@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { copy, fill, GRAHA } from '../copy';
 import { PERIOD_THEME } from '../copy/future';
-import { currentPeriod, dayOf, startedAt, type DashaMahadasha, type DashaPeriod } from '../domain/dasha';
+import { currentPeriod, dayOf, startedAt, type DashaMahadasha } from '../domain/dasha';
 import { describeDob } from '../domain/time';
 import { MIN_TAP, space } from '../theme/tokens';
 import { Card } from './Card';
@@ -18,80 +18,54 @@ export interface LifeChaptersProps {
   today: string;
 }
 
-/** How many chapters after the current one to name before "All chapters". */
-const AHEAD = 2;
-
 const YEAR_MS = 365.25 * 24 * 60 * 60 * 1000;
 
 /**
- * The chapter of life running now, the sub-period inside it, and the two
- * chapters after it, in plain terms: dates, the ages they cover, how long
- * they last, and one line of what tradition links each with.
+ * The chapter of life running now, kept short: which planet's period it is
+ * and until when, the ages it covers and what is left, one line of what
+ * tradition links it with, then the sub-period inside it and the chapter
+ * that comes next, a line each.
  *
- * A short line first says what a chapter is, since a reader new to astrology
- * has no reason to know. The full cycle runs past a hundred years; it is
- * still one tap away.
+ * What a chapter is waits behind the word Mahadasha, and every chapter with
+ * its dates and ages behind All chapters, so the card reads at a glance.
  */
 export function LifeChapters({ mahadashas, birthDate, today }: LifeChaptersProps) {
   const [all, setAll] = useState(false);
   const running = currentPeriod(mahadashas, today);
   const sub = running ? currentPeriod(running.antardashas, today) : null;
-  const after = running && sub ? running.antardashas[running.antardashas.indexOf(sub) + 1] : undefined;
   const from = running ? mahadashas.indexOf(running) + 1 : mahadashas.findIndex((c) => dayOf(c.start) > today);
-  const next = from < 0 ? [] : mahadashas.slice(from, from + AHEAD);
+  const next = from < 0 ? undefined : mahadashas[from];
 
-  const span = (chapter: DashaMahadasha) =>
-    fill(copy.futureSpan, {
-      start: describeDob(startedAt(chapter, birthDate)),
-      end: describeDob(dayOf(chapter.end)),
-    });
   const ages = (chapter: DashaMahadasha) => agesOf(birthDate, startedAt(chapter, birthDate), dayOf(chapter.end));
-  const length = (chapter: DashaMahadasha) => Math.round(yearsBetween(dayOf(chapter.start), dayOf(chapter.end)));
 
   return (
     <Card testID="life-chapters">
-      <PlainHeading name={copy.futureChaptersName} />
-      <Text>{copy.futureChaptersIntro}</Text>
+      <PlainHeading name={copy.futureChaptersName} term="mahadasha" />
 
       {running ? (
         <View testID="chapter-now" style={styles.block}>
-          <Text variant="label" tone="muted">
-            {copy.futureNowLabel}
+          <Text variant="title">
+            {fill(copy.futureChapterNow, { planet: GRAHA[running.lord], end: describeDob(dayOf(running.end)) })}
           </Text>
-          <Text variant="title">{fill(copy.futurePeriodName, { planet: GRAHA[running.lord] })}</Text>
-          <Text>{span(running)}</Text>
-          <Text>{`${ages(running)} ${progress(length(running), dayOf(running.end), today)}`}</Text>
-          <Text>{fill(copy.futurePeriodNote, { planet: GRAHA[running.lord], theme: PERIOD_THEME[running.lord] })}</Text>
+          <Text>{`${ages(running)} ${left(dayOf(running.end), today)}`}</Text>
+          <Text tone="muted">
+            {fill(copy.futurePeriodNote, { planet: GRAHA[running.lord], theme: PERIOD_THEME[running.lord] })}
+          </Text>
         </View>
       ) : null}
 
       {sub ? (
-        <View testID="chapter-within" style={styles.block}>
-          <Text variant="label" tone="muted">
-            {copy.futureWithinLabel}
-          </Text>
-          <Text variant="label">{subLine(copy.futureSubNow, sub)}</Text>
-          <Text>{fill(copy.futureSubNote, { planet: GRAHA[sub.lord], theme: PERIOD_THEME[sub.lord] })}</Text>
-          {after ? <Text tone="muted">{subLine(copy.futureSubAfter, after)}</Text> : null}
-        </View>
+        <Text>
+          {fill(copy.futureChapterWithin, { planet: GRAHA[sub.lord], end: describeDob(dayOf(sub.end)) })}
+        </Text>
       ) : null}
-
-      {next.length > 0 ? (
-        <View testID="chapter-next" style={styles.block}>
-          <Text variant="label" tone="muted">
-            {copy.futureComingLabel}
-          </Text>
-          {next.map((chapter) => (
-            <View key={chapter.lord} style={styles.next}>
-              <Text variant="label">{fill(copy.futurePeriodName, { planet: GRAHA[chapter.lord] })}</Text>
-              <Text>{span(chapter)}</Text>
-              <Text>{`${ages(chapter)} ${fill(copy.futureYearsInAll, { total: years(length(chapter)) })}`}</Text>
-              <Text tone="muted">
-                {fill(copy.futurePeriodNote, { planet: GRAHA[chapter.lord], theme: PERIOD_THEME[chapter.lord] })}
-              </Text>
-            </View>
-          ))}
-        </View>
+      {next ? (
+        <Text>
+          {fill(copy.futureChapterNext, {
+            planet: GRAHA[next.lord],
+            start: describeDob(startedAt(next, birthDate)),
+          })}
+        </Text>
       ) : null}
 
       <Pressable
@@ -111,7 +85,12 @@ export function LifeChapters({ mahadashas, birthDate, today }: LifeChaptersProps
                 <Text variant="label" tone={finished ? 'muted' : undefined}>
                   {fill(copy.futurePeriodName, { planet: GRAHA[chapter.lord] })}
                 </Text>
-                <Text tone={finished ? 'muted' : undefined}>{span(chapter)}</Text>
+                <Text tone={finished ? 'muted' : undefined}>
+                  {fill(copy.futureSpan, {
+                    start: describeDob(startedAt(chapter, birthDate)),
+                    end: describeDob(dayOf(chapter.end)),
+                  })}
+                </Text>
                 <Text tone={finished ? 'muted' : undefined}>{ages(chapter)}</Text>
                 {chapter === running ? (
                   <Text tone="accent">{copy.futureRunningNow}</Text>
@@ -127,21 +106,13 @@ export function LifeChapters({ mahadashas, birthDate, today }: LifeChaptersProps
   );
 }
 
-function subLine(template: string, period: DashaPeriod): string {
-  return fill(template, { planet: GRAHA[period.lord], end: describeDob(dayOf(period.end)) });
-}
-
-function years(n: number): string {
-  return n === 1 ? copy.futureYearOne : fill(copy.futureYearsMany, { n });
-}
-
-/** "19 years in all: about 12 done, 7 to go." Rounded to whole years, which is all a reader needs. */
-function progress(total: number, end: string, today: string): string {
-  const left = Math.round(yearsBetween(today, end));
-  if (left < 1) return fill(copy.futureYearsEnding, { total: years(total) });
-  const done = total - left;
-  if (done < 1) return fill(copy.futureYearsBegun, { total: years(total) });
-  return fill(copy.futureYearsProgress, { total: years(total), done, left });
+/** "About 7 years to go." Rounded to whole years, which is all a reader needs. */
+function left(end: string, today: string): string {
+  const years = Math.round(yearsBetween(today, end));
+  if (years < 1) return copy.futureYearsLeftUnderOne;
+  return fill(copy.futureYearsLeft, {
+    left: years === 1 ? copy.futureYearOne : fill(copy.futureYearsMany, { n: years }),
+  });
 }
 
 /** "Age 25 to 44." or "From birth to age 9." */
@@ -163,8 +134,7 @@ function yearsBetween(from: string, to: string): number {
 }
 
 const styles = StyleSheet.create({
-  block: { gap: space.xs, marginTop: space.sm },
-  next: { gap: 2, marginTop: space.xs },
-  row: { gap: 2 },
+  block: { gap: space.xs },
+  row: { gap: 2, marginTop: space.xs },
   toggle: { minHeight: MIN_TAP, justifyContent: 'center' },
 });

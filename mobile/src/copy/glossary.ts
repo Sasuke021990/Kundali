@@ -41,7 +41,7 @@ export const GLOSSARY = {
     why: 'It is the clock of the chart: the same birth chart reads differently depending on whose period you are in.',
   },
   mahadasha: {
-    what: 'The mahadasha is the outermost of the dashas, lasting from six to twenty years depending on the planet.',
+    what: 'A chapter of life run by one planet, lasting from six to twenty years depending on the planet. Shorter sub-periods, the antardashas, run inside it.',
     why: 'It sets the theme of a long stretch of life, so it is the backdrop everything else is read against.',
   },
   antardasha: {
