@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { copy, fill, GRAHA } from '../copy';
 import { PERIOD_THEME } from '../copy/future';
-import { currentPeriod, dayOf, startedAt, type DashaMahadasha } from '../domain/dasha';
+import { currentPeriod, dayOf, startedAt, type DashaMahadasha, type DashaPeriod } from '../domain/dasha';
 import { describeDob } from '../domain/time';
 import { MIN_TAP, space } from '../theme/tokens';
 import { Card } from './Card';
@@ -12,22 +12,22 @@ import { Text } from './Text';
 
 export interface LifeChaptersProps {
   mahadashas: readonly DashaMahadasha[];
-  /** `YYYY-MM-DD`, so the first chapter is dated from the birth and ages can be counted. */
+  /** `YYYY-MM-DD`, so the first chapter is dated from the birth. */
   birthDate: string;
   /** `YYYY-MM-DD` in the birth place, which decides the chapter running now. */
   today: string;
 }
 
-const YEAR_MS = 365.25 * 24 * 60 * 60 * 1000;
-
 /**
- * The chapter of life running now, kept short: which planet's period it is
- * and until when, the ages it covers and what is left, one line of what
- * tradition links it with, then the sub-period inside it and the chapter
- * that comes next, a line each.
+ * The chapter of life running now, kept short: one statement of the period
+ * and the sub-period inside it with their end dates, one of what tradition
+ * links each with, then the chapter that comes next.
+ *
+ * Every chapter opens with its own planet's sub-period; then the planet is
+ * named once, not twice.
  *
  * What a chapter is waits behind the word Mahadasha, and every chapter with
- * its dates and ages behind All chapters, so the card reads at a glance.
+ * its dates behind All chapters, so the card reads at a glance.
  */
 export function LifeChapters({ mahadashas, birthDate, today }: LifeChaptersProps) {
   const [all, setAll] = useState(false);
@@ -36,29 +36,17 @@ export function LifeChapters({ mahadashas, birthDate, today }: LifeChaptersProps
   const from = running ? mahadashas.indexOf(running) + 1 : mahadashas.findIndex((c) => dayOf(c.start) > today);
   const next = from < 0 ? undefined : mahadashas[from];
 
-  const ages = (chapter: DashaMahadasha) => agesOf(birthDate, startedAt(chapter, birthDate), dayOf(chapter.end));
-
   return (
     <Card testID="life-chapters">
       <PlainHeading name={copy.futureChaptersName} term="mahadasha" />
 
       {running ? (
         <View testID="chapter-now" style={styles.block}>
-          <Text variant="title">
-            {fill(copy.futureChapterNow, { planet: GRAHA[running.lord], end: describeDob(dayOf(running.end)) })}
-          </Text>
-          <Text>{`${ages(running)} ${left(dayOf(running.end), today)}`}</Text>
-          <Text tone="muted">
-            {fill(copy.futurePeriodNote, { planet: GRAHA[running.lord], theme: PERIOD_THEME[running.lord] })}
-          </Text>
+          <Text variant="label">{nowLine(running, sub)}</Text>
+          <Text>{noteLine(running, sub)}</Text>
         </View>
       ) : null}
 
-      {sub ? (
-        <Text>
-          {fill(copy.futureChapterWithin, { planet: GRAHA[sub.lord], end: describeDob(dayOf(sub.end)) })}
-        </Text>
-      ) : null}
       {next ? (
         <Text>
           {fill(copy.futureChapterNext, {
@@ -91,7 +79,6 @@ export function LifeChapters({ mahadashas, birthDate, today }: LifeChaptersProps
                     end: describeDob(dayOf(chapter.end)),
                   })}
                 </Text>
-                <Text tone={finished ? 'muted' : undefined}>{ages(chapter)}</Text>
                 {chapter === running ? (
                   <Text tone="accent">{copy.futureRunningNow}</Text>
                 ) : finished ? (
@@ -106,31 +93,22 @@ export function LifeChapters({ mahadashas, birthDate, today }: LifeChaptersProps
   );
 }
 
-/** "About 7 years to go." Rounded to whole years, which is all a reader needs. */
-function left(end: string, today: string): string {
-  const years = Math.round(yearsBetween(today, end));
-  if (years < 1) return copy.futureYearsLeftUnderOne;
-  return fill(copy.futureYearsLeft, {
-    left: years === 1 ? copy.futureYearOne : fill(copy.futureYearsMany, { n: years }),
-  });
+/** The period and the sub-period inside it, with their end dates, as one statement. */
+function nowLine(running: DashaMahadasha, sub: DashaPeriod | null): string {
+  const base = { planet: GRAHA[running.lord], end: describeDob(dayOf(running.end)) };
+  if (!sub) return fill(copy.futureChapterNow, base);
+  const subEnd = describeDob(dayOf(sub.end));
+  return sub.lord === running.lord
+    ? fill(copy.futureChapterNowOwnSub, { ...base, subEnd })
+    : fill(copy.futureChapterNowWithSub, { ...base, sub: GRAHA[sub.lord], subEnd });
 }
 
-/** "Age 25 to 44." or "From birth to age 9." */
-function agesOf(birth: string, start: string, end: string): string {
-  const from = ageOn(birth, start);
-  const to = ageOn(birth, end);
-  return from <= 0 ? fill(copy.futureAgeFromBirth, { to }) : fill(copy.futureAgeSpan, { from, to });
-}
-
-/** Whole years of age on `date`, counted by birthdays, as people count them. */
-function ageOn(birth: string, date: string): number {
-  const [by, bm, bd] = birth.split('-').map(Number) as [number, number, number];
-  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
-  return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
-}
-
-function yearsBetween(from: string, to: string): number {
-  return (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / YEAR_MS;
+/** What tradition links the period with, and the sub-period when it is another planet's. */
+function noteLine(running: DashaMahadasha, sub: DashaPeriod | null): string {
+  const base = { planet: GRAHA[running.lord], theme: PERIOD_THEME[running.lord] };
+  return sub && sub.lord !== running.lord
+    ? fill(copy.futurePeriodNoteWithSub, { ...base, sub: GRAHA[sub.lord], subTheme: PERIOD_THEME[sub.lord] })
+    : fill(copy.futurePeriodNote, base);
 }
 
 const styles = StyleSheet.create({

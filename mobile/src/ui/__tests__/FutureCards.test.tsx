@@ -75,28 +75,42 @@ describe('Life chapters', () => {
     expect(screen.getByRole('button', { name: 'Mahadasha' })).toBeTruthy();
   });
 
-  it('says the chapter running now in one line, then the ages it covers and what is left', async () => {
+  it('says the period and the sub-period running now in two statements', async () => {
     await chapters();
-    expect(now().getByText('Now: Shani’s period, until 7 April 2034.')).toBeTruthy();
-    expect(now().getByText('Age 25 to 44. About 7 years to go.')).toBeTruthy();
+    expect(
+      now().getByText(
+        'Now: Shani’s period, until 7 April 2034, with Chandra’s sub-period inside it until 10 October 2027.',
+      ),
+    ).toBeTruthy();
+    expect(
+      now().getByText(
+        'Tradition links Shani’s period with hard work, patience and responsibility, and Chandra’s sub-period with home, feelings and care for others.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('does not name a planet twice when the sub-period is the period’s own', async () => {
+    // Every chapter opens with its own planet's sub-period: Shani within Shani
+    // ran from 8 April 2015 to 10 April 2018.
+    await chapters('2016-01-01');
+    expect(
+      now().getByText('Now: Shani’s period, until 7 April 2034, starting with its own sub-period until 10 April 2018.'),
+    ).toBeTruthy();
     expect(now().getByText('Tradition links Shani’s period with hard work, patience and responsibility.')).toBeTruthy();
   });
 
-  it('names the sub-period and the next chapter in a line each, and nothing more', async () => {
+  it('names the next chapter in one line', async () => {
     await chapters();
-    expect(screen.getByText('Within it: Chandra’s sub-period, until 10 October 2027.')).toBeTruthy();
     expect(screen.getByText('Next: Budha’s period, from 7 April 2034.')).toBeTruthy();
-    // The sub-period after this one, the chapter after next, and their lines
-    // of tradition are left to All chapters.
-    expect(screen.queryByText(/Mangala/)).toBeNull();
     expect(screen.queryByText(/Ketu/)).toBeNull();
-    expect(screen.queryByText(/Tradition links Budha/)).toBeNull();
-    expect(screen.queryByText(/Tradition links Chandra/)).toBeNull();
+    expect(screen.queryByText(/Mangala/)).toBeNull();
   });
 
-  it('says when less than a year is left', async () => {
-    await chapters('2034-01-01');
-    expect(now().getByText('Age 25 to 44. Less than a year to go.')).toBeTruthy();
+  it('shows no ages and no years left', async () => {
+    await chapters();
+    await fireEvent.press(screen.getByRole('button', { name: copy.futureAllChapters }));
+    expect(screen.queryByText(/\bage\b/i)).toBeNull();
+    expect(screen.queryByText(/to go\b/)).toBeNull();
   });
 
   it('opens the whole cycle on request, from birth, with the finished ones marked', async () => {
@@ -105,7 +119,7 @@ describe('Life chapters', () => {
     const all = within(screen.getByTestId('all-chapters'));
     expect(all.getAllByTestId(/^chapter-row-/)).toHaveLength(9);
     const rahu = within(all.getByTestId('chapter-row-Rahu'));
-    expect(rahu.getByText('From birth to age 9.')).toBeTruthy();
+    expect(rahu.getByText('2 April 1990 to 8 April 1999')).toBeTruthy();
     expect(rahu.getByText(copy.futureChapterFinished)).toBeTruthy();
     expect(within(all.getByTestId('chapter-row-Saturn')).getByText(copy.futureRunningNow)).toBeTruthy();
     expect(screen.getByRole('button', { name: copy.futureFewerChapters })).toBeTruthy();
