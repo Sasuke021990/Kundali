@@ -19,6 +19,18 @@ import type { AreaBand } from '../domain/rules/verdict';
  * They say "rules" and never "signs": in this app a sign is a rashi, and the
  * same card already reads "Based on {n} rules".
  */
+/**
+ * Each area as it reads inside a sentence of the Reading summary: lower case,
+ * since it never starts one, and the same words as the card's own name.
+ */
+export const AREA_NOUN: Readonly<Record<AreaId, string>> = {
+  self: 'self and vitality',
+  money: 'money and income',
+  home: 'home and family',
+  career: 'career and standing',
+  partnership: 'partnership',
+};
+
 export const AREA_LINE: Readonly<Record<AreaId, Readonly<Record<AreaBand, string>>>> = {
   money: {
     strong: 'Your chart is clear about money. Every rule points the same way.',

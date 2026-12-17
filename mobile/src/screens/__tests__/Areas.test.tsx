@@ -97,6 +97,25 @@ it('marks the areas the current period lord is tied to', async () => {
   const areas = await openAreas();
   // Saturn runs the mahadasha and rules houses 11 and 12 in this chart.
   expect(within(areas.getByTestId('area-money')).getByTestId('area-money-live')).toHaveTextContent(
-    copy.areaLiveNow,
+    fill(copy.areaLiveNow, { planet: 'Shani' }),
   );
+});
+
+it('opens with a summary of the whole reading, above the five cards', async () => {
+  const areas = await openAreas();
+  const summary = areas.getByTestId('reading-summary');
+  expect(within(summary).getByRole('header', { name: copy.readingSummaryName })).toBeTruthy();
+  expect(summary).toHaveTextContent(/clearest about self and vitality\./);
+  expect(summary).toHaveTextContent(/asks for effort in career and standing\./);
+  expect(summary).toHaveTextContent(/main period, run by Shani, works through money and income\./);
+  const blocks = areas.getAllByTestId(/^(reading-summary|area-[a-z]+)$/);
+  expect(blocks[0].props.testID).toBe('reading-summary');
+});
+
+it('says once, in the summary, that the rules are counted and not weighed', async () => {
+  // The honesty of the whole approach rests on this line: equal weighting is
+  // shipped visibly rather than hidden in a priority table. Once is enough.
+  const areas = await openAreas();
+  expect(areas.getAllByText(copy.areaWeighting)).toHaveLength(1);
+  expect(within(areas.getByTestId('reading-summary')).getByText(copy.areaWeighting)).toBeTruthy();
 });

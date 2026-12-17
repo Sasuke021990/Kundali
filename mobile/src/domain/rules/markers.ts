@@ -18,6 +18,12 @@ import type { ChartFacts, DashaLevel, HouseNumber } from './facts';
 
 export type Live = 'now' | 'this-sub-period' | null;
 
+/** Which period makes an area live, and the planet that runs it. */
+export interface LiveLord {
+  level: Exclude<Live, null>;
+  planet: PlanetName;
+}
+
 export interface Coming {
   /** `YYYY-MM-DD`. */
   date: string;
@@ -48,6 +54,17 @@ export function liveMarker(area: AreaId, facts: ChartFacts): Live {
   if (tiedTo(facts, primary, facts.mahadashaLord)) return 'now';
   if (tiedTo(facts, primary, facts.antardashaLord)) return 'this-sub-period';
   return null;
+}
+
+/**
+ * The same answer as `liveMarker`, with the lord that gave it. "Active now"
+ * on its own did not say what was active; the planet and the level do.
+ */
+export function liveLord(area: AreaId, facts: ChartFacts): LiveLord | null {
+  const level = liveMarker(area, facts);
+  if (level === null) return null;
+  const planet = level === 'now' ? facts.mahadashaLord : facts.antardashaLord;
+  return planet ? { level, planet } : null;
 }
 
 function housesOfArea(area: AreaId): HouseNumber[] {

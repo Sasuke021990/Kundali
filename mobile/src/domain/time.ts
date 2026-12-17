@@ -40,10 +40,13 @@ export function timePickerValue(tob: string): Date {
 }
 
 /** `1990-04-02` → `2 April 1990`. */
-export function describeDob(dob: string): string {
-  const [year, month, day] = dob.split('-').map(Number);
+export function describeDate(date: string): string {
+  const [year, month, day] = date.split('-').map(Number);
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
+
+/** A birth date, written the same way as any other. */
+export const describeDob = describeDate;
 
 /** `2034-04-07` → `April 2034`, for a date years off where the day is noise. */
 export function describeMonth(date: string): string {

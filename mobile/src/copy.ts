@@ -291,6 +291,26 @@ export const copy = {
   chartTitle: 'Chart',
   readingTitle: 'Reading',
   /**
+   * The paragraph at the top of Reading. `{chart}` is whose chart the first
+   * sentence is about and "It" after that; `{areas}` is one or more area
+   * names, joined by `readingListLast`.
+   */
+  readingSummaryName: 'Reading summary',
+  readingChartSelf: 'Your chart',
+  readingChartOther: '{name}’s chart',
+  readingChartAgain: 'It',
+  readingStrong: '{chart} is clearest about {areas}.',
+  readingFavourable: '{chart} is mostly good for {areas}.',
+  readingDivided: '{chart} is split on {areas}.',
+  readingStrain: '{chart} asks for effort in {areas}.',
+  readingQuiet: '{chart} says little about {areas}.',
+  readingLiveMainSelf: 'Your current main period, run by {planet}, works through {areas}.',
+  readingLiveMainOther: '{name}’s current main period, run by {planet}, works through {areas}.',
+  readingLiveSubSelf: 'Your current sub-period, run by {planet}, works through {areas}.',
+  readingLiveSubOther: '{name}’s current sub-period, run by {planet}, works through {areas}.',
+  readingListLast: '{rest}, and {last}',
+  readingListBreak: ', ',
+  /**
    * Row five is the harshest thing on the screen, and the per-area line says
    * where the effort goes without saying what it does not claim. This is about
    * the method rather than the area, so it is one sentence and not five.
@@ -298,8 +318,9 @@ export const copy = {
   areaStrainHedge: 'A chart says where the effort goes, not what will happen.',
   areaSupporting: 'What supports it',
   areaOpposing: 'What works against it',
-  areaLiveNow: 'Active now',
-  areaLiveSubPeriod: 'Active this sub-period',
+  areaLiveNow: 'Active now. The current main period is run by {planet}, which is tied to this area.',
+  areaLiveSubPeriod:
+    'Active now. The current sub-period is run by {planet}, which is tied to this area.',
   areaComingTransit: 'From {date}, {planet} moves into this part of your chart.',
   areaComingPeriodMain:
     'From {date}, this part of your chart comes under {planet} for a main period.',

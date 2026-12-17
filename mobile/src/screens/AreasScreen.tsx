@@ -2,16 +2,20 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { ForecastResult, NatalChartResult, TimingResult } from '../api/client';
+import { copy } from '../copy';
 import { loadForecast } from '../domain/forecast';
+import { summariseReading } from '../domain/readingSummary';
 import { dateInZone } from '../domain/time';
 import { AREA_ORDER } from '../domain/rules/areas';
 import { chartFacts } from '../domain/rules/facts';
-import { comingMarkers, liveMarker } from '../domain/rules/markers';
+import { comingMarkers, liveLord } from '../domain/rules/markers';
 import { areaVerdict, rankAreas } from '../domain/rules/verdict';
-import { useServices } from '../services';
+import { useSelectedProfile, useServices } from '../services';
 import type { Profile } from '../store/store';
 import { space } from '../theme/tokens';
 import { AreaCard } from '../ui/AreaCard';
+import { Card } from '../ui/Card';
+import { PlainHeading } from '../ui/PlainHeading';
 import { Text } from '../ui/Text';
 
 export interface AreasScreenProps {
@@ -22,7 +26,11 @@ export interface AreasScreenProps {
 }
 
 /**
- * The five life areas, ranked, each with the rules behind it.
+ * The five life areas, ranked, each with the rules behind it, under a short
+ * summary of all five.
+ *
+ * The summary carries the one note on method the cards share - the rules are
+ * counted, not weighed - so it is said once rather than on every card.
  *
  * The facts are derived once per chart: the families are pure and the
  * derivation is twelve houses and nine planets, so a memo on the saved chart
@@ -30,6 +38,7 @@ export interface AreasScreenProps {
  */
 export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
   const { api, store } = useServices();
+  const { ownId } = useSelectedProfile();
   const [forecast, setForecast] = useState<ForecastResult | null>(null);
 
   const facts = useMemo(() => chartFacts(chart, timing), [chart, timing]);
@@ -53,15 +62,33 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
     [facts],
   );
 
+  const live = useMemo(
+    () => Object.fromEntries(ranked.map(({ area }) => [area, liveLord(area, facts)])),
+    [ranked, facts],
+  );
+
+  const summary = summariseReading({
+    ranked,
+    live,
+    whose: { isSelf: profile.id === ownId, name: profile.name },
+  });
+
   return (
     <View testID="areas" style={styles.list}>
+      <Card testID="reading-summary">
+        <PlainHeading name={copy.readingSummaryName} />
+        <Text>{summary}</Text>
+        <Text variant="label" tone="muted">
+          {copy.areaWeighting}
+        </Text>
+      </Card>
       {ranked.map((verdict, index) => (
         <AreaCard
           key={verdict.area}
           verdict={verdict}
           rank={index + 1}
           of={ranked.length}
-          live={liveMarker(verdict.area, facts)}
+          live={live[verdict.area]}
           coming={comingMarkers(verdict.area, facts, forecast, today)}
         />
       ))}

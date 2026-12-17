@@ -2,9 +2,10 @@ import { StyleSheet, View } from 'react-native';
 
 import { AREA_LINE } from '../copy/areas';
 import { copy, fill, GRAHA } from '../copy';
-import type { AreaId } from '../domain/rules/areas';
+import { AREAS, type AreaId } from '../domain/rules/areas';
 import type { DashaLevel } from '../domain/rules/facts';
-import type { Coming, Live } from '../domain/rules/markers';
+import type { Coming, LiveLord } from '../domain/rules/markers';
+import { describeDate } from '../domain/time';
 import type { AreaBand, AreaVerdict } from '../domain/rules/verdict';
 import { space } from '../theme/tokens';
 import { Card } from './Card';
@@ -29,7 +30,7 @@ const BAND_WORD: Record<AreaBand, string> = {
   quiet: copy.areaQuiet,
 };
 
-const LIVE_WORD: Record<'now' | 'this-sub-period', string> = {
+const LIVE_SENTENCE: Record<LiveLord['level'], string> = {
   now: copy.areaLiveNow,
   'this-sub-period': copy.areaLiveSubPeriod,
 };
@@ -50,7 +51,8 @@ export interface AreaCardProps {
   verdict: AreaVerdict;
   rank: number;
   of: number;
-  live: Live;
+  /** The period lord tied to this area now, if one is. */
+  live: LiveLord | null;
   coming: Coming[];
 }
 
@@ -73,29 +75,34 @@ export interface AreaCardProps {
  * used to print in the body as well, which meant opening a divided card showed
  * every rule twice. A near-tie still gets no confident paragraph: the panel
  * shows the two sides and names neither a winner.
+ *
+ * The area's name sits centred above the line, as every section on Today does,
+ * and is the card's heading. The note that rules are counted and not weighed is
+ * the Reading screen's to say once; on each card it was the same sentence five
+ * times.
  */
 export function AreaCard({ verdict, rank, of, live, coming }: AreaCardProps) {
   const id = `area-${verdict.area}`;
   const count = verdict.supporting.length + verdict.opposing.length;
+  const houses = [...AREAS[verdict.area].primary, ...AREAS[verdict.area].folded];
   return (
     <Card testID={id}>
-      <PlainHeading line={AREA_LINE[verdict.area][verdict.band]} />
+      <PlainHeading name={AREA_TITLE[verdict.area]} line={AREA_LINE[verdict.area][verdict.band]} />
 
       <View style={styles.head}>
-        <Text variant="label" tone="muted" style={styles.title}>
-          {AREA_TITLE[verdict.area]}
+        <Text variant="label" style={styles.band}>
+          {BAND_WORD[verdict.band]}
         </Text>
         <Text variant="label" tone="muted">
           {fill(copy.areaRank, { n: rank, of })}
         </Text>
       </View>
-      <Text variant="label">{BAND_WORD[verdict.band]}</Text>
 
       {verdict.band === 'strain' ? <Text tone="muted">{copy.areaStrainHedge}</Text> : null}
 
       {live ? (
-        <Text testID={`${id}-live`} variant="label" tone="muted">
-          {LIVE_WORD[live]}
+        <Text testID={`${id}-live`} tone="muted">
+          {fill(LIVE_SENTENCE[live.level], { planet: GRAHA[live.planet] })}
         </Text>
       ) : null}
 
@@ -106,7 +113,10 @@ export function AreaCard({ verdict, rank, of, live, coming }: AreaCardProps) {
               key={`${marker.kind}-${marker.date}-${marker.planet}-${marker.house}`}
               tone="muted"
             >
-              {fill(sentenceFor(marker), { date: marker.date, planet: GRAHA[marker.planet] })}
+              {fill(sentenceFor(marker), {
+                date: describeDate(marker.date),
+                planet: GRAHA[marker.planet],
+              })}
             </Text>
           ))}
         </View>
@@ -118,15 +128,9 @@ export function AreaCard({ verdict, rank, of, live, coming }: AreaCardProps) {
         </Text>
       ) : null}
 
-      {count > 0 ? (
-        <Text variant="label" tone="muted">
-          {copy.areaWeighting}
-        </Text>
-      ) : null}
-
       <WhyPanel
-        reasons={reasonsFromRules(verdict.supporting)}
-        against={reasonsFromRules(verdict.opposing)}
+        reasons={reasonsFromRules(verdict.supporting, houses)}
+        against={reasonsFromRules(verdict.opposing, houses)}
         testID={`${id}-why`}
       />
     </Card>
@@ -140,8 +144,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
   },
-  // Without this the name cannot give way, so at the largest system text size
-  // it overflows the row instead of wrapping.
-  title: { flexShrink: 1 },
+  // Without this the band word cannot give way, so at the largest system text
+  // size it overflows the row instead of wrapping.
+  band: { flexShrink: 1 },
   coming: { gap: space.xs },
 });
