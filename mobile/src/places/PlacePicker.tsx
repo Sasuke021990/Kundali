@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { ApiClient, SearchResult, StateRecord } from '../api/client';
+import type { ApiClient, StateRecord } from '../api/client';
 import type { Failure } from '../api/failures';
 import { messageFor } from '../api/failures';
 import type { components } from '../api/generated/contract';
@@ -16,7 +16,7 @@ import { ChoiceList } from './ChoiceList';
 import countries from './countries.json';
 import { Field } from './Field';
 import { coordinatePlace, toPlace } from './toPlace';
-import { usePlaceSearch } from './usePlaceSearch';
+import { MIN_QUERY, usePlaceSearch } from './usePlaceSearch';
 
 type CandidateRecord = components['schemas']['CandidateRecord'];
 
@@ -31,10 +31,9 @@ const COUNTRY_CHOICES = countries.map((country) => ({
 }));
 
 /**
- * Country, then state, then district, then the town itself: four choices. The
- * district and the town each have a box that narrows them by a few letters, and
- * neither needs it, which is how a reader who does not know how a place is
- * spelt still gets to it.
+ * Country, then state, then district, then the town itself: four choices, each
+ * found by typing. No box lists anything until three letters are in, and then
+ * it shows only the names that match.
  *
  * The cascade needs data at every step, and two of them can be empty: 19
  * countries have places but no states at all, and 36,842 rows carry no
@@ -107,6 +106,7 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
         value={country}
         onChange={(code) => setCountry(code ?? 'IN')}
         collapsible
+        filter={{ label: copy.placeCountryFilter, noMatch: copy.placeNoCountryMatch, testID: 'country-filter' }}
       />
       {states.length > 0 ? (
         <ChoiceList
@@ -115,6 +115,7 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
           value={state}
           onChange={setState}
           collapsible
+          filter={{ label: copy.placeStateFilter, noMatch: copy.placeNoStateMatch, testID: 'state-filter' }}
         />
       ) : null}
       {districts !== null && districts.length > 0 ? (
@@ -145,6 +146,11 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
             onChangeText={search.setQuery}
             autoCapitalize="words"
           />
+          {search.query.trim().length < MIN_QUERY ? (
+            <Text variant="label" tone="muted">
+              {copy.placeMinLetters}
+            </Text>
+          ) : null}
           <Text variant="label" tone="muted">
             {copy.placeHint}
           </Text>
@@ -189,11 +195,8 @@ export function PlacePicker({ api, onPick }: PlacePickerProps) {
 }
 
 /**
- * The towns of one district: all of them a page at a time, or those that start
- * with what the reader has typed.
- *
- * The full list keeps its place while the box is in use, so clearing it goes
- * back to where the reader was without asking again.
+ * The towns of one district, found by name: nothing is listed until three
+ * letters are typed, and then only the places that match.
  */
 function TownList({
   api,
@@ -202,59 +205,12 @@ function TownList({
   district,
   onPick,
 }: PlacePickerProps & { country: string; state: string; district: string }) {
-  const [towns, setTowns] = useState<SearchResult | null>(null);
-  const [offset, setOffset] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [problem, setProblem] = useState<Failure | null>(null);
   const search = usePlaceSearch(api, country, state, district);
-
-  useEffect(() => {
-    let current = true;
-    setLoading(true);
-    void api.towns(country, state, district, offset).then((result) => {
-      if (!current) return;
-      setLoading(false);
-      if (!result.ok) {
-        setProblem(result.failure);
-        return;
-      }
-      // Pages accumulate: a reader walking a 2,431-place district keeps what
-      // they have already scrolled past.
-      setTowns((held) =>
-        held === null || offset === 0
-          ? result.data
-          : { candidates: [...held.candidates, ...result.data.candidates], total: result.data.total },
-      );
-    });
-    return () => {
-      current = false;
-    };
-  }, [api, country, state, district, offset]);
-
-  const typed = search.query.trim() !== '';
-  const listed = towns?.candidates ?? [];
-  const found = typed
-    ? {
-        candidates: search.candidates,
-        total: search.total,
-        // Idle counts: the letters are in and the request is not out yet, and
-        // saying "nothing matches" in that gap would be a guess.
-        waiting: search.status === 'idle' || search.status === 'searching',
-        failure: search.failure,
-        none: copy.placeNoTownMatch,
-        some: copy.placeSomeOfMatches,
-        more: search.loadMore,
-      }
-    : {
-        candidates: listed,
-        total: towns?.total ?? 0,
-        waiting: loading,
-        failure: problem,
-        none: copy.placeNoTowns,
-        some: copy.placeSomeOfMany,
-        more: () => setOffset(listed.length),
-      };
-  const shown = found.candidates.length;
+  const enough = search.query.trim().length >= MIN_QUERY;
+  // Idle counts as waiting once there are letters enough: the request is not
+  // out yet, and saying "nothing matches" in that gap would be a guess.
+  const waiting = enough && (search.status === 'idle' || search.status === 'searching');
+  const shown = search.candidates.length;
 
   return (
     <>
@@ -265,21 +221,28 @@ function TownList({
         autoCapitalize="words"
         testID="town-filter"
       />
-      {found.waiting ? <Text tone="muted">{copy.placeSearching}</Text> : null}
-      {found.failure ? <Notice kind="warning" message={messageFor(found.failure)} /> : null}
-      {!found.waiting && !found.failure && shown === 0 ? <Notice message={found.none} /> : null}
-      {found.total > shown ? (
+      {!enough ? (
         <Text variant="label" tone="muted">
-          {fill(found.some, { shown, total: found.total })}
+          {copy.placeMinLetters}
+        </Text>
+      ) : null}
+      {waiting ? <Text tone="muted">{copy.placeSearching}</Text> : null}
+      {enough && search.failure ? <Notice kind="warning" message={messageFor(search.failure)} /> : null}
+      {enough && search.status === 'done' && shown === 0 ? <Notice message={copy.placeNoTownMatch} /> : null}
+      {enough && search.total > shown ? (
+        <Text variant="label" tone="muted">
+          {fill(copy.placeSomeOfMatches, { shown, total: search.total })}
         </Text>
       ) : null}
       <View>
-        {found.candidates.map((town) => (
-          <Row key={town.id} candidate={town} onPress={() => onPick(toPlace(town))} />
-        ))}
+        {enough
+          ? search.candidates.map((town) => (
+              <Row key={town.id} candidate={town} onPress={() => onPick(toPlace(town))} />
+            ))
+          : null}
       </View>
-      {found.total > shown ? (
-        <Button title={copy.placeMore} variant="secondary" onPress={found.more} />
+      {enough && search.total > shown ? (
+        <Button title={copy.placeMore} variant="secondary" onPress={search.loadMore} />
       ) : null}
     </>
   );

@@ -27,15 +27,17 @@ export const copy = {
   exactTimeNeeded: 'Enter the exact birth time. A guessed time gives a wrong chart.',
   firstSave:
     'Saved on this phone. This profile is stored on your phone and its backup, not in an account.',
-  placeSomeOfMany: 'Showing {shown} of {total} places in this district.',
   placeSomeOfMatches: 'Showing {shown} of {total} matches.',
-  placeDistrictFilter: 'Type a few letters of the district',
+  placeMinLetters: 'Type 3 or more letters to see matching names.',
+  placeCountryFilter: 'Type the country',
+  placeStateFilter: 'Type the state or region',
+  placeNoCountryMatch: 'No country matches those letters.',
+  placeNoStateMatch: 'No state or region matches those letters.',
+  placeDistrictFilter: 'Type the district',
   placeNoDistrictMatch:
     'No district here matches those letters. Some are listed under an older name, such as Shimoga for Shivamogga.',
-  placeTownFilter: 'Type the first letters of the town or village',
-  placeNoTownMatch:
-    'Nothing in this district starts with those letters. Try fewer letters, or the nearest town.',
-  placeNoTowns: 'No places are listed in this district.',
+  placeTownFilter: 'Type the town or village',
+  placeNoTownMatch: 'Nothing in this district matches those letters. Try the nearest town.',
   placeTypeInstead: 'Type the name instead',
   placeNoDistricts: 'This place is in no district list, so type its name.',
   placeTownByName: 'Type the town name.',
@@ -272,7 +274,6 @@ export const copy = {
   // Today.
   todayUseLocation: 'Use my location',
   todayChoosePlace: 'Choose a place',
-  todayChangePlace: 'Change place',
   todayAtSunrise: 'At sunrise',
   todayNow: 'Now',
   todayComingDay: 'The coming day',

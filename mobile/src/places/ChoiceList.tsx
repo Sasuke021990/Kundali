@@ -8,6 +8,7 @@ import { Notice } from '../ui/Notice';
 import { Text } from '../ui/Text';
 import { Field } from './Field';
 import { matching } from './matching';
+import { MIN_QUERY } from './usePlaceSearch';
 
 export interface Choice {
   value: string;
@@ -23,7 +24,10 @@ export interface ChoiceListProps {
   anyLabel?: string;
   /** Shows only the chosen chip until the reader asks to change it. */
   collapsible?: boolean;
-  /** A box that narrows the choices as the reader types. Left out, there is none. */
+  /**
+   * A box the choices are found through: none shows until three letters are
+   * typed, then only the names that match. Left out, every choice shows.
+   */
   filter?: { label: string; noMatch: string; testID: string };
 }
 
@@ -42,7 +46,8 @@ export function ChoiceList({
   const [typed, setTyped] = useState('');
   const chosen = choices.find((choice) => choice.value === value) ?? null;
   const collapsed = collapsible && !open && chosen !== null;
-  const shown = collapsed ? [chosen] : matching(choices, typed);
+  const enough = plainLength(typed) >= MIN_QUERY;
+  const shown = collapsed ? [chosen] : filter && !enough ? [] : matching(choices, typed);
 
   if (choices.length === 0) return null;
 
@@ -60,7 +65,12 @@ export function ChoiceList({
           testID={filter.testID}
         />
       ) : null}
-      {filter && shown.length === 0 ? <Notice message={filter.noMatch} /> : null}
+      {filter && !collapsed && !enough ? (
+        <Text variant="label" tone="muted">
+          {copy.placeMinLetters}
+        </Text>
+      ) : null}
+      {filter && !collapsed && enough && shown.length === 0 ? <Notice message={filter.noMatch} /> : null}
       <View style={styles.row}>
         {anyLabel && !collapsed ? (
           <Chip label={anyLabel} selected={value === null} onPress={() => onChange(null)} />
@@ -92,6 +102,10 @@ export function ChoiceList({
       )}
     </View>
   );
+}
+
+function plainLength(text: string): number {
+  return text.trim().length;
 }
 
 function Chip({

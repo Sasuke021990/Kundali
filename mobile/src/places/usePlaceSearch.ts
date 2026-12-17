@@ -8,8 +8,6 @@ type CandidateRecord = components['schemas']['CandidateRecord'];
 
 /** Short queries match half the gazetteer, so the server asks for three. */
 export const MIN_QUERY = 3;
-/** Inside one district the server lists everything anyway, so one will do. */
-export const MIN_QUERY_IN_DISTRICT = 1;
 /** How long after the last keystroke the search goes out. */
 export const DEBOUNCE_MS = 300;
 export const PAGE_SIZE = 20;
@@ -40,7 +38,7 @@ export function usePlaceSearch(
   // Only the newest request may write to the list; late answers are dropped.
   const newest = useRef(0);
   const trimmed = query.trim();
-  const shortest = district === null ? MIN_QUERY : MIN_QUERY_IN_DISTRICT;
+  const shortest = MIN_QUERY;
 
   const search = useCallback(
     async (offset: number) => {

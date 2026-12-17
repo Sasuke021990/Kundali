@@ -31,15 +31,18 @@ it('waits until there is enough to search for', async () => {
   expect(result.current.status).toBe('idle');
 });
 
-it('asks from the first letter inside a district, which the server lists in full', async () => {
+it('waits for three letters inside a district too', async () => {
   const api = fakePlacesApi();
   const { result } = await renderHook(() => usePlaceSearch(api, 'IN', '19', 'Dharwad'));
 
-  await act(async () => result.current.setQuery(' h '));
+  await act(async () => result.current.setQuery(' hu '));
   await settle();
+  expect(api.searchCalls).toEqual([]);
 
+  await act(async () => result.current.setQuery(' hub '));
+  await settle();
   expect(api.searchCalls).toEqual([
-    { country: 'IN', state: '19', district: 'Dharwad', query: 'h', offset: 0 },
+    { country: 'IN', state: '19', district: 'Dharwad', query: 'hub', offset: 0 },
   ]);
 });
 
