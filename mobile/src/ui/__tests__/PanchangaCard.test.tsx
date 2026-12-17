@@ -86,3 +86,33 @@ it('keeps what holds now to the names, the readings being above already', async 
   expect(now.getByText(INSTANT.karana.name)).toBeTruthy();
   expect(now.queryByText(/Not the day/)).toBeNull();
 });
+
+const FLAGS = [
+  ['tithi', 'is_rikta', 'Rikta'],
+  ['karana', 'is_bhadra', 'Bhadra'],
+  ['yoga', 'is_malefic', 'Difficult yoga'],
+] as const;
+
+function dayWith(set: boolean) {
+  const attributes = { ...DAY.attributes } as Record<string, object>;
+  for (const [limb, flag] of FLAGS) {
+    attributes[limb] = { ...(attributes[limb] as object), [flag]: set };
+  }
+  return { ...DAY, attributes } as unknown as typeof DAY;
+}
+
+it.each(FLAGS)(
+  'marks the %s the almanac flags, with the word beside its kind',
+  async (limb, _flag, word) => {
+    // The glossary has long said the app flags these; until now it never read
+    // the flags the server sends.
+    const point = (await show({ day: dayWith(true) }))(limb);
+    expect(point.getByRole('button', { name: word })).toBeTruthy();
+    expect(point.getByText(`(${word})`)).toBeTruthy();
+  },
+);
+
+it.each(FLAGS)('marks nothing on the %s when its flag is not set', async (limb, _flag, word) => {
+  const point = (await show({ day: dayWith(false) }))(limb);
+  expect(point.queryByRole('button', { name: word })).toBeNull();
+});

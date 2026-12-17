@@ -13,7 +13,7 @@ import {
   TITHI,
   YOGA,
 } from '../copy';
-import type { GlossaryKey } from '../copy/glossary';
+import { TERM_WORD, type GlossaryKey } from '../copy/glossary';
 import { describeTime } from '../domain/time';
 import { wallClock } from '../domain/today';
 import { MIN_TAP, space } from '../theme/tokens';
@@ -74,6 +74,7 @@ export function PanchangaCard({ day, instant = null, heading, testID }: Panchang
           term="tithi"
           value={attributes.tithi.name}
           means={meaningOf(TITHI, attributes.tithi.name)}
+          flag={attributes.tithi.is_rikta && 'rikta'}
           testID={`${testID}-tithi`}
         />
         <Point
@@ -88,6 +89,7 @@ export function PanchangaCard({ day, instant = null, heading, testID }: Panchang
           term="yoga"
           value={attributes.yoga.name}
           means={meaningOf(YOGA, attributes.yoga.name)}
+          flag={attributes.yoga.is_malefic && 'maleficYoga'}
           testID={`${testID}-yoga`}
         />
         <Point
@@ -95,6 +97,7 @@ export function PanchangaCard({ day, instant = null, heading, testID }: Panchang
           term="karana"
           value={attributes.karana.name}
           means={meaningOf(KARANA, attributes.karana.name)}
+          flag={attributes.karana.is_bhadra && 'bhadra'}
           testID={`${testID}-karana`}
         />
       </View>
@@ -136,12 +139,18 @@ function Point({
   kind,
   term,
   means,
+  flag,
   testID,
 }: {
   value: string;
   kind: string;
   term: GlossaryKey;
   means: string | null;
+  /**
+   * A mark the almanac puts on this value - a rikta tithi, the Bhadra karana,
+   * a difficult yoga - shown as a second bracketed word to tap.
+   */
+  flag?: GlossaryKey | false;
   testID: string;
 }) {
   return (
@@ -155,6 +164,11 @@ function Point({
           <Term name={term} shown={fill(copy.todayKind, { kind })}>
             {kind}
           </Term>
+          {flag ? (
+            <Term name={flag} shown={fill(copy.todayKind, { kind: TERM_WORD[flag] })}>
+              {TERM_WORD[flag]}
+            </Term>
+          ) : null}
         </View>
         {means ? <Text tone="muted">{means}</Text> : null}
       </View>

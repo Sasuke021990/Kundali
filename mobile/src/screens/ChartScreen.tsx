@@ -6,8 +6,12 @@ import { AbbreviationKey } from '../charts/AbbreviationKey';
 import { AshtakavargaTable } from '../charts/AshtakavargaTable';
 import { exactTimeMatters } from '../charts/exactTime';
 import { HouseSheet } from '../charts/HouseSheet';
+import { HowWorkedOut } from '../charts/HowWorkedOut';
+import { KeyFacts } from '../charts/KeyFacts';
 import { chartModel, type ChartHouse, type Division } from '../charts/model';
+import { NavamshaDetails } from '../charts/NavamshaDetails';
 import { NorthIndianChart } from '../charts/NorthIndianChart';
+import { PlanetsNow } from '../charts/PlanetsNow';
 import { PlanetTable } from '../charts/PlanetTable';
 import { SouthIndianChart } from '../charts/SouthIndianChart';
 import { copy } from '../copy';
@@ -46,6 +50,11 @@ const STYLE_KEY = 'chart_style';
  * The note about the exact birth time sits with the diagram it is about. A
  * lagna can be safe in the birth chart and close to an edge in the navamsha,
  * and one note at the top of a screen showing both would not say which.
+ *
+ * Every detail the server sends that no other tab shows is here, in plain
+ * words with the traditional term beside it: the key facts first, then each
+ * planet's strength, rulership and aspects, the navamsha in words, where the
+ * planets are now, and last the settings the chart was worked out with.
  */
 export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
   const { store } = useServices();
@@ -70,8 +79,13 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
 
   return (
     <ChartGate title={copy.chartTitle} onAdd={onAdd}>
-      {({ chart, transits }) => (
+      {({ chart, timing, transits }) => (
         <>
+          <Text variant="heading" accessibilityRole="header">
+            {copy.chartFactsName}
+          </Text>
+          <KeyFacts chart={chart} />
+
           <View style={styles.group}>
             <Text variant="label" tone="muted">
               {copy.chartStyle}
@@ -127,6 +141,13 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
             from={copy.chartTabNavamsha}
             onClose={() => setOpenHouse(null)}
           />
+          <Text tone="muted">{copy.chartNavamshaMeans}</Text>
+          <NavamshaDetails chart={chart} />
+
+          <Text variant="heading" accessibilityRole="header">
+            {copy.chartNowName}
+          </Text>
+          <PlanetsNow timing={timing} />
 
           {chart.ashtakavarga ? (
             <>
@@ -140,6 +161,11 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
               />
             </>
           ) : null}
+
+          <Text variant="heading" accessibilityRole="header">
+            {copy.chartHowName}
+          </Text>
+          <HowWorkedOut chart={chart} />
         </>
       )}
     </ChartGate>

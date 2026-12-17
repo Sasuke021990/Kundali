@@ -144,6 +144,22 @@ export const GLOSSARY = {
     what: 'The gap between the zodiac measured from the stars and the zodiac measured from the equinox, currently about twenty-four degrees.',
     why: 'Indian astrology uses the star-based zodiac, so this correction is what makes the positions here Indian rather than Western.',
   },
+  rashi: {
+    what: 'A sign of the zodiac. Said of a person, it usually means their Chandra sign: the sign Chandra was in at birth.',
+    why: 'Indian astrology reads much of its timing from the Chandra sign, including the day’s tara and Shani’s long transits.',
+  },
+  grahaYuddha: {
+    what: 'Two of Mangala, Budha, Guru, Shukra and Shani within one degree of each other.',
+    why: 'Tradition reads the two as contesting each other, so neither acts as freely as it would alone.',
+  },
+  pushkara: {
+    what: 'Two of the nine parts of each sign that tradition counts as especially good: twenty-four of the 108 in all.',
+    why: 'A planet in one is traditionally read as giving better results than its sign alone suggests.',
+  },
+  maleficYoga: {
+    what: 'A yoga that tradition counts as difficult, such as Vyaghata, Vajra or Vyatipata.',
+    why: 'Traditional timing avoids these for new beginnings, so the app marks the day when one is running.',
+  },
   pada: {
     what: 'A quarter of a nakshatra, about three and a quarter degrees wide.',
     why: 'It is the finest subdivision the app reports, and it is what decides some of the finer judgements.',
@@ -263,6 +279,10 @@ export const TERM_WORD: Readonly<Record<GlossaryKey, string>> = {
   d1: 'D1',
   d9: 'D9',
   ayanamsa: 'Ayanamsa',
+  rashi: 'Rashi',
+  grahaYuddha: 'Planetary war',
+  pushkara: 'Pushkara',
+  maleficYoga: 'Difficult yoga',
   pada: 'Pada',
   solarDay: 'Solar day',
   dayLord: 'Day lord',

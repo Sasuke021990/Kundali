@@ -141,9 +141,9 @@ it('lists all nine planets with where they stand', async () => {
   ]) {
     expect(table.getByText(name)).toBeTruthy();
   }
-  expect(table.getByText('Pisces 18.31°')).toBeTruthy();
+  // Sign, degree and house now read as one line: "Pisces 18.31°, house 1".
+  expect(table.getByText('Pisces 18.31°, house 1')).toBeTruthy();
   expect(table.getByText('Revati, pada 1')).toBeTruthy();
-  expect(table.getAllByText('House 1').length).toBeGreaterThan(0);
 });
 
 it('says in words which planets are backwards or burnt by the Sun', async () => {
@@ -449,4 +449,26 @@ it('puts the house sheet with the diagram it was tapped on', async () => {
     .getAllByTestId(/^(north-chart|house-sheet|planet-table|north-navamsha|ashtakavarga)$/)
     .map((node) => String(node.props.testID));
   expect(order.indexOf('house-sheet')).toBe(order.indexOf('north-chart') + 1);
+});
+
+it('shows every detail section, in the order a reader looks for them', async () => {
+  await store.saveProfile(ASHA, CHART, VERSIONS);
+  await store.putResult('timing:asha:2026-12-07', TIMING, VERSIONS, 'asha');
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+  await screen.findByTestId('planets-now');
+  const sections: string[] = [
+    copy.chartFactsName,
+    copy.chartTabNavamsha,
+    copy.chartNowName,
+    copy.chartTabAshtakavarga,
+    copy.chartHowName,
+  ];
+  const headings = screen
+    .getAllByRole('header')
+    .map((node) => String(node.props.children))
+    .filter((text) => sections.includes(text));
+  expect(headings).toEqual(sections);
+  for (const id of ['key-facts', 'planet-table', 'navamsha-details', 'ashtakavarga', 'how-worked-out']) {
+    expect(screen.getByTestId(id)).toBeTruthy();
+  }
 });
