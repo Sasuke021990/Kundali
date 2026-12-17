@@ -105,6 +105,8 @@ it('opens with a summary of the whole reading, above the five cards', async () =
   const areas = await openAreas();
   const summary = areas.getByTestId('reading-summary');
   expect(within(summary).getByRole('header', { name: copy.readingSummaryName })).toBeTruthy();
+  expect(copy.readingSummaryName).toBe('Summary');
+  expect(copy.readingTitle).toBe('Life');
   expect(summary).toHaveTextContent(/clearest about self and vitality\./);
   expect(summary).toHaveTextContent(/asks for effort in career and standing\./);
   expect(summary).toHaveTextContent(/main period, run by Shani, works through money and income\./);

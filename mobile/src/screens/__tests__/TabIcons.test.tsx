@@ -52,7 +52,7 @@ import TabsLayout from '../../app/(tabs)/_layout';
 // eslint-disable-next-line import/first
 import { ThemeProvider } from '../../theme/ThemeProvider';
 
-const TABS = ['Today', 'Reading', 'Chart', 'Future', 'Match'];
+const TABS = ['Today', 'Life', 'Chart', 'Future', 'Match'];
 
 /** The icon in one tab's slot: its name and what it was drawn with, or null. */
 function icon(title: string, state: 'on' | 'off') {

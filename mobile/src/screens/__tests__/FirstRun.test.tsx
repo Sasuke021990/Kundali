@@ -96,7 +96,7 @@ it('offers five tabs, and Profiles is not one of them', async () => {
 
   await renderScreen(<TabsLayout />, screenApi(), store);
 
-  for (const title of ['Today', 'Reading', 'Chart', 'Future', 'Match']) {
+  for (const title of ['Today', 'Life', 'Chart', 'Future', 'Match']) {
     expect(screen.getByText(`tab ${title}`)).toBeTruthy();
   }
   // Switching person is what a reader does often and the header already does

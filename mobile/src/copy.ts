@@ -345,13 +345,13 @@ export const copy = {
   whyThis: 'Why this?',
   profileManageHint: 'Opens the list of saved profiles',
   chartTitle: 'Chart',
-  readingTitle: 'Reading',
+  readingTitle: 'Life',
   /**
    * The paragraph at the top of Reading. `{chart}` is whose chart the first
    * sentence is about and "It" after that; `{areas}` is one or more area
    * names, joined by `readingListLast`.
    */
-  readingSummaryName: 'Reading summary',
+  readingSummaryName: 'Summary',
   readingChartSelf: 'Your chart',
   readingChartOther: '{name}’s chart',
   readingChartAgain: 'It',
@@ -449,7 +449,7 @@ export const copy = {
   futureDetailLean: 'Where the day leans',
   futureDetailLeanText:
     'Chandra is passing through the {house}: {topic}. Chandra moves to the next house every two or three days, and tradition reads the house it passes as where the day’s attention tends to go.',
-  futureDetailLeanReading: 'Over the long run, the Reading tab finds this chart {phrase} {area}.',
+  futureDetailLeanReading: 'Over the long run, the Life tab finds this chart {phrase} {area}.',
   futureDetailOutshone: 'Close to Surya',
   futureDetailOutshoneText:
     '{planet} is very close to Surya on this day. Tradition says a planet this close is outshone. What it stands for, {stands}, works less clearly until it moves away.',
