@@ -113,7 +113,7 @@ it('names a planet and the sign it arrives in', async () => {
   const card = within(screen.getByTestId('notable-dates'));
   expect(card.getByText(/Guru/)).toBeTruthy();
   expect(card.queryByText(/Jupiter/)).toBeNull();
-  expect(card.getByText(/Taurus/)).toBeTruthy();
+  expect(card.getByText(/Vrishabha/)).toBeTruthy();
 });
 
 it('makes every entry term tappable', async () => {
@@ -137,7 +137,7 @@ it('says which sign Saturn is in now', async () => {
   await fireEvent.press(screen.getByTestId('saturn-cycles-why-control'));
   // The heading names the sign too when nothing is running, so this asks for
   // the working's own line rather than for any mention of Pisces.
-  expect(screen.getByText(fill(copy.futureSaturnNow, { sign: 'Pisces' }))).toBeTruthy();
+  expect(screen.getByText(fill(copy.futureSaturnNow, { sign: 'Meena' }))).toBeTruthy();
 });
 
 it('dates a transit that is not running from when it next comes', async () => {
@@ -276,7 +276,7 @@ it('heads its sections, so the reader can move between them', async () => {
     }),
   ).toBeTruthy();
   expect(
-    screen.getByRole('header', { name: fill(copy.futureSaturnClear, { sign: 'Pisces' }) }),
+    screen.getByRole('header', { name: fill(copy.futureSaturnClear, { sign: 'Meena' }) }),
   ).toBeTruthy();
 });
 
@@ -293,7 +293,7 @@ describe('the plain claim each card leads with', () => {
   it('says Saturn is clear when none of its transits is running', async () => {
     await show(<SaturnCycles cycles={SATURN} />);
 
-    const line = screen.getByText(fill(copy.futureSaturnClear, { sign: 'Pisces' }));
+    const line = screen.getByText(fill(copy.futureSaturnClear, { sign: 'Meena' }));
     expect(line.props.accessibilityRole).toBe('header');
   });
 
@@ -312,9 +312,9 @@ describe('the plain claim each card leads with', () => {
   it('keeps the three transits as the working behind the tap', async () => {
     await show(<SaturnCycles cycles={SATURN} />);
 
-    expect(screen.queryByText(fill(copy.futureSaturnNow, { sign: 'Pisces' }))).toBeNull();
+    expect(screen.queryByText(fill(copy.futureSaturnNow, { sign: 'Meena' }))).toBeNull();
     await fireEvent.press(screen.getByTestId('saturn-cycles-why-control'));
-    expect(screen.getByText(fill(copy.futureSaturnNow, { sign: 'Pisces' }))).toBeTruthy();
+    expect(screen.getByText(fill(copy.futureSaturnNow, { sign: 'Meena' }))).toBeTruthy();
     expect(screen.getByText('Ashtama Shani')).toBeTruthy();
   });
 

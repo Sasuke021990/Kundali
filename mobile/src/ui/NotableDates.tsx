@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { copy, fill, GRAHA } from '../copy';
+import { copy, fill, GRAHA, rashiName } from '../copy';
 import type { Notable, NotableKind } from '../domain/future';
 import { describeDob } from '../domain/time';
 import { space } from '../theme/tokens';
@@ -78,7 +78,7 @@ export function NotableDates({ entries, through }: NotableDatesProps) {
                 date: describeDob(entry.date),
                 until: entry.until ? describeDob(entry.until) : '',
                 planet: entry.planet ? GRAHA[entry.planet] : '',
-                sign: entry.sign ?? '',
+                sign: entry.sign ? rashiName(entry.sign) : '',
               })}
             </Text>
             <Term name={entry.explain}>{NOTABLE_LABEL[entry.kind]}</Term>

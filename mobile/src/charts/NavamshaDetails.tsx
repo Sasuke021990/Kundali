@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { NatalChartResult } from '../api/client';
-import { copy, fill, GRAHA } from '../copy';
+import { copy, fill, GRAHA, rashiName } from '../copy';
 import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Text } from '../ui/Text';
@@ -23,9 +23,9 @@ export function NavamshaDetails({ chart }: { chart: NatalChartResult }) {
   return (
     <View testID="navamsha-details" style={styles.table}>
       <View testID="navamsha-rising" style={styles.block}>
-        <Text variant="title">{fill(copy.chartNavamshaRising, { sign: d9.lagna.d9_sign })}</Text>
+        <Text variant="title">{fill(copy.chartNavamshaRising, { sign: rashiName(d9.lagna.d9_sign) })}</Text>
         <Text tone="muted">
-          {fill(copy.chartNavamshaPart, { part: d9.lagna.navamsha_part, sign: d9.lagna.d1_sign })}
+          {fill(copy.chartNavamshaPart, { part: d9.lagna.navamsha_part, sign: rashiName(d9.lagna.d1_sign) })}
         </Text>
         {d9.lagna.is_vargottama ? <Text>{copy.chartVargottamaMeans}</Text> : null}
         {d9.lagna.is_pushkara_navamsha ? <Text>{copy.chartPushkaraMeans}</Text> : null}
@@ -50,7 +50,7 @@ export function NavamshaDetails({ chart }: { chart: NatalChartResult }) {
             <Text variant="title">{GRAHA[name]}</Text>
             <Text>{planet.d9_sign}</Text>
             <Text tone="muted">
-              {fill(copy.chartNavamshaPart, { part: planet.navamsha_part, sign: planet.d1_sign })}
+              {fill(copy.chartNavamshaPart, { part: planet.navamsha_part, sign: rashiName(planet.d1_sign) })}
             </Text>
             <Text>{DIGNITY_LINE[planet.d9_dignity]}</Text>
             {planet.is_vargottama ? <Text>{copy.chartVargottamaMeans}</Text> : null}

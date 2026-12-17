@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { NatalChartResult } from '../api/client';
-import { copy } from '../copy';
+import { copy, rashiName } from '../copy';
 import { CHANDRA_NOTE, RISING_NOTE, STAR_NOTE } from '../copy/birth';
 import { TERM_WORD, type GlossaryKey } from '../copy/glossary';
 import { space } from '../theme/tokens';
@@ -27,14 +27,14 @@ export function AtBirth({ chart }: { chart: NatalChartResult }) {
       <Fact
         testID="birth-rising"
         label={copy.chartRisingSign}
-        value={rising}
+        value={rashiName(rising)}
         note={noteFor(RISING_NOTE, rising)}
         term="lagna"
       />
       <Fact
         testID="birth-chandra"
         label={copy.chartMoonSign}
-        value={moon.sign}
+        value={rashiName(moon.sign)}
         note={noteFor(CHANDRA_NOTE, moon.sign)}
         term="rashi"
       />

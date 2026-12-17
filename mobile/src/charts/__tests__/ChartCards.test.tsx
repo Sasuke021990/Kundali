@@ -11,7 +11,7 @@ import { AtBirth } from '../AtBirth';
 import { RightNow } from '../RightNow';
 import { Strengths } from '../Strengths';
 
-// Asha: Pisces rising, Chandra in Gemini in Ardra. Her houses' points run
+// Asha: Meena (Pisces) rising, Chandra in Mithuna (Gemini) in Ardra. Her houses' points run
 // 28 35 22 27 22 31 25 27 32 29 35 24 from the first house to the twelfth.
 const TIMING = timingFixture.body.result as unknown as TimingResult;
 
@@ -37,12 +37,12 @@ describe('At birth', () => {
 
     const rising = within(screen.getByTestId('birth-rising'));
     expect(rising.getByText(copy.chartRisingSign)).toBeTruthy();
-    expect(rising.getByText('Pisces')).toBeTruthy();
+    expect(rising.getByText('Meena')).toBeTruthy();
     expect(rising.getByText(RISING_NOTE.Pisces)).toBeTruthy();
     expect(rising.getByRole('button', { name: 'Lagna' })).toBeTruthy();
 
     const moon = within(screen.getByTestId('birth-chandra'));
-    expect(moon.getByText('Gemini')).toBeTruthy();
+    expect(moon.getByText('Mithuna')).toBeTruthy();
     expect(moon.getByText(CHANDRA_NOTE.Gemini)).toBeTruthy();
     expect(moon.getByRole('button', { name: 'Rashi' })).toBeTruthy();
 
@@ -104,7 +104,7 @@ describe('Strengths', () => {
   it('shows no points and no sign names', async () => {
     await show(<Strengths chart={CHART} />);
     expect(screen.queryByText(/\b35\b|\b22\b/)).toBeNull();
-    expect(screen.queryByText(/Aries|Capricorn|Taurus|Cancer/)).toBeNull();
+    expect(screen.queryByText(/Aries|Capricorn|Taurus|Cancer|Mesha|Makara|Vrishabha|Karka/)).toBeNull();
   });
 
   it('settles a tie at the edge by the lower house', async () => {

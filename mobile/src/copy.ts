@@ -564,6 +564,7 @@ export {
   DIGNITY,
   GRAHA,
   RASHI,
+  rashiName,
   KARANA,
   KARANA_SHORT,
   NAKSHATRA,

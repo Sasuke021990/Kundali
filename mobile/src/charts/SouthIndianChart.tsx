@@ -35,7 +35,7 @@ export function SouthIndianChart({ model, size, onPressHouse, testID = 'south-ch
             ]}
           >
             <Text style={[styles.corner, { color: isLagna ? palette.accent : palette.textMuted }]}>
-              {isLagna ? copy.chartAscendant : signName(house.sign).slice(0, 3)}
+              {isLagna ? copy.chartAscendant : signName(house.sign)}
             </Text>
             {cellLabels(house.grahas).map((label) => (
               <Text key={label} style={[styles.graha, { color: palette.text }]}>

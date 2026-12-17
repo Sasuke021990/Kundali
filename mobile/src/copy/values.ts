@@ -380,6 +380,11 @@ export function grahaName(name: string): string {
   return (GRAHA as Record<string, string | undefined>)[name] ?? name;
 }
 
+/** The same for a sign typed as a plain string. An unknown name shows as sent. */
+export function rashiName(name: string): string {
+  return (RASHI as Record<string, string | undefined>)[name] ?? name;
+}
+
 /** What each graha stands for, in a sentence that names it. */
 export const PLANET: Record<PlanetName, string> = {
   Sun: 'Surya stands for authority, reputation, the father, and how you are recognised.',

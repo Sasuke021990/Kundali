@@ -45,6 +45,30 @@ it('keeps no English graha name in any sentence, whichever table holds it', () =
   expect(EVERYTHING.filter(([, text]) => english.test(text)).map(([path]) => path)).toEqual([]);
 });
 
+it('gives every rashi its Sanskrit name', () => {
+  expect(values.RASHI).toEqual({
+    Aries: 'Mesha',
+    Taurus: 'Vrishabha',
+    Gemini: 'Mithuna',
+    Cancer: 'Karka',
+    Leo: 'Simha',
+    Virgo: 'Kanya',
+    Libra: 'Tula',
+    Scorpio: 'Vrishchika',
+    Sagittarius: 'Dhanu',
+    Capricorn: 'Makara',
+    Aquarius: 'Kumbha',
+    Pisces: 'Meena',
+  });
+  expect(values.rashiName('Pisces')).toBe('Meena');
+  expect(values.rashiName('Nowhere')).toBe('Nowhere');
+});
+
+it('keeps no English rashi name in any sentence, whichever table holds it', () => {
+  const english = /\b(Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)\b/;
+  expect(EVERYTHING.filter(([, text]) => english.test(text)).map(([path]) => path)).toEqual([]);
+});
+
 it('leaves words that merely contain a graha name alone', () => {
   expect(copy.todaySunrise).toBe('Sunrise');
   expect(copy.todaySunset).toBe('Sunset');
