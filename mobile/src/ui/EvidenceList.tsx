@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { TERM_WORD } from '../copy/glossary';
 import { space } from '../theme/tokens';
 import type { Reason } from './reason';
 import { Term } from './Term';
@@ -16,14 +17,27 @@ export interface EvidenceListProps {
  * Every sentence is here whole, and each carries the word it turns on as a
  * tappable term - the reason a reader can trace a verdict to one rule rather
  * than to a mood. Rendered only by `WhyPanel`, which owns the disclosure.
+ *
+ * Reasons that carry a group are shown under it, and the group is named once,
+ * where it starts: the sentences say "this house", and the name above them
+ * says which.
  */
 export function EvidenceList({ reasons, testID }: EvidenceListProps) {
   return (
     <View testID={testID} style={styles.list}>
-      {reasons.map((reason) => (
+      {reasons.map((reason, index) => (
         <View key={reason.id} style={styles.item}>
+          {reason.group && reason.group !== reasons[index - 1]?.group ? (
+            <Text variant="label" tone="muted" style={index > 0 ? styles.group : undefined}>
+              {reason.group}
+            </Text>
+          ) : null}
           <Text>{reason.claim}</Text>
-          {reason.term ? <Term name={reason.term}>{reason.term}</Term> : null}
+          {reason.term ? (
+            // A term from a newer server has no word here yet; its own name is
+            // still better than a blank where the word should be.
+            <Term name={reason.term}>{TERM_WORD[reason.term] ?? reason.term}</Term>
+          ) : null}
         </View>
       ))}
     </View>
@@ -33,4 +47,5 @@ export function EvidenceList({ reasons, testID }: EvidenceListProps) {
 const styles = StyleSheet.create({
   list: { gap: space.sm },
   item: { gap: space.xs },
+  group: { marginTop: space.sm },
 });

@@ -12,6 +12,7 @@
     "generate": "node scripts/generate-api.mjs"
   },
   "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
     "@react-native-community/datetimepicker": "9.2.1",
     "ajv": "^8.20.0",
     "expo": "~58.1.1",

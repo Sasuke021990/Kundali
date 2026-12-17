@@ -1,4 +1,7 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, Tabs } from 'expo-router';
+import type { ComponentProps } from 'react';
+import type { ColorValue } from 'react-native';
 
 import { useProfilesLoaded, useSelectedProfile } from '../../services';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -23,6 +26,51 @@ import { useTheme } from '../../theme/ThemeProvider';
  * the same as an empty list after, and acting on the first would throw a
  * reader with saved profiles at the form on every cold start.
  */
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+/**
+ * Each tab's picture: the filled glyph while its tab is open, the outline
+ * otherwise. Without one the bar draws a missing-glyph box in its place.
+ */
+const ICON = {
+  index: 'sunny',
+  reading: 'book',
+  chart: 'grid',
+  future: 'calendar',
+  match: 'people',
+} as const satisfies Record<string, IconName>;
+
+/**
+ * The icon for one tab, in the colour and size the bar asks for.
+ *
+ * It is decoration: the tab's title is what a screen reader says, so the glyph
+ * is kept out of its way rather than read out as a stray character.
+ */
+function tabIcon(route: keyof typeof ICON) {
+  return function TabIcon({
+    focused,
+    color,
+    size,
+  }: {
+    focused: boolean;
+    color: ColorValue;
+    size: number;
+  }) {
+    const name: IconName = focused ? ICON[route] : `${ICON[route]}-outline`;
+    return (
+      <Ionicons
+        name={name}
+        // The bar hands over the tint it was given, which here is always a palette string.
+        color={color as ComponentProps<typeof Ionicons>['color']}
+        size={size}
+        accessible={false}
+        importantForAccessibility="no"
+        testID={`tab-icon-${name}`}
+      />
+    );
+  };
+}
+
 export default function TabsLayout() {
   const { palette } = useTheme();
   const { profiles } = useSelectedProfile();
@@ -39,11 +87,11 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: palette.surface, borderTopColor: palette.border },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Today' }} />
-      <Tabs.Screen name="reading" options={{ title: 'Reading' }} />
-      <Tabs.Screen name="chart" options={{ title: 'Chart' }} />
-      <Tabs.Screen name="future" options={{ title: 'Future' }} />
-      <Tabs.Screen name="match" options={{ title: 'Match' }} />
+      <Tabs.Screen name="index" options={{ title: 'Today', tabBarIcon: tabIcon('index') }} />
+      <Tabs.Screen name="reading" options={{ title: 'Reading', tabBarIcon: tabIcon('reading') }} />
+      <Tabs.Screen name="chart" options={{ title: 'Chart', tabBarIcon: tabIcon('chart') }} />
+      <Tabs.Screen name="future" options={{ title: 'Future', tabBarIcon: tabIcon('future') }} />
+      <Tabs.Screen name="match" options={{ title: 'Match', tabBarIcon: tabIcon('match') }} />
     </Tabs>
   );
 }

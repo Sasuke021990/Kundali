@@ -223,3 +223,63 @@ export const GLOSSARY = {
 } as const satisfies Record<string, GlossaryEntry>;
 
 export type GlossaryKey = keyof typeof GLOSSARY;
+
+/**
+ * Each term as a reader would write it, for where the word itself is shown.
+ *
+ * The keys are the code's names, and `ownSign` printed as it stands is a
+ * variable name on the screen. Typed against every key, so a term added to the
+ * glossary without its word fails to compile rather than showing the code.
+ */
+export const TERM_WORD: Readonly<Record<GlossaryKey, string>> = {
+  tithi: 'Tithi',
+  nakshatra: 'Nakshatra',
+  yoga: 'Yoga',
+  karana: 'Karana',
+  dasha: 'Dasha',
+  mahadasha: 'Mahadasha',
+  antardasha: 'Antardasha',
+  pratyantardasha: 'Pratyantardasha',
+  bindu: 'Bindu',
+  benchmark: 'Benchmark',
+  exalted: 'Exalted',
+  ownSign: 'Own sign',
+  debilitated: 'Debilitated',
+  combust: 'Combust',
+  retrograde: 'Retrograde',
+  vargottama: 'Vargottama',
+  lagna: 'Lagna',
+  house: 'House',
+  aspect: 'Aspect',
+  rahuKaalam: 'Rahu Kaalam',
+  gulikaKaalam: 'Gulika Kaalam',
+  yamaganda: 'Yamaganda',
+  chandrashtama: 'Chandrashtama',
+  taraBala: 'Tara Bala',
+  sadeSati: 'Sade Sati',
+  ashtamaShani: 'Ashtama Shani',
+  kantakaShani: 'Kantaka Shani',
+  navamsha: 'Navamsha',
+  d1: 'D1',
+  d9: 'D9',
+  ayanamsa: 'Ayanamsa',
+  pada: 'Pada',
+  solarDay: 'Solar day',
+  dayLord: 'Day lord',
+  rikta: 'Rikta',
+  bhadra: 'Bhadra',
+  sunrise: 'Sunrise',
+  sunset: 'Sunset',
+  ashtakoota: 'Ashtakoota',
+  gunMilan: 'Gun Milan',
+  varna: 'Varna',
+  vashya: 'Vashya',
+  taraKoota: 'Tara',
+  yoni: 'Yoni',
+  grahaMaitri: 'Graha Maitri',
+  gana: 'Gana',
+  bhakoot: 'Bhakoot',
+  nadiKoota: 'Nadi',
+  manglik: 'Manglik',
+  dosha: 'Dosha',
+};
