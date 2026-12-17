@@ -39,6 +39,14 @@ it('greys the days the forecast does not cover, and the days already past', asyn
   expect(screen.getByLabelText('25 December 2026, outside the forecast')).toBeTruthy();
 });
 
+it('shows the chosen day in a card of its own, below the calendar', async () => {
+  await show();
+  expect(screen.getByText(copy.futureTapHint)).toBeTruthy();
+  expect(screen.getByRole('header', { name: copy.futureDayName })).toBeTruthy();
+  expect(within(screen.getByTestId('days-ahead')).queryByTestId('day-card')).toBeNull();
+  expect(within(screen.getByTestId('day-card')).getByRole('header', { name: copy.futureDayName })).toBeTruthy();
+});
+
 it('opens on today', async () => {
   await show('2026-12-18');
   expect(card().getByText('Friday, 18 December 2026')).toBeTruthy();
@@ -74,6 +82,14 @@ it('names the next good day when there is one', async () => {
   await show('2026-12-10', days);
   expect(card().getByText(copy.futureNextGood)).toBeTruthy();
   expect(card().getByText('Tuesday, 15 December 2026, for anything moved from this day.')).toBeTruthy();
+});
+
+it('names a slow planet changing sign by its Sanskrit rashi', async () => {
+  const days = DAYS.map((day) =>
+    day.date === '2026-12-18' ? { ...day, signChanges: [{ planet: 'Jupiter' as const, sign: 'Virgo' as const }] } : day,
+  );
+  await show('2026-12-18', days);
+  expect(card().getByText('Guru moves into Kanya on this day.')).toBeTruthy();
 });
 
 it('keeps the explanations behind More details', async () => {

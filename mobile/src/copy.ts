@@ -409,6 +409,8 @@ export const copy = {
   futureSadeSatiPhase: 'running now, in its {phase} phase.',
 
   futureDaysName: 'Days ahead',
+  futureTapHint: 'Tap a date to see its plan.',
+  futureDayName: 'Selected day',
   futurePrevMonth: 'Previous month',
   futureNextMonth: 'Next month',
   futureDayLabel: '{date}, {band}',
@@ -454,24 +456,53 @@ export const copy = {
     'Chandra is passing the eighth sign from the birth Chandra sign. Tradition holds judgement less reliable then, so it is not a day for decisions that can’t be undone.',
 
   futureChaptersName: 'Life chapters',
-  futureChapterNow: 'Now: {planet}’s period, until {end}.',
-  futureChapterWithin: 'Within it: {planet}’s sub-period, until {end}.',
-  futureChapterNext: 'Next: {planet}’s period, {start} to {end}.',
-  futureChapterThen: 'Then: {planet}’s period, {start} to {end}.',
+  futureChaptersIntro:
+    'Tradition divides life into chapters, each run by one planet for a set number of years. Shorter sub-periods run inside each chapter.',
+  futureNowLabel: 'Now',
+  futureWithinLabel: 'Within it',
+  futureComingLabel: 'Coming next',
+  futurePeriodName: '{planet}’s period',
+  futureSpan: '{start} to {end}',
+  futureAgeSpan: 'Age {from} to {to}.',
+  futureAgeFromBirth: 'From birth to age {to}.',
+  futureYearOne: '1 year',
+  futureYearsMany: '{n} years',
+  futureYearsInAll: '{total} in all.',
+  futureYearsProgress: '{total} in all: about {done} done, {left} to go.',
+  futureYearsEnding: '{total} in all, with less than a year to go.',
+  futureYearsBegun: '{total} in all, begun within the past year.',
+  futurePeriodNote: 'Tradition links {planet}’s period with {theme}.',
+  futureSubNote: 'Tradition links {planet}’s sub-period with {theme}.',
+  futureSubNow: '{planet}’s sub-period, until {end}.',
+  futureSubAfter: 'After that: {planet}’s sub-period, until {end}.',
   futureAllChapters: 'All chapters',
   futureFewerChapters: 'Fewer chapters',
   futureChapterFinished: 'Finished',
 
   futureShaniName: 'Shani',
   futureShaniNow: 'Shani is now in {sign}.',
+  futureShaniPace:
+    'Shani takes about two and a half years to cross a sign, and about 30 years to go round all twelve. Three of its passes have names.',
   futureCycleNext: 'Not now. The next one starts on {date}.',
   futureCycleNone: 'Not now.',
   futureCycleRunning: 'Running now.',
   futureCyclePhase: 'Running now, in its {phase} phase.',
-  futureSadeSatiMeans:
-    'About seven and a half years of Shani crossing the Chandra sign and the signs either side.',
-  futureAshtamaMeans: 'Shani in the eighth sign from the Chandra sign.',
-  futureKantakaMeans: 'Shani in the fourth or seventh sign from the Chandra sign.',
+  futureSadeSatiWhat:
+    'Sade Sati means “seven and a half”. It is the roughly seven and a half years Shani takes to pass the sign before the Chandra sign, the Chandra sign itself and the sign after it, about two and a half years in each.',
+  futureSadeSatiTradition:
+    'Tradition reads it as a time of hard work, slower results and more responsibility, which builds patience. The middle stretch, over the Chandra sign, is held to be the most demanding. It comes round about every 30 years.',
+  futureSadeSatiSigns: 'For this chart, Shani passes {rising}, then {peak}, then {setting}.',
+  futureSadeSatiLast: 'The last one ran from {start} to {end}.',
+  futureAshtamaWhat:
+    'Ashtama means “eighth”. It is the roughly two and a half years Shani spends in the eighth sign from the Chandra sign.',
+  futureAshtamaTradition:
+    'Tradition reads it as a time when plans meet hidden obstacles and progress is slow, so steady routine tends to serve better than big changes. It comes round about every 30 years.',
+  futureAshtamaSign: 'For this chart, that sign is {sign}.',
+  futureKantakaWhat:
+    'Kantaka means “thorn”. It is the roughly two and a half years Shani spends in the fourth sign from the Chandra sign, or from the rising sign.',
+  futureKantakaTradition:
+    'Tradition reads it as a time of small, nagging troubles, like a thorn underfoot, felt most at home and in family matters. Patience is held to help most.',
+  futureKantakaSign: 'For this chart, that is {moon} from the Chandra sign, or {lagna} from the rising sign.',
   futureTimelineTitle: 'The chapters of your life',
   futureNotableTitle: 'Dates worth knowing',
   futureSaturnTitle: 'Shani',
@@ -532,6 +563,7 @@ export {
   DAY_LORD_SHORT,
   DIGNITY,
   GRAHA,
+  RASHI,
   KARANA,
   KARANA_SHORT,
   NAKSHATRA,

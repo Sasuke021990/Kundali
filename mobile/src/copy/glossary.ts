@@ -129,7 +129,7 @@ export const GLOSSARY = {
     why: 'A separate stretch of Shani pressure from Sade Sati, shown so the two are not confused.',
   },
   kantakaShani: {
-    what: 'Shani transiting the fourth or the seventh sign from your birth Chandra.',
+    what: 'Shani transiting the fourth sign from the birth Chandra sign, or from the rising sign.',
     why: 'Another named Shani transit, traditionally felt at home and in partnership.',
   },
   navamsha: {

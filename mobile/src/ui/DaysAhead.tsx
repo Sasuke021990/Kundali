@@ -31,7 +31,8 @@ const BAND_WORD: Record<FutureDay['band'], string> = {
 };
 
 /**
- * The days ahead as a month calendar, with the chosen day's plan beneath.
+ * The days ahead as a month calendar, with the chosen day's plan in a card
+ * of its own beneath it.
  *
  * Only the forecast's own days can be chosen: the rest of the month is drawn
  * greyed, so the grid still reads as a calendar. A tapped date never fetches
@@ -63,6 +64,7 @@ export function DaysAhead({ days, today, leanOf }: DaysAheadProps) {
   if (!month || !day || !last) return null;
 
   return (
+    <>
     <Card testID="days-ahead" style={styles.card}>
       <PlainHeading name={copy.futureDaysName} />
       <View style={styles.monthRow}>
@@ -104,13 +106,15 @@ export function DaysAhead({ days, today, leanOf }: DaysAheadProps) {
         )}
       </View>
       <Legend />
-      <DayCard
-        day={day}
-        lean={leanOf(day.moonHouse)}
-        nextGood={nextGoodDay(ahead, day.date)}
-        lastDate={last.date}
-      />
+      <Text tone="muted">{copy.futureTapHint}</Text>
     </Card>
+    <DayCard
+      day={day}
+      lean={leanOf(day.moonHouse)}
+      nextGood={nextGoodDay(ahead, day.date)}
+      lastDate={last.date}
+    />
+    </>
   );
 }
 

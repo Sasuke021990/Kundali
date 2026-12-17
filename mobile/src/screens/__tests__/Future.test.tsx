@@ -53,17 +53,24 @@ async function openFuture(
   await settle();
 }
 
-it('shows four cards, in order, for a saved profile', async () => {
+it('shows five cards, in order, for a saved profile', async () => {
   await openFuture();
   const names = screen
     .getAllByRole('header')
     .map((node) => node.props.accessibilityLabel ?? node.props.children)
     .filter((name) =>
-      [copy.futureSummaryName, copy.futureDaysName, copy.futureChaptersName, copy.futureShaniName].includes(name),
+      [
+        copy.futureSummaryName,
+        copy.futureDaysName,
+        copy.futureDayName,
+        copy.futureChaptersName,
+        copy.futureShaniName,
+      ].includes(name),
     );
   expect(names).toEqual([
     copy.futureSummaryName,
     copy.futureDaysName,
+    copy.futureDayName,
     copy.futureChaptersName,
     copy.futureShaniName,
   ]);
@@ -138,7 +145,7 @@ it('asks for a profile before it can show anything', async () => {
 
 it('renders no card twice when both answers arrive', async () => {
   await openFuture();
-  for (const id of ['future-summary', 'days-ahead', 'life-chapters', 'shani-card']) {
+  for (const id of ['future-summary', 'days-ahead', 'day-card', 'life-chapters', 'shani-card']) {
     expect(screen.getAllByTestId(id)).toHaveLength(1);
   }
 });

@@ -162,15 +162,19 @@ export const LEAN_READING: Readonly<Record<AreaBand, string>> = {
   quiet: 'saying little about',
 };
 
-/** One line of tradition for each planet's life period. Positive or neutral. */
-export const PERIOD_NOTE: Readonly<Record<PlanetName, string>> = {
-  Sun: 'Tradition links Surya’s period with authority, confidence and public life.',
-  Moon: 'Tradition links Chandra’s period with home, feelings and care for others.',
-  Mars: 'Tradition links Mangala’s period with energy, courage, land and property.',
-  Mercury: 'Tradition links Budha’s period with learning, trade and communication.',
-  Jupiter: 'Tradition links Guru’s period with growth, teachers, wisdom and family.',
-  Venus: 'Tradition links Shukra’s period with comfort, art, relationships and pleasures.',
-  Saturn: 'Tradition links Shani’s period with hard work, patience and responsibility.',
-  Rahu: 'Tradition links Rahu’s period with ambition, change and the unfamiliar.',
-  Ketu: 'Tradition links Ketu’s period with letting go, inner study and detachment.',
+/**
+ * What tradition links each planet's period with, inside "Tradition links
+ * {planet}’s period with {theme}." The same theme serves a sub-period.
+ * Positive or neutral.
+ */
+export const PERIOD_THEME: Readonly<Record<PlanetName, string>> = {
+  Sun: 'authority, confidence and public life',
+  Moon: 'home, feelings and care for others',
+  Mars: 'energy, courage, land and property',
+  Mercury: 'learning, trade and communication',
+  Jupiter: 'growth, teachers, wisdom and family',
+  Venus: 'comfort, art, relationships and pleasures',
+  Saturn: 'hard work, patience and responsibility',
+  Rahu: 'ambition, change and the unfamiliar',
+  Ketu: 'letting go, inner study and detachment',
 };

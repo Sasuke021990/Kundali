@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { copy, fill, GRAHA } from '../copy';
+import { copy, fill, GRAHA, RASHI } from '../copy';
 import { HOUSE_ORDINAL, HOUSE_TOPIC } from '../copy/birth';
 import { LEAN_READING, OUTSHONE, TARA_GLOSS, TARA_NAME } from '../copy/future';
 import { AREA_NOUN } from '../copy/areas';
@@ -12,6 +12,8 @@ import type { FutureDay } from '../domain/futureDay';
 import { describeDate, describeWeekday } from '../domain/time';
 import { TERM_WORD, type GlossaryKey } from '../copy/glossary';
 import { MIN_TAP, space } from '../theme/tokens';
+import { Card } from './Card';
+import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
 
@@ -32,7 +34,8 @@ export interface DayCardProps {
 }
 
 /**
- * One day of the calendar as something to plan around.
+ * The day chosen on the calendar, in a card of its own under it, as
+ * something to plan around.
  *
  * The plan comes first: why the day reads as it does, then what it suits,
  * what suits another day, and what helps. The reasons in full - the day's
@@ -45,7 +48,8 @@ export function DayCard({ day, lean, nextGood, lastDate }: DayCardProps) {
   const opening = [plan.why, plan.weight, plan.lean].filter(Boolean).join(' ');
 
   return (
-    <View testID="day-card" style={styles.card}>
+    <Card testID="day-card" style={styles.card}>
+      <PlainHeading name={copy.futureDayName} />
       <Text variant="label" tone="muted">
         {describeWeekday(day.date)}
       </Text>
@@ -66,7 +70,7 @@ export function DayCard({ day, lean, nextGood, lastDate }: DayCardProps) {
       ) : null}
       {day.signChanges.map((change) => (
         <Text key={change.planet}>
-          {fill(copy.futureSignChange, { planet: GRAHA[change.planet], sign: change.sign })}
+          {fill(copy.futureSignChange, { planet: GRAHA[change.planet], sign: RASHI[change.sign] })}
         </Text>
       ))}
 
@@ -88,7 +92,7 @@ export function DayCard({ day, lean, nextGood, lastDate }: DayCardProps) {
         <Text tone="accent">{open ? copy.futureFewerDetails : copy.futureMoreDetails}</Text>
       </Pressable>
       {open ? <Details day={day} lean={lean} /> : null}
-    </View>
+    </Card>
   );
 }
 
@@ -164,7 +168,7 @@ function Section({ title, term, children }: { title: string; term?: GlossaryKey;
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space.sm, marginTop: space.md },
+  card: { gap: space.sm },
   block: { gap: space.xs },
   item: { flexDirection: 'row', gap: space.sm },
   itemText: { flexShrink: 1 },

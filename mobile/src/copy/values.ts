@@ -353,6 +353,26 @@ export const GRAHA: Record<PlanetName, string> = {
 };
 
 /**
+ * The twelve signs by their Sanskrit names, as GRAHA does for the planets.
+ * The contract keeps the English names; a component that shows a sign to a
+ * reader reads it through here.
+ */
+export const RASHI: Record<SignName, string> = {
+  Aries: 'Mesha',
+  Taurus: 'Vrishabha',
+  Gemini: 'Mithuna',
+  Cancer: 'Karka',
+  Leo: 'Simha',
+  Virgo: 'Kanya',
+  Libra: 'Tula',
+  Scorpio: 'Vrishchika',
+  Sagittarius: 'Dhanu',
+  Capricorn: 'Makara',
+  Aquarius: 'Kumbha',
+  Pisces: 'Meena',
+};
+
+/**
  * The same lookup for a field typed as a plain string. A body this build has
  * never heard of keeps the server's word for it: unlike a code, that is a name.
  */
