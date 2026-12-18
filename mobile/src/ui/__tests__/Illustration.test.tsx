@@ -11,7 +11,15 @@ it('has a file in the assets folder for every picture it can show', () => {
     (name) => !fs.existsSync(path.join(folder, `${name}.webp`)),
   );
   expect(missing).toEqual([]);
-  expect(ILLUSTRATION_NAMES).toHaveLength(19);
+  expect(ILLUSTRATION_NAMES).toHaveLength(22);
+});
+
+it('keeps a male and a female picture for Self, Career and Health, and no single one', () => {
+  for (const area of ['self', 'career', 'health']) {
+    expect(ILLUSTRATION_NAMES).toContain(`area-${area}-male`);
+    expect(ILLUSTRATION_NAMES).toContain(`area-${area}-female`);
+    expect(ILLUSTRATION_NAMES).not.toContain(`area-${area}`);
+  }
 });
 
 it('shows a picture by name, and keeps it from screen readers', async () => {

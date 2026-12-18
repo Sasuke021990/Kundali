@@ -34,8 +34,8 @@ afterEach(() => {
   store.close();
 });
 
-async function openAreas(withTiming = true) {
-  await store.saveProfile(ASHA, CHART, VERSIONS);
+async function openAreas(withTiming = true, profile: Profile = ASHA) {
+  await store.saveProfile(profile, CHART, VERSIONS);
   if (withTiming) await store.putResult('timing:asha:2026-12-07', TIMING, VERSIONS, 'asha');
   await renderScreen(
     <ReadingScreen onAdd={jest.fn()} />,
@@ -87,11 +87,18 @@ it('gives each area a tile in its own colour', async () => {
   }
 });
 
+const PERSON_AREAS = new Set<AreaId>(['self', 'career', 'health']);
+
+/** The picture an area shows for a profile of this sex. */
+function pictureFor(id: AreaId, sex: 'male' | 'female') {
+  return PERSON_AREAS.has(id) ? `illustration-area-${id}-${sex}` : `illustration-area-${id}`;
+}
+
 it('leads each of the six tiles with its own picture', async () => {
   const areas = await openAreas();
   for (const id of AREA_ORDER) {
     expect(
-      within(areas.getByTestId(`area-tile-${id}`)).getByTestId(`illustration-area-${id}`, {
+      within(areas.getByTestId(`area-tile-${id}`)).getByTestId(pictureFor(id, 'female'), {
         includeHiddenElements: true,
       }),
     ).toBeTruthy();
@@ -276,5 +283,38 @@ describe('pictures line up with their words', () => {
     expect(StyleSheet.flatten(top.props.style).flexDirection).toBe('row');
     expect(within(top).getByTestId('illustration-area-money', { includeHiddenElements: true })).toBeTruthy();
     expect(within(top).getByRole('header', { name: copy.areaMoney })).toBeTruthy();
+  });
+});
+
+describe('pictures that follow the profile’s sex', () => {
+  const hidden = { includeHiddenElements: true };
+
+  it.each(['male', 'female'] as const)(
+    'shows the %s pictures on the tiles and on an open area',
+    async (sex) => {
+      const areas = await openAreas(true, { ...ASHA, sex });
+      for (const id of AREA_ORDER) {
+        expect(within(areas.getByTestId(`area-tile-${id}`)).getByTestId(pictureFor(id, sex), hidden)).toBeTruthy();
+      }
+      const other = sex === 'male' ? 'female' : 'male';
+      expect(areas.queryByTestId(`illustration-area-self-${other}`, hidden)).toBeNull();
+      const self = await openArea(areas, 'self');
+      expect(self.getByTestId(`illustration-area-self-${sex}`, hidden)).toBeTruthy();
+    },
+  );
+
+  it('shows icons for Self, Career and Health until the sex is known', async () => {
+    const areas = await openAreas(true, { ...ASHA, sex: null });
+    for (const id of AREA_ORDER) {
+      const tile = within(areas.getByTestId(`area-tile-${id}`));
+      if (PERSON_AREAS.has(id)) {
+        expect(tile.getByTestId(`area-tile-${id}-icon`, hidden)).toBeTruthy();
+        expect(tile.queryByTestId(new RegExp(`^illustration-area-${id}`), hidden)).toBeNull();
+      } else {
+        expect(tile.getByTestId(`illustration-area-${id}`, hidden)).toBeTruthy();
+      }
+    }
+    const career = await openArea(areas, 'career');
+    expect(career.getByTestId('area-career-icon', hidden)).toBeTruthy();
   });
 });

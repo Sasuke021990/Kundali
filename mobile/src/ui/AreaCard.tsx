@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, View } from 'react-native';
 
 import { AREA_LINE } from '../copy/areas';
@@ -7,8 +8,9 @@ import type { DashaLevel } from '../domain/rules/facts';
 import type { Coming, LiveLord } from '../domain/rules/markers';
 import { describeDate } from '../domain/time';
 import type { AreaBand, AreaVerdict } from '../domain/rules/verdict';
-import { space } from '../theme/tokens';
-import { AREA_LOOK } from './areaLook';
+import { radius, space, tiles } from '../theme/tokens';
+import { AREA_LOOK, areaPicture } from './areaLook';
+import type { Sex } from '../store/store';
 import { Illustration } from './Illustration';
 import { PlainHeading } from './PlainHeading';
 import { reasonsFromRules } from './reason';
@@ -45,6 +47,8 @@ function sentenceFor(marker: Coming): string {
 
 export interface AreaCardProps {
   verdict: AreaVerdict;
+  /** The shown profile's sex, which picks the picture of a person. */
+  sex: Sex | null;
   /** The period lord tied to this area now, if one is. */
   live: LiveLord | null;
   /** `YYYY-MM-DD`, the day that period ends, when the saved timing has it. */
@@ -68,15 +72,27 @@ export interface AreaCardProps {
  *
  * No line says "your", so the card reads the same on anyone's chart.
  */
-export function AreaCard({ verdict, live, liveUntil, coming }: AreaCardProps) {
+export function AreaCard({ verdict, sex, live, liveUntil, coming }: AreaCardProps) {
   const id = `area-${verdict.area}`;
   const houses = [...AREAS[verdict.area].primary, ...AREAS[verdict.area].folded];
   const next = coming[0];
   const look = AREA_LOOK[verdict.area];
+  const picture = areaPicture(verdict.area, sex);
   return (
     <Tile tone={look.tone} large testID={id}>
       <View testID={`${id}-top`} style={styles.top}>
-        {look.picture ? <Illustration name={look.picture} size={112} /> : null}
+        {picture ? (
+          <Illustration name={picture} size={112} />
+        ) : (
+          <View
+            testID={`${id}-icon`}
+            style={styles.icon}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <Ionicons name={look.icon} size={48} color={tiles[look.tone].title} accessible={false} />
+          </View>
+        )}
         <View style={styles.words}>
           <PlainHeading name={look.title} />
           <Text variant="label">{AREA_BAND_WORD[verdict.band]}</Text>
@@ -109,4 +125,12 @@ export function AreaCard({ verdict, live, liveUntil, coming }: AreaCardProps) {
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   words: { flex: 1, gap: space.xs },
+  icon: {
+    width: 112,
+    height: 112,
+    borderRadius: radius.pill,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

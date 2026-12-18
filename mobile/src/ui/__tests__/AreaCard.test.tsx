@@ -52,7 +52,7 @@ async function show(
 ) {
   return render(
     <ThemeProvider>
-      <AreaCard verdict={verdictValue} live={null} liveUntil={null} coming={[]} {...extra} />
+      <AreaCard verdict={verdictValue} sex="female" live={null} liveUntil={null} coming={[]} {...extra} />
     </ThemeProvider>,
   );
 }
