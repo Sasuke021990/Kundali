@@ -67,7 +67,7 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
     [ranked, facts],
   );
 
-  const summary = summariseReading({ ranked, live });
+  const summary = summariseReading({ ranked, live, timed: timing !== null });
 
   // The day each running level hands over, which is the day it ends.
   const until = (lord: LiveLord | null): string | null =>

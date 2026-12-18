@@ -195,6 +195,9 @@ it('still bands the areas when no timing is saved, minus the period rules', asyn
   const areas = await openAreas(false);
   expect(areas.getAllByTestId(/^area-tile-[a-z]+$/)).toHaveLength(6);
   expect(areas.queryByText(copy.areaActivePill)).toBeNull();
+  // Says why nothing is active, instead of leaving the line out unexplained.
+  const live = within(areas.getByTestId('summary-live'));
+  expect(live.getByText('Shown once Today has worked out the day.')).toBeTruthy();
 });
 
 it('marks the areas the current period lord is tied to', async () => {

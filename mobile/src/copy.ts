@@ -372,6 +372,7 @@ export const copy = {
   readingLiveBoth: '{main}’s period works through {mainAreas}, and {sub}’s sub-period through {subAreas}.',
   readingLiveMain: '{planet}’s period works through {areas}.',
   readingLiveSub: '{planet}’s sub-period works through {areas}.',
+  readingLiveWaiting: 'Shown once Today has worked out the day.',
   readingListLast: '{rest}, and {last}',
   readingListBreak: ', ',
   /**
