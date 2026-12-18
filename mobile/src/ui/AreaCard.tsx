@@ -1,26 +1,22 @@
+import { StyleSheet } from 'react-native';
+
 import { AREA_LINE } from '../copy/areas';
 import { copy, fill, GRAHA } from '../copy';
-import { AREAS, type AreaId } from '../domain/rules/areas';
+import { AREAS } from '../domain/rules/areas';
 import type { DashaLevel } from '../domain/rules/facts';
 import type { Coming, LiveLord } from '../domain/rules/markers';
 import { describeDate } from '../domain/time';
 import type { AreaBand, AreaVerdict } from '../domain/rules/verdict';
-import { Card } from './Card';
+import { AREA_LOOK } from './areaLook';
+import { Illustration } from './Illustration';
 import { PlainHeading } from './PlainHeading';
 import { reasonsFromRules } from './reason';
 import { Text } from './Text';
+import { Tile } from './Tile';
 import { WhyPanel } from './WhyPanel';
 
-const AREA_TITLE: Record<AreaId, string> = {
-  self: copy.areaSelf,
-  money: copy.areaMoney,
-  home: copy.areaHome,
-  career: copy.areaCareer,
-  partnership: copy.areaPartnership,
-  health: copy.areaHealth,
-};
-
-const BAND_WORD: Record<AreaBand, string> = {
+/** The plain word for where an area stands, as its card and tile say it. */
+export const AREA_BAND_WORD: Record<AreaBand, string> = {
   strong: copy.areaStrong,
   favourable: copy.areaFavourable,
   divided: copy.areaDivided,
@@ -75,10 +71,12 @@ export function AreaCard({ verdict, live, liveUntil, coming }: AreaCardProps) {
   const id = `area-${verdict.area}`;
   const houses = [...AREAS[verdict.area].primary, ...AREAS[verdict.area].folded];
   const next = coming[0];
+  const look = AREA_LOOK[verdict.area];
   return (
-    <Card testID={id}>
-      <PlainHeading name={AREA_TITLE[verdict.area]} />
-      <Text variant="label">{BAND_WORD[verdict.band]}</Text>
+    <Tile tone={look.tone} large testID={id}>
+      {look.picture ? <Illustration name={look.picture} size={180} style={styles.picture} /> : null}
+      <PlainHeading name={look.title} />
+      <Text variant="label">{AREA_BAND_WORD[verdict.band]}</Text>
       <Text>{AREA_LINE[verdict.area][verdict.band]}</Text>
 
       {live ? (
@@ -99,6 +97,10 @@ export function AreaCard({ verdict, live, liveUntil, coming }: AreaCardProps) {
         note={copy.areaWeighting}
         testID={`${id}-why`}
       />
-    </Card>
+    </Tile>
   );
 }
+
+const styles = StyleSheet.create({
+  picture: { alignSelf: 'center' },
+});
