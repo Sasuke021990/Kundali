@@ -55,6 +55,15 @@ export function describeWeekday(date: string): string {
   return `${WEEKDAYS[new Date(`${date}T12:00:00Z`).getUTCDay()]}, ${describeDate(date)}`;
 }
 
+const SHORT_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** `2026-12-15` → `Tue 15 Dec`, for a tile with room for little. */
+export function describeShortDay(date: string): string {
+  const [, month, day] = date.split('-').map(Number);
+  const weekday = SHORT_WEEKDAYS[new Date(`${date}T12:00:00Z`).getUTCDay()];
+  return `${weekday} ${day} ${MONTHS[month - 1].slice(0, 3)}`;
+}
+
 /** `2034-04-07` → `April 2034`, for a date years off where the day is noise. */
 export function describeMonth(date: string): string {
   const [year, month] = date.split('-').map(Number);

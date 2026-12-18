@@ -16,11 +16,13 @@ export type PlainHeadingProps = {
   termWord?: string;
   /** For a card whose own tests name its heading. */
   testID?: string;
+  /** Sets the claim large, for a header card's one big statement. */
+  large?: boolean;
 } & (
   | {
       /** The whole claim, in plain words. This is what the card leads with. */
       line: string;
-      /** Which section this is, centred above the claim. */
+      /** Which section this is, above the claim. */
       name?: string;
     }
   | {
@@ -44,16 +46,20 @@ export type PlainHeadingProps = {
  * heading and the sentence is text: two headings on one card would make a
  * reader moving by heading stop twice for the same thing.
  */
-export function PlainHeading({ line, name, term, termWord, testID }: PlainHeadingProps) {
+export function PlainHeading({ line, name, term, termWord, testID, large = false }: PlainHeadingProps) {
   return (
     <View style={styles.group}>
       {name ? (
-        <Text variant="title" tone="muted" accessibilityRole="header" style={styles.name}>
+        <Text variant="title" accessibilityRole="header">
           {name}
         </Text>
       ) : null}
       {line ? (
-        <Text variant="title" accessibilityRole={name ? undefined : 'header'} testID={testID}>
+        <Text
+          variant={large ? 'heading' : 'title'}
+          accessibilityRole={name ? undefined : 'header'}
+          testID={testID}
+        >
           {line}
         </Text>
       ) : null}
@@ -69,5 +75,4 @@ function wordFor(key: string): string {
 
 const styles = StyleSheet.create({
   group: { gap: space.xs },
-  name: { textAlign: 'center' },
 });

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import React from 'react';
 
 import timingFixture from '../../api/__fixtures__/timing.json';
@@ -44,11 +44,12 @@ async function openReading({ profile = true } = {}) {
   );
 }
 
-it('reads the five areas without going through a chart', async () => {
+it('reads the six areas without going through a chart', async () => {
   await openReading();
   const areas = within(await screen.findByTestId('areas'));
-  expect(areas.getAllByTestId(/^area-[a-z]+$/)).toHaveLength(5);
-  expect(areas.getByText(AREA_LINE.money.favourable)).toBeTruthy();
+  expect(areas.getAllByTestId(/^area-tile-[a-z]+$/)).toHaveLength(6);
+  await fireEvent.press(areas.getByTestId('area-tile-money'));
+  expect(screen.getByText(AREA_LINE.money.favourable)).toBeTruthy();
 });
 
 it('shows no chart diagram of its own', async () => {

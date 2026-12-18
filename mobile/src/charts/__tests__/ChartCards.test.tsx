@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import timingFixture from '../../api/__fixtures__/timing.json';
 import type { NatalChartResult, TimingResult } from '../../api/client';
@@ -7,6 +8,7 @@ import { copy } from '../../copy';
 import { CHANDRA_NOTE, RISING_NOTE, STAR_NOTE } from '../../copy/birth';
 import { CHART } from '../../domain/__tests__/fakeApi';
 import { ThemeProvider } from '../../theme/ThemeProvider';
+import { tiles } from '../../theme/tokens';
 import { AtBirth } from '../AtBirth';
 import { RightNow } from '../RightNow';
 import { Strengths } from '../Strengths';
@@ -131,7 +133,10 @@ describe('Right now', () => {
     await show(<RightNow timing={TIMING} />);
     expect(screen.getByRole('header', { name: copy.chartRightNowName })).toBeTruthy();
     expect(screen.getByText('As of 7 December 2026.')).toBeTruthy();
-    expect(screen.getAllByTestId(/^now-/).map((row) => row.props.children)).toEqual([
+    const lines = screen
+      .getAllByTestId(/^now-/)
+      .map((row) => within(row).getByText(/ is passing through /).props.children);
+    expect(lines).toEqual([
       'Guru is passing through the sixth house: daily work and obstacles.',
       'Shani is passing through the first house: the self.',
       'Rahu is passing through the eleventh house: gains and allies.',
@@ -145,5 +150,31 @@ describe('Right now', () => {
     expect(screen.getByRole('header', { name: copy.chartRightNowName })).toBeTruthy();
     expect(screen.getByText(copy.chartNowNone)).toBeTruthy();
     expect(screen.queryAllByTestId(/^now-/)).toHaveLength(0);
+  });
+});
+
+describe('the pastel chart cards', () => {
+  const tone = (id: string) => StyleSheet.flatten(screen.getByTestId(id).props.style).backgroundColor;
+  const hidden = { includeHiddenElements: true };
+
+  it('sets each fact at birth on a lavender row, led by its icon', async () => {
+    await show(<AtBirth chart={CHART} />);
+    for (const id of ['birth-rising', 'birth-chandra', 'birth-star']) {
+      expect(tone(id)).toBe(tiles.lavender.fill);
+      expect(screen.getByTestId(`${id}-icon`, hidden)).toBeTruthy();
+    }
+  });
+
+  it('sets most support on mint and least support on peach', async () => {
+    await show(<Strengths chart={CHART} />);
+    expect(tone('strengths-most')).toBe(tiles.mint.fill);
+    expect(tone('strengths-least')).toBe(tiles.peach.fill);
+  });
+
+  it('leads each slow planet with its picture', async () => {
+    await show(<RightNow timing={TIMING} />);
+    const row = within(screen.getByTestId('now-Saturn'));
+    expect(row.getByTestId('illustration-planet-shani', hidden)).toBeTruthy();
+    expect(within(screen.getByTestId('now-Jupiter')).getByTestId('illustration-planet-guru', hidden)).toBeTruthy();
   });
 });

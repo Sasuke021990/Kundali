@@ -45,7 +45,7 @@ describe('the rule set', () => {
   it('gives every fired rule an area the ranking knows', () => {
     const facts = chartFacts(CHART, TIMING);
     for (const rule of rulesFor(facts)) {
-      expect(['self', 'money', 'home', 'career', 'partnership']).toContain(rule.area);
+      expect(['self', 'money', 'home', 'career', 'partnership', 'health']).toContain(rule.area);
     }
   });
 

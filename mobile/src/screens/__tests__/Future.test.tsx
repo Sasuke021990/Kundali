@@ -69,9 +69,9 @@ it('shows four cards, in order, for a saved profile', async () => {
     );
   // The selected day is not a card on the page: it opens over it, on a tap.
   expect(names).toEqual([
+    copy.futureChaptersName,
     copy.futureSummaryName,
     copy.futureDaysName,
-    copy.futureChaptersName,
     copy.futureShaniName,
   ]);
 });
@@ -97,14 +97,14 @@ describe('on 18 December 2026', () => {
     await fireEvent.press(screen.getByLabelText('18 December 2026, a mixed day, today'));
     const card = within(screen.getByTestId('day-card'));
     expect(card.getByText('Friday, 18 December 2026')).toBeTruthy();
-    // Chandra is in the first house that day: the self, which Reading finds
-    // this chart strongest on. Without the saved chart the line names only the house.
-    expect(card.getByText(/Its attention leans towards the self, an area this chart supports strongly\.$/)).toBeTruthy();
+    // Chandra is in the first house that day: the self, which Life finds this
+    // chart mostly good for. Without the saved chart the line names only the house.
+    expect(card.getByText(/Its attention leans towards the self, an area this chart mostly supports\.$/)).toBeTruthy();
   });
 
   it('counts the days left in the forecast from today', async () => {
     await openFuture();
-    expect(within(screen.getByTestId('summary-days')).getByText('Next 3 days:')).toBeTruthy();
+    expect(within(screen.getByTestId('summary-days')).getByText(/ of 3$/)).toBeTruthy();
   });
 });
 
@@ -116,7 +116,7 @@ it('names whose future this is', async () => {
 it('still shows the chapters when no forecast is cached', async () => {
   await openFuture({ forecast: OFFLINE });
   expect(screen.getByTestId('life-chapters')).toBeTruthy();
-  expect(screen.getByTestId('summary-period')).toBeTruthy();
+  expect(screen.queryByTestId('future-summary')).toBeNull();
   expect(screen.getByText(copy.futureNoForecast)).toBeTruthy();
   expect(screen.queryByTestId('days-ahead')).toBeNull();
   expect(screen.queryByTestId('shani-card')).toBeNull();

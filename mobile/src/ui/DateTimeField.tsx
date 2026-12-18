@@ -39,7 +39,7 @@ export function DateTimeField({
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={() => setOpen(true)}
-        style={[styles.field, { borderColor: palette.border }]}
+        style={[styles.field, { backgroundColor: palette.surface }]}
       >
         <Text tone={value ? 'body' : 'muted'}>{display}</Text>
       </Pressable>
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     minHeight: MIN_TAP,
     justifyContent: 'center',
     paddingHorizontal: space.md,
-    borderWidth: 1,
+    borderWidth: 0,
     borderRadius: radius.sm,
   },
 });

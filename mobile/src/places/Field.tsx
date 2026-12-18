@@ -25,7 +25,12 @@ export function Field({ label, invalid = false, ...rest }: FieldProps) {
       autoCorrect={false}
       style={[
         styles.field,
-        { color: palette.text, borderColor: invalid ? palette.danger : palette.border },
+        {
+          color: palette.text,
+          backgroundColor: palette.surface,
+          borderColor: palette.danger,
+          borderWidth: invalid ? 1.5 : 0,
+        },
       ]}
       {...rest}
     />
@@ -35,7 +40,6 @@ export function Field({ label, invalid = false, ...rest }: FieldProps) {
 const styles = StyleSheet.create({
   field: {
     minHeight: MIN_TAP,
-    borderWidth: 1,
     borderRadius: radius.sm,
     paddingHorizontal: space.md,
     fontSize: 16,

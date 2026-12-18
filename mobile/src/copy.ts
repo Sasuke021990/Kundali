@@ -53,6 +53,7 @@ export const copy = {
   // --- Match ---------------------------------------------------------------
   matchScoreTitle: 'The eight measures',
   matchTotal: '{total} of {maximum} points.',
+  matchRingValue: '{total} of {maximum}',
   matchRoles:
     '{groom} was taken as the groom and {bride} as the bride. Several of the measures are counted in that order, so swapping the two can change the figures.',
   matchStandingNote:
@@ -190,6 +191,13 @@ export const copy = {
   profileOthers: 'Others',
   profileNone: 'No profiles yet.',
   profileShowing: 'Showing',
+  greetingMorning: 'Good morning',
+  greetingAfternoon: 'Good afternoon',
+  greetingEvening: 'Good evening',
+  greetingNamed: '{greeting}, {name}',
+  greetingShowing: 'Showing {name}’s chart',
+  greetingChoose: 'Choose whose chart is shown',
+  greetingManage: 'Add or edit people',
   profileChange: 'Change',
 
   // Chart.
@@ -333,6 +341,7 @@ export const copy = {
   areaHome: 'Home and family',
   areaCareer: 'Career and standing',
   areaPartnership: 'Partnership',
+  areaHealth: 'Health and routine',
   areaStrong: 'Strong',
   areaFavourable: 'Mostly good',
   areaDivided: 'Mixed',
@@ -369,6 +378,8 @@ export const copy = {
   areaSupporting: 'What supports it',
   areaOpposing: 'What works against it',
   areaLiveNow: 'Active now: {planet}’s period, until {end}, works through this area.',
+  areaActivePill: 'Active now',
+  areaBackLabel: 'Back to the life areas',
   areaLiveNowOpen: 'Active now: {planet}’s period works through this area.',
   areaLiveSubPeriod: 'Active now: {planet}’s sub-period, until {end}, works through this area.',
   areaLiveSubPeriodOpen: 'Active now: {planet}’s sub-period works through this area.',
@@ -384,7 +395,16 @@ export const copy = {
   futureTitle: 'What is ahead',
 
   // The Future tab as four cards: Summary, Days ahead, Life chapters, Shani.
-  futureSummaryName: 'Summary',
+  futureSummaryName: 'At a glance',
+  futureGlanceGood: 'Good days',
+  futureGlanceGoodValue: '{good} of {total}',
+  futureGlanceNextGood: 'Next good day',
+  futureGlanceNoGood: 'None before {date}',
+  futureGlanceSadeSati: 'Sade Sati',
+  futureGlanceSadeNow: 'Now',
+  futureGlanceSadePhase: 'Now, {phase} phase',
+  futureGlanceSadeFrom: 'From {month}',
+  futureGlanceSadeNone: 'None ahead',
   futureSummaryPeriod: 'Life period:',
   futureSummarySub: 'Sub-period:',
   futureSummaryDays: 'Next {n} days:',

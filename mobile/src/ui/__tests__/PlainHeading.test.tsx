@@ -52,11 +52,11 @@ describe('a card that also says which section it is', () => {
     expect(screen.getByText('A good day')).toBeTruthy();
   });
 
-  it('centres the name and not the claim', async () => {
+  it('sets the name at the left, as the restyle asks', async () => {
     await show(<PlainHeading name="Today’s verdict" line="A good day" />);
-    expect(StyleSheet.flatten(screen.getByText('Today’s verdict').props.style).textAlign).toBe(
-      'center',
-    );
+    expect(
+      StyleSheet.flatten(screen.getByText('Today’s verdict').props.style).textAlign,
+    ).not.toBe('center');
     expect(
       StyleSheet.flatten(screen.getByText('A good day').props.style).textAlign,
     ).toBeUndefined();

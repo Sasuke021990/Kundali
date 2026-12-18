@@ -87,8 +87,6 @@ export function FutureScreen() {
     return AREA_ORDER.map((id) => areaVerdict(id, facts));
   }, [saved]);
 
-  const cycle = mahadashas === 'loading' ? null : mahadashas;
-
   if (!selected || !today) {
     return (
       <View testID="future" style={styles.list}>
@@ -106,13 +104,14 @@ export function FutureScreen() {
         <Text tone="muted">{copy.futureLoading}</Text>
       ) : null}
 
-      {cycle || ready ? (
-        <FutureSummary
-          mahadashas={cycle}
-          today={today}
-          days={days}
-          cycles={ready?.saturn_cycles ?? null}
-        />
+      {mahadashas === 'loading' ? null : mahadashas ? (
+        <LifeChapters mahadashas={mahadashas} birthDate={selected.dob} today={today} />
+      ) : (
+        <Text tone="muted">{copy.futureNoCycle}</Text>
+      )}
+
+      {ready ? (
+        <FutureSummary today={today} days={days} cycles={ready.saturn_cycles} />
       ) : null}
 
       {days && days.length > 0 ? (
@@ -120,12 +119,6 @@ export function FutureScreen() {
       ) : null}
       {forecast === 'loading' || ready ? null : (
         <Text tone="muted">{copy.futureNoForecast}</Text>
-      )}
-
-      {mahadashas === 'loading' ? null : mahadashas ? (
-        <LifeChapters mahadashas={mahadashas} birthDate={selected.dob} today={today} />
-      ) : (
-        <Text tone="muted">{copy.futureNoCycle}</Text>
       )}
 
       {ready ? <ShaniCard cycles={ready.saturn_cycles} /> : null}

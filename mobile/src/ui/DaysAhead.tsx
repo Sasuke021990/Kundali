@@ -5,7 +5,7 @@ import { copy, fill } from '../copy';
 import type { DayLean } from '../domain/dayPlan';
 import { nextGoodDay, type FutureDay } from '../domain/futureDay';
 import { describeDate, describeMonth } from '../domain/time';
-import { MIN_TAP, radius, space } from '../theme/tokens';
+import { MIN_TAP, space, tiles, type TileTone } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Card } from './Card';
 import { DaySheet } from './DaySheet';
@@ -169,6 +169,7 @@ function Cell({
   onPress: () => void;
 }) {
   const { palette } = useTheme();
+  const tint = day && day.band !== 'ordinary' ? tiles[BAND_TONE[day.band]] : null;
   const label = day
     ? fill(copy.futureDayLabel, { date: describeDate(date), band: lower(BAND_WORD[day.band]) })
     : fill(copy.futureDayOutside, { date: describeDate(date) });
@@ -179,18 +180,21 @@ function Cell({
       accessibilityState={{ disabled: !day, selected: isChosen }}
       disabled={!day}
       onPress={onPress}
-      style={[
-        styles.cell,
-        isChosen ? { backgroundColor: palette.accentFill, borderRadius: radius.sm } : null,
-      ]}
+      style={styles.cell}
     >
       <View
+        testID={`day-number-${date}`}
         style={[
           styles.number,
-          isToday ? { borderColor: palette.accent, borderWidth: 1.5 } : null,
+          tint ? { backgroundColor: tint.fill } : null,
+          isToday ? { backgroundColor: palette.accentFill } : null,
+          isChosen ? { borderColor: palette.accent, borderWidth: 2 } : null,
         ]}
       >
-        <Text tone={day ? undefined : 'muted'} style={isChosen ? { color: palette.onAccent } : null}>
+        <Text
+          tone={day ? undefined : 'muted'}
+          style={isToday ? { color: palette.onAccent } : tint ? { color: tint.title } : null}
+        >
           {String(Number(date.slice(8)))}
         </Text>
       </View>
@@ -198,6 +202,13 @@ function Cell({
     </Pressable>
   );
 }
+
+/** Each verdict's tint on the calendar; an ordinary day stays plain. */
+const BAND_TONE: Record<Exclude<FutureDay['band'], 'ordinary'>, TileTone> = {
+  good: 'mint',
+  mixed: 'butter',
+  'avoid-deciding': 'peach',
+};
 
 function Mark({ band }: { band: FutureDay['band'] }) {
   const { palette } = useTheme();
@@ -270,9 +281,9 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   number: {
-    minWidth: 28,
-    height: 28,
-    borderRadius: 14,
+    minWidth: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -73,7 +73,7 @@ function tabIcon(route: keyof typeof ICON) {
 }
 
 export default function TabsLayout() {
-  const { palette } = useTheme();
+  const { palette, fonts } = useTheme();
   const { profiles } = useSelectedProfile();
   const loaded = useProfilesLoaded();
 
@@ -85,7 +85,8 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: palette.accent,
         tabBarInactiveTintColor: palette.textMuted,
-        tabBarStyle: { backgroundColor: palette.surface, borderTopColor: palette.border },
+        tabBarStyle: { backgroundColor: palette.background, borderTopColor: palette.border },
+        tabBarLabelStyle: { fontFamily: fonts.semibold },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Today', tabBarIcon: tabIcon('index') }} />

@@ -25,6 +25,7 @@ import { DateTimeField } from '../ui/DateTimeField';
 import { Notice } from '../ui/Notice';
 import { PrivacyNotice } from '../ui/PrivacyNotice';
 import { Screen } from '../ui/Screen';
+import { Illustration } from '../ui/Illustration';
 import { Text } from '../ui/Text';
 
 export interface ProfileFormScreenProps {
@@ -34,11 +35,13 @@ export interface ProfileFormScreenProps {
 }
 
 const NAME_MAX = 60;
+/** The welcome picture's side, small enough to leave the form in view. */
+const WELCOME = 200;
 const EARLIEST = new Date(1900, 0, 1);
 
 export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps) {
   const { api, store } = useServices();
-  const { reload } = useSelectedProfile();
+  const { profiles, reload } = useSelectedProfile();
   const { palette } = useTheme();
 
   const [accepted, setAccepted] = useState<boolean | null>(null);
@@ -77,6 +80,7 @@ export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps)
   if (!accepted) {
     return (
       <Screen title={copy.appName}>
+        <Illustration name="welcome" size={WELCOME} style={styles.welcome} />
         <PrivacyNotice onAccept={() => setAccepted(true)} />
       </Screen>
     );
@@ -154,6 +158,9 @@ export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps)
 
   return (
     <Screen title={editing ? copy.profileEdit : copy.profileAdd}>
+      {profiles.length === 0 && !editing ? (
+        <Illustration name="welcome" size={WELCOME} style={styles.welcome} />
+      ) : null}
       <View style={styles.group}>
         <Text variant="label" tone="muted">
           {copy.profileName}
@@ -165,7 +172,7 @@ export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps)
           maxLength={NAME_MAX}
           placeholder={copy.profileName}
           placeholderTextColor={palette.textMuted}
-          style={[styles.field, { color: palette.text, borderColor: palette.border }]}
+          style={[styles.field, { color: palette.text, backgroundColor: palette.surface }]}
         />
       </View>
 
@@ -227,7 +234,7 @@ export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps)
               keyboardType="numbers-and-punctuation"
               placeholder={copy.profileOffsetMinutes}
               placeholderTextColor={palette.textMuted}
-              style={[styles.field, { color: palette.text, borderColor: palette.border }]}
+              style={[styles.field, { color: palette.text, backgroundColor: palette.surface }]}
             />
             {offsetMinutes === null ? null : <Text tone="muted">{formatOffset(offsetMinutes)}</Text>}
           </View>
@@ -276,9 +283,10 @@ function newId(): string {
 
 const styles = StyleSheet.create({
   group: { gap: space.sm },
+  welcome: { alignSelf: 'center' },
   field: {
     minHeight: MIN_TAP,
-    borderWidth: 1,
+    borderWidth: 0,
     borderRadius: radius.sm,
     paddingHorizontal: space.md,
     fontSize: 16,

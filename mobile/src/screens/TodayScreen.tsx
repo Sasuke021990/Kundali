@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, View } from 'react-native';
 
 import type { NatalChartResult, TimingResult } from '../api/client';
 import { messageFor, type Failure } from '../api/failures';
@@ -18,15 +18,13 @@ import { PlacePicker } from '../places/PlacePicker';
 import { useAppState, useSelectedProfile, useServices } from '../services';
 import type { Profile } from '../store/store';
 import { Button } from '../ui/Button';
-import { Card } from '../ui/Card';
 import { DashaCard, type DashaCardProps } from '../ui/DashaCard';
 import { LocationGate } from '../ui/LocationGate';
 import { Notice } from '../ui/Notice';
 import { dayVerdict, type DayVerdict } from '../domain/dayVerdict';
 import { PanchangaCard } from '../ui/PanchangaCard';
-import { PlainHeading } from '../ui/PlainHeading';
 import { BAND_WORD, VerdictBand } from '../ui/VerdictBand';
-import { ProfileSwitcher } from '../ui/ProfileSwitcher';
+import { Greeting } from '../ui/Greeting';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
 import { UpdateBanner } from '../ui/UpdateBanner';
@@ -230,7 +228,8 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
   const verdict = judged ? dayVerdict(judged, timing, now) : null;
 
   return (
-    <Screen title="Today">
+    <Screen>
+      <Greeting now={now} timezone={observer.timezone} />
       <UpdateBanner />
       {active ? (
         <Notice
@@ -256,37 +255,36 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
       ) : null}
       {!view ? <Text tone="muted">{copy.todayLoading}</Text> : null}
 
-      <ProfileSwitcher />
-
-      {judged && verdict && !expired ? (
-        <Card testID="day-summary">
-          <PlainHeading name={copy.todaySummaryName} />
-          <Text>
-            {summarise({
-              verdict: BAND_WORD[verdict.band],
-              chapter: dasha
-                ? {
-                    lord: dasha.levels.chapter.lord,
-                    name: dasha.name,
-                    isSelf: dasha.profileId === ownId,
-                  }
-                : null,
-              dayLord: judged.solar_day.day_lord,
-              tithi: judged.attributes.tithi.name,
-              nakshatra: judged.attributes.nakshatra.name,
-              yoga: judged.attributes.yoga.name,
-              karana: judged.attributes.karana.name,
-            })}
-          </Text>
-        </Card>
-      ) : null}
       {verdict ? (
         <VerdictBand
           verdict={verdict}
           partial={selected === null}
           means={verdictMeans(verdict, timing)}
           past={expired !== null}
-        />
+          picture="today"
+        >
+          {judged && !expired ? (
+            <View testID="day-summary">
+              <Text>
+                {summarise({
+                  verdict: BAND_WORD[verdict.band],
+                  chapter: dasha
+                    ? {
+                        lord: dasha.levels.chapter.lord,
+                        name: dasha.name,
+                        isSelf: dasha.profileId === ownId,
+                      }
+                    : null,
+                  dayLord: judged.solar_day.day_lord,
+                  tithi: judged.attributes.tithi.name,
+                  nakshatra: judged.attributes.nakshatra.name,
+                  yoga: judged.attributes.yoga.name,
+                  karana: judged.attributes.karana.name,
+                })}
+              </Text>
+            </View>
+          ) : null}
+        </VerdictBand>
       ) : null}
       {dasha ? <DashaCard {...dasha} isSelf={dasha.profileId === ownId} /> : null}
       {selected ? null : <Button title={copy.todayAddProfile} onPress={onAdd} />}

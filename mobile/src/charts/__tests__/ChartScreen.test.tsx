@@ -18,6 +18,7 @@ import {
   screenApi,
   VERSIONS,
 } from '../../screens/__tests__/harness';
+import { palette, radius } from '../../theme/tokens';
 
 const TIMING = timingFixture.body.result as unknown as TimingResult;
 
@@ -284,4 +285,13 @@ it('keeps the detailed sections off the screen', async () => {
   }
   // And the five life areas have their own tab.
   expect(screen.queryByTestId('areas')).toBeNull();
+});
+
+it('sets the chart in a white card with rounded corners', async () => {
+  await withProfile();
+  await renderScreen(<ChartScreen onAdd={jest.fn()} />, offlineApi(), store);
+  const card = StyleSheet.flatten((await screen.findByTestId('chart-diagram-card')).props.style);
+  expect(card.backgroundColor).toBe(palette.background);
+  expect(card.borderRadius).toBe(radius.md);
+  expect(within(screen.getByTestId('chart-diagram-card')).getByTestId('north-chart')).toBeTruthy();
 });

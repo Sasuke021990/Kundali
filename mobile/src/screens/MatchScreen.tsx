@@ -5,7 +5,8 @@ import { copy, fill } from '../copy';
 import { loadMatch, type MatchOutcome } from '../domain/match';
 import { useSelectedProfile, useServices } from '../services';
 import type { Profile } from '../store/store';
-import { space } from '../theme/tokens';
+import { radius, space } from '../theme/tokens';
+import { Illustration } from '../ui/Illustration';
 import { ManglikCard } from '../ui/ManglikCard';
 import { MatchScore } from '../ui/MatchScore';
 import { RolePicker } from '../ui/RolePicker';
@@ -60,6 +61,7 @@ export function MatchScreen() {
 
   return (
     <View style={styles.page}>
+      <Illustration name="match" aspect={1344 / 928} style={styles.picture} />
       <View style={styles.roles}>
         <RolePicker
           testID="role-groom"
@@ -118,4 +120,5 @@ function Outcome({
 const styles = StyleSheet.create({
   page: { gap: space.lg },
   roles: { flexDirection: 'row', gap: space.lg },
+  picture: { borderRadius: radius.md },
 });

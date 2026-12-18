@@ -6,7 +6,7 @@
     "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "plugins": [
       "expo-router",
       [
@@ -15,7 +15,9 @@
           "locationWhenInUsePermission": "Sunrise and Rahu Kaalam depend on where you are. The app uses your approximate location, rounded to about 1 km."
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-font",
+      "expo-splash-screen"
     ],
     "experiments": {
       "typedRoutes": true

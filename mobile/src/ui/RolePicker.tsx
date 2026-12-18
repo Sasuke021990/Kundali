@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Profile } from '../store/store';
-import { MIN_TAP, space } from '../theme/tokens';
+import { MIN_TAP, radius, space } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeProvider';
 import { Text } from './Text';
 
 export interface RolePickerProps {
@@ -24,6 +25,7 @@ export interface RolePickerProps {
  * reader setting two roles is comparing the lists, not switching between them.
  */
 export function RolePicker({ label, profiles, chosen, onChoose, testID }: RolePickerProps) {
+  const { palette } = useTheme();
   return (
     <View testID={testID} style={styles.group}>
       <Text variant="label" tone="muted">
@@ -35,11 +37,12 @@ export function RolePicker({ label, profiles, chosen, onChoose, testID }: RolePi
           <Pressable
             key={profile.id}
             accessibilityRole="button"
+            accessibilityLabel={profile.name}
             accessibilityState={{ selected: picked }}
             onPress={() => onChoose(profile)}
-            style={styles.tap}
+            style={[styles.tap, { backgroundColor: picked ? palette.accentFill : palette.surface }]}
           >
-            <Text tone={picked ? 'accent' : 'body'}>{profile.name}</Text>
+            <Text style={{ color: picked ? palette.onAccent : palette.text }}>{profile.name}</Text>
           </Pressable>
         );
       })}
@@ -49,5 +52,11 @@ export function RolePicker({ label, profiles, chosen, onChoose, testID }: RolePi
 
 const styles = StyleSheet.create({
   group: { flex: 1, gap: space.xs },
-  tap: { minHeight: MIN_TAP, justifyContent: 'center' },
+  tap: {
+    minHeight: MIN_TAP,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: radius.pill,
+    paddingHorizontal: space.lg,
+  },
 });

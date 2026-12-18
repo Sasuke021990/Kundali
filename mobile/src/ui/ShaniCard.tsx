@@ -6,11 +6,13 @@ import type { GlossaryKey } from '../copy/glossary';
 import type { SadeSatiPhase } from '../copy/values';
 import { dayOf } from '../domain/dasha';
 import { describeDob } from '../domain/time';
-import { space } from '../theme/tokens';
-import { Card } from './Card';
+import { radius, space } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeProvider';
+import { Illustration } from './Illustration';
 import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
+import { Tile } from './Tile';
 
 type Cycles = ForecastResult['saturn_cycles'];
 
@@ -68,12 +70,22 @@ const CYCLES: readonly Cycle[] = [
 ];
 
 export function ShaniCard({ cycles }: { cycles: Cycles }) {
+  const { palette } = useTheme();
   return (
-    <Card testID="shani-card">
-      <PlainHeading name={copy.futureShaniName} />
-      <Text variant="label">{fill(copy.futureShaniNow, { sign: RASHI[cycles.saturn.sign] })}</Text>
+    <Tile tone="butter" testID="shani-card">
+      <View style={styles.top}>
+        <Illustration name="planet-shani" size={72} />
+        <View style={styles.name}>
+          <PlainHeading name={copy.futureShaniName} />
+          <Text variant="label">{fill(copy.futureShaniNow, { sign: RASHI[cycles.saturn.sign] })}</Text>
+        </View>
+      </View>
       {CYCLES.map(({ term, label, short, of }) => (
-        <View key={term} testID={`cycle-${term}`} style={styles.cycle}>
+        <View
+          key={term}
+          testID={`cycle-${term}`}
+          style={[styles.cycle, { backgroundColor: palette.background }]}
+        >
           <View style={styles.term}>
             <Term name={term}>{label}</Term>
           </View>
@@ -81,7 +93,7 @@ export function ShaniCard({ cycles }: { cycles: Cycles }) {
           <Text>{short}</Text>
         </View>
       ))}
-    </Card>
+    </Tile>
   );
 }
 
@@ -95,6 +107,8 @@ function status(state: CycleState): string {
 }
 
 const styles = StyleSheet.create({
-  cycle: { gap: space.xs, marginTop: space.sm },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  name: { flex: 1, gap: space.xs },
+  cycle: { gap: space.xs, padding: space.md, borderRadius: radius.sm },
   term: { flexDirection: 'row' },
 });

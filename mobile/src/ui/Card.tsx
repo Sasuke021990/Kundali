@@ -1,22 +1,16 @@
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { radius, space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
+import { radius, space } from '../theme/tokens';
 
-/** A panel on the page background. */
+/** A plain panel: faint lavender-grey, rounded, no border. */
 export function Card({ style, ...rest }: ViewProps) {
   const { palette } = useTheme();
-  return (
-    <View
-      style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }, style]}
-      {...rest}
-    />
-  );
+  return <View style={[styles.card, { backgroundColor: palette.surface }, style]} {...rest} />;
 }
 
 const styles = StyleSheet.create({
   card: {
-    borderWidth: 1,
     borderRadius: radius.md,
     padding: space.lg,
     gap: space.sm,

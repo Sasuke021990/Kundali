@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import chartPartnerFixture from '../../api/__fixtures__/chart-partner.json';
 import compatibilityFixture from '../../api/__fixtures__/compatibility.json';
@@ -12,6 +13,7 @@ import type { ApiResult } from '../../api/failures';
 import { copy } from '../../copy';
 import type { Profile } from '../../store/store';
 import { MatchScreen } from '../MatchScreen';
+import { palette, radius } from '../../theme/tokens';
 import { CHART, freshStore, HUBLI_PLACE, renderScreen, screenApi, settle, VERSIONS } from './harness';
 
 const ANSWER = compatibilityFixture.body.result as unknown as CompatibilityResult;
@@ -166,4 +168,17 @@ it('says what it needs when the call fails and nothing is saved', async () => {
   await chooseRoles('Bharat', 'Asha');
   expect(screen.getByText(copy.matchNothingYet)).toBeTruthy();
   expect(screen.queryByTestId('match-score')).toBeNull();
+});
+
+it('leads with the match picture and offers each person as a pill', async () => {
+  await openMatch([ASHA, BHARAT]);
+  expect(screen.getByTestId('illustration-match', { includeHiddenElements: true })).toBeTruthy();
+  await fireEvent.press(within(screen.getByTestId('role-groom')).getByText('Bharat'));
+  const pill = (name: string) =>
+    StyleSheet.flatten(
+      within(screen.getByTestId('role-groom')).getByRole('button', { name }).props.style,
+    );
+  expect(pill('Bharat').backgroundColor).toBe(palette.accentFill);
+  expect(pill('Bharat').borderRadius).toBe(radius.pill);
+  expect(pill('Asha').backgroundColor).toBe(palette.surface);
 });

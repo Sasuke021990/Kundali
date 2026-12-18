@@ -7,6 +7,8 @@ import { describeDate } from '../domain/time';
 import { space } from '../theme/tokens';
 import { Card } from '../ui/Card';
 import { PlainHeading } from '../ui/PlainHeading';
+import { planetPicture } from '../ui/DashaCard';
+import { Illustration } from '../ui/Illustration';
 import { Text } from '../ui/Text';
 
 /**
@@ -43,13 +45,16 @@ function Lines({ timing }: { timing: TimingResult }) {
         const house = timing.transits[name]?.house_from_lagna;
         if (!house || !HOUSE_TOPIC[house]) return null;
         return (
-          <Text key={name} testID={`now-${name}`}>
-            {fill(copy.chartRightNowLine, {
-              planet: GRAHA[name],
-              house: HOUSE_ORDINAL[house] ?? '',
-              topic: HOUSE_TOPIC[house] ?? '',
-            })}
-          </Text>
+          <View key={name} testID={`now-${name}`} style={styles.row}>
+            <Illustration name={planetPicture(name)} size={40} />
+            <Text style={styles.line}>
+              {fill(copy.chartRightNowLine, {
+                planet: GRAHA[name],
+                house: HOUSE_ORDINAL[house] ?? '',
+                topic: HOUSE_TOPIC[house] ?? '',
+              })}
+            </Text>
+          </View>
         );
       })}
       <Text tone="muted">{copy.chartRightNowFuture}</Text>
@@ -59,4 +64,6 @@ function Lines({ timing }: { timing: TimingResult }) {
 
 const styles = StyleSheet.create({
   list: { gap: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  line: { flex: 1 },
 });

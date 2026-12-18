@@ -214,13 +214,13 @@ it('keeps the note on how rules are counted inside Why this', async () => {
   expect(within(screen.getByTestId('area-money-why')).getByText(copy.areaWeighting)).toBeTruthy();
 });
 
-it('names the area above its line, centred, as the card’s one heading', async () => {
+it('names the area above its line, at the left, as the card’s one heading', async () => {
   // The same shape as every section on Today: the name first, then the claim.
   await show(verdict());
   const headings = screen.getAllByRole('header');
   expect(headings).toHaveLength(1);
   expect(headings[0]).toHaveTextContent(copy.areaMoney);
-  expect(StyleSheet.flatten(headings[0].props.style).textAlign).toBe('center');
+  expect(StyleSheet.flatten(headings[0].props.style).textAlign).not.toBe('center');
 });
 
 it('puts the band word under the name, then the line about the area', async () => {

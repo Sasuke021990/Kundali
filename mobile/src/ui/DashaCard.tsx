@@ -5,10 +5,12 @@ import type { GlossaryKey } from '../copy/glossary';
 import type { Dignity, PlanetName } from '../copy/values';
 import { describeDob, describeMonth } from '../domain/time';
 import { space } from '../theme/tokens';
-import { Card } from './Card';
+import { Illustration } from './Illustration';
+import type { IllustrationName } from './illustrations';
 import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
+import { Tile } from './Tile';
 import { WhyPanel } from './WhyPanel';
 
 /** The three levels running at once, longest first. */
@@ -67,12 +69,17 @@ export function DashaCard({
 }: DashaCardProps) {
   const { lord } = levels.chapter;
   return (
-    <Card testID="dasha">
-      <PlainHeading
-        name={copy.todayPeriodName}
-        line={chapterLine(levels.chapter, name, isSelf)}
-        term="mahadasha"
-      />
+    <Tile tone="butter" testID="dasha">
+      <View style={styles.top}>
+        <Illustration name={planetPicture(lord)} size={72} />
+        <View style={styles.words}>
+          <PlainHeading
+            name={copy.todayPeriodName}
+            line={chapterLine(levels.chapter, name, isSelf)}
+            term="mahadasha"
+          />
+        </View>
+      </View>
       {nextChange ? (
         <Text>
           {fill(NEXT_SENTENCE[nextChange.level], {
@@ -96,8 +103,13 @@ export function DashaCard({
           <Text tone="muted">{fill(copy.chartCalculatedOn, { date: describeDob(savedOn) })}</Text>
         ) : null}
       </WhyPanel>
-    </Card>
+    </Tile>
   );
+}
+
+/** The planet's picture, named by its Sanskrit name: `Shani` is `planet-shani`. */
+export function planetPicture(planet: PlanetName): IllustrationName {
+  return `planet-${GRAHA[planet].toLowerCase()}` as IllustrationName;
 }
 
 /** The chapter in one sentence: whose it is, and when it ends if that is known. */
@@ -122,6 +134,8 @@ function levelValue({ lord, end }: DashaLevelReading): string {
 }
 
 const styles = StyleSheet.create({
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  words: { flex: 1 },
   level: {
     flexDirection: 'row',
     alignItems: 'center',

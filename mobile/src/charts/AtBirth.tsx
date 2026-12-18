@@ -5,10 +5,11 @@ import { copy, rashiName } from '../copy';
 import { CHANDRA_NOTE, RISING_NOTE, STAR_NOTE } from '../copy/birth';
 import { TERM_WORD, type GlossaryKey } from '../copy/glossary';
 import { space } from '../theme/tokens';
-import { Card } from '../ui/Card';
 import { PlainHeading } from '../ui/PlainHeading';
 import { Term } from '../ui/Term';
 import { Text } from '../ui/Text';
+import { Tile } from '../ui/Tile';
+import { TileIcon, type IconName } from '../ui/TileIcon';
 
 /**
  * The three facts people ask about first - the rising sign, the Chandra sign
@@ -22,10 +23,11 @@ export function AtBirth({ chart }: { chart: NatalChartResult }) {
   const rising = chart.lagna.sign;
   const moon = chart.planets.Moon;
   return (
-    <Card testID="chart-birth">
+    <View testID="chart-birth" style={styles.group}>
       <PlainHeading name={copy.chartBirthName} />
       <Fact
         testID="birth-rising"
+        icon="sunny-outline"
         label={copy.chartRisingSign}
         value={rashiName(rising)}
         note={noteFor(RISING_NOTE, rising)}
@@ -33,6 +35,7 @@ export function AtBirth({ chart }: { chart: NatalChartResult }) {
       />
       <Fact
         testID="birth-chandra"
+        icon="moon-outline"
         label={copy.chartMoonSign}
         value={rashiName(moon.sign)}
         note={noteFor(CHANDRA_NOTE, moon.sign)}
@@ -40,12 +43,13 @@ export function AtBirth({ chart }: { chart: NatalChartResult }) {
       />
       <Fact
         testID="birth-star"
+        icon="star-outline"
         label={copy.chartBirthStar}
         value={moon.nakshatra}
         note={noteFor(STAR_NOTE, moon.nakshatra)}
         term="nakshatra"
       />
-    </Card>
+    </View>
   );
 }
 
@@ -59,29 +63,36 @@ function Fact({
   value,
   note,
   term,
+  icon,
   testID,
 }: {
   label: string;
   value: string;
   note: string | null;
   term: GlossaryKey;
+  icon: IconName;
   testID: string;
 }) {
   return (
-    <View testID={testID} style={styles.fact}>
-      <Text variant="label" tone="muted">
-        {label}
-      </Text>
-      <Text variant="title">{value}</Text>
-      {note ? <Text>{note}</Text> : null}
-      <View style={styles.term}>
-        <Term name={term}>{TERM_WORD[term]}</Term>
+    <Tile tone="lavender" testID={testID} style={styles.fact}>
+      <TileIcon name={icon} testID={`${testID}-icon`} />
+      <View style={styles.words}>
+        <Text variant="label" tone="muted">
+          {label}
+        </Text>
+        <Text variant="title">{value}</Text>
+        {note ? <Text>{note}</Text> : null}
+        <View style={styles.term}>
+          <Term name={term}>{TERM_WORD[term]}</Term>
+        </View>
       </View>
-    </View>
+    </Tile>
   );
 }
 
 const styles = StyleSheet.create({
-  fact: { gap: 2, marginTop: space.sm },
+  group: { gap: space.xs },
+  fact: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, marginTop: space.sm },
+  words: { flex: 1, gap: 2 },
   term: { flexDirection: 'row' },
 });

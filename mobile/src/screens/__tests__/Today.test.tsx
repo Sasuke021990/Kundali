@@ -27,6 +27,7 @@ import {
 } from '../../copy';
 import { GLOSSARY } from '../../copy/glossary';
 import { describeDob, describeTime } from '../../domain/time';
+import { tiles } from '../../theme/tokens';
 import type { Observer } from '../../domain/observer';
 import type { ConfirmedPlace, Profile, Store } from '../../store/store';
 import { TodayScreen, type LocationPort } from '../TodayScreen';
@@ -443,7 +444,7 @@ it('calls a chapter yours only on the profile marked as the reader’s own', asy
   const dasha = within(await screen.findByTestId('dasha'));
   expect(dasha.getByText('Your Shani chapter runs to April 2034.')).toBeTruthy();
 
-  await fireEvent.press(screen.getByText(copy.profileChange));
+  await fireEvent.press(screen.getByRole('button', { name: copy.greetingChoose }));
   await act(async () => {
     await fireEvent.press(screen.getByText('Ravi'));
   });
@@ -661,11 +662,13 @@ describe('the day in a paragraph', () => {
           'the karana is Vishti, traditionally avoided for auspicious work.',
       ),
     ).toBeTruthy();
+    // The summary now sits inside the day card, which leads the tab.
     expect(
       screen
-        .getAllByTestId(/^(day-summary|day-band|dasha|day-running|windows)$/)
+        .getAllByTestId(/^(day-band|dasha|day-running|windows)$/)
         .map((card) => card.props.testID)[0],
-    ).toBe('day-summary');
+    ).toBe('day-band');
+    expect(within(screen.getByTestId('day-band')).getByTestId('day-summary')).toBeTruthy();
   });
 
   it('does not contradict the limbs of this moment, which have moved on since', async () => {
@@ -722,7 +725,7 @@ describe('the day in a paragraph', () => {
 });
 
 describe('every section says what it is', () => {
-  it('gives each of the six a centred name, and one heading apiece', async () => {
+  it('gives each of the five a name at the left, and one heading apiece', async () => {
     await settled();
     await store.saveProfile(profile(), CHART, VERSIONS);
     at('2026-12-07T05:00:00+05:30');
@@ -730,7 +733,6 @@ describe('every section says what it is', () => {
     await screen.findByTestId('dasha');
 
     for (const [id, name] of [
-      ['day-summary', copy.todaySummaryName],
       ['day-band', copy.todayVerdictName],
       ['dasha', copy.todayPeriodName],
       ['day-coming', copy.todayComingDay],
@@ -740,7 +742,7 @@ describe('every section says what it is', () => {
       const headings = within(screen.getByTestId(id)).getAllByRole('header');
       expect(headings).toHaveLength(1);
       expect(headings[0]).toHaveTextContent(name);
-      expect(StyleSheet.flatten(headings[0].props.style).textAlign).toBe('center');
+      expect(StyleSheet.flatten(headings[0].props.style).textAlign).not.toBe('center');
     }
   });
 });
@@ -763,5 +765,110 @@ describe('what the day is, before what the almanac says', () => {
     expect(order.indexOf('day-band')).toBe(0);
     expect(order.indexOf('dasha')).toBeLessThan(order.indexOf('day-running'));
     expect(order.indexOf('day-running')).toBeLessThan(order.indexOf('windows'));
+  });
+});
+
+describe('the greeting', () => {
+  it('greets the reader by the hour at the chosen place, by their own name', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    at('2026-12-07T08:00:00+05:30');
+    await show();
+
+    expect(await screen.findByRole('header', { name: 'Good morning, Asha' })).toBeTruthy();
+    expect(screen.getByText('Monday, 7 December 2026')).toBeTruthy();
+    expect(screen.queryByText(/^Showing/)).toBeNull();
+  });
+
+  it.each([
+    ['2026-12-07T14:00:00+05:30', 'Good afternoon, Asha'],
+    ['2026-12-07T19:30:00+05:30', 'Good evening, Asha'],
+  ])('at %s says %s', async (instant, greeting) => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    at(instant);
+    await show();
+    expect(await screen.findByRole('header', { name: greeting })).toBeTruthy();
+  });
+
+  it('keeps the owner in the greeting, and says whose chart is showing', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await store.saveProfile({ ...profile(), id: 'ravi', name: 'Ravi' }, CHART, VERSIONS);
+    await show();
+
+    const choose = await screen.findByRole('button', { name: copy.greetingChoose });
+    expect(choose).toHaveTextContent('A');
+    await fireEvent.press(choose);
+    await act(async () => {
+      await fireEvent.press(screen.getByText('Ravi'));
+    });
+
+    expect(screen.getByRole('header', { name: 'Good afternoon, Asha' })).toBeTruthy();
+    expect(screen.getByText('Showing Ravi’s chart')).toBeTruthy();
+    expect(screen.getByRole('button', { name: copy.greetingChoose })).toHaveTextContent('R');
+  });
+
+  it('greets without a name when no birth is saved', async () => {
+    await settled();
+    await show();
+    expect(await screen.findByRole('header', { name: 'Good afternoon' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: copy.greetingChoose })).toBeNull();
+  });
+});
+
+describe('the pastel day', () => {
+  it('puts the sunrise picture and the summary inside the day card', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await show();
+
+    const band = within(await screen.findByTestId('day-band'));
+    expect(band.getByTestId('illustration-today', { includeHiddenElements: true })).toBeTruthy();
+    const summary = band.getByTestId('day-summary');
+    expect(within(summary).queryAllByRole('header')).toHaveLength(0);
+    expect(StyleSheet.flatten(screen.getByTestId('day-band').props.style).backgroundColor).toBe(
+      tiles.lavender.fill,
+    );
+  });
+
+  it('leads the period card with the picture of the chapter’s planet', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await show();
+
+    const dasha = await screen.findByTestId('dasha');
+    expect(
+      within(dasha).getByTestId('illustration-planet-shani', { includeHiddenElements: true }),
+    ).toBeTruthy();
+    expect(StyleSheet.flatten(dasha.props.style).backgroundColor).toBe(tiles.butter.fill);
+  });
+
+  it('gives the four limbs of the day a tile each, in their own colours', async () => {
+    await settled();
+    await show();
+
+    await screen.findByTestId('day-running');
+    for (const [limb, tone] of [
+      ['tithi', 'butter'],
+      ['nakshatra', 'mint'],
+      ['yoga', 'sky'],
+      ['karana', 'peach'],
+    ] as const) {
+      const tile = screen.getByTestId(`day-running-${limb}`);
+      expect(StyleSheet.flatten(tile.props.style).backgroundColor).toBe(tiles[tone].fill);
+    }
+  });
+
+  it('tints the window that is running now', async () => {
+    await settled();
+    at('2026-12-07T08:30:00+05:30');
+    await show();
+
+    await screen.findByTestId('day-running');
+    const running = screen.getByTestId('window-rahu_kaalam');
+    expect(StyleSheet.flatten(running.props.style).backgroundColor).toBe(tiles.peach.fill);
+    const over = screen.getByTestId('window-yamaganda');
+    expect(StyleSheet.flatten(over.props.style).backgroundColor).not.toBe(tiles.peach.fill);
   });
 });
