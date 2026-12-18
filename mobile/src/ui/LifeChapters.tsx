@@ -128,7 +128,7 @@ function noteLine(running: DashaMahadasha, sub: DashaPeriod | null): string {
 const styles = StyleSheet.create({
   scene: { marginBottom: space.xs },
   sky: { borderRadius: radius.md },
-  planet: { position: 'absolute', right: space.sm, bottom: -space.sm },
+  planet: { position: 'absolute', right: space.sm, bottom: space.sm },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   name: { flex: 1 },
   link: { fontWeight: '600' },

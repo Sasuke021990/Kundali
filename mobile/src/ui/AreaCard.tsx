@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AREA_LINE } from '../copy/areas';
 import { copy, fill, GRAHA } from '../copy';
@@ -7,6 +7,7 @@ import type { DashaLevel } from '../domain/rules/facts';
 import type { Coming, LiveLord } from '../domain/rules/markers';
 import { describeDate } from '../domain/time';
 import type { AreaBand, AreaVerdict } from '../domain/rules/verdict';
+import { space } from '../theme/tokens';
 import { AREA_LOOK } from './areaLook';
 import { Illustration } from './Illustration';
 import { PlainHeading } from './PlainHeading';
@@ -74,9 +75,13 @@ export function AreaCard({ verdict, live, liveUntil, coming }: AreaCardProps) {
   const look = AREA_LOOK[verdict.area];
   return (
     <Tile tone={look.tone} large testID={id}>
-      {look.picture ? <Illustration name={look.picture} size={180} style={styles.picture} /> : null}
-      <PlainHeading name={look.title} />
-      <Text variant="label">{AREA_BAND_WORD[verdict.band]}</Text>
+      <View testID={`${id}-top`} style={styles.top}>
+        {look.picture ? <Illustration name={look.picture} size={112} /> : null}
+        <View style={styles.words}>
+          <PlainHeading name={look.title} />
+          <Text variant="label">{AREA_BAND_WORD[verdict.band]}</Text>
+        </View>
+      </View>
       <Text>{AREA_LINE[verdict.area][verdict.band]}</Text>
 
       {live ? (
@@ -102,5 +107,6 @@ export function AreaCard({ verdict, live, liveUntil, coming }: AreaCardProps) {
 }
 
 const styles = StyleSheet.create({
-  picture: { alignSelf: 'center' },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  words: { flex: 1, gap: space.xs },
 });

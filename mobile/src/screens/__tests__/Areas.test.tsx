@@ -257,3 +257,23 @@ it('says "your" nowhere outside Why this', async () => {
     await closeArea();
   }
 });
+
+describe('pictures line up with their words', () => {
+  it('centres a tile’s picture, name and verdict on one axis', async () => {
+    const areas = await openAreas();
+    const tile = areas.getByTestId('area-tile-money');
+    expect(StyleSheet.flatten(tile.props.style).alignItems).toBe('center');
+    for (const text of [copy.areaMoney, copy.areaFavourable]) {
+      expect(StyleSheet.flatten(within(tile).getByText(text).props.style).textAlign).toBe('center');
+    }
+  });
+
+  it('sets an open area’s picture beside its name, as the other cards do', async () => {
+    const areas = await openAreas();
+    const card = await openArea(areas, 'money');
+    const top = card.getByTestId('area-money-top');
+    expect(StyleSheet.flatten(top.props.style).flexDirection).toBe('row');
+    expect(within(top).getByTestId('illustration-area-money', { includeHiddenElements: true })).toBeTruthy();
+    expect(within(top).getByRole('header', { name: copy.areaMoney })).toBeTruthy();
+  });
+});

@@ -223,3 +223,13 @@ describe('the pastel cards', () => {
     }
   });
 });
+
+it('keeps the period’s planet inside the night sky, clear of the heading', async () => {
+  await show(<LifeChapters mahadashas={DASHA.mahadashas} birthDate="1990-04-02" today={TODAY} />);
+  const planet = StyleSheet.flatten(
+    screen.getByTestId('illustration-planet-shani', { includeHiddenElements: true }).props.style,
+  );
+  expect(planet.position).toBe('absolute');
+  expect(planet.bottom).toBeGreaterThanOrEqual(0);
+  expect(planet.right).toBeGreaterThanOrEqual(0);
+});

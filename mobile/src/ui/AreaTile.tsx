@@ -50,8 +50,10 @@ export function AreaTile({ verdict, live, onOpen }: AreaTileProps) {
             <Ionicons name={look.icon} size={40} color={tiles[look.tone].title} accessible={false} />
           </View>
         )}
-        <Text variant="title">{look.title}</Text>
-        <Text tone="muted" style={styles.band}>
+        <Text variant="title" style={styles.centred}>
+          {look.title}
+        </Text>
+        <Text tone="muted" style={[styles.band, styles.centred]}>
           {band}
         </Text>
         {live ? (
@@ -68,8 +70,9 @@ export function AreaTile({ verdict, live, onOpen }: AreaTileProps) {
 
 const styles = StyleSheet.create({
   press: { flexGrow: 1, flexBasis: '45%', minHeight: MIN_TAP },
-  tile: { flex: 1 },
+  tile: { flex: 1, alignItems: 'center' },
   picture: { alignSelf: 'center' },
+  centred: { textAlign: 'center' },
   icon: {
     width: 88,
     height: 88,
@@ -81,7 +84,7 @@ const styles = StyleSheet.create({
   },
   band: { fontWeight: '700' },
   pill: {
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
     borderRadius: radius.pill,
     paddingHorizontal: space.md,
     paddingVertical: space.xs,
