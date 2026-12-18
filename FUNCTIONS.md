@@ -333,7 +333,7 @@ Request models: `BirthBody`, `TimingBody`, `ForecastBody`, `CompatibilityBody`, 
 
 | Function | Use |
 | --- | --- |
-| `mcp_servers.runtime.serve(server, default_port)` | Bind `MCP_HOST` (default `0.0.0.0`) and `MCP_PORT` or `default_port`. Streamable HTTP, stateless, JSON responses. |
+| `mcp_servers.runtime.serve(server, default_port)` | Bind `MCP_HOST` (default `127.0.0.1`) and `MCP_PORT` or `default_port`. Streamable HTTP, stateless, JSON responses. |
 | `mcp_servers.runtime.add_health(server, name)` | `GET /health` on that MCP server. Not an MCP tool. |
 | `jyotish_api.serve_all.main` | API on 8741 plus all eight MCP servers. This is the Docker command. |
 

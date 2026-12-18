@@ -214,8 +214,12 @@ One container can run every process instead of Compose:
 
 ```bash
 docker build -t jyotish-telemetry .
-docker run --rm -p 8741:8741 -p 8742:8742 -p 8743:8743 -p 8744:8744 -p 8745:8745 -p 8746:8746 -p 8747:8747 -p 8748:8748 -p 8749:8749 -p 8750:8750 -p 8751:8751 -p 8752:8752 jyotish-telemetry
+docker run --rm -p 127.0.0.1:8741:8741 -p 127.0.0.1:8742:8742 -p 127.0.0.1:8743:8743 -p 127.0.0.1:8744:8744 -p 127.0.0.1:8745:8745 -p 127.0.0.1:8746:8746 -p 127.0.0.1:8747:8747 -p 127.0.0.1:8748:8748 -p 127.0.0.1:8749:8749 -p 127.0.0.1:8750:8750 -p 127.0.0.1:8751:8751 -p 127.0.0.1:8752:8752 jyotish-telemetry
 ```
+
+Inside the image the processes listen on every interface, so the `127.0.0.1:`
+before each port keeps them on this computer. A bare `-p 8741:8741` would
+publish the API and the MCP servers, which have no login, to the whole network.
 
 ### Run without Docker
 

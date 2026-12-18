@@ -41,3 +41,29 @@ def test_the_container_still_listens_for_its_published_ports():
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "JYOTISH_HOST=0.0.0.0" in dockerfile
     assert "MCP_HOST=0.0.0.0" in dockerfile
+
+
+def test_the_documented_docker_run_publishes_every_port_on_this_computer():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    runs = [line for line in readme.splitlines() if line.startswith("docker run")]
+    assert runs
+    for line in runs:
+        published = re.findall(r"-p (\S+)", line)
+        assert len(published) == 12, line
+        for mapping in published:
+            assert re.fullmatch(r"127\.0\.0\.1:87\d\d:87\d\d", mapping), mapping
+
+
+def test_the_documented_mcp_default_matches_the_code():
+    functions = (ROOT / "FUNCTIONS.md").read_text(encoding="utf-8")
+    assert "Bind `MCP_HOST` (default `127.0.0.1`)" in functions
+    assert "(default `0.0.0.0`)" not in functions
+
+
+def test_the_legacy_image_runs_as_an_unprivileged_user():
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    user = re.findall(r"^USER (\S+)", dockerfile, re.M)
+    assert user and user[-1] not in ("root", "0")
+    # The user is made before it is named, and owns none of the copied files.
+    assert dockerfile.index("useradd") < dockerfile.index("USER ")
+    assert "--chown" not in dockerfile

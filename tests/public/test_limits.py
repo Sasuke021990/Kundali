@@ -76,6 +76,18 @@ def test_new_tokens_do_not_escape_the_address_limit(limited):
     assert echo(limited, **token()).status_code == 429
 
 
+def test_new_tokens_do_not_escape_a_route_limit(limited):
+    # Each token carries its own 10-a-minute budget for resolve, and a token is
+    # free to mint, so the address holds the route to five installs' worth.
+    resolve = [
+        limited.post("/v1/place/resolve", json={}, headers=token()).status_code for _ in range(51)
+    ]
+    assert resolve == [400] * 50 + [429]
+    assert limited.post("/v1/place/resolve", json={}, headers=token()).status_code == 429
+    # Another route keeps its own budget.
+    assert limited.post("/v1/places/search", json={}, headers=token()).status_code == 400
+
+
 def test_bad_tokens_count_against_the_address(limited):
     bad = {"Authorization": "Bearer nonsense"}
     assert {echo(limited, **bad).status_code for _ in range(300)} == {401}
