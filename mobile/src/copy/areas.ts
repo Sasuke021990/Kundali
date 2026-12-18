@@ -1,5 +1,4 @@
 import type { AreaId } from '../domain/rules/areas';
-import type { HouseNumber } from '../domain/rules/facts';
 import type { AreaBand } from '../domain/rules/verdict';
 
 /**
@@ -179,42 +178,3 @@ export const AREA_DAY: Readonly<Record<AreaId, Readonly<Record<AreaBand, string>
     quiet: 'The chart says little about daily routine, so habits count for more than the chart here.',
   },
 };
-
-/**
- * Each house as one short noun, for the line that says what a ruler's
- * placement links: "So daily routine and personal energy are closely linked."
- */
-export const HOUSE_TOPIC: Readonly<Partial<Record<HouseNumber, string>>> = {
-  1: 'personal energy',
-  2: 'earnings',
-  3: 'effort',
-  4: 'home life',
-  6: 'daily routine',
-  7: 'partnership',
-  8: 'shared resources',
-  10: 'career',
-  11: 'gains',
-  12: 'outgoings',
-};
-
-/**
- * What a reason means, one sentence after the reason itself, by the kind of
- * rule it is. A planet's part is its theme from the life chapters, so a
- * planet stands for the same things on every tab.
- */
-export const AREA_MEANING = {
-  rulerTied: 'So {from} and {to} are closely linked, which tradition reads as each helping the other.',
-  rulerPulled: 'So this area leans towards {to}, which tradition reads as {from} needing more care.',
-  rulerHome: 'Tradition reads a ruler in its own house as this area standing on firm ground.',
-  rulerHomeCare: 'Tradition reads this as {from} needing more care than usual.',
-  planetStrong: 'Tradition links {planet} with {theme}, and here it adds those to this area.',
-  planetWeak: 'Tradition links {planet} with {theme}, and here it gives less of them to this area.',
-  planetUneven: 'Tradition reads this as {planet} giving {theme} unevenly here.',
-  combust: 'Tradition reads a planet this close to Surya as outshone, so {theme} show less clearly here.',
-  retrograde:
-    'Tradition reads a planet that appears to move backwards as slow to act, so {theme} come more slowly here.',
-  countHigh: 'Tradition reads this as steady background support for this area.',
-  countLow: 'Tradition reads this as less background support, so this area leans more on effort.',
-  togetherStrong: 'Tradition reads several well-placed planets as a busy, well-backed area.',
-  togetherWeak: 'Tradition reads this as a busy area where one planet pulls against the rest.',
-} as const;

@@ -316,59 +316,35 @@ it('folds back into its tile when its top row is tapped', async () => {
 });
 
 describe('an open area says more than its verdict', () => {
-  const STRONG_CLAIM = fill(RULE_COPY['occupant-dignity-2-Exalted'], { planet: 'Guru' });
-  const WEAK_CLAIM = fill(RULE_COPY['occupant-dignity-2-Debilitated'], { planet: 'Guru' });
-
   it('says what the area covers', async () => {
     await show(verdict());
     expect(within(screen.getByTestId('area-money')).getByText(AREA_COVERS.money)).toBeTruthy();
   });
 
-  it('leads with what helps, each reason with what it means', async () => {
+  it('keeps the reasons under Why this alone, with no list of them above it', async () => {
     await show(verdict());
-    const helps = within(screen.getByTestId('area-money-helps'));
-    expect(helps.getByText(copy.areaHelpsLabel)).toBeTruthy();
-    expect(helps.getByText(STRONG_CLAIM)).toBeTruthy();
-    expect(
-      helps.getByText('Tradition links Guru with growth and wisdom, and here it adds those to this area.'),
-    ).toBeTruthy();
-    // The same rule twice is one reason, not two.
-    expect(helps.getAllByText(STRONG_CLAIM)).toHaveLength(1);
-  });
-
-  it('then says what works against it, the same way', async () => {
-    await show(verdict());
-    const against = within(screen.getByTestId('area-money-against'));
-    expect(against.getByText(copy.areaAgainstLabel)).toBeTruthy();
-    expect(against.getByText(WEAK_CLAIM)).toBeTruthy();
-    expect(
-      against.getByText(
-        'Tradition links Guru with growth and wisdom, and here it gives less of them to this area.',
-      ),
-    ).toBeTruthy();
-  });
-
-  it('leads with two reasons at most; the rest stay under Why this', async () => {
-    const own = rule('o', 'supports', 'occupant-dignity-2-Own', { explain: 'ownSign' });
-    const aspect = rule('p', 'supports', 'aspect-2-Exalted', { explain: 'aspect' });
-    await show(verdict({ supporting: [SUPPORT, own, aspect], opposing: [] }));
-    const helps = within(screen.getByTestId('area-money-helps'));
-    expect(helps.getAllByText(/^Tradition links/)).toHaveLength(2);
+    const card = within(screen.getByTestId('area-money'));
+    expect(card.queryByText('What helps')).toBeNull();
+    expect(card.queryByText(fill(RULE_COPY['occupant-dignity-2-Exalted'], { planet: 'Guru' }))).toBeNull();
+    expect(card.queryByText(/^Tradition links/)).toBeNull();
+    expect(screen.queryByTestId('area-money-helps')).toBeNull();
     expect(screen.queryByTestId('area-money-against')).toBeNull();
   });
 
-  it('reads what the band means day to day, under its own label', async () => {
+  it('reads what the band means day to day, under its own label, just above Why this', async () => {
     await show(verdict());
     const day = within(screen.getByTestId('area-money-day'));
     expect(day.getByText(copy.areaDayLabel)).toBeTruthy();
     expect(day.getByText(AREA_DAY.money.favourable)).toBeTruthy();
+    const texts = within(screen.getByTestId('area-money'))
+      .getAllByText(/[A-Za-z]/)
+      .map((node) => String(node.props.children));
+    expect(texts.slice(-3)).toEqual([copy.areaDayLabel, AREA_DAY.money.favourable, copy.whyThis]);
   });
 
-  it('gives a quiet area its day-to-day reading and no reasons to lead with', async () => {
+  it('gives a quiet area its day-to-day reading too', async () => {
     await show(verdict({ band: 'quiet', supporting: [], opposing: [], ratio: 0, printBothSides: false }));
     expect(screen.getByText(AREA_DAY.money.quiet)).toBeTruthy();
-    expect(screen.queryByTestId('area-money-helps')).toBeNull();
-    expect(screen.queryByTestId('area-money-against')).toBeNull();
   });
 });
 

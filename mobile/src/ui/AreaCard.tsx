@@ -10,7 +10,6 @@ import { describeDate } from '../domain/time';
 import type { AreaBand, AreaVerdict } from '../domain/rules/verdict';
 import { MIN_TAP, space, tiles } from '../theme/tokens';
 import { AREA_LOOK } from './areaLook';
-import { highlightsFor, type Highlight } from './areaMeaning';
 import { AreaPicture } from './AreaPicture';
 import type { Sex } from '../store/store';
 import { PlainHeading } from './PlainHeading';
@@ -80,8 +79,6 @@ export function AreaCard({ verdict, sex, live, liveUntil, coming, onCollapse }: 
   const houses = [...AREAS[verdict.area].primary, ...AREAS[verdict.area].folded];
   const next = coming[0];
   const look = AREA_LOOK[verdict.area];
-  const helps = highlightsFor(verdict.supporting, houses);
-  const against = highlightsFor(verdict.opposing, houses);
   return (
     <Tile tone={look.tone} testID={id}>
       <Pressable
@@ -126,9 +123,6 @@ export function AreaCard({ verdict, sex, live, liveUntil, coming, onCollapse }: 
         </Text>
       ) : null}
 
-      <Leads label={copy.areaHelpsLabel} leads={helps} testID={`${id}-helps`} />
-      <Leads label={copy.areaAgainstLabel} leads={against} testID={`${id}-against`} />
-
       <View testID={`${id}-day`} style={styles.section}>
         <Text variant="label">{copy.areaDayLabel}</Text>
         <Text>{AREA_DAY[verdict.area][verdict.band]}</Text>
@@ -144,34 +138,8 @@ export function AreaCard({ verdict, sex, live, liveUntil, coming, onCollapse }: 
   );
 }
 
-/**
- * The reasons one side of an open area leads with: each rule's own sentence,
- * then what it means, under the house it is about. Nothing when that side has
- * none, rather than an empty heading.
- */
-function Leads({ label, leads, testID }: { label: string; leads: Highlight[]; testID: string }) {
-  if (leads.length === 0) return null;
-  return (
-    <View testID={testID} style={styles.section}>
-      <Text variant="label">{label}</Text>
-      {leads.map((lead, index) => (
-        <View key={lead.id} style={styles.lead}>
-          {lead.group && lead.group !== leads[index - 1]?.group ? (
-            <Text variant="label" tone="muted">
-              {lead.group}
-            </Text>
-          ) : null}
-          <Text>{lead.claim}</Text>
-          <Text tone="muted">{lead.meaning}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   section: { gap: space.sm },
-  lead: { gap: space.xs },
   band: { fontWeight: '700' },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: MIN_TAP },
   words: { flex: 1, gap: space.xs },

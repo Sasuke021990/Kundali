@@ -117,11 +117,9 @@ describe('what an open area says beyond its verdict', () => {
     }
   });
 
-  it('labels the parts of an open area in plain words', () => {
-    expect([copy.areaHelpsLabel, copy.areaAgainstLabel, copy.areaDayLabel]).toEqual([
-      'What helps',
-      'What works against it',
-      'Day to day',
-    ]);
+  it('labels the day-to-day reading in plain words, and has no lead-reason labels left', () => {
+    expect(copy.areaDayLabel).toBe('Day to day');
+    expect('areaHelpsLabel' in copy).toBe(false);
+    expect('areaAgainstLabel' in copy).toBe(false);
   });
 });
