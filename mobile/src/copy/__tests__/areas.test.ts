@@ -1,7 +1,7 @@
 import { AREA_ORDER } from '../../domain/rules/areas';
 import { AREA_BANDS } from '../../domain/rules/verdict';
 import { copy } from '../../copy';
-import { AREA_LINE, AREA_LINE_UNOPPOSED } from '../areas';
+import { AREA_COVERS, AREA_DAY, AREA_LINE, AREA_LINE_UNOPPOSED } from '../areas';
 
 it('has a line for every area at every band', () => {
   for (const area of AREA_ORDER) {
@@ -89,5 +89,37 @@ describe('a mostly good area with nothing against it', () => {
       expect(line).not.toMatch(/\bsigns?\b/i);
       expect(line).not.toMatch(/\b(ill|illness|sick|death|die|lifespan|divorce|separat|infertil|disease)/i);
     }
+  });
+});
+
+describe('what an open area says beyond its verdict', () => {
+  it('says what each area covers', () => {
+    for (const area of AREA_ORDER) {
+      expect(AREA_COVERS[area]).toMatch(/^Covers \S.*\.$/);
+    }
+  });
+
+  it('has a day-to-day reading for every area at every band, no two alike', () => {
+    const lines = AREA_ORDER.flatMap((area) => AREA_BANDS.map((band) => AREA_DAY[area][band]));
+    expect(lines).toHaveLength(30);
+    expect(new Set(lines).size).toBe(30);
+  });
+
+  it('names the tradition or the chart in every day-to-day reading, and never says your or sign', () => {
+    for (const area of AREA_ORDER) {
+      for (const band of AREA_BANDS) {
+        const line = AREA_DAY[area][band];
+        expect([area, band, /^(Tradition reads this as|The chart )/.test(line)]).toEqual([area, band, true]);
+        expect(line).not.toMatch(/\byour\b/i);
+        expect(line).not.toMatch(/\bsigns?\b/i);
+        expect(line).not.toMatch(/\b(ill|illness|sick|death|die|disease|divorce|separat|health)/i);
+      }
+    }
+  });
+
+  it('labels the day-to-day reading in plain words, and has no lead-reason labels left', () => {
+    expect(copy.areaDayLabel).toBe('Day to day');
+    expect('areaHelpsLabel' in copy).toBe(false);
+    expect('areaAgainstLabel' in copy).toBe(false);
   });
 });

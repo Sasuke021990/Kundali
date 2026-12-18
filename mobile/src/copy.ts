@@ -382,6 +382,7 @@ export const copy = {
    */
   areaSupporting: 'What supports it',
   areaOpposing: 'What works against it',
+  areaDayLabel: 'Day to day',
   areaLiveNow: 'Active now: {planet}’s period, until {end}, works through this area.',
   areaActivePill: 'Active now',
   areaLiveNowOpen: 'Active now: {planet}’s period works through this area.',

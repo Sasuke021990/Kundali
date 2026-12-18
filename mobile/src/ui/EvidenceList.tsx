@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { TERM_WORD } from '../copy/glossary';
+import { TERM_WORD, termQuestion } from '../copy/glossary';
 import { space } from '../theme/tokens';
 import type { Reason } from './reason';
 import { Term } from './Term';
@@ -36,7 +36,12 @@ export function EvidenceList({ reasons, testID }: EvidenceListProps) {
           {reason.term ? (
             // A term from a newer server has no word here yet; its own name is
             // still better than a blank where the word should be.
-            <Term name={reason.term}>{TERM_WORD[reason.term] ?? reason.term}</Term>
+            <Term
+              name={reason.term}
+              shown={reason.term in TERM_WORD ? termQuestion(reason.term) : undefined}
+            >
+              {TERM_WORD[reason.term] ?? reason.term}
+            </Term>
           ) : null}
         </View>
       ))}

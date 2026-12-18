@@ -90,3 +90,91 @@ export const AREA_LINE_UNOPPOSED: Readonly<Record<AreaId, string>> = {
   self: 'What the chart says about energy and confidence is good, though it says only a little.',
   health: 'What the chart says about routine and energy is good, though it says only a little.',
 };
+
+/**
+ * What each area takes in, said once under its name when it opens: the
+ * names alone ("Self and vitality") leave a reader guessing at the edges.
+ */
+export const AREA_COVERS: Readonly<Record<AreaId, string>> = {
+  self: 'Covers confidence, energy and how a person comes across.',
+  money: 'Covers earnings, savings, gains and spending.',
+  home: 'Covers home life, family and a settled place to live.',
+  partnership: 'Covers marriage, close partners and working partnerships.',
+  career: 'Covers work, standing and how effort is recognised.',
+  health: 'Covers daily routine, work habits and everyday energy.',
+};
+
+/**
+ * What each band means from one day to the next, area by area: the verdict
+ * line says where the area stands, this says what that tends to feel like.
+ *
+ * Thirty finished paragraphs, for the same reason as `AREA_LINE`. Each names
+ * the tradition or the chart as its source, offers rather than commands, and
+ * none says "your", so it reads the same on anyone's chart. Health and routine
+ * speaks of rhythm, energy and rest only.
+ */
+export const AREA_DAY: Readonly<Record<AreaId, Readonly<Record<AreaBand, string>>>> = {
+  self: {
+    strong:
+      'Tradition reads this as a steady sense of self: confidence comes naturally and others tend to notice it. It suits taking the lead.',
+    favourable:
+      'Tradition reads this as confidence that mostly holds. Some days ask for more effort to show up fully, and those pass.',
+    divided:
+      'Tradition reads this as confidence that comes and goes. Steady habits and people who know the person well help it hold.',
+    strain:
+      'Tradition reads this as confidence that is built rather than given. Small wins kept up do more than big gestures.',
+    quiet: 'The chart leaves this area open, so confidence here grows mostly from what a person does.',
+  },
+  money: {
+    strong: 'Tradition reads this as money that tends to come in steadily and stay. It suits saving and planning ahead.',
+    favourable:
+      'Tradition reads this as income that mostly holds, with a few leaks. Knowing where it goes keeps the good side ahead.',
+    divided:
+      'Tradition reads this as money that comes and goes. A simple budget and savings set aside smooth out the swings.',
+    strain:
+      'Tradition reads this as money that takes effort to build. Small, regular savings count for more than big bets.',
+    quiet:
+      'The chart says little here, so money follows plain choices more than the chart: earning, saving and spending with care.',
+  },
+  home: {
+    strong:
+      'Tradition reads this as a home that feels settled, with family close at hand. It suits making a home others like to visit.',
+    favourable: 'Tradition reads this as a mostly settled home life, with the usual small frictions that pass.',
+    divided:
+      'Tradition reads this as home life with ups and downs. Time set aside for family and plain talk at home help it stay steady.',
+    strain:
+      'Tradition reads this as home life that takes effort to keep settled. Patience and shared routines at home help most.',
+    quiet: 'The chart says little about home life, so it grows mostly from the care put into it.',
+  },
+  partnership: {
+    strong:
+      'Tradition reads this as close partnerships that form naturally and last. It suits working with others and committing.',
+    favourable: 'Tradition reads this as partnerships that mostly go well, with some give and take along the way.',
+    divided: 'Tradition reads this as partnerships with ups and downs. Patience and saying things plainly help most.',
+    strain:
+      'Tradition reads this as partnerships that take effort. Choosing partners with care and talking things through help most.',
+    quiet:
+      'The chart says little about partnership, so it grows mostly from the people chosen and the effort shared.',
+  },
+  career: {
+    strong: 'Tradition reads this as work that gets noticed and a standing that grows. It suits taking on responsibility.',
+    favourable:
+      'Tradition reads this as a career that mostly moves forward, with some slow stretches along the way.',
+    divided:
+      'Tradition reads this as a career with ups and downs. Building skills steadily matters more than any single chance.',
+    strain:
+      'Tradition reads this as a career built step by step. Steady effort and patience count for more than quick moves.',
+    quiet: 'The chart says little about career, so it follows mostly from skill and effort.',
+  },
+  health: {
+    strong:
+      'Tradition reads this as energy that lasts through the day and a routine that comes naturally. It suits a full schedule.',
+    favourable:
+      'Tradition reads this as doing well with a fixed daily rhythm: regular hours, movement and rest. Small habits kept up count for more than big plans.',
+    divided:
+      'Tradition reads this as energy that varies from day to day. A regular rhythm of work, movement and rest keeps it even.',
+    strain:
+      'Tradition reads this as a routine that takes effort to keep. Rest and a gentle, regular rhythm help more than pushing hard.',
+    quiet: 'The chart says little about daily routine, so habits count for more than the chart here.',
+  },
+};

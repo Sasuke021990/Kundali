@@ -256,11 +256,14 @@ it('opens with a summary of the whole reading, above the six tiles', async () =>
   expect(copy.readingTitle).toBe('Life');
   const line = (key: string) => within(within(summary).getByTestId(`summary-${key}`));
   expect(within(summary).queryByTestId('summary-strong')).toBeNull();
-  expect(
-    line('favourable').getByText('health and routine, self and vitality, money and income'),
-  ).toBeTruthy();
-  expect(line('divided').getByText('home and family, partnership')).toBeTruthy();
-  expect(line('strain').getByText('career and standing')).toBeTruthy();
+  // Each area on its own line, by its name: a run of names that each have an
+  // "and" in them read as one long list.
+  for (const name of ['Health and routine', 'Self and vitality', 'Money and income']) {
+    expect(line('favourable').getByText(name)).toBeTruthy();
+  }
+  expect(line('divided').getByText('Home and family')).toBeTruthy();
+  expect(line('divided').getByText('Partnership')).toBeTruthy();
+  expect(line('strain').getByText('Career and standing')).toBeTruthy();
   expect(line('live').getByText('Active now:')).toBeTruthy();
   expect(
     line('live').getByText(

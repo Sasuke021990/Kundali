@@ -84,7 +84,9 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
         {summary.map((row) => (
           <View key={row.key} testID={`summary-${row.key}`} style={styles.line}>
             <Text variant="label">{row.label}</Text>
-            <Text style={styles.value}>{row.text}</Text>
+            {row.lines.map((line) => (
+              <Text key={line}>{line}</Text>
+            ))}
           </View>
         ))}
       </Tile>
@@ -118,6 +120,5 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
 const styles = StyleSheet.create({
   list: { gap: space.lg },
   tiles: { gap: space.md },
-  line: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.sm, alignItems: 'baseline' },
-  value: { flexShrink: 1 },
+  line: { gap: space.xs },
 });
