@@ -42,7 +42,7 @@ it('does not send a ruler to the house it already rules', () => {
 });
 
 it('keeps every sentence short enough to read at a glance', () => {
-  for (const [key, sentence] of entries) {
+  for (const [, sentence] of entries) {
     expect(words(sentence)).toBeLessThanOrEqual(22);
   }
 });

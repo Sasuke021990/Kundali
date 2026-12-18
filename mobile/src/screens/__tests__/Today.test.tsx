@@ -1,5 +1,4 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
-import React from 'react';
 import { AppState, StyleSheet, type AppStateStatus } from 'react-native';
 
 import dayFixture from '../../api/__fixtures__/panchanga-day.json';

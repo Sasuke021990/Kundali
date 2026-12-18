@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
-import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import forecastFixture from '../../api/__fixtures__/forecast.json';

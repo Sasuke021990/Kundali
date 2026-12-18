@@ -1,5 +1,4 @@
 import { fireEvent, screen, within } from '@testing-library/react-native';
-import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import chartPartnerFixture from '../../api/__fixtures__/chart-partner.json';

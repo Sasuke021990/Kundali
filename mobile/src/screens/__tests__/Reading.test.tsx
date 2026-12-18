@@ -1,5 +1,4 @@
 import { fireEvent, screen, within } from '@testing-library/react-native';
-import React from 'react';
 
 import timingFixture from '../../api/__fixtures__/timing.json';
 import type { TimingResult } from '../../api/client';

@@ -1,5 +1,4 @@
 import { fireEvent, screen, within } from '@testing-library/react-native';
-import React from 'react';
 
 import dashaFixture from '../../api/__fixtures__/dasha.json';
 import forecastFixture from '../../api/__fixtures__/forecast.json';

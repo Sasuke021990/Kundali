@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
-import React from 'react';
 
 import dayFixture from '../../api/__fixtures__/panchanga-day.json';
 import type { PanchangaResult } from '../../api/client';

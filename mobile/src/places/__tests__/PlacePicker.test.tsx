@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import React from 'react';
 
 import { messageFor } from '../../api/failures';
 import { copy, fill } from '../../copy';

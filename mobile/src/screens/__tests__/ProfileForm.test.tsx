@@ -1,5 +1,4 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import { copy, fill } from '../../copy';
@@ -17,7 +16,6 @@ import {
   screenApi,
   settle,
   VERSIONS,
-  type ScreenApi,
 } from './harness';
 
 let store: Store & { close(): void };

@@ -1,5 +1,4 @@
 import { screen } from '@testing-library/react-native';
-import React from 'react';
 
 import { copy } from '../../copy';
 import type { Store } from '../../store/store';
