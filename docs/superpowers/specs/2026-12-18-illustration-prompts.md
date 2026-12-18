@@ -19,7 +19,13 @@ made, so any one can be made again or matched by a new one.
 - **Prompt:** the wrapper, then the shared style, then either the people line or
   the nobody line, then the picture's own subject.
 - **Saved:** PNG from ComfyUI, then WebP at quality 85 (alpha 90) for the app.
-  The 19 come to about 2.9 MB.
+  The 19 come to about 3.2 MB.
+- **Centred after saving:** each square picture is cropped to its subject and
+  centred again. Round planets are sized by their solid body to 74% of the
+  side inside a soft round edge (Surya and Rahu, square clouds when made, get
+  the round edge first; Guru's body is found by its yellow, as its glow spreads
+  sideways). Shani and Ketu fill 92% by their outline, the area pictures 94%,
+  the welcome 96%. The wide scenes are left as made.
 
 ## Shared style
 
