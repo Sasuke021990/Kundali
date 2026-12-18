@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { copy } from '../copy';
 import { describeDob, describeTime, formatOffset } from '../domain/time';
-import type { ConfirmedPlace } from '../store/store';
+import type { ConfirmedPlace, Sex } from '../store/store';
 import { space } from '../theme/tokens';
 import { Button } from './Button';
 import { Card } from './Card';
@@ -10,6 +10,7 @@ import { Text } from './Text';
 
 export interface ConfirmCardProps {
   name: string;
+  sex: Sex;
   dob: string;
   tob: string;
   place: ConfirmedPlace;
@@ -23,6 +24,7 @@ export interface ConfirmCardProps {
 /** The last look before anything is saved, in the server's own reading. */
 export function ConfirmCard({
   name,
+  sex,
   dob,
   tob,
   place,
@@ -37,6 +39,7 @@ export function ConfirmCard({
         {copy.profileCheck}
       </Text>
       <Line label={copy.profileName} value={name} />
+      <Line label={copy.profileSex} value={sex === 'male' ? copy.profileSexMale : copy.profileSexFemale} />
       <Line label={copy.profileDob} value={describeDob(dob)} />
       <Line label={copy.profileTob} value={describeTime(tob)} />
       <Line label={copy.profilePlace} value={place.name} />

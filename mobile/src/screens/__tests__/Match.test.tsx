@@ -29,6 +29,7 @@ function profile(id: string, name: string): Profile {
     tob: '06:30',
     place: HUBLI_PLACE,
     utcOffsetMinutes: null,
+    sex: 'female',
     createdAt: `2026-01-0${id.length}T00:00:00.000Z`,
   };
 }

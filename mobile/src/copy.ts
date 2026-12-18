@@ -160,6 +160,9 @@ export const copy = {
 
   // Profiles.
   privacyAccept: 'I understand',
+  profileSex: 'Sex',
+  profileSexMale: 'Male',
+  profileSexFemale: 'Female',
   profileName: 'Name',
   profileDob: 'Date of birth',
   profileTob: 'Time of birth',

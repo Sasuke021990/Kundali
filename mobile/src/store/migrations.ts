@@ -1,6 +1,6 @@
 import type { Db } from './db';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /**
  * Version 1. Place fields are flattened into `profiles`; everything the server
@@ -36,9 +36,14 @@ const VERSION_1 = [
 ];
 
 /** Brings the database up to `SCHEMA_VERSION`. Running it again does nothing. */
+/** Version 2: a profile's sex, for the pictures. Old profiles keep a null. */
+const VERSION_2 = [`ALTER TABLE profiles ADD COLUMN sex TEXT`];
+
 export async function migrate(db: Db): Promise<void> {
   const [row] = await db.all<{ user_version: number }>('PRAGMA user_version');
-  if ((row?.user_version ?? 0) >= SCHEMA_VERSION) return;
-  for (const statement of VERSION_1) await db.exec(statement);
+  const version = row?.user_version ?? 0;
+  if (version >= SCHEMA_VERSION) return;
+  if (version < 1) for (const statement of VERSION_1) await db.exec(statement);
+  if (version < 2) for (const statement of VERSION_2) await db.exec(statement);
   await db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
 }

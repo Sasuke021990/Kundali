@@ -64,6 +64,7 @@ function profile(place: ConfirmedPlace = HUBLI_PLACE): Profile {
     tob: '06:30',
     place,
     utcOffsetMinutes: null,
+    sex: 'female',
     createdAt: '2026-01-01T00:00:00.000Z',
   };
 }
