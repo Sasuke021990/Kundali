@@ -40,6 +40,11 @@ PER_ADDRESS = 300
 PER_INSTALL = 60
 INSTALLS_PER_ADDRESS = 30
 PER_ROUTE = {"/v1/place/resolve": 10, "/v1/forecast": 10, "/v1/places/search": 60}
+# A token is free to mint, so a route's per-install budget alone binds nobody: an
+# address also gets a route budget, of this many installs' worth. It is the ratio
+# of PER_ADDRESS to PER_INSTALL, so a few people on one shared address (a home, a
+# carrier's NAT) still each get their full per-install budget.
+ROUTE_INSTALLS_PER_ADDRESS = PER_ADDRESS // PER_INSTALL
 log = logging.getLogger("jyotish.public")
 _now = time.time
 
@@ -152,6 +157,7 @@ class Gate:
         buckets = [(f"install:{install_id}", PER_INSTALL)]
         if path in PER_ROUTE:
             buckets.append((f"{path}:{install_id}", PER_ROUTE[path]))
+            buckets.append((f"{path}:ip:{caller}", PER_ROUTE[path] * ROUTE_INSTALLS_PER_ADDRESS))
         return await self._over_limit(buckets)
 
     async def _admit(self, scope, receive):

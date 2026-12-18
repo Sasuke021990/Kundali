@@ -90,8 +90,7 @@ export const copy = {
   matchPickBoth: 'Choose someone for each role to see the measures.',
   matchSameProfile: 'Choose two different births: a chart compared with itself tells you nothing.',
   matchLoading: 'Comparing the two charts…',
-  matchNothingYet:
-    'This comparison is not on the phone yet, and the last attempt did not reach the server. It will be here once a connection is.',
+  matchNothingYet: 'This comparison could not be fetched. Tap Refresh to try again.',
   valueUnknown: VALUE_UNKNOWN,
   termHint: 'Explains this word.',
   termClose: 'Close',
@@ -174,6 +173,7 @@ export const copy = {
   profileOffsetMinutes: 'Offset from UTC in minutes',
   profileOffsetWhy: 'Only if the clock used at the birth was not the usual one for that place.',
   profileContinue: 'Continue',
+  profileStillNeeded: 'Still needed: {fields}.',
   profileCheck: 'Check these details',
   profileOffset: 'Offset from UTC',
   profileSave: 'Save',
@@ -315,7 +315,7 @@ export const copy = {
   todayWindowTimes: '{start} to {end}',
   todayEnded: 'Ended',
   todayOld: 'This is the day of {date}, the last one saved.',
-  todayRetry: 'Retry',
+  refresh: 'Refresh',
   todayLoading: 'Working out today…',
   todayPeriodName: 'Running period',
   /** Whose chapter it is: the reader's own, or someone they keep a chart for. */
@@ -542,10 +542,8 @@ export const copy = {
   futureSaturnPhase: 'It is in its {phase} phase.',
   futureSaturnNext: 'The next one opens on {date}.',
   futureSaturnNoDate: 'The chart gives no date for the next one.',
-  futureNoForecast:
-    'These dates need a forecast, and none is on the phone yet. Open this tab with a connection to fetch one.',
-  futureNoCycle:
-    'Your chapters need one fetch, and none is on the phone yet. Open this tab with a connection to fetch them.',
+  futureNoForecast: 'The days ahead could not be fetched. Tap Refresh to try again.',
+  futureNoCycle: 'The life chapters could not be fetched. Tap Refresh to try again.',
   futureNoProfile: 'Save your birth details to see what is ahead.',
 
 } as const;

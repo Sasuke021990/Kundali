@@ -7,6 +7,7 @@ import { MIN_TAP, radius, space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Button } from './Button';
 import { Text } from './Text';
+import { useReducedMotion } from './useReducedMotion';
 
 export interface TermProps {
   name: GlossaryKey;
@@ -26,6 +27,7 @@ export interface TermProps {
 export function Term({ name, children, shown = children }: TermProps) {
   const [open, setOpen] = useState(false);
   const { palette } = useTheme();
+  const reduced = useReducedMotion();
   const entry = GLOSSARY[name];
   // A reason may name a technique the glossary has not covered yet. That costs
   // the reader a tap, never the screen: without this the modal would read
@@ -49,7 +51,8 @@ export function Term({ name, children, shown = children }: TermProps) {
       <Modal
         visible={open}
         transparent
-        animationType="fade"
+        animationType={reduced ? 'none' : 'fade'}
+        testID="term-modal"
         accessibilityViewIsModal
         onRequestClose={() => setOpen(false)}
       >

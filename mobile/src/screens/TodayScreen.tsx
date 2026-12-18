@@ -253,7 +253,7 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
       ) : null}
       {view?.kind === 'cached' && view.current ? <Notice message={messageFor(view.failure)} /> : null}
       {view?.kind === 'cached' || view?.kind === 'failed' ? (
-        <Button title={copy.todayRetry} variant="secondary" onPress={reload} />
+        <Button title={copy.refresh} variant="secondary" onPress={reload} />
       ) : null}
       {!view ? <Text tone="muted">{copy.todayLoading}</Text> : null}
 

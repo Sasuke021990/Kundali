@@ -171,3 +171,48 @@ it('stops saying it is working once both answers are in', async () => {
   await openFuture();
   expect(screen.queryByText(copy.futureLoading)).toBeNull();
 });
+
+describe('after a fetch that failed', () => {
+  it('offers Refresh, and a tap fetches again and shows what came back', async () => {
+    await store.saveProfile(ASHA, CHART, VERSIONS);
+    let tries = 0;
+    const api = {
+      ...screenApi([OFFLINE]),
+      dasha: async () => (tries > 0 ? dashaOk : OFFLINE),
+      forecast: async () => (tries > 0 ? forecastOk : OFFLINE),
+    };
+    await renderScreen(<FutureScreen />, api, store);
+    await settle();
+    expect(screen.getByText(copy.futureNoCycle)).toBeTruthy();
+    expect(screen.getByText(copy.futureNoForecast)).toBeTruthy();
+    // One button for both, not one under each message.
+    expect(screen.getAllByRole('button', { name: copy.refresh })).toHaveLength(1);
+
+    tries = 1;
+    await fireEvent.press(screen.getByRole('button', { name: copy.refresh }));
+    await settle();
+    expect(screen.getByTestId('life-chapters')).toBeTruthy();
+    expect(screen.getByTestId('days-ahead')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: copy.refresh })).toBeNull();
+  });
+
+  it('says what to tap, and does not promise a fetch that will not happen', () => {
+    for (const line of [copy.futureNoCycle, copy.futureNoForecast]) {
+      expect(line).toMatch(/Tap Refresh/);
+      expect(line).not.toMatch(/Open this tab/);
+      expect(line).not.toMatch(/\byour\b/i);
+    }
+  });
+
+  it('offers no Refresh while the calls are still in flight', async () => {
+    await store.saveProfile(ASHA, CHART, VERSIONS);
+    const hanging = {
+      ...screenApi([OFFLINE]),
+      dasha: () => new Promise<never>(() => {}),
+      forecast: () => new Promise<never>(() => {}),
+    };
+    await renderScreen(<FutureScreen />, hanging, store);
+    await settle();
+    expect(screen.queryByRole('button', { name: copy.refresh })).toBeNull();
+  });
+});

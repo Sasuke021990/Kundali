@@ -6,6 +6,7 @@ import { copy } from '../copy';
 import { MIN_TAP, space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Text } from './Text';
+import { useReducedMotion } from './useReducedMotion';
 
 export interface FullSheetProps {
   visible: boolean;
@@ -23,10 +24,11 @@ export interface FullSheetProps {
  */
 export function FullSheet({ visible, onClose, backLabel, testID, children }: FullSheetProps) {
   const { palette } = useTheme();
+  const reduced = useReducedMotion();
   return (
     <Modal
       visible={visible}
-      animationType="slide"
+      animationType={reduced ? 'none' : 'slide'}
       accessibilityViewIsModal
       onRequestClose={onClose}
       testID={`${testID}-modal`}

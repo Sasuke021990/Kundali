@@ -396,3 +396,50 @@ describe('the sex of a profile', () => {
     expect((await store.getProfile('first'))?.sex).toBe('male');
   });
 });
+
+describe('a Continue that cannot be pressed yet', () => {
+  const missing = (fields: string) => fill(copy.profileStillNeeded, { fields });
+
+  it('names what is still needed, and drops each detail once it is there', async () => {
+    await seen();
+    await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+    expect(
+      screen.getByText(missing('name, sex, date of birth, time of birth, birth place')),
+    ).toBeTruthy();
+
+    await fireEvent.changeText(screen.getByLabelText(copy.profileName), 'Asha');
+    await fireEvent.press(screen.getByRole('button', { name: copy.profileSexFemale }));
+    expect(screen.getByText(missing('date of birth, time of birth, birth place'))).toBeTruthy();
+
+    await fillForm();
+    expect(screen.queryByText(/^Still needed/)).toBeNull();
+  });
+
+  it('says the place is still needed when a town was typed but no match was chosen', async () => {
+    await seen();
+    await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+    await fireEvent.changeText(screen.getByLabelText(copy.profileName), 'Asha');
+    await fireEvent.press(screen.getByRole('button', { name: copy.profileSexFemale }));
+    await pick(copy.profileDob, 'date-picker', new Date(1990, 3, 2));
+    await pick(copy.profileTob, 'time-picker', new Date(2000, 0, 1, 6, 30));
+    await fireEvent.changeText(screen.getByLabelText(copy.placeTown), 'hubli');
+    await settle();
+    // The match is listed but not tapped.
+    expect(screen.getByText('Hubli')).toBeTruthy();
+    expect(screen.getByRole('button', { name: copy.profileContinue })).toBeDisabled();
+    expect(screen.getByText(missing('birth place'))).toBeTruthy();
+  });
+});
+
+describe('while the chart is being worked out', () => {
+  it('says so on the button, and the button cannot be pressed again', async () => {
+    await seen();
+    const api = { ...screenApi(), chart: () => new Promise<never>(() => {}) };
+    await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, api, store);
+    await fillForm();
+    await continueToConfirm();
+    const busy = screen.getByRole('button', { name: copy.chartLoading });
+    expect(busy).toBeDisabled();
+    expect(screen.queryByRole('button', { name: copy.profileContinue })).toBeNull();
+  });
+});
