@@ -16,7 +16,7 @@ from starlette.responses import JSONResponse, Response
 
 def serve(server: MCPServer, default_port: int) -> None:
     """Bind ``server`` on MCP_HOST and MCP_PORT, or the given default port."""
-    host = os.environ.get("MCP_HOST", "0.0.0.0")
+    host = os.environ.get("MCP_HOST", "127.0.0.1")
     port = int(os.environ.get("MCP_PORT", str(default_port)))
     server.run(
         transport="streamable-http",

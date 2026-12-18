@@ -223,7 +223,7 @@ docker run --rm -p 8741:8741 -p 8742:8742 -p 8743:8743 -p 8744:8744 -p 8745:8745
 source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/fetch_ephemeris.py
-uvicorn jyotish_api.main:app --host 0.0.0.0 --port 8741
+uvicorn jyotish_api.main:app --host 127.0.0.1 --port 8741
 MCP_PORT=8742 python -m mcp_servers.kundli_server
 MCP_PORT=8743 python -m mcp_servers.timing_server
 MCP_PORT=8744 python -m mcp_servers.forecast_server
@@ -237,7 +237,10 @@ MCP_PORT=8751 python -m mcp_servers.dasha_server
 MCP_PORT=8752 python -m mcp_servers.transit_server
 ```
 
-Start each process in its own terminal. `MCP_HOST` defaults to `0.0.0.0`.
+Start each process in its own terminal. `MCP_HOST` defaults to `127.0.0.1`, so
+the servers answer this computer only. They have no login: set `MCP_HOST=0.0.0.0`
+(or, for `serve_all` and Docker Compose, `JYOTISH_HOST` and `JYOTISH_BIND`) only
+on a network you trust.
 
 ### Cursor MCP configuration
 
