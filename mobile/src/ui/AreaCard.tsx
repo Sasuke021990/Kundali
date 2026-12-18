@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AREA_LINE, AREA_LINE_UNOPPOSED } from '../copy/areas';
 import { copy, fill, GRAHA } from '../copy';
@@ -8,7 +8,7 @@ import type { DashaLevel } from '../domain/rules/facts';
 import type { Coming, LiveLord } from '../domain/rules/markers';
 import { describeDate } from '../domain/time';
 import type { AreaBand, AreaVerdict } from '../domain/rules/verdict';
-import { radius, space, tiles } from '../theme/tokens';
+import { MIN_TAP, radius, space, tiles } from '../theme/tokens';
 import { AREA_LOOK, areaPicture } from './areaLook';
 import type { Sex } from '../store/store';
 import { Illustration } from './Illustration';
@@ -55,10 +55,12 @@ export interface AreaCardProps {
   liveUntil: string | null;
   /** What is coming for the area, soonest first. */
   coming: Coming[];
+  /** Folds the area back into its tile: a tap on the top row. */
+  onCollapse(): void;
 }
 
 /**
- * One life area in two statements: a plain word for where it stands with one
+ * One life area, open in place where its tile was, in two statements: a plain word for where it stands with one
  * sentence of what that means, then what is active in it now, or failing
  * that, the nearest thing coming.
  *
@@ -72,17 +74,24 @@ export interface AreaCardProps {
  *
  * No line says "your", so the card reads the same on anyone's chart.
  */
-export function AreaCard({ verdict, sex, live, liveUntil, coming }: AreaCardProps) {
+export function AreaCard({ verdict, sex, live, liveUntil, coming, onCollapse }: AreaCardProps) {
   const id = `area-${verdict.area}`;
   const houses = [...AREAS[verdict.area].primary, ...AREAS[verdict.area].folded];
   const next = coming[0];
   const look = AREA_LOOK[verdict.area];
   const picture = areaPicture(verdict.area, sex);
   return (
-    <Tile tone={look.tone} large testID={id}>
-      <View testID={`${id}-top`} style={styles.top}>
+    <Tile tone={look.tone} testID={id}>
+      <Pressable
+        testID={`${id}-top`}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: true }}
+        accessibilityLabel={`${look.title}, ${AREA_BAND_WORD[verdict.band]}`}
+        onPress={onCollapse}
+        style={({ pressed }) => [styles.top, { opacity: pressed ? 0.8 : 1 }]}
+      >
         {picture ? (
-          <Illustration name={picture} size={112} />
+          <Illustration name={picture} size={88} />
         ) : (
           <View
             testID={`${id}-icon`}
@@ -90,14 +99,21 @@ export function AreaCard({ verdict, sex, live, liveUntil, coming }: AreaCardProp
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           >
-            <Ionicons name={look.icon} size={48} color={tiles[look.tone].title} accessible={false} />
+            <Ionicons name={look.icon} size={40} color={tiles[look.tone].title} accessible={false} />
           </View>
         )}
         <View style={styles.words}>
           <PlainHeading name={look.title} />
           <Text variant="label">{AREA_BAND_WORD[verdict.band]}</Text>
         </View>
-      </View>
+        <Ionicons
+          name="chevron-up"
+          size={24}
+          color={tiles[look.tone].title}
+          accessible={false}
+          importantForAccessibility="no"
+        />
+      </Pressable>
       <Text>
         {verdict.band === 'favourable' && verdict.opposing.length === 0
           ? AREA_LINE_UNOPPOSED[verdict.area]
@@ -127,11 +143,11 @@ export function AreaCard({ verdict, sex, live, liveUntil, coming }: AreaCardProp
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: MIN_TAP },
   words: { flex: 1, gap: space.xs },
   icon: {
-    width: 112,
-    height: 112,
+    width: 88,
+    height: 88,
     borderRadius: radius.pill,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',

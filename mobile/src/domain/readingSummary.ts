@@ -9,6 +9,11 @@ export interface ReadingSummaryInput {
   ranked: { area: AreaId; band: AreaBand }[];
   /** The period lord tied to each area now, where one is. */
   live: Partial<Record<AreaId, LiveLord | null>>;
+  /**
+   * False while Today has saved no timing answer: no period is known, so the
+   * active line says it waits on Today rather than going missing. Default true.
+   */
+  timed?: boolean;
 }
 
 /** One labelled line: a band and the areas in it, or what is active now. */
@@ -42,12 +47,17 @@ const BAND_LABEL: Record<AreaBand, string> = {
  * a slot, as a planet does. It names no rule and weighs no area against
  * another.
  */
-export function summariseReading({ ranked, live }: ReadingSummaryInput): SummaryRow[] {
+export function summariseReading({ ranked, live, timed = true }: ReadingSummaryInput): SummaryRow[] {
   const rows: SummaryRow[] = [];
   for (const band of BAND_ORDER) {
     const areas = ranked.filter((verdict) => verdict.band === band).map((verdict) => AREA_NOUN[verdict.area]);
     if (areas.length === 0) continue;
     rows.push({ key: band, label: BAND_LABEL[band], text: areas.join(copy.readingListBreak) });
+  }
+
+  if (!timed) {
+    rows.push({ key: 'live', label: copy.readingRowLive, text: copy.readingLiveWaiting });
+    return rows;
   }
 
   const main = tiedAt('now', ranked, live);

@@ -372,6 +372,7 @@ export const copy = {
   readingLiveBoth: '{main}’s period works through {mainAreas}, and {sub}’s sub-period through {subAreas}.',
   readingLiveMain: '{planet}’s period works through {areas}.',
   readingLiveSub: '{planet}’s sub-period works through {areas}.',
+  readingLiveWaiting: 'Shown once Today has worked out the day.',
   readingListLast: '{rest}, and {last}',
   readingListBreak: ', ',
   /**
@@ -383,7 +384,6 @@ export const copy = {
   areaOpposing: 'What works against it',
   areaLiveNow: 'Active now: {planet}’s period, until {end}, works through this area.',
   areaActivePill: 'Active now',
-  areaBackLabel: 'Back to the life areas',
   areaLiveNowOpen: 'Active now: {planet}’s period works through this area.',
   areaLiveSubPeriod: 'Active now: {planet}’s sub-period, until {end}, works through this area.',
   areaLiveSubPeriodOpen: 'Active now: {planet}’s sub-period works through this area.',

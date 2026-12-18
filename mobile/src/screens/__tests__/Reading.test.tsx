@@ -48,7 +48,7 @@ it('reads the six areas without going through a chart', async () => {
   await openReading();
   const areas = within(await screen.findByTestId('areas'));
   expect(areas.getAllByTestId(/^area-tile-[a-z]+$/)).toHaveLength(6);
-  await fireEvent.press(areas.getByTestId('area-tile-money'));
+  await fireEvent.press(areas.getByTestId('area-tile-money-press'));
   expect(screen.getByText(AREA_LINE.money.favourable)).toBeTruthy();
 });
 

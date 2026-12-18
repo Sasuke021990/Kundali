@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import timingFixture from '../../api/__fixtures__/timing.json';
@@ -46,15 +46,19 @@ async function openAreas(withTiming = true, profile: Profile = ASHA) {
 
 type Areas = Awaited<ReturnType<typeof openAreas>>;
 
-/** Opens an area over the whole screen, and reads its card there. */
+/** Opens an area in place, where its tile was, and reads it there. */
 async function openArea(areas: Areas, id: AreaId) {
-  await fireEvent.press(areas.getByTestId(`area-tile-${id}`));
+  await fireEvent.press(areas.getByTestId(`area-tile-${id}-press`));
   return within(screen.getByTestId(`area-${id}`));
 }
 
-async function closeArea() {
-  await fireEvent.press(screen.getByRole('button', { name: copy.areaBackLabel }));
+/** Taps an open area's top row, which folds it back into its tile. */
+async function closeArea(id: AreaId) {
+  await fireEvent.press(screen.getByTestId(`area-${id}-top`));
 }
+
+/** The six places in the list, tile or open area, in order. */
+const SPOTS = /^area-(tile-)?(health|self|money|home|partnership|career)$/;
 
 it('ranks six tiles, best first, without printing the rank', async () => {
   const areas = await openAreas();
@@ -124,24 +128,45 @@ it('says on the tile what it holds, for a reader who cannot see it', async () =>
   expect(areas.getByRole('button', { name: `${copy.areaCareer}, ${copy.areaStrain}` })).toBeTruthy();
 });
 
-it('opens an area over the whole screen on a tap, and Back returns to the tiles', async () => {
+it('opens an area in place on a tap, and a tap on its top folds it back', async () => {
   const areas = await openAreas();
-  expect(screen.queryByTestId('area-sheet')).toBeNull();
+  expect(areas.queryByTestId('area-money')).toBeNull();
   const money = await openArea(areas, 'money');
-  expect(screen.getByTestId('area-sheet')).toBeTruthy();
   expect(money.getByText(fill('{x}', { x: 'Most of what the chart says about money is good, and a few things point the other way.' }))).toBeTruthy();
   expect(money.getByTestId('illustration-area-money', { includeHiddenElements: true })).toBeTruthy();
-  await closeArea();
   expect(screen.queryByTestId('area-sheet')).toBeNull();
+  // Where its tile was: the list keeps its order.
+  expect(areas.getAllByTestId(SPOTS).map((node) => node.props.testID)).toEqual([
+    'area-tile-health',
+    'area-tile-self',
+    'area-money',
+    'area-tile-home',
+    'area-tile-partnership',
+    'area-tile-career',
+  ]);
+  await closeArea('money');
+  expect(areas.queryByTestId('area-money')).toBeNull();
+  expect(areas.getByTestId('area-tile-money')).toBeTruthy();
 });
 
-it('closes the area on the phone’s own back button', async () => {
+it('opens one area at a time: opening a second folds the first back', async () => {
   const areas = await openAreas();
-  await openArea(areas, 'career');
-  await act(async () => {
-    await fireEvent(screen.getByTestId('area-sheet-modal'), 'requestClose');
+  await openArea(areas, 'health');
+  await openArea(areas, 'self');
+  expect(areas.queryByTestId('area-health')).toBeNull();
+  expect(areas.getByTestId('area-tile-health')).toBeTruthy();
+  expect(areas.getByTestId('area-self')).toBeTruthy();
+});
+
+it('tells a screen reader whether an area is open', async () => {
+  const areas = await openAreas();
+  expect(areas.getByTestId('area-tile-money-press').props.accessibilityState).toMatchObject({
+    expanded: false,
   });
-  expect(screen.queryByTestId('area-sheet')).toBeNull();
+  await openArea(areas, 'money');
+  expect(areas.getByTestId('area-money-top').props.accessibilityState).toMatchObject({
+    expanded: true,
+  });
 });
 
 it('reads the real chart into bands a reader can act on', async () => {
@@ -178,7 +203,7 @@ it('dates the period changes with no forecast cached, and no transits', async ()
       expect(marker).not.toHaveTextContent(/moves into/);
       expect(marker).toHaveTextContent(/comes under/);
     }
-    await closeArea();
+    await closeArea(id);
   }
   expect(seen).toBeGreaterThan(0);
 });
@@ -195,6 +220,9 @@ it('still bands the areas when no timing is saved, minus the period rules', asyn
   const areas = await openAreas(false);
   expect(areas.getAllByTestId(/^area-tile-[a-z]+$/)).toHaveLength(6);
   expect(areas.queryByText(copy.areaActivePill)).toBeNull();
+  // Says why nothing is active, instead of leaving the line out unexplained.
+  const live = within(areas.getByTestId('summary-live'));
+  expect(live.getByText('Shown once Today has worked out the day.')).toBeTruthy();
 });
 
 it('marks the areas the current period lord is tied to', async () => {
@@ -203,7 +231,7 @@ it('marks the areas the current period lord is tied to', async () => {
   expect((await openArea(areas, 'money')).getByTestId('area-money-live')).toHaveTextContent(
     'Active now: Shani’s period, until 7 April 2034, works through this area.',
   );
-  await closeArea();
+  await closeArea('money');
   expect((await openArea(areas, 'home')).getByTestId('area-home-live')).toHaveTextContent(
     'Active now: Chandra’s sub-period, until 10 October 2027, works through this area.',
   );
@@ -212,9 +240,9 @@ it('marks the areas the current period lord is tied to', async () => {
 it('shows what is coming only for an area nothing makes active now', async () => {
   const areas = await openAreas();
   expect((await openArea(areas, 'money')).queryByTestId('area-money-coming')).toBeNull();
-  await closeArea();
+  await closeArea('money');
   expect((await openArea(areas, 'home')).queryByTestId('area-home-coming')).toBeNull();
-  await closeArea();
+  await closeArea('home');
   expect((await openArea(areas, 'partnership')).getByTestId('area-partnership-coming')).toHaveTextContent(
     'Coming: from 11 February 2027, this area comes under Budha’s short sub-period.',
   );
@@ -260,18 +288,30 @@ it('says "your" nowhere outside Why this', async () => {
   expect(areas.queryByText(/\byour\b/i)).toBeNull();
   for (const id of AREA_ORDER) {
     await openArea(areas, id);
-    expect(within(screen.getByTestId('area-sheet')).queryByText(/\byour\b/i)).toBeNull();
-    await closeArea();
+    expect(within(screen.getByTestId(`area-${id}`)).queryByText(/\byour\b/i)).toBeNull();
+    await closeArea(id);
   }
 });
 
 describe('pictures line up with their words', () => {
-  it('centres a tile’s picture, name and verdict on one axis', async () => {
+  it('gives each tile a row of its own, the full width', async () => {
+    const areas = await openAreas();
+    const list = areas.getByTestId('area-tiles');
+    expect(StyleSheet.flatten(list.props.style).flexDirection).not.toBe('row');
+    for (const tile of areas.getAllByTestId(/^area-tile-[a-z]+-press$/)) {
+      expect(StyleSheet.flatten(tile.props.style).flexBasis).toBeUndefined();
+    }
+  });
+
+  it('sets a tile’s picture beside its name and verdict, the words read from the left', async () => {
     const areas = await openAreas();
     const tile = areas.getByTestId('area-tile-money');
-    expect(StyleSheet.flatten(tile.props.style).alignItems).toBe('center');
+    const row = areas.getByTestId('area-tile-money-press');
+    expect(StyleSheet.flatten(row.props.style).flexDirection).toBe('row');
+    expect(StyleSheet.flatten(row.props.style).alignItems).toBe('center');
+    expect(within(tile).getByTestId('illustration-area-money', { includeHiddenElements: true })).toBeTruthy();
     for (const text of [copy.areaMoney, copy.areaFavourable]) {
-      expect(StyleSheet.flatten(within(tile).getByText(text).props.style).textAlign).toBe('center');
+      expect(StyleSheet.flatten(within(tile).getByText(text).props.style).textAlign).not.toBe('center');
     }
   });
 

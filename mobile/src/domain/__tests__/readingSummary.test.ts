@@ -88,3 +88,12 @@ it('has no active line when no period is tied to an area', () => {
 it('reads the same on anyone’s chart: it never says "your"', () => {
   expect(JSON.stringify(summariseReading(input()))).not.toMatch(/\byour\b/i);
 });
+
+it('says Active now waits on Today when Today has not worked out the day', () => {
+  const rows = summariseReading(input({ live: {}, timed: false }));
+  expect(rows.at(-1)).toEqual({
+    key: 'live',
+    label: 'Active now:',
+    text: 'Shown once Today has worked out the day.',
+  });
+});

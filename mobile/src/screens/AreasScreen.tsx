@@ -15,7 +15,6 @@ import type { Profile } from '../store/store';
 import { space } from '../theme/tokens';
 import { AreaCard } from '../ui/AreaCard';
 import { AreaTile } from '../ui/AreaTile';
-import { FullSheet } from '../ui/FullSheet';
 import { PlainHeading } from '../ui/PlainHeading';
 import { Text } from '../ui/Text';
 import { Tile } from '../ui/Tile';
@@ -28,9 +27,10 @@ export interface AreasScreenProps {
 }
 
 /**
- * The six life areas as a grid of tiles, strongest first, under a short
- * summary of all six in labelled lines. A tap opens an area over the whole
- * screen, with the rules behind it.
+ * The six life areas as tiles, one to a row, strongest first, under a short
+ * summary of all six in labelled lines. A tap opens an area in place, where
+ * its tile was, with the rules behind it; opening another folds the first
+ * back, and a tap on an open area's top row folds it back too.
  *
  * The facts are derived once per chart: the families are pure and the
  * derivation is twelve houses and nine planets, so a memo on the saved chart
@@ -67,7 +67,7 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
     [ranked, facts],
   );
 
-  const summary = summariseReading({ ranked, live });
+  const summary = summariseReading({ ranked, live, timed: timing !== null });
 
   // The day each running level hands over, which is the day it ends.
   const until = (lord: LiveLord | null): string | null =>
@@ -76,8 +76,6 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
           (change) => change.level === (lord.level === 'now' ? 'mahadasha' : 'antardasha'),
         )?.date ?? null)
       : null;
-
-  const open = ranked.find((verdict) => verdict.area === opened) ?? null;
 
   return (
     <View testID="areas" style={styles.list}>
@@ -90,40 +88,36 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
           </View>
         ))}
       </Tile>
-      <View style={styles.grid}>
-        {ranked.map((verdict) => (
-          <AreaTile
-            key={verdict.area}
-            verdict={verdict}
-            sex={profile.sex}
-            live={live[verdict.area] !== null}
-            onOpen={() => setOpened(verdict.area)}
-          />
-        ))}
+      <View testID="area-tiles" style={styles.tiles}>
+        {ranked.map((verdict) =>
+          verdict.area === opened ? (
+            <AreaCard
+              key={verdict.area}
+              verdict={verdict}
+              sex={profile.sex}
+              live={live[verdict.area]}
+              liveUntil={until(live[verdict.area])}
+              coming={comingMarkers(verdict.area, facts, forecast, today)}
+              onCollapse={() => setOpened(null)}
+            />
+          ) : (
+            <AreaTile
+              key={verdict.area}
+              verdict={verdict}
+              sex={profile.sex}
+              live={live[verdict.area] !== null}
+              onOpen={() => setOpened(verdict.area)}
+            />
+          ),
+        )}
       </View>
-      <FullSheet
-        visible={open !== null}
-        onClose={() => setOpened(null)}
-        backLabel={copy.areaBackLabel}
-        testID="area-sheet"
-      >
-        {open ? (
-          <AreaCard
-            verdict={open}
-            sex={profile.sex}
-            live={live[open.area]}
-            liveUntil={until(live[open.area])}
-            coming={comingMarkers(open.area, facts, forecast, today)}
-          />
-        ) : null}
-      </FullSheet>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   list: { gap: space.lg },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  tiles: { gap: space.md },
   line: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.sm, alignItems: 'baseline' },
   value: { flexShrink: 1 },
 });
