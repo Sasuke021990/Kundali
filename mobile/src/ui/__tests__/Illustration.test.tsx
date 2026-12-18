@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { Illustration } from '../Illustration';
 import { ILLUSTRATION_NAMES } from '../illustrations';
@@ -29,4 +30,17 @@ it('shows a picture by name, and keeps it from screen readers', async () => {
   expect(picture.props.importantForAccessibility).toBe('no-hide-descendants');
   expect(picture.props.accessibilityElementsHidden).toBe(true);
   expect(screen.queryByTestId('illustration-planet-shani')).toBeNull();
+});
+
+it('fits a wide scene to the width it is given, never its own pixel size', async () => {
+  await render(<Illustration name="today" aspect={1344 / 928} />);
+  const frame = StyleSheet.flatten(screen.getByTestId('illustration-today-frame', { includeHiddenElements: true }).props.style);
+  expect(frame).toMatchObject({ width: '100%', aspectRatio: 1344 / 928, overflow: 'hidden' });
+  const picture = StyleSheet.flatten(
+    screen.getByTestId('illustration-today', { includeHiddenElements: true }).props.style,
+  );
+  // Android sets the file's own width and height first; both must be replaced,
+  // or the file's height wins and the scene stands far taller than its frame.
+  expect(picture).toMatchObject({ width: '100%', height: '100%' });
+  expect(picture.aspectRatio).toBeUndefined();
 });

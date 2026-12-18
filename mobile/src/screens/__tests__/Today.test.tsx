@@ -286,10 +286,8 @@ it('separates what held at sunrise from what holds now', async () => {
   expect(sunrise.getByText('Vishti')).toBeTruthy();
   expect(screen.getByText(copy.todayAtSunrise)).toBeTruthy();
 
-  const now = within(screen.getByTestId('day-running-now'));
-  expect(now.getByText('Krishna Chaturdashi')).toBeTruthy();
-  expect(now.getByText('Vishti')).toBeTruthy();
-  expect(now.getByText(copy.todayNow)).toBeTruthy();
+  // Nothing has changed since sunrise, so there is nothing to say under Now.
+  expect(screen.queryByTestId('day-running-now')).toBeNull();
 });
 
 it('says so while Rahu Kaalam is running', async () => {
