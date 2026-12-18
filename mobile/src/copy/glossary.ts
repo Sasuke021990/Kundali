@@ -41,7 +41,7 @@ export const GLOSSARY = {
     why: 'It is the clock of the chart: the same birth chart reads differently depending on whose period you are in.',
   },
   mahadasha: {
-    what: 'The mahadasha is the outermost of the dashas, lasting from six to twenty years depending on the planet.',
+    what: 'A chapter of life run by one planet, lasting from six to twenty years depending on the planet. Shorter sub-periods, the antardashas, run inside it.',
     why: 'It sets the theme of a long stretch of life, so it is the backdrop everything else is read against.',
   },
   antardasha: {
@@ -121,16 +121,16 @@ export const GLOSSARY = {
     why: 'It is the quickest read on whether a particular day is working with you or against you.',
   },
   sadeSati: {
-    what: 'The roughly seven-and-a-half years Shani spends crossing the sign before your Chandra, your Chandra, and the sign after.',
-    why: 'It is the longest pressure a chart reports, and knowing which phase you are in explains a great deal.',
+    what: 'Sade Sati means “seven and a half”. It is the roughly seven and a half years Shani takes to pass the sign before the birth Chandra sign, the Chandra sign itself and the sign after it, about two and a half years in each.',
+    why: 'Tradition reads it as a time of hard work, slower results and more responsibility, which builds patience. The middle stretch, over the Chandra sign, is held to be the most demanding. It comes round about every 30 years.',
   },
   ashtamaShani: {
-    what: 'Shani transiting the eighth sign from the sign your Chandra was in at birth.',
-    why: 'A separate stretch of Shani pressure from Sade Sati, shown so the two are not confused.',
+    what: 'Ashtama means “eighth”. It is the roughly two and a half years Shani spends in the eighth sign from the birth Chandra sign.',
+    why: 'Tradition reads it as a time when plans meet hidden obstacles and progress is slow, so steady routine tends to serve better than big changes. It comes round about every 30 years.',
   },
   kantakaShani: {
-    what: 'Shani transiting the fourth sign from the birth Chandra sign, or from the rising sign.',
-    why: 'Another named Shani transit, traditionally felt at home and in partnership.',
+    what: 'Kantaka means “thorn”. It is the roughly two and a half years Shani spends in the fourth sign from the birth Chandra sign, or from the rising sign.',
+    why: 'Tradition reads it as a time of small, nagging troubles, like a thorn underfoot, felt most at home and in family matters.',
   },
   navamsha: {
     what: 'A chart built by dividing each sign into nine parts, also called D9.',

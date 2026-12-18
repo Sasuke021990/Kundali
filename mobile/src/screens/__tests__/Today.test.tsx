@@ -269,6 +269,9 @@ it('remembers the place the reader chose instead', async () => {
   expect(await screen.findByTestId('day-running')).toBeTruthy();
   const kept = JSON.parse((await store.getMeta('observer')) ?? 'null') as Observer;
   expect(kept).toMatchObject({ label: HUBLI_PLACE.name, timezone: 'Asia/Kolkata' });
+  // Once chosen, the place stays: the day offers no way to change it.
+  expect(screen.queryByRole('button', { name: 'Change place' })).toBeNull();
+  expect('todayChangePlace' in copy).toBe(false);
 });
 
 it('separates what held at sunrise from what holds now', async () => {

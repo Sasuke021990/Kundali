@@ -23,77 +23,47 @@ interface CycleState {
 interface Cycle {
   term: GlossaryKey;
   label: string;
-  what: string;
-  tradition: string;
+  /** One line of what tradition sees in it, and how long it lasts. */
+  short: string;
   of: (cycles: Cycles) => CycleState;
-  /** The signs this chart's cycle falls in, and for Sade Sati the last one. */
-  chart: (cycles: Cycles, today: CycleState) => (string | null)[];
 }
 
 /**
  * Sade Sati first: it is the one a reader has heard of and the one they ask
- * about. Each says whether it is running or when the next one starts, what
- * it is, what tradition reads in it, and where it falls in this chart - all
- * in plain words, with nothing behind a tap.
- *
- * Kantaka Shani is worded as the engine counts it: Shani in the fourth sign
- * from the Chandra sign or from the rising sign (`saturn_cycles.py`).
+ * about. Each pass gets two statements, as Life chapters does: whether it is
+ * running or when the next one starts, and one line of what tradition sees
+ * in it. What each name means, and how it is counted, waits behind its word.
  */
 const CYCLES: readonly Cycle[] = [
   {
     term: 'sadeSati',
     label: copy.futureSadeSati,
-    what: copy.futureSadeSatiWhat,
-    tradition: copy.futureSadeSatiTradition,
+    short: copy.futureSadeSatiShort,
     of: (c) => ({
       active: c.sade_sati.is_active,
       next: c.sade_sati.next_cycle_start ?? c.sade_sati.next_ingress_date ?? null,
       phase: c.sade_sati.current_phase ?? null,
     }),
-    chart: (c, state) => {
-      const { rising, peak, setting } = c.sade_sati.signs;
-      const history = c.sade_sati.cycle_history;
-      const last =
-        !state.active && history.length > 0
-          ? fill(copy.futureSadeSatiLast, {
-              start: describeDob(dayOf(history.map((p) => p.start).sort()[0]!)),
-              end: describeDob(dayOf(history.map((p) => p.end).sort()[history.length - 1]!)),
-            })
-          : null;
-      return [
-        fill(copy.futureSadeSatiSigns, { rising: RASHI[rising], peak: RASHI[peak], setting: RASHI[setting] }),
-        last,
-      ];
-    },
   },
   {
     term: 'ashtamaShani',
     label: copy.futureAshtamaShani,
-    what: copy.futureAshtamaWhat,
-    tradition: copy.futureAshtamaTradition,
+    short: copy.futureAshtamaShort,
     of: (c) => ({
       active: c.ashtama_shani.is_active,
       next: c.ashtama_shani.next_occurrence ?? c.ashtama_shani.next_ingress_date ?? null,
       phase: null,
     }),
-    chart: (c) => [fill(copy.futureAshtamaSign, { sign: RASHI[c.ashtama_shani.sign] })],
   },
   {
     term: 'kantakaShani',
     label: copy.futureKantakaShani,
-    what: copy.futureKantakaWhat,
-    tradition: copy.futureKantakaTradition,
+    short: copy.futureKantakaShort,
     of: (c) => ({
       active: c.kantaka_shani.is_active,
       next: c.kantaka_shani.next_occurrence ?? c.kantaka_shani.next_ingress_date ?? null,
       phase: null,
     }),
-    chart: (c) => [
-      fill(copy.futureKantakaSign, {
-        moon: RASHI[c.kantaka_shani.moon_kantaka_sign],
-        lagna: RASHI[c.kantaka_shani.lagna_kantaka_sign],
-      }),
-    ],
   },
 ];
 
@@ -102,27 +72,15 @@ export function ShaniCard({ cycles }: { cycles: Cycles }) {
     <Card testID="shani-card">
       <PlainHeading name={copy.futureShaniName} />
       <Text variant="label">{fill(copy.futureShaniNow, { sign: RASHI[cycles.saturn.sign] })}</Text>
-      <Text>{copy.futureShaniPace}</Text>
-      {CYCLES.map(({ term, label, what, tradition, of, chart }) => {
-        const state = of(cycles);
-        return (
-          <View key={term} testID={`cycle-${term}`} style={styles.cycle}>
-            <View style={styles.term}>
-              <Term name={term}>{label}</Term>
-            </View>
-            <Text variant="label">{status(state)}</Text>
-            <Text>{what}</Text>
-            <Text>{tradition}</Text>
-            {chart(cycles, state)
-              .filter((line): line is string => line !== null)
-              .map((line) => (
-                <Text key={line} tone="muted">
-                  {line}
-                </Text>
-              ))}
+      {CYCLES.map(({ term, label, short, of }) => (
+        <View key={term} testID={`cycle-${term}`} style={styles.cycle}>
+          <View style={styles.term}>
+            <Term name={term}>{label}</Term>
           </View>
-        );
-      })}
+          <Text variant="label">{status(of(cycles))}</Text>
+          <Text>{short}</Text>
+        </View>
+      ))}
     </Card>
   );
 }
@@ -137,6 +95,6 @@ function status(state: CycleState): string {
 }
 
 const styles = StyleSheet.create({
-  cycle: { gap: space.xs, marginTop: space.md },
+  cycle: { gap: space.xs, marginTop: space.sm },
   term: { flexDirection: 'row' },
 });

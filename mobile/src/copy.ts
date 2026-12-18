@@ -27,15 +27,17 @@ export const copy = {
   exactTimeNeeded: 'Enter the exact birth time. A guessed time gives a wrong chart.',
   firstSave:
     'Saved on this phone. This profile is stored on your phone and its backup, not in an account.',
-  placeSomeOfMany: 'Showing {shown} of {total} places in this district.',
   placeSomeOfMatches: 'Showing {shown} of {total} matches.',
-  placeDistrictFilter: 'Type a few letters of the district',
+  placeMinLetters: 'Type 3 or more letters to see matching names.',
+  placeCountryFilter: 'Type the country',
+  placeStateFilter: 'Type the state or region',
+  placeNoCountryMatch: 'No country matches those letters.',
+  placeNoStateMatch: 'No state or region matches those letters.',
+  placeDistrictFilter: 'Type the district',
   placeNoDistrictMatch:
     'No district here matches those letters. Some are listed under an older name, such as Shimoga for Shivamogga.',
-  placeTownFilter: 'Type the first letters of the town or village',
-  placeNoTownMatch:
-    'Nothing in this district starts with those letters. Try fewer letters, or the nearest town.',
-  placeNoTowns: 'No places are listed in this district.',
+  placeTownFilter: 'Type the town or village',
+  placeNoTownMatch: 'Nothing in this district matches those letters. Try the nearest town.',
   placeTypeInstead: 'Type the name instead',
   placeNoDistricts: 'This place is in no district list, so type its name.',
   placeTownByName: 'Type the town name.',
@@ -272,7 +274,6 @@ export const copy = {
   // Today.
   todayUseLocation: 'Use my location',
   todayChoosePlace: 'Choose a place',
-  todayChangePlace: 'Change place',
   todayAtSunrise: 'At sunrise',
   todayNow: 'Now',
   todayComingDay: 'The coming day',
@@ -332,38 +333,32 @@ export const copy = {
   areaHome: 'Home and family',
   areaCareer: 'Career and standing',
   areaPartnership: 'Partnership',
-  areaStrong: 'Strongly supported',
-  areaFavourable: 'Favourable',
-  areaDivided: 'Divided',
-  areaStrain: 'Under strain',
-  areaQuiet: 'Nothing notable',
-  areaRank: '{n} of {of}',
-  areaBasedOn: 'Based on {n} rules',
-  areaBasedOnOne: 'Based on 1 rule',
+  areaStrong: 'Strong',
+  areaFavourable: 'Mostly good',
+  areaDivided: 'Mixed',
+  areaStrain: 'Needs effort',
+  areaQuiet: 'Little to say',
   areaWeighting: 'The rules are counted, not weighed: each one here carries the same weight.',
   /** The one affordance every card that states a verdict carries. */
   whyThis: 'Why this?',
   profileManageHint: 'Opens the list of saved profiles',
   chartTitle: 'Chart',
-  readingTitle: 'Reading',
+  readingTitle: 'Life',
   /**
    * The paragraph at the top of Reading. `{chart}` is whose chart the first
    * sentence is about and "It" after that; `{areas}` is one or more area
    * names, joined by `readingListLast`.
    */
-  readingSummaryName: 'Reading summary',
-  readingChartSelf: 'Your chart',
-  readingChartOther: '{name}’s chart',
-  readingChartAgain: 'It',
-  readingStrong: '{chart} is clearest about {areas}.',
-  readingFavourable: '{chart} is mostly good for {areas}.',
-  readingDivided: '{chart} is split on {areas}.',
-  readingStrain: '{chart} asks for effort in {areas}.',
-  readingQuiet: '{chart} says little about {areas}.',
-  readingLiveMainSelf: 'Your current main period, run by {planet}, works through {areas}.',
-  readingLiveMainOther: '{name}’s current main period, run by {planet}, works through {areas}.',
-  readingLiveSubSelf: 'Your current sub-period, run by {planet}, works through {areas}.',
-  readingLiveSubOther: '{name}’s current sub-period, run by {planet}, works through {areas}.',
+  readingSummaryName: 'Summary',
+  readingRowStrong: 'Strongest:',
+  readingRowFavourable: 'Mostly good:',
+  readingRowDivided: 'Mixed:',
+  readingRowStrain: 'Needs effort:',
+  readingRowQuiet: 'Little to say:',
+  readingRowLive: 'Active now:',
+  readingLiveBoth: '{main}’s period works through {mainAreas}, and {sub}’s sub-period through {subAreas}.',
+  readingLiveMain: '{planet}’s period works through {areas}.',
+  readingLiveSub: '{planet}’s sub-period works through {areas}.',
   readingListLast: '{rest}, and {last}',
   readingListBreak: ', ',
   /**
@@ -371,18 +366,16 @@ export const copy = {
    * where the effort goes without saying what it does not claim. This is about
    * the method rather than the area, so it is one sentence and not five.
    */
-  areaStrainHedge: 'A chart says where the effort goes, not what will happen.',
   areaSupporting: 'What supports it',
   areaOpposing: 'What works against it',
-  areaLiveNow: 'Active now. The current main period is run by {planet}, which is tied to this area.',
-  areaLiveSubPeriod:
-    'Active now. The current sub-period is run by {planet}, which is tied to this area.',
-  areaComingTransit: 'From {date}, {planet} moves into this part of your chart.',
-  areaComingPeriodMain:
-    'From {date}, this part of your chart comes under {planet} for a main period.',
-  areaComingPeriodSub: 'From {date}, this part of your chart comes under {planet} for a sub-period.',
-  areaComingPeriodShort:
-    'From {date}, this part of your chart comes under {planet} for a shorter sub-period.',
+  areaLiveNow: 'Active now: {planet}’s period, until {end}, works through this area.',
+  areaLiveNowOpen: 'Active now: {planet}’s period works through this area.',
+  areaLiveSubPeriod: 'Active now: {planet}’s sub-period, until {end}, works through this area.',
+  areaLiveSubPeriodOpen: 'Active now: {planet}’s sub-period works through this area.',
+  areaComingTransit: 'Coming: from {date}, {planet} moves into this part of the chart.',
+  areaComingPeriodMain: 'Coming: from {date}, this area comes under {planet}’s period.',
+  areaComingPeriodSub: 'Coming: from {date}, this area comes under {planet}’s sub-period.',
+  areaComingPeriodShort: 'Coming: from {date}, this area comes under {planet}’s short sub-period.',
   areaNoProfile: 'Save your birth details to see how your chart reads.',
 
   // The Future tab. Each sentence is whole: the dates are filled in, but no
@@ -449,7 +442,7 @@ export const copy = {
   futureDetailLean: 'Where the day leans',
   futureDetailLeanText:
     'Chandra is passing through the {house}: {topic}. Chandra moves to the next house every two or three days, and tradition reads the house it passes as where the day’s attention tends to go.',
-  futureDetailLeanReading: 'Over the long run, the Reading tab finds this chart {phrase} {area}.',
+  futureDetailLeanReading: 'Over the long run, the Life tab finds this chart {phrase} {area}.',
   futureDetailOutshone: 'Close to Surya',
   futureDetailOutshoneText:
     '{planet} is very close to Surya on this day. Tradition says a planet this close is outshone. What it stands for, {stands}, works less clearly until it moves away.',
@@ -458,53 +451,28 @@ export const copy = {
     'Chandra is passing the eighth sign from the birth Chandra sign. Tradition holds judgement less reliable then, so it is not a day for decisions that can’t be undone.',
 
   futureChaptersName: 'Life chapters',
-  futureChaptersIntro:
-    'Tradition divides life into chapters, each run by one planet for a set number of years. Shorter sub-periods run inside each chapter.',
-  futureNowLabel: 'Now',
-  futureWithinLabel: 'Within it',
-  futureComingLabel: 'Coming next',
+  futureChapterNow: 'Now: {planet}’s period, until {end}.',
+  futureChapterNowWithSub:
+    'Now: {planet}’s period, until {end}, with {sub}’s sub-period inside it until {subEnd}.',
+  futureChapterNowOwnSub: 'Now: {planet}’s period, until {end}, starting with its own sub-period until {subEnd}.',
+  futureChapterNext: 'Next: {planet}’s period, from {start}.',
   futurePeriodName: '{planet}’s period',
+  futurePeriodNote: 'Tradition sees it as a time of {theme}.',
+  futurePeriodNoteWithSub: 'Tradition sees it as a time of {theme}, with {subTheme} in focus.',
   futureSpan: '{start} to {end}',
-  futureAgeSpan: 'Age {from} to {to}.',
-  futureAgeFromBirth: 'From birth to age {to}.',
-  futureYearOne: '1 year',
-  futureYearsMany: '{n} years',
-  futureYearsInAll: '{total} in all.',
-  futureYearsProgress: '{total} in all: about {done} done, {left} to go.',
-  futureYearsEnding: '{total} in all, with less than a year to go.',
-  futureYearsBegun: '{total} in all, begun within the past year.',
-  futurePeriodNote: 'Tradition links {planet}’s period with {theme}.',
-  futureSubNote: 'Tradition links {planet}’s sub-period with {theme}.',
-  futureSubNow: '{planet}’s sub-period, until {end}.',
-  futureSubAfter: 'After that: {planet}’s sub-period, until {end}.',
   futureAllChapters: 'All chapters',
   futureFewerChapters: 'Fewer chapters',
   futureChapterFinished: 'Finished',
 
   futureShaniName: 'Shani',
   futureShaniNow: 'Shani is now in {sign}.',
-  futureShaniPace:
-    'Shani takes about two and a half years to cross a sign, and about 30 years to go round all twelve. Three of its passes have names.',
   futureCycleNext: 'Not now. The next one starts on {date}.',
   futureCycleNone: 'Not now.',
   futureCycleRunning: 'Running now.',
   futureCyclePhase: 'Running now, in its {phase} phase.',
-  futureSadeSatiWhat:
-    'Sade Sati means “seven and a half”. It is the roughly seven and a half years Shani takes to pass the sign before the Chandra sign, the Chandra sign itself and the sign after it, about two and a half years in each.',
-  futureSadeSatiTradition:
-    'Tradition reads it as a time of hard work, slower results and more responsibility, which builds patience. The middle stretch, over the Chandra sign, is held to be the most demanding. It comes round about every 30 years.',
-  futureSadeSatiSigns: 'For this chart, Shani passes {rising}, then {peak}, then {setting}.',
-  futureSadeSatiLast: 'The last one ran from {start} to {end}.',
-  futureAshtamaWhat:
-    'Ashtama means “eighth”. It is the roughly two and a half years Shani spends in the eighth sign from the Chandra sign.',
-  futureAshtamaTradition:
-    'Tradition reads it as a time when plans meet hidden obstacles and progress is slow, so steady routine tends to serve better than big changes. It comes round about every 30 years.',
-  futureAshtamaSign: 'For this chart, that sign is {sign}.',
-  futureKantakaWhat:
-    'Kantaka means “thorn”. It is the roughly two and a half years Shani spends in the fourth sign from the Chandra sign, or from the rising sign.',
-  futureKantakaTradition:
-    'Tradition reads it as a time of small, nagging troubles, like a thorn underfoot, felt most at home and in family matters. Patience is held to help most.',
-  futureKantakaSign: 'For this chart, that is {moon} from the Chandra sign, or {lagna} from the rising sign.',
+  futureSadeSatiShort: 'Tradition sees it as a time of hard work and patience, lasting about seven and a half years.',
+  futureAshtamaShort: 'Tradition sees it as a time of slow progress, lasting about two and a half years.',
+  futureKantakaShort: 'Tradition sees it as a time of small troubles at home, lasting about two and a half years.',
   futureTimelineTitle: 'The chapters of your life',
   futureNotableTitle: 'Dates worth knowing',
   futureSaturnTitle: 'Shani',

@@ -101,3 +101,11 @@ it('names both lists, not only the one pointing the other way', async () => {
   expect(screen.getByText(copy.areaSupporting)).toBeTruthy();
   expect(screen.getByText(copy.areaOpposing)).toBeTruthy();
 });
+
+it('shows a note on method first, and only once open', async () => {
+  await show(<WhyPanel reasons={forIt} note="Counted, not weighed." testID="why" />);
+  expect(screen.queryByText('Counted, not weighed.')).toBeNull();
+  await fireEvent.press(screen.getByText(copy.whyThis));
+  const texts = screen.getAllByText(/./).map((node) => String(node.props.children));
+  expect(texts.indexOf('Counted, not weighed.')).toBe(texts.indexOf(copy.whyThis) + 1);
+});

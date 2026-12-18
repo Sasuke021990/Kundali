@@ -127,7 +127,7 @@ it('keeps the explanations behind More details', async () => {
   expect(card().getByText(copy.futureDetailTara)).toBeTruthy();
   expect(card().getByText(/^Counted from the birth star, this day’s star is Vipat, the “setback” star\./)).toBeTruthy();
   expect(card().getByText(copy.futureDetailLean)).toBeTruthy();
-  expect(card().getByText(/Over the long run, the Reading tab finds this chart clearest about self and vitality\./)).toBeTruthy();
+  expect(card().getByText(/Over the long run, the Life tab finds this chart clearest about self and vitality\./)).toBeTruthy();
   expect(card().getByText(copy.futureDetailOutshone)).toBeTruthy();
   expect(card().getByRole('button', { name: 'Tara Bala' })).toBeTruthy();
   expect(card().getByRole('button', { name: 'Combust' })).toBeTruthy();

@@ -1,5 +1,3 @@
-import { StyleSheet, View } from 'react-native';
-
 import { AREA_LINE } from '../copy/areas';
 import { copy, fill, GRAHA } from '../copy';
 import { AREAS, type AreaId } from '../domain/rules/areas';
@@ -7,7 +5,6 @@ import type { DashaLevel } from '../domain/rules/facts';
 import type { Coming, LiveLord } from '../domain/rules/markers';
 import { describeDate } from '../domain/time';
 import type { AreaBand, AreaVerdict } from '../domain/rules/verdict';
-import { space } from '../theme/tokens';
 import { Card } from './Card';
 import { PlainHeading } from './PlainHeading';
 import { reasonsFromRules } from './reason';
@@ -30,9 +27,10 @@ const BAND_WORD: Record<AreaBand, string> = {
   quiet: copy.areaQuiet,
 };
 
-const LIVE_SENTENCE: Record<LiveLord['level'], string> = {
-  now: copy.areaLiveNow,
-  'this-sub-period': copy.areaLiveSubPeriod,
+/** What is active now, with the date it ends when the timing answer has one. */
+const LIVE_SENTENCE: Record<LiveLord['level'], { until: string; open: string }> = {
+  now: { until: copy.areaLiveNow, open: copy.areaLiveNowOpen },
+  'this-sub-period': { until: copy.areaLiveSubPeriod, open: copy.areaLiveSubPeriodOpen },
 };
 
 /** Each level of period gets its own sentence, so two dates read apart. */
@@ -49,103 +47,57 @@ function sentenceFor(marker: Coming): string {
 
 export interface AreaCardProps {
   verdict: AreaVerdict;
-  rank: number;
-  of: number;
   /** The period lord tied to this area now, if one is. */
   live: LiveLord | null;
+  /** `YYYY-MM-DD`, the day that period ends, when the saved timing has it. */
+  liveUntil: string | null;
+  /** What is coming for the area, soonest first. */
   coming: Coming[];
 }
 
 /**
- * One life area: what its band means for it, what is coming, and the rules
- * that said so.
+ * One life area in two statements: a plain word for where it stands with one
+ * sentence of what that means, then what is active in it now, or failing
+ * that, the nearest thing coming.
  *
- * The card leads with a sentence about this area rather than a label and a
- * sentence about the tally. The band word it replaces said the same thing on
- * all five cards - a reader learned how the band was computed instead of what
- * it meant for them - so the word drops to the quiet line beside the rank,
- * where it still makes the ranking scannable.
+ * The rank, the rule count and every later date are gone from the card: the
+ * cards are already in rank order, and the rules, with the note that they are
+ * counted and not weighed, are behind Why this for anyone who asks.
  *
- * The strain band keeps a hedge the per-area line does not carry: the line
- * says where the effort goes, and the hedge says what the reading does not
- * claim. That is a statement about the method, so it is one sentence for the
- * band and not five for the areas.
+ * Both sides of a divided area live in the panel like every other band's. A
+ * near-tie gets no confident paragraph: the panel shows the two sides and
+ * names neither a winner.
  *
- * Both sides of a divided area live in the panel like every other band's. They
- * used to print in the body as well, which meant opening a divided card showed
- * every rule twice. A near-tie still gets no confident paragraph: the panel
- * shows the two sides and names neither a winner.
- *
- * The area's name sits centred above the line, as every section on Today does,
- * and is the card's heading. The note that rules are counted and not weighed is
- * the Reading screen's to say once; on each card it was the same sentence five
- * times.
+ * No line says "your", so the card reads the same on anyone's chart.
  */
-export function AreaCard({ verdict, rank, of, live, coming }: AreaCardProps) {
+export function AreaCard({ verdict, live, liveUntil, coming }: AreaCardProps) {
   const id = `area-${verdict.area}`;
-  const count = verdict.supporting.length + verdict.opposing.length;
   const houses = [...AREAS[verdict.area].primary, ...AREAS[verdict.area].folded];
+  const next = coming[0];
   return (
     <Card testID={id}>
-      <PlainHeading name={AREA_TITLE[verdict.area]} line={AREA_LINE[verdict.area][verdict.band]} />
-
-      <View style={styles.head}>
-        <Text variant="label" style={styles.band}>
-          {BAND_WORD[verdict.band]}
-        </Text>
-        <Text variant="label" tone="muted">
-          {fill(copy.areaRank, { n: rank, of })}
-        </Text>
-      </View>
-
-      {verdict.band === 'strain' ? <Text tone="muted">{copy.areaStrainHedge}</Text> : null}
+      <PlainHeading name={AREA_TITLE[verdict.area]} />
+      <Text variant="label">{BAND_WORD[verdict.band]}</Text>
+      <Text>{AREA_LINE[verdict.area][verdict.band]}</Text>
 
       {live ? (
-        <Text testID={`${id}-live`} tone="muted">
-          {fill(LIVE_SENTENCE[live.level], { planet: GRAHA[live.planet] })}
+        <Text testID={`${id}-live`}>
+          {liveUntil
+            ? fill(LIVE_SENTENCE[live.level].until, { planet: GRAHA[live.planet], end: describeDate(liveUntil) })
+            : fill(LIVE_SENTENCE[live.level].open, { planet: GRAHA[live.planet] })}
         </Text>
-      ) : null}
-
-      {coming.length > 0 ? (
-        <View testID={`${id}-coming`} style={styles.coming}>
-          {coming.map((marker) => (
-            <Text
-              key={`${marker.kind}-${marker.date}-${marker.planet}-${marker.house}`}
-              tone="muted"
-            >
-              {fill(sentenceFor(marker), {
-                date: describeDate(marker.date),
-                planet: GRAHA[marker.planet],
-              })}
-            </Text>
-          ))}
-        </View>
-      ) : null}
-
-      {count > 0 ? (
-        <Text variant="label" tone="muted">
-          {count === 1 ? copy.areaBasedOnOne : fill(copy.areaBasedOn, { n: count })}
+      ) : next ? (
+        <Text testID={`${id}-coming`}>
+          {fill(sentenceFor(next), { date: describeDate(next.date), planet: GRAHA[next.planet] })}
         </Text>
       ) : null}
 
       <WhyPanel
         reasons={reasonsFromRules(verdict.supporting, houses)}
         against={reasonsFromRules(verdict.opposing, houses)}
+        note={copy.areaWeighting}
         testID={`${id}-why`}
       />
     </Card>
   );
 }
-
-const styles = StyleSheet.create({
-  head: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: space.md,
-  },
-  // Without this the band word cannot give way, so at the largest system text
-  // size it overflows the row instead of wrapping.
-  band: { flexShrink: 1 },
-  coming: { gap: space.xs },
-});

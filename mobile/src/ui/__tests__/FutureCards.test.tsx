@@ -64,48 +64,53 @@ describe('Summary', () => {
 });
 
 describe('Life chapters', () => {
-  async function chapters() {
-    await show(<LifeChapters mahadashas={DASHA.mahadashas} birthDate="1990-04-02" today={TODAY} />);
+  async function chapters(today = TODAY) {
+    await show(<LifeChapters mahadashas={DASHA.mahadashas} birthDate="1990-04-02" today={today} />);
   }
   const now = () => within(screen.getByTestId('chapter-now'));
 
-  it('says what a chapter is before anything else', async () => {
+  it('keeps what a chapter is behind its word, not on the card', async () => {
     await chapters();
     expect(screen.getByRole('header', { name: copy.futureChaptersName })).toBeTruthy();
-    expect(screen.getByText(copy.futureChaptersIntro)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Mahadasha' })).toBeTruthy();
   });
 
-  it('shows the chapter running now with its dates, the ages it covers, and how much is left', async () => {
+  it('says the period and the sub-period running now in two statements', async () => {
     await chapters();
-    expect(now().getByText(copy.futureNowLabel)).toBeTruthy();
-    expect(now().getByText('Shani’s period')).toBeTruthy();
-    expect(now().getByText('8 April 2015 to 7 April 2034')).toBeTruthy();
-    expect(now().getByText('Age 25 to 44. 19 years in all: about 12 done, 7 to go.')).toBeTruthy();
-    expect(now().getByText('Tradition links Shani’s period with hard work, patience and responsibility.')).toBeTruthy();
-  });
-
-  it('shows the sub-period running inside it, and the one after', async () => {
-    await chapters();
-    const within_ = within(screen.getByTestId('chapter-within'));
-    expect(within_.getByText(copy.futureWithinLabel)).toBeTruthy();
-    expect(within_.getByText('Chandra’s sub-period, until 10 October 2027.')).toBeTruthy();
     expect(
-      within_.getByText('Tradition links Chandra’s sub-period with home, feelings and care for others.'),
+      now().getByText(
+        'Now: Shani’s period, until 7 April 2034, with Chandra’s sub-period inside it until 10 October 2027.',
+      ),
     ).toBeTruthy();
-    expect(within_.getByText('After that: Mangala’s sub-period, until 18 November 2028.')).toBeTruthy();
+    expect(
+      now().getByText(
+        'Tradition sees it as a time of hard work and patience, with home and family in focus.',
+      ),
+    ).toBeTruthy();
   });
 
-  it('names the next two chapters with their ages and length, and no more', async () => {
+  it('does not name a planet twice when the sub-period is the period’s own', async () => {
+    // Every chapter opens with its own planet's sub-period: Shani within Shani
+    // ran from 8 April 2015 to 10 April 2018.
+    await chapters('2016-01-01');
+    expect(
+      now().getByText('Now: Shani’s period, until 7 April 2034, starting with its own sub-period until 10 April 2018.'),
+    ).toBeTruthy();
+    expect(now().getByText('Tradition sees it as a time of hard work and patience.')).toBeTruthy();
+  });
+
+  it('names the next chapter in one line', async () => {
     await chapters();
-    const next = within(screen.getByTestId('chapter-next'));
-    expect(next.getByText(copy.futureComingLabel)).toBeTruthy();
-    expect(next.getByText('Budha’s period')).toBeTruthy();
-    expect(next.getByText('7 April 2034 to 7 April 2051')).toBeTruthy();
-    expect(next.getByText('Age 44 to 61. 17 years in all.')).toBeTruthy();
-    expect(next.getByText('Tradition links Budha’s period with learning, trade and communication.')).toBeTruthy();
-    expect(next.getByText('Ketu’s period')).toBeTruthy();
-    expect(next.getByText('Age 61 to 68. 7 years in all.')).toBeTruthy();
-    expect(screen.queryByText(/Shukra/)).toBeNull();
+    expect(screen.getByText('Next: Budha’s period, from 7 April 2034.')).toBeTruthy();
+    expect(screen.queryByText(/Ketu/)).toBeNull();
+    expect(screen.queryByText(/Mangala/)).toBeNull();
+  });
+
+  it('shows no ages and no years left', async () => {
+    await chapters();
+    await fireEvent.press(screen.getByRole('button', { name: copy.futureAllChapters }));
+    expect(screen.queryByText(/\bage\b/i)).toBeNull();
+    expect(screen.queryByText(/to go\b/)).toBeNull();
   });
 
   it('opens the whole cycle on request, from birth, with the finished ones marked', async () => {
@@ -114,15 +119,10 @@ describe('Life chapters', () => {
     const all = within(screen.getByTestId('all-chapters'));
     expect(all.getAllByTestId(/^chapter-row-/)).toHaveLength(9);
     const rahu = within(all.getByTestId('chapter-row-Rahu'));
-    expect(rahu.getByText('From birth to age 9.')).toBeTruthy();
+    expect(rahu.getByText('2 April 1990 to 8 April 1999')).toBeTruthy();
     expect(rahu.getByText(copy.futureChapterFinished)).toBeTruthy();
     expect(within(all.getByTestId('chapter-row-Saturn')).getByText(copy.futureRunningNow)).toBeTruthy();
     expect(screen.getByRole('button', { name: copy.futureFewerChapters })).toBeTruthy();
-  });
-
-  it('counts a chapter close to its end as less than a year to go', async () => {
-    await show(<LifeChapters mahadashas={DASHA.mahadashas} birthDate="1990-04-02" today="2034-01-01" />);
-    expect(now().getByText('Age 25 to 44. 19 years in all, with less than a year to go.')).toBeTruthy();
   });
 
   it('says nothing about "your" life', async () => {
@@ -132,52 +132,50 @@ describe('Life chapters', () => {
 });
 
 describe('Shani', () => {
-  it('says where Shani is and how it moves, then Sade Sati first', async () => {
+  it('says where Shani is, then the three passes with Sade Sati first', async () => {
     await show(<ShaniCard cycles={CYCLES} />);
     expect(screen.getByRole('header', { name: copy.futureShaniName })).toBeTruthy();
     expect(screen.getByText('Shani is now in Meena.')).toBeTruthy();
-    expect(screen.getByText(copy.futureShaniPace)).toBeTruthy();
     const rows = screen.getAllByTestId(/^cycle-/).map((node) => node.props.testID);
     expect(rows).toEqual(['cycle-sadeSati', 'cycle-ashtamaShani', 'cycle-kantakaShani']);
   });
 
-  it('explains Sade Sati: what it is, what tradition reads in it, and this chart’s signs and last one', async () => {
+  it('gives each pass two statements: when it is, and what tradition sees in it', async () => {
     await show(<ShaniCard cycles={CYCLES} />);
     const sade = row('cycle-sadeSati');
     expect(sade.getByRole('button', { name: copy.futureSadeSati })).toBeTruthy();
     expect(sade.getByText('Not now. The next one starts on 8 August 2029.')).toBeTruthy();
-    expect(sade.getByText(copy.futureSadeSatiWhat)).toBeTruthy();
-    expect(sade.getByText(copy.futureSadeSatiTradition)).toBeTruthy();
-    expect(sade.getByText('For this chart, Shani passes Vrishabha, then Mithuna, then Karka.')).toBeTruthy();
-    expect(sade.getByText('The last one ran from 7 June 2000 to 16 July 2007.')).toBeTruthy();
-  });
+    expect(sade.getByText(copy.futureSadeSatiShort)).toBeTruthy();
 
-  it('explains Ashtama Shani and names its sign for this chart', async () => {
-    await show(<ShaniCard cycles={CYCLES} />);
     const ashtama = row('cycle-ashtamaShani');
     expect(ashtama.getByText('Not now. The next one starts on 6 March 2049.')).toBeTruthy();
-    expect(ashtama.getByText(copy.futureAshtamaWhat)).toBeTruthy();
-    expect(ashtama.getByText(copy.futureAshtamaTradition)).toBeTruthy();
-    expect(ashtama.getByText('For this chart, that sign is Makara.')).toBeTruthy();
-  });
+    expect(ashtama.getByText(copy.futureAshtamaShort)).toBeTruthy();
 
-  it('explains Kantaka Shani as the engine counts it: the fourth from Chandra or from the rising sign', async () => {
-    await show(<ShaniCard cycles={CYCLES} />);
     const kantaka = row('cycle-kantakaShani');
-    expect(kantaka.getByText(copy.futureKantakaWhat)).toBeTruthy();
-    expect(kantaka.getByText(copy.futureKantakaTradition)).toBeTruthy();
-    expect(
-      kantaka.getByText('For this chart, that is Kanya from the Chandra sign, or Mithuna from the rising sign.'),
-    ).toBeTruthy();
+    expect(kantaka.getByText('Not now. The next one starts on 31 May 2032.')).toBeTruthy();
+    expect(kantaka.getByText(copy.futureKantakaShort)).toBeTruthy();
   });
 
-  it('says a cycle is running, with its phase, and no "last one" while it runs', async () => {
+  it('leaves the long explanation, the signs and the last one off the card', async () => {
+    await show(<ShaniCard cycles={CYCLES} />);
+    expect(screen.queryByText(/seven and a half”/)).toBeNull();
+    expect(screen.queryByText(/Vrishabha|Makara|Kanya/)).toBeNull();
+    expect(screen.queryByText(/The last one ran/)).toBeNull();
+    expect(screen.queryByText(/30 years/)).toBeNull();
+  });
+
+  it('explains what Sade Sati is when its word is tapped', async () => {
+    await show(<ShaniCard cycles={CYCLES} />);
+    await fireEvent.press(row('cycle-sadeSati').getByRole('button', { name: copy.futureSadeSati }));
+    expect(screen.getByText(/^Sade Sati means “seven and a half”/)).toBeTruthy();
+  });
+
+  it('says a pass is running, with its phase', async () => {
     const cycles = {
       ...CYCLES,
       sade_sati: { ...CYCLES.sade_sati, is_active: true, current_phase: 'RISING' },
     } as typeof CYCLES;
     await show(<ShaniCard cycles={cycles} />);
     expect(row('cycle-sadeSati').getByText('Running now, in its rising phase.')).toBeTruthy();
-    expect(row('cycle-sadeSati').queryByText(/^The last one ran/)).toBeNull();
   });
 });

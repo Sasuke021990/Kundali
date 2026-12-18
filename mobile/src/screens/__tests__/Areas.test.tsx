@@ -41,12 +41,18 @@ async function openAreas(withTiming = true) {
   return within(await screen.findByTestId('areas'));
 }
 
-it('ranks five cards and says where each one stands', async () => {
+it('ranks five cards, best first, without printing the rank', async () => {
   const areas = await openAreas();
   const cards = areas.getAllByTestId(/^area-[a-z]+$/);
-  expect(cards).toHaveLength(5);
-  expect(within(cards[0]).getByText(fill(copy.areaRank, { n: 1, of: 5 }))).toBeTruthy();
-  expect(within(cards[4]).getByText(fill(copy.areaRank, { n: 5, of: 5 }))).toBeTruthy();
+  expect(cards.map((card) => card.props.testID)).toEqual([
+    'area-self',
+    'area-money',
+    'area-home',
+    'area-partnership',
+    'area-career',
+  ]);
+  expect(areas.queryByText(/\d of \d/)).toBeNull();
+  expect(areas.queryByText(/Based on/)).toBeNull();
 });
 
 it('reads the real chart into bands a reader can act on', async () => {
@@ -97,7 +103,19 @@ it('marks the areas the current period lord is tied to', async () => {
   const areas = await openAreas();
   // Saturn runs the mahadasha and rules houses 11 and 12 in this chart.
   expect(within(areas.getByTestId('area-money')).getByTestId('area-money-live')).toHaveTextContent(
-    fill(copy.areaLiveNow, { planet: 'Shani' }),
+    'Active now: Shani’s period, until 7 April 2034, works through this area.',
+  );
+  expect(within(areas.getByTestId('area-home')).getByTestId('area-home-live')).toHaveTextContent(
+    'Active now: Chandra’s sub-period, until 10 October 2027, works through this area.',
+  );
+});
+
+it('shows what is coming only for an area nothing makes active now', async () => {
+  const areas = await openAreas();
+  expect(areas.queryByTestId('area-money-coming')).toBeNull();
+  expect(areas.queryByTestId('area-home-coming')).toBeNull();
+  expect(areas.getByTestId('area-partnership-coming')).toHaveTextContent(
+    'Coming: from 11 February 2027, this area comes under Budha’s short sub-period.',
   );
 });
 
@@ -105,17 +123,34 @@ it('opens with a summary of the whole reading, above the five cards', async () =
   const areas = await openAreas();
   const summary = areas.getByTestId('reading-summary');
   expect(within(summary).getByRole('header', { name: copy.readingSummaryName })).toBeTruthy();
-  expect(summary).toHaveTextContent(/clearest about self and vitality\./);
-  expect(summary).toHaveTextContent(/asks for effort in career and standing\./);
-  expect(summary).toHaveTextContent(/main period, run by Shani, works through money and income\./);
+  expect(copy.readingSummaryName).toBe('Summary');
+  expect(copy.readingTitle).toBe('Life');
+  const line = (key: string) => within(within(summary).getByTestId(`summary-${key}`));
+  expect(line('strong').getByText('Strongest:')).toBeTruthy();
+  expect(line('strong').getByText('self and vitality')).toBeTruthy();
+  expect(line('divided').getByText('home and family, partnership')).toBeTruthy();
+  expect(line('strain').getByText('career and standing')).toBeTruthy();
+  expect(line('live').getByText('Active now:')).toBeTruthy();
+  expect(
+    line('live').getByText(
+      'Shani’s period works through money and income, and Chandra’s sub-period through home and family.',
+    ),
+  ).toBeTruthy();
   const blocks = areas.getAllByTestId(/^(reading-summary|area-[a-z]+)$/);
   expect(blocks[0].props.testID).toBe('reading-summary');
 });
 
-it('says once, in the summary, that the rules are counted and not weighed', async () => {
-  // The honesty of the whole approach rests on this line: equal weighting is
-  // shipped visibly rather than hidden in a priority table. Once is enough.
+it('says that the rules are counted and not weighed, behind Why this', async () => {
+  // The honesty of the approach rests on this line: equal weighting is shipped
+  // visibly rather than hidden in a priority table. It is a note on method, so
+  // it sits with the rules, where a reader asking why will find it.
   const areas = await openAreas();
-  expect(areas.getAllByText(copy.areaWeighting)).toHaveLength(1);
-  expect(within(areas.getByTestId('reading-summary')).getByText(copy.areaWeighting)).toBeTruthy();
+  expect(areas.queryByText(copy.areaWeighting)).toBeNull();
+  await fireEvent.press(areas.getByTestId('area-money-why-control'));
+  expect(within(areas.getByTestId('area-money-why')).getByText(copy.areaWeighting)).toBeTruthy();
+});
+
+it('says "your" nowhere outside Why this', async () => {
+  const areas = await openAreas();
+  expect(areas.queryByText(/\byour\b/i)).toBeNull();
 });

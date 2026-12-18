@@ -306,8 +306,6 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
         />
       ) : null}
       {windows ? <WindowList windows={windows} now={now} /> : null}
-
-      <Button title={copy.todayChangePlace} variant="quiet" onPress={() => setStage('picking')} />
     </Screen>
   );
 }

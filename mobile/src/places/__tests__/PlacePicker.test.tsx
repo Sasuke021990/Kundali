@@ -30,7 +30,7 @@ it('tells the reader when nothing matched', async () => {
   await settle();
   // The town field is the way through only once a state is chosen and its
   // places carry no district, so choose Karnataka before typing.
-  await chooseChip('Karnataka');
+  await chooseState('Karnataka');
 
   await type(copy.placeTown, 'zzzzz');
   await settle();
@@ -52,7 +52,7 @@ it('hands back the place the reader tapped', async () => {
   await settle();
   // The town field is the way through only once a state is chosen and its
   // places carry no district, so choose Karnataka before typing.
-  await chooseChip('Karnataka');
+  await chooseState('Karnataka');
 
   await type(copy.placeTown, 'hubli');
   await settle();
@@ -83,7 +83,7 @@ it('says how far a row is from the town the reader knows', async () => {
   await settle();
   // The town field is the way through only once a state is chosen and its
   // places carry no district, so choose Karnataka before typing.
-  await chooseChip('Karnataka');
+  await chooseState('Karnataka');
 
   await type(copy.placeTown, 'hubli');
   await settle();
@@ -136,48 +136,85 @@ it('shows the hint about English spelling', async () => {
   await settle();
   // The town field is the way through only once a state is chosen and its
   // places carry no district, so choose Karnataka before typing.
-  await chooseChip('Karnataka');
+  await chooseState('Karnataka');
 
   expect(screen.getByText(copy.placeHint)).toBeTruthy();
 });
 
 
-async function chooseChip(label: string) {
-  await fireEvent.press(screen.getByText(label));
+/** Types three letters into a list's box, then taps the name they found. */
+async function choose(box: string, letters: string, name: string) {
+  await fireEvent.changeText(screen.getByTestId(box), letters);
+  await fireEvent.press(screen.getByText(name));
   await settle();
 }
 
-it('reaches a town by four choices and no typing', async () => {
+const chooseState = (name: string, letters = name.slice(0, 3)) => choose('state-filter', letters, name);
+const chooseDistrict = (name: string, letters = name.slice(0, 3)) =>
+  choose('district-filter', letters, name);
+
+it('reaches a town by three letters at each step', async () => {
   const onPick = jest.fn();
-  const api = fakePlacesApi();
+  const api = fakePlacesApi({
+    search: async () => ({ ok: true, data: { candidates: [candidate()], total: 1 }, versions: VERSIONS }),
+  });
   await render(<PlacePicker api={api} onPick={onPick} />);
   await settle();
 
-  await chooseChip('Karnataka');
-  await chooseChip('Dharwad');
-  await chooseChip('Hubli');
+  await chooseState('Karnataka', 'kar');
+  await chooseDistrict('Dharwad', 'dha');
+  await fireEvent.changeText(screen.getByTestId('town-filter'), 'hub');
+  await settle();
+  await fireEvent.press(screen.getByText('Hubli'));
 
   expect(onPick).toHaveBeenCalledWith(
     expect.objectContaining({ name: 'Hubli, Dharwad, Karnataka, India' }),
   );
-  expect(api.townCalls).toContainEqual({
-    country: 'IN',
-    state: '19',
-    district: 'Dharwad',
-    offset: 0,
-  });
-  expect(screen.queryByLabelText(copy.placeTown)).toBeNull();
+  expect(api.searchCalls).toEqual([
+    { country: 'IN', state: '19', district: 'Dharwad', query: 'hub', offset: 0 },
+  ]);
+  // The district's whole list is never asked for: only matches are shown.
+  expect(api.townCalls).toEqual([]);
 });
 
-it('says how much of a large district it is showing', async () => {
-  // Review Focus 1: Hassan holds 2,431 towns against a page of 20.
-  const api = fakePlacesApi({ towns: page(20, 2431) });
+it('lists no state until three letters are typed, then only the matches', async () => {
+  const api = fakePlacesApi({
+    states: [
+      { code: '19', name: 'Karnataka' },
+      { code: '16', name: 'Tamil Nadu' },
+      { code: '13', name: 'Kerala' },
+    ],
+  });
   await render(<PlacePicker api={api} onPick={jest.fn()} />);
   await settle();
-  await chooseChip('Karnataka');
-  await chooseChip('Dharwad');
+  const listed = () => ['Karnataka', 'Tamil Nadu', 'Kerala'].filter((name) => screen.queryByText(name));
 
-  expect(screen.getByText(fill(copy.placeSomeOfMany, { shown: 20, total: 2431 }))).toBeTruthy();
+  expect(listed()).toEqual([]);
+  expect(screen.getAllByText(copy.placeMinLetters).length).toBeGreaterThan(0);
+  await fireEvent.changeText(screen.getByTestId('state-filter'), 'ke');
+  expect(listed()).toEqual([]);
+  await fireEvent.changeText(screen.getByTestId('state-filter'), 'ker');
+  expect(listed()).toEqual(['Kerala']);
+});
+
+it('says so when no state matches the letters', async () => {
+  await render(<PlacePicker api={fakePlacesApi()} onPick={jest.fn()} />);
+  await settle();
+  await fireEvent.changeText(screen.getByTestId('state-filter'), 'zzz');
+  expect(screen.getByText(copy.placeNoStateMatch)).toBeTruthy();
+});
+
+it('changes the country by three letters, showing only the matches', async () => {
+  await render(<PlacePicker api={fakePlacesApi()} onPick={jest.fn()} />);
+  await settle();
+  // India is chosen to begin with; its Change is the first.
+  await fireEvent.press(screen.getAllByText(copy.placeChange)[0]);
+  expect(screen.queryByText('Nepal')).toBeNull();
+  await fireEvent.changeText(screen.getByTestId('country-filter'), 'nep');
+  expect(screen.getByText('Nepal')).toBeTruthy();
+  expect(screen.queryByText('India')).toBeNull();
+  await fireEvent.changeText(screen.getByTestId('country-filter'), 'zzz');
+  expect(screen.getByText(copy.placeNoCountryMatch)).toBeTruthy();
 });
 
 it('offers the town field in a country that has no states', async () => {
@@ -197,31 +234,12 @@ it('offers the town field in a state whose places carry no district', async () =
   const api = fakePlacesApi({ districts: [] });
   await render(<PlacePicker api={api} onPick={jest.fn()} />);
   await settle();
-  await chooseChip('Karnataka');
+  await chooseState('Karnataka');
 
   expect(screen.queryByText(copy.placeDistrict)).toBeNull();
   expect(screen.getByLabelText(copy.placeTown)).toBeTruthy();
 });
 
-
-it('reaches a town past the first page of a large district', async () => {
-  // Hassan district holds 2,431 places and the town of Hassan is row 853, so
-  // a list that stops at its first 20 cannot reach most of its own district.
-  const api = fakePlacesApi({
-    townsFor: (offset) => (offset === 0 ? page(20, 2431) : page(20, 2431, 20)),
-  });
-  await render(<PlacePicker api={api} onPick={jest.fn()} />);
-  await settle();
-  await chooseChip('Karnataka');
-  await chooseChip('Dharwad');
-
-  expect(screen.queryByText('Town 25')).toBeNull();
-  await fireEvent.press(screen.getByRole('button', { name: copy.placeMore }));
-  await settle();
-
-  expect(screen.getByText('Town 25')).toBeTruthy();
-  expect(api.townCalls.map((call) => call.offset)).toEqual([0, 20]);
-});
 
 it('opens the town field when the reader asks to type instead', async () => {
   // A place with no district at all - 81 of them in Karnataka - is in no
@@ -229,7 +247,7 @@ it('opens the town field when the reader asks to type instead', async () => {
   const api = fakePlacesApi();
   await render(<PlacePicker api={api} onPick={jest.fn()} />);
   await settle();
-  await chooseChip('Karnataka');
+  await chooseState('Karnataka');
 
   expect(screen.queryByLabelText(copy.placeTown)).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: copy.placeTypeInstead }));
@@ -246,14 +264,14 @@ it('stops saying it is searching when the reader changes state', async () => {
   });
   await render(<PlacePicker api={api} onPick={jest.fn()} />);
   await settle();
-  await chooseChip('Karnataka');
-  await chooseChip('Dharwad');
+  await chooseState('Karnataka');
+  await chooseDistrict('Dharwad');
   // The state list collapses to the chosen chip, so changing it goes through
   // its Change - the second of the three, after the country's - and that is
   // the sequence that leaves the old district set for a render.
   await fireEvent.press(screen.getAllByText(copy.placeChange)[1]);
   await settle();
-  await chooseChip('Tamil Nadu');
+  await chooseState('Tamil Nadu', 'tam');
 
   expect(screen.queryByText(copy.placeSearching)).toBeNull();
 });
@@ -264,7 +282,7 @@ it('says so when the district list cannot be read', async () => {
   });
   await render(<PlacePicker api={api} onPick={jest.fn()} />);
   await settle();
-  await chooseChip('Karnataka');
+  await chooseState('Karnataka');
 
   expect(screen.getByText(messageFor({ kind: 'offline' }))).toBeTruthy();
 });
@@ -284,13 +302,13 @@ it('does not blame the district list when the state list is what failed', async 
 });
 
 describe('finding a district by typing', () => {
-  const DISTRICTS = ['Bangalore Urban', 'Bijāpur', 'Dakshina Kannada', 'Gadag', 'Hassan'];
+  const DISTRICTS = ['Bangalore Urban', 'Bijāpur', 'Dakshina Kannada', 'Gadag', 'Hassan', 'Mandya', 'Ramanagara'];
 
   async function filterDistricts(text: string) {
     const api = fakePlacesApi({ districts: DISTRICTS });
     await render(<PlacePicker api={api} onPick={jest.fn()} />);
     await settle();
-    await chooseChip('Karnataka');
+    await chooseState('Karnataka');
     await fireEvent.changeText(screen.getByTestId('district-filter'), text);
     return api;
   }
@@ -311,15 +329,22 @@ describe('finding a district by typing', () => {
   });
 
   it('puts a name that starts with the letters before one that holds them', async () => {
-    await filterDistricts('da');
-    const labels = screen.getAllByText(/^(Dakshina Kannada|Gadag)$/).map((node) => node.children[0]);
-    expect(labels).toEqual(['Dakshina Kannada', 'Gadag']);
-    expect(shown()).toEqual(['Dakshina Kannada', 'Gadag']);
+    await filterDistricts('man');
+    const labels = screen.getAllByText(/^(Mandya|Ramanagara)$/).map((node) => node.children[0]);
+    expect(labels).toEqual(['Mandya', 'Ramanagara']);
   });
 
   it('matches letters, not patterns', async () => {
-    await filterDistricts('.*');
+    await filterDistricts('.*a');
     expect(shown()).toEqual([]);
+  });
+
+  it('shows no district until three letters are typed', async () => {
+    await filterDistricts('');
+    expect(shown()).toEqual([]);
+    await fireEvent.changeText(screen.getByTestId('district-filter'), 'ha');
+    expect(shown()).toEqual([]);
+    expect(screen.getAllByText(copy.placeMinLetters).length).toBeGreaterThan(0);
   });
 
   it('says what to do when no district matches', async () => {
@@ -328,21 +353,22 @@ describe('finding a district by typing', () => {
     expect(screen.getByText(copy.placeNoDistrictMatch)).toBeTruthy();
   });
 
-  it('shows the whole list again once the box is cleared', async () => {
+  it('shows nothing again once the box is cleared', async () => {
     await filterDistricts('has');
     await fireEvent.changeText(screen.getByTestId('district-filter'), '');
-    expect(shown()).toEqual(DISTRICTS);
+    expect(shown()).toEqual([]);
   });
 
   it('puts the box away with a choice, and brings it back empty', async () => {
     await filterDistricts('has');
-    await chooseChip('Hassan');
+    await fireEvent.press(screen.getByText('Hassan'));
+    await settle();
     expect(screen.queryByTestId('district-filter')).toBeNull();
 
     // Country, state, district: the third Change is the district's.
     await fireEvent.press(screen.getAllByText(copy.placeChange)[2]);
     expect(screen.getByTestId('district-filter').props.value).toBe('');
-    expect(shown()).toEqual(DISTRICTS);
+    expect(shown()).toEqual([]);
   });
 });
 
@@ -363,25 +389,35 @@ describe('finding a town by typing', () => {
     });
     await render(<PlacePicker api={api} onPick={onPick} />);
     await settle();
-    await chooseChip('Karnataka');
-    await chooseChip('Hassan');
+    await chooseState('Karnataka');
+    await chooseDistrict('Hassan');
     return { api, onPick };
   }
 
   const typeTown = (text: string) =>
     fireEvent.changeText(screen.getByTestId('town-filter'), text);
 
-  it('searches inside the chosen district, once, when the typing stops', async () => {
-    const { api, onPick } = await inHassan();
-    await typeTown('h');
-    await settle(100);
+  it('lists no town until three letters are typed', async () => {
+    const { api } = await inHassan();
+    expect(screen.queryByText('Hassan, Karnataka')).toBeNull();
     await typeTown('ha');
     await settle();
 
+    expect(api.searchCalls).toEqual([]);
+    expect(api.townCalls).toEqual([]);
+    expect(screen.getAllByText(copy.placeMinLetters).length).toBeGreaterThan(0);
+  });
+
+  it('searches inside the chosen district, once, when the typing stops', async () => {
+    const { api, onPick } = await inHassan();
+    await typeTown('has');
+    await settle(100);
+    await typeTown('hass');
+    await settle();
+
     expect(api.searchCalls).toEqual([
-      { country: 'IN', state: '19', district: 'Hassan', query: 'ha', offset: 0 },
+      { country: 'IN', state: '19', district: 'Hassan', query: 'hass', offset: 0 },
     ]);
-    expect(screen.queryByText('Town 0')).toBeNull();
     await fireEvent.press(screen.getByText('Hassan, Karnataka'));
     expect(onPick).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Hassan, Karnataka, India' }),
@@ -390,7 +426,7 @@ describe('finding a town by typing', () => {
 
   it('never says nothing matched before it has looked', async () => {
     await inHassan({ search: async () => page(0, 0) });
-    await typeTown('zz');
+    await typeTown('zzz');
     expect(screen.queryByText(copy.placeNoTownMatch)).toBeNull();
     expect(screen.getByText(copy.placeSearching)).toBeTruthy();
 
@@ -412,19 +448,19 @@ describe('finding a town by typing', () => {
     await settle();
     expect(screen.getByText('Town 124')).toBeTruthy();
     expect(api.searchCalls.map((call) => call.offset)).toEqual([0, 20]);
-    // The district's own list was not paged along with it.
-    expect(api.townCalls.map((call) => call.offset)).toEqual([0]);
+    // The district's whole list is never asked for.
+    expect(api.townCalls).toEqual([]);
   });
 
-  it('returns to the paged list when the box is cleared', async () => {
-    const { api } = await inHassan();
+  it('shows no towns again when the box is cleared', async () => {
+    await inHassan();
     await typeTown('has');
     await settle();
+    expect(screen.getByText('Hassan, Karnataka')).toBeTruthy();
     await typeTown('');
+    await settle();
 
-    expect(screen.getByText(fill(copy.placeSomeOfMany, { shown: 20, total: 2431 }))).toBeTruthy();
-    expect(screen.getByText('Town 0')).toBeTruthy();
-    expect(api.townCalls).toHaveLength(1);
+    expect(screen.queryByText('Hassan, Karnataka')).toBeNull();
   });
 
   it('forgets the letters when another district is chosen', async () => {
@@ -432,10 +468,10 @@ describe('finding a town by typing', () => {
     await typeTown('has');
     await settle();
     await fireEvent.press(screen.getAllByText(copy.placeChange)[2]);
-    await chooseChip('Gadag');
+    await chooseDistrict('Gadag');
 
     expect(screen.getByTestId('town-filter').props.value).toBe('');
-    expect(screen.getByText('Town 0')).toBeTruthy();
+    expect(screen.queryByText('Hassan, Karnataka')).toBeNull();
   });
 
   it('says so when the search could not be made', async () => {

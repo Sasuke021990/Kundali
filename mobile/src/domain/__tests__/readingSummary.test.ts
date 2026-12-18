@@ -1,11 +1,8 @@
-import { copy } from '../../copy';
 import { summariseReading, type ReadingSummaryInput } from '../readingSummary';
-
-const SELF = { isSelf: true, name: 'Asha' };
 
 function input(patch: Partial<ReadingSummaryInput> = {}): ReadingSummaryInput {
   return {
-    // Asha's chart, as the Reading tab ranks it.
+    // Asha's chart, as the Life tab ranks it.
     ranked: [
       { area: 'self', band: 'strong' },
       { area: 'money', band: 'favourable' },
@@ -17,87 +14,77 @@ function input(patch: Partial<ReadingSummaryInput> = {}): ReadingSummaryInput {
       money: { level: 'now', planet: 'Saturn' },
       home: { level: 'this-sub-period', planet: 'Mercury' },
     },
-    whose: SELF,
     ...patch,
   };
 }
 
-it('reads the five areas and the period running, in a few plain sentences', () => {
-  expect(summariseReading(input())).toBe(
-    'Your chart is clearest about self and vitality. ' +
-      'It is mostly good for money and income. ' +
-      'It is split on home and family, and partnership. ' +
-      'It asks for effort in career and standing. ' +
-      'Your current main period, run by Shani, works through money and income. ' +
-      'Your current sub-period, run by Budha, works through home and family.',
-  );
+it('gives each band one labelled line, from the strongest down, then what is active', () => {
+  expect(summariseReading(input())).toEqual([
+    { key: 'strong', label: 'Strongest:', text: 'self and vitality' },
+    { key: 'favourable', label: 'Mostly good:', text: 'money and income' },
+    { key: 'divided', label: 'Mixed:', text: 'home and family, partnership' },
+    { key: 'strain', label: 'Needs effort:', text: 'career and standing' },
+    {
+      key: 'live',
+      label: 'Active now:',
+      text: 'Shani’s period works through money and income, and Budha’s sub-period through home and family.',
+    },
+  ]);
 });
 
-it('names whose chart it is when the reading is someone else’s', () => {
-  const text = summariseReading(input({ whose: { isSelf: false, name: 'Ravi' } }));
-  expect(text).toMatch(/^Ravi’s chart is clearest about/);
-  expect(text).toMatch(/Ravi’s current main period, run by Shani,/);
-  expect(text).not.toMatch(/\b[Yy]our\b/);
-});
-
-it('opens with whichever band comes first when the chart has no strong area', () => {
-  const text = summariseReading(
+it('leaves out a band no area fell in', () => {
+  const rows = summariseReading(
     input({
       ranked: [
-        { area: 'money', band: 'divided' },
-        { area: 'career', band: 'strain' },
-      ],
-      live: {},
-    }),
-  );
-  expect(text).toBe('Your chart is split on money and income. It asks for effort in career and standing.');
-});
-
-it('lists three areas with commas and one "and"', () => {
-  const text = summariseReading(
-    input({
-      ranked: [
-        { area: 'self', band: 'favourable' },
-        { area: 'money', band: 'favourable' },
-        { area: 'home', band: 'favourable' },
-      ],
-      live: {},
-    }),
-  );
-  expect(text).toBe(
-    'Your chart is mostly good for self and vitality, money and income, and home and family.',
-  );
-});
-
-it('names the areas a chart says little about, last', () => {
-  const text = summariseReading(
-    input({
-      ranked: [
-        { area: 'self', band: 'strong' },
+        { area: 'self', band: 'quiet' },
+        { area: 'money', band: 'quiet' },
+        { area: 'home', band: 'quiet' },
         { area: 'partnership', band: 'quiet' },
+        { area: 'career', band: 'quiet' },
       ],
       live: {},
     }),
   );
-  expect(text).toBe(
-    'Your chart is clearest about self and vitality. It says little about partnership.',
-  );
+  expect(rows).toEqual([
+    {
+      key: 'quiet',
+      label: 'Little to say:',
+      text: 'self and vitality, money and income, home and family, partnership, career and standing',
+    },
+  ]);
 });
 
-it('says nothing about periods when none is tied to an area', () => {
-  expect(summariseReading(input({ live: {} }))).not.toMatch(/period/);
+it('names only the period when no sub-period is tied to an area', () => {
+  const rows = summariseReading(input({ live: { money: { level: 'now', planet: 'Saturn' } } }));
+  expect(rows.at(-1)).toEqual({
+    key: 'live',
+    label: 'Active now:',
+    text: 'Shani’s period works through money and income.',
+  });
 });
 
-it('joins two areas under one sentence when one lord runs both', () => {
-  const text = summariseReading(
-    input({ live: { money: { level: 'now', planet: 'Saturn' }, career: { level: 'now', planet: 'Saturn' } } }),
-  );
-  expect(text).toMatch(
-    /Your current main period, run by Shani, works through money and income, and career and standing\.$/,
-  );
+it('names only the sub-period when the period is tied to none', () => {
+  const rows = summariseReading(input({ live: { home: { level: 'this-sub-period', planet: 'Mercury' } } }));
+  expect(rows.at(-1)?.text).toBe('Budha’s sub-period works through home and family.');
 });
 
-it('builds every sentence from copy, so nothing here is English of its own', () => {
-  expect(copy.readingStrong).toContain('{chart}');
-  expect(copy.readingLiveMainSelf).toContain('{areas}');
+it('lists every area one period works through', () => {
+  const rows = summariseReading(
+    input({
+      live: {
+        money: { level: 'now', planet: 'Saturn' },
+        partnership: { level: 'now', planet: 'Saturn' },
+      },
+    }),
+  );
+  expect(rows.at(-1)?.text).toBe('Shani’s period works through money and income, and partnership.');
+});
+
+it('has no active line when no period is tied to an area', () => {
+  const rows = summariseReading(input({ live: {} }));
+  expect(rows.map((row) => row.key)).not.toContain('live');
+});
+
+it('reads the same on anyone’s chart: it never says "your"', () => {
+  expect(JSON.stringify(summariseReading(input()))).not.toMatch(/\byour\b/i);
 });
