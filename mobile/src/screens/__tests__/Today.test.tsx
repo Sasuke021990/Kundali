@@ -873,3 +873,30 @@ describe('the pastel day', () => {
     expect(StyleSheet.flatten(over.props.style).backgroundColor).not.toBe(tiles.peach.fill);
   });
 });
+
+describe('asking the sex of a profile saved before the app asked', () => {
+  it('asks once, by name, and a tap saves it and puts the question away', async () => {
+    await settled();
+    await store.saveProfile({ ...profile(), sex: null }, CHART, VERSIONS);
+    await show();
+
+    const card = within(await screen.findByTestId('sex-question'));
+    expect(card.getByText(fill(copy.sexQuestion, { name: 'Asha' }))).toBeTruthy();
+    expect(card.getByText(copy.sexQuestionWhy)).toBeTruthy();
+    await act(async () => {
+      await fireEvent.press(card.getByRole('button', { name: copy.profileSexFemale }));
+    });
+
+    expect((await store.getProfile('asha'))?.sex).toBe('female');
+    expect(screen.queryByTestId('sex-question')).toBeNull();
+    expect(await store.getChart('asha')).not.toBeNull();
+  });
+
+  it('never asks a profile that has a sex', async () => {
+    await settled();
+    await store.saveProfile(profile(), CHART, VERSIONS);
+    await show();
+    await screen.findByRole('header', { name: 'Good afternoon, Asha' });
+    expect(screen.queryByTestId('sex-question')).toBeNull();
+  });
+});

@@ -163,6 +163,8 @@ export const copy = {
   profileSex: 'Sex',
   profileSexMale: 'Male',
   profileSexFemale: 'Female',
+  sexQuestion: 'Is {name} male or female?',
+  sexQuestionWhy: 'It sets the pictures in the app.',
   profileName: 'Name',
   profileDob: 'Date of birth',
   profileTob: 'Time of birth',

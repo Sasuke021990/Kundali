@@ -25,6 +25,7 @@ import { dayVerdict, type DayVerdict } from '../domain/dayVerdict';
 import { PanchangaCard } from '../ui/PanchangaCard';
 import { BAND_WORD, VerdictBand } from '../ui/VerdictBand';
 import { Greeting } from '../ui/Greeting';
+import { SexQuestion } from '../ui/SexQuestion';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
 import { UpdateBanner } from '../ui/UpdateBanner';
@@ -230,6 +231,7 @@ export function TodayScreen({ locationPort, onAdd }: TodayScreenProps) {
   return (
     <Screen>
       <Greeting now={now} timezone={observer.timezone} />
+      <SexQuestion profile={selected} />
       <UpdateBanner />
       {active ? (
         <Notice
