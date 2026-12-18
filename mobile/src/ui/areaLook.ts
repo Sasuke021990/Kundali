@@ -26,5 +26,5 @@ export const AREA_LOOK: Record<AreaId, AreaLook> = {
     icon: 'heart-outline',
   },
   career: { title: copy.areaCareer, tone: 'sky', picture: 'area-career', icon: 'briefcase-outline' },
-  health: { title: copy.areaHealth, tone: 'green', picture: null, icon: 'leaf-outline' },
+  health: { title: copy.areaHealth, tone: 'green', picture: 'area-health', icon: 'leaf-outline' },
 };

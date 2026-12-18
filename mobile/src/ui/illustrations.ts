@@ -14,6 +14,7 @@ export const ILLUSTRATIONS = {
   'area-home': require('../../assets/illustrations/area-home.webp'),
   'area-partnership': require('../../assets/illustrations/area-partnership.webp'),
   'area-career': require('../../assets/illustrations/area-career.webp'),
+  'area-health': require('../../assets/illustrations/area-health.webp'),
   'planet-surya': require('../../assets/illustrations/planet-surya.webp'),
   'planet-chandra': require('../../assets/illustrations/planet-chandra.webp'),
   'planet-mangala': require('../../assets/illustrations/planet-mangala.webp'),

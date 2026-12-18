@@ -86,9 +86,9 @@ it('gives each area a tile in its own colour', async () => {
   }
 });
 
-it('leads each tile with its picture, and Health with an icon until it has one', async () => {
+it('leads each of the six tiles with its own picture', async () => {
   const areas = await openAreas();
-  for (const id of ['self', 'money', 'home', 'partnership', 'career'] as const) {
+  for (const id of AREA_ORDER) {
     expect(
       within(areas.getByTestId(`area-tile-${id}`)).getByTestId(`illustration-area-${id}`, {
         includeHiddenElements: true,
@@ -96,10 +96,10 @@ it('leads each tile with its picture, and Health with an icon until it has one',
     ).toBeTruthy();
   }
   expect(
-    within(areas.getByTestId('area-tile-health')).getByTestId('area-tile-health-icon', {
+    within(areas.getByTestId('area-tile-health')).queryByTestId('area-tile-health-icon', {
       includeHiddenElements: true,
     }),
-  ).toBeTruthy();
+  ).toBeNull();
 });
 
 it('marks on its tile an area the running period works through', async () => {

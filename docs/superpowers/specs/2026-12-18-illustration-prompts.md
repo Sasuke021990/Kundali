@@ -1,6 +1,6 @@
 # Illustration prompts for the pastel restyle
 
-Eighteen pictures, made on 18 December 2026 with the local ComfyUI and kept in
+Nineteen pictures, made on 18 December 2026 with the local ComfyUI and kept in
 `mobile/assets/illustrations/` as WebP. This file records exactly how each was
 made, so any one can be made again or matched by a new one.
 
@@ -19,7 +19,7 @@ made, so any one can be made again or matched by a new one.
 - **Prompt:** the wrapper, then the shared style, then either the people line or
   the nobody line, then the picture's own subject.
 - **Saved:** PNG from ComfyUI, then WebP at quality 85 (alpha 90) for the app.
-  The 18 come to about 2.7 MB.
+  The 19 come to about 2.9 MB.
 
 ## Shared style
 
@@ -98,6 +98,11 @@ a young Indian man in a pale mint kurta and a young Indian woman in a soft yello
 **`area-career.webp`** · 1024 x 1024 · people line
 ```
 a confident young Indian woman in a smart powder blue kurta with a laptop bag on her shoulder, seen from behind and slightly to the side, climbing up a short staircase of rounded steps, one foot on the next step, moving upwards towards a small glowing flag at the top of the stairs, soft powder blue clouds behind
+```
+
+**`area-health.webp`** · 1024 x 1024 · people line · added with the Health area
+```
+a young Indian woman with a long dark braid doing a gentle morning stretch at sunrise, both arms raised softly overhead, eyes closed and a calm happy smile, wearing a comfortable sage green kurta and soft cream trousers, standing barefoot on a small rolled-out yoga mat, a soft glowing rising sun behind her, a few fresh green leaves and small sparkles floating around her, soft light green clouds behind
 ```
 
 ### Planets

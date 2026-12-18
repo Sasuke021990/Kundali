@@ -11,7 +11,7 @@ it('has a file in the assets folder for every picture it can show', () => {
     (name) => !fs.existsSync(path.join(folder, `${name}.webp`)),
   );
   expect(missing).toEqual([]);
-  expect(ILLUSTRATION_NAMES).toHaveLength(18);
+  expect(ILLUSTRATION_NAMES).toHaveLength(19);
 });
 
 it('shows a picture by name, and keeps it from screen readers', async () => {
