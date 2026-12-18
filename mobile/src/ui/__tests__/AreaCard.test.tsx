@@ -52,7 +52,15 @@ async function show(
 ) {
   return render(
     <ThemeProvider>
-      <AreaCard verdict={verdictValue} sex="female" live={null} liveUntil={null} coming={[]} {...extra} />
+      <AreaCard
+        verdict={verdictValue}
+        sex="female"
+        live={null}
+        liveUntil={null}
+        coming={[]}
+        onCollapse={jest.fn()}
+        {...extra}
+      />
     </ThemeProvider>,
   );
 }
@@ -226,7 +234,10 @@ it('names the area above its line, at the left, as the card’s one heading', as
 it('puts the band word under the name, then the line about the area', async () => {
   await show(verdict());
   const card = within(screen.getByTestId('area-money'));
-  const texts = card.getAllByText(/./).map((node) => String(node.props.children));
+  // Words only: the arrow beside them is an icon glyph, not text to read.
+  const texts = card
+    .getAllByText(/[A-Za-z]/)
+    .map((node) => String(node.props.children));
   expect(texts.slice(0, 3)).toEqual([copy.areaMoney, copy.areaFavourable, AREA_LINE.money.favourable]);
 });
 
@@ -287,4 +298,13 @@ it('does not say a few things point the other way when nothing does', async () =
 it('keeps the mostly good line when something does point the other way', async () => {
   await show(verdict());
   expect(within(screen.getByTestId('area-money')).getByText(AREA_LINE.money.favourable)).toBeTruthy();
+});
+
+it('folds back into its tile when its top row is tapped', async () => {
+  const onCollapse = jest.fn();
+  await show(verdict(), { onCollapse });
+  const top = screen.getByTestId('area-money-top');
+  expect(top.props.accessibilityRole).toBe('button');
+  await fireEvent.press(top);
+  expect(onCollapse).toHaveBeenCalledTimes(1);
 });

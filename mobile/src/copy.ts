@@ -384,7 +384,6 @@ export const copy = {
   areaOpposing: 'What works against it',
   areaLiveNow: 'Active now: {planet}’s period, until {end}, works through this area.',
   areaActivePill: 'Active now',
-  areaBackLabel: 'Back to the life areas',
   areaLiveNowOpen: 'Active now: {planet}’s period works through this area.',
   areaLiveSubPeriod: 'Active now: {planet}’s sub-period, until {end}, works through this area.',
   areaLiveSubPeriodOpen: 'Active now: {planet}’s sub-period works through this area.',

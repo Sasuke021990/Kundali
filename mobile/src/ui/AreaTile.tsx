@@ -22,9 +22,10 @@ export interface AreaTileProps {
 }
 
 /**
- * One life area on the Life list, a row of its own: its picture, then its
- * name and the plain word for where it stands beside it, with a pill while a
- * period works through it. A tap opens the area in full.
+ * One life area on the Life list, closed, a row of its own: its picture, then
+ * its name and the plain word for where it stands beside it, with a pill while
+ * a period works through it, and an arrow pointing down. A tap opens the area
+ * in place, where this tile was.
  *
  * A row and not half of one: in a half-width tile a long name such as
  * Partnership broke mid-word at the larger text sizes.
@@ -36,16 +37,17 @@ export function AreaTile({ verdict, sex, live, onOpen }: AreaTileProps) {
   const id = `area-tile-${verdict.area}`;
   const band = AREA_BAND_WORD[verdict.band];
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[look.title, band, live ? copy.areaActivePill : null]
-        .filter(Boolean)
-        .join(', ')}
-      onPress={onOpen}
-      testID={`${id}-press`}
-      style={({ pressed }) => [styles.press, { opacity: pressed ? 0.8 : 1 }]}
-    >
-      <Tile tone={look.tone} testID={id} style={styles.tile}>
+    <Tile tone={look.tone} testID={id} style={styles.tile}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: false }}
+        accessibilityLabel={[look.title, band, live ? copy.areaActivePill : null]
+          .filter(Boolean)
+          .join(', ')}
+        onPress={onOpen}
+        testID={`${id}-press`}
+        style={({ pressed }) => [styles.press, { opacity: pressed ? 0.8 : 1 }]}
+      >
         {picture ? (
           <Illustration name={picture} size={88} />
         ) : (
@@ -71,14 +73,28 @@ export function AreaTile({ verdict, sex, live, onOpen }: AreaTileProps) {
             </View>
           ) : null}
         </View>
-      </Tile>
-    </Pressable>
+        <Ionicons
+          name="chevron-down"
+          size={24}
+          color={tiles[look.tone].title}
+          accessible={false}
+          importantForAccessibility="no"
+        />
+      </Pressable>
+    </Tile>
   );
 }
 
 const styles = StyleSheet.create({
-  press: { minHeight: MIN_TAP },
-  tile: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  // The row carries the padding, so the whole coloured box answers a tap.
+  tile: { padding: 0 },
+  press: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.lg,
+    minHeight: MIN_TAP,
+  },
   words: { flex: 1, gap: space.xs },
   icon: {
     width: 88,
