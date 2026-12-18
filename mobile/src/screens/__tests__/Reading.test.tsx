@@ -44,10 +44,10 @@ async function openReading({ profile = true } = {}) {
   );
 }
 
-it('reads the five areas without going through a chart', async () => {
+it('reads the six areas without going through a chart', async () => {
   await openReading();
   const areas = within(await screen.findByTestId('areas'));
-  expect(areas.getAllByTestId(/^area-[a-z]+$/)).toHaveLength(5);
+  expect(areas.getAllByTestId(/^area-[a-z]+$/)).toHaveLength(6);
   expect(areas.getByText(AREA_LINE.money.favourable)).toBeTruthy();
 });
 

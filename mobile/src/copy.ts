@@ -333,6 +333,7 @@ export const copy = {
   areaHome: 'Home and family',
   areaCareer: 'Career and standing',
   areaPartnership: 'Partnership',
+  areaHealth: 'Health and routine',
   areaStrong: 'Strong',
   areaFavourable: 'Mostly good',
   areaDivided: 'Mixed',

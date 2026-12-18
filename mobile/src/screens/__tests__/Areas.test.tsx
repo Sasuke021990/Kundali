@@ -41,10 +41,11 @@ async function openAreas(withTiming = true) {
   return within(await screen.findByTestId('areas'));
 }
 
-it('ranks five cards, best first, without printing the rank', async () => {
+it('ranks six cards, best first, without printing the rank', async () => {
   const areas = await openAreas();
   const cards = areas.getAllByTestId(/^area-[a-z]+$/);
   expect(cards.map((card) => card.props.testID)).toEqual([
+    'area-health',
     'area-self',
     'area-money',
     'area-home',
@@ -57,9 +58,11 @@ it('ranks five cards, best first, without printing the rank', async () => {
 
 it('reads the real chart into bands a reader can act on', async () => {
   const areas = await openAreas();
-  // Money fires 17 for and 5 against in this chart; self 4 and none against.
+  // Money fires 15 for and 4 against in this chart; self and health 2 each and
+  // none against, now that the sixth house's rules count for Health alone.
   expect(within(areas.getByTestId('area-money')).getByText(copy.areaFavourable)).toBeTruthy();
-  expect(within(areas.getByTestId('area-self')).getByText(copy.areaStrong)).toBeTruthy();
+  expect(within(areas.getByTestId('area-self')).getByText(copy.areaFavourable)).toBeTruthy();
+  expect(within(areas.getByTestId('area-health')).getByText(copy.areaFavourable)).toBeTruthy();
   expect(within(areas.getByTestId('area-career')).getByText(copy.areaStrain)).toBeTruthy();
 });
 
@@ -95,7 +98,7 @@ it('shows no coming marker at all for an area no change touches', async () => {
 
 it('still bands the areas when no timing is saved, minus the period rules', async () => {
   const areas = await openAreas(false);
-  expect(areas.getAllByTestId(/^area-[a-z]+$/)).toHaveLength(5);
+  expect(areas.getAllByTestId(/^area-[a-z]+$/)).toHaveLength(6);
   expect(areas.queryByTestId(/^area-[a-z]+-live$/)).toBeNull();
 });
 
@@ -119,15 +122,17 @@ it('shows what is coming only for an area nothing makes active now', async () =>
   );
 });
 
-it('opens with a summary of the whole reading, above the five cards', async () => {
+it('opens with a summary of the whole reading, above the six cards', async () => {
   const areas = await openAreas();
   const summary = areas.getByTestId('reading-summary');
   expect(within(summary).getByRole('header', { name: copy.readingSummaryName })).toBeTruthy();
   expect(copy.readingSummaryName).toBe('Summary');
   expect(copy.readingTitle).toBe('Life');
   const line = (key: string) => within(within(summary).getByTestId(`summary-${key}`));
-  expect(line('strong').getByText('Strongest:')).toBeTruthy();
-  expect(line('strong').getByText('self and vitality')).toBeTruthy();
+  expect(within(summary).queryByTestId('summary-strong')).toBeNull();
+  expect(
+    line('favourable').getByText('health and routine, self and vitality, money and income'),
+  ).toBeTruthy();
   expect(line('divided').getByText('home and family, partnership')).toBeTruthy();
   expect(line('strain').getByText('career and standing')).toBeTruthy();
   expect(line('live').getByText('Active now:')).toBeTruthy();

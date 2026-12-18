@@ -17,6 +17,7 @@ const AREA_TITLE: Record<AreaId, string> = {
   home: copy.areaHome,
   career: copy.areaCareer,
   partnership: copy.areaPartnership,
+  health: copy.areaHealth,
 };
 
 const BAND_WORD: Record<AreaBand, string> = {

@@ -88,5 +88,9 @@ it('hedges once at most', () => {
 it('goes nowhere near harm', () => {
   const harm =
     /\b(ill|illness|sick\w*|disease\w*|death|dead|deadly|die|dies|dying|fatal|lifespan|longevity|divorce\w*|widow\w*|infertil\w*|fertil\w*|pregnan\w*|childless\w*|lawsuit\w*|litigation|courts?|diagnos\w*|medicine\w*|medical|surgery|surgical|cure[sd]?|heal|heals|healing|health\w*|accidents?|injur\w*|suicid\w*|curse[sd]?|doom\w*|treating (someone|somebody|people))\b/i;
-  expect(offenders(harm)).toEqual([]);
+  // Health and routine is the one area named for the word, and only by name:
+  // its lines speak of routine and energy, never of illness (design decision 9).
+  const named = /\bhealth and routine\b/gi;
+  const lines = EVERYTHING.map(([where, text]): Line => [where, text.replace(named, '')]);
+  expect(offenders(harm, lines)).toEqual([]);
 });

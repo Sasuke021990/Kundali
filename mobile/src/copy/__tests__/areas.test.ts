@@ -13,7 +13,7 @@ it('has a line for every area at every band', () => {
 
 it('gives no two areas the same line', () => {
   const lines = AREA_ORDER.flatMap((area) => AREA_BANDS.map((band) => AREA_LINE[area][band]));
-  expect(lines).toHaveLength(25);
+  expect(lines).toHaveLength(30);
   expect(new Set(lines).size).toBe(lines.length);
 });
 

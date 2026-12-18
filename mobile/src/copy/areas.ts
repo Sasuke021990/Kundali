@@ -4,7 +4,7 @@ import type { AreaBand } from '../domain/rules/verdict';
 /**
  * What each band means for each area, as one plain statement.
  *
- * These are 25 finished sentences and not five area words crossed with five
+ * These are 30 finished sentences and not five area words crossed with five
  * shapes. "Mostly good for {area}" cannot be joined in Hindi or Kannada
  * without the word order breaking, so joining here would leave one part for a
  * translator to unpick. The parallel shape is for reading and reviewing them
@@ -27,6 +27,7 @@ export const AREA_NOUN: Readonly<Record<AreaId, string>> = {
   home: 'home and family',
   career: 'career and standing',
   partnership: 'partnership',
+  health: 'health and routine',
 };
 
 export const AREA_LINE: Readonly<Record<AreaId, Readonly<Record<AreaBand, string>>>> = {
@@ -65,5 +66,13 @@ export const AREA_LINE: Readonly<Record<AreaId, Readonly<Record<AreaBand, string
     divided: 'Some things in the chart help energy and confidence, and some do not.',
     quiet: 'The chart says little about energy and confidence, either way.',
     strain: 'Energy and confidence take effort. The chart shows where effort goes, not what will happen.',
+  },
+  health: {
+    strong: 'The chart supports steady energy and a daily routine that holds.',
+    favourable:
+      'Most of what the chart says about routine and energy is good, and a few things point the other way.',
+    divided: 'Some things in the chart help daily routine and energy, and some do not.',
+    quiet: 'The chart says little about daily routine.',
+    strain: 'Daily routine takes effort. The chart shows where effort goes, not what will happen.',
   },
 };
