@@ -76,3 +76,17 @@ export const AREA_LINE: Readonly<Record<AreaId, Readonly<Record<AreaBand, string
     strain: 'Daily routine takes effort. The chart shows where effort goes, not what will happen.',
   },
 };
+
+/**
+ * The mostly good line when nothing in the chart points the other way: one or
+ * two rules for and none against is not strong, but the favourable line's
+ * "a few things point the other way" would be untrue.
+ */
+export const AREA_LINE_UNOPPOSED: Readonly<Record<AreaId, string>> = {
+  money: 'What the chart says about money is good, though it says only a little.',
+  career: 'What the chart says about career is good, though it says only a little.',
+  home: 'What the chart says about home life is good, though it says only a little.',
+  partnership: 'What the chart says about partnership is good, though it says only a little.',
+  self: 'What the chart says about energy and confidence is good, though it says only a little.',
+  health: 'What the chart says about routine and energy is good, though it says only a little.',
+};

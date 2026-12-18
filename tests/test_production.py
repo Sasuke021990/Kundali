@@ -68,10 +68,14 @@ chart = kundli.compute_chart_at(
     "1990-01-01", "06:30", latitude=15.42, longitude=75.62, timezone_name=zone, elevation_m=650
 )
 kundli.kundli_as_dict(chart)
+# Installed packages are pip's, not the image's copies, even when the venv
+# happens to sit inside the checkout.
+installed = tuple(p for p in {sys.prefix, sys.base_prefix} if p.startswith(root))
 files = {
     (getattr(m, "__file__", None) or "")[len(root) + 1:].replace(chr(92), "/")
     for m in list(sys.modules.values())
     if (getattr(m, "__file__", None) or "").startswith(root)
+    and not (getattr(m, "__file__", None) or "").startswith(installed or (chr(0),))
 }
 print(json.dumps(sorted(files)))
 """

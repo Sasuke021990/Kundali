@@ -1,5 +1,4 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
-import React from 'react';
 
 import { copy } from '../../copy';
 import type { Profile, Store } from '../../store/store';

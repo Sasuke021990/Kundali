@@ -1,13 +1,10 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
-import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import timingFixture from '../../api/__fixtures__/timing.json';
 import type { TimingResult } from '../../api/client';
-import { copy, fill, POTENCY_LABEL } from '../../copy';
+import { copy, fill } from '../../copy';
 import { dateInZone, describeDob } from '../../domain/time';
-import { VALUE_UNKNOWN } from '../../copy/values';
-import { SIGN_NAMES } from '../model';
 import { ChartScreen } from '../../screens/ChartScreen';
 import type { Profile, Store } from '../../store/store';
 import {

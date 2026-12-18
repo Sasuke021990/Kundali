@@ -1,7 +1,7 @@
 import { AREA_ORDER } from '../../domain/rules/areas';
 import { AREA_BANDS } from '../../domain/rules/verdict';
 import { copy } from '../../copy';
-import { AREA_LINE } from '../areas';
+import { AREA_LINE, AREA_LINE_UNOPPOSED } from '../areas';
 
 it('has a line for every area at every band', () => {
   for (const area of AREA_ORDER) {
@@ -76,4 +76,18 @@ it('labels each band in plain words', () => {
     'Needs effort',
     'Little to say',
   ]);
+});
+
+describe('a mostly good area with nothing against it', () => {
+  it('has its own line for every area, saying nothing points the other way', () => {
+    for (const area of AREA_ORDER) {
+      const line = AREA_LINE_UNOPPOSED[area];
+      expect(line).toMatch(/\S/);
+      expect(line).not.toMatch(/other way/);
+      expect(line).not.toBe(AREA_LINE[area].favourable);
+      expect(line).not.toMatch(/\byour\b/i);
+      expect(line).not.toMatch(/\bsigns?\b/i);
+      expect(line).not.toMatch(/\b(ill|illness|sick|death|die|lifespan|divorce|separat|infertil|disease)/i);
+    }
+  });
 });

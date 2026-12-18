@@ -4,7 +4,7 @@ services:
     image: jyotish-telemetry
     command: uvicorn jyotish_api.main:app --host 0.0.0.0 --port 8741
     ports:
-      - "8741:8741"
+      - "${JYOTISH_BIND:-127.0.0.1}:8741:8741"
     healthcheck:
       test:
         [
@@ -25,7 +25,7 @@ services:
       MCP_HOST: 0.0.0.0
       MCP_PORT: "8742"
     ports:
-      - "8742:8742"
+      - "${JYOTISH_BIND:-127.0.0.1}:8742:8742"
     depends_on:
       - api
     healthcheck:
@@ -48,7 +48,7 @@ services:
       MCP_HOST: 0.0.0.0
       MCP_PORT: "8743"
     ports:
-      - "8743:8743"
+      - "${JYOTISH_BIND:-127.0.0.1}:8743:8743"
     depends_on:
       - api
     healthcheck:
@@ -71,7 +71,7 @@ services:
       MCP_HOST: 0.0.0.0
       MCP_PORT: "8744"
     ports:
-      - "8744:8744"
+      - "${JYOTISH_BIND:-127.0.0.1}:8744:8744"
     depends_on:
       - api
     healthcheck:
@@ -94,7 +94,7 @@ services:
       MCP_HOST: 0.0.0.0
       MCP_PORT: "8745"
     ports:
-      - "8745:8745"
+      - "${JYOTISH_BIND:-127.0.0.1}:8745:8745"
     depends_on:
       - api
     healthcheck:
@@ -117,7 +117,7 @@ services:
       MCP_HOST: 0.0.0.0
       MCP_PORT: "8746"
     ports:
-      - "8746:8746"
+      - "${JYOTISH_BIND:-127.0.0.1}:8746:8746"
     depends_on:
       - api
     healthcheck:
@@ -140,7 +140,7 @@ services:
       MCP_HOST: 0.0.0.0
       MCP_PORT: "8747"
     ports:
-      - "8747:8747"
+      - "${JYOTISH_BIND:-127.0.0.1}:8747:8747"
     depends_on:
       - api
     healthcheck:
@@ -163,7 +163,7 @@ services:
       MCP_HOST: 0.0.0.0
       MCP_PORT: "8748"
     ports:
-      - "8748:8748"
+      - "${JYOTISH_BIND:-127.0.0.1}:8748:8748"
     depends_on:
       - api
     healthcheck:
@@ -186,7 +186,7 @@ services:
       MCP_HOST: 0.0.0.0
       MCP_PORT: "8749"
     ports:
-      - "8749:8749"
+      - "${JYOTISH_BIND:-127.0.0.1}:8749:8749"
     depends_on:
       - api
     healthcheck:
@@ -209,7 +209,7 @@ services:
       MCP_HOST: 0.0.0.0
       MCP_PORT: "8750"
     ports:
-      - "8750:8750"
+      - "${JYOTISH_BIND:-127.0.0.1}:8750:8750"
     depends_on:
       - api
     healthcheck:
@@ -232,7 +232,7 @@ services:
       MCP_HOST: 0.0.0.0
       MCP_PORT: "8751"
     ports:
-      - "8751:8751"
+      - "${JYOTISH_BIND:-127.0.0.1}:8751:8751"
     depends_on:
       - api
     healthcheck:
@@ -255,7 +255,7 @@ services:
       MCP_HOST: 0.0.0.0
       MCP_PORT: "8752"
     ports:
-      - "8752:8752"
+      - "${JYOTISH_BIND:-127.0.0.1}:8752:8752"
     depends_on:
       - api
     healthcheck:

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, View } from 'react-native';
 
-import { AREA_LINE } from '../copy/areas';
+import { AREA_LINE, AREA_LINE_UNOPPOSED } from '../copy/areas';
 import { copy, fill, GRAHA } from '../copy';
 import { AREAS } from '../domain/rules/areas';
 import type { DashaLevel } from '../domain/rules/facts';
@@ -98,7 +98,11 @@ export function AreaCard({ verdict, sex, live, liveUntil, coming }: AreaCardProp
           <Text variant="label">{AREA_BAND_WORD[verdict.band]}</Text>
         </View>
       </View>
-      <Text>{AREA_LINE[verdict.area][verdict.band]}</Text>
+      <Text>
+        {verdict.band === 'favourable' && verdict.opposing.length === 0
+          ? AREA_LINE_UNOPPOSED[verdict.area]
+          : AREA_LINE[verdict.area][verdict.band]}
+      </Text>
 
       {live ? (
         <Text testID={`${id}-live`}>

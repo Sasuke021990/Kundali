@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
-import React from 'react';
 
 import { copy, DIGNITY, fill, PLANET } from '../../copy';
 import { GLOSSARY } from '../../copy/glossary';
