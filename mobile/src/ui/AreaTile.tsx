@@ -22,9 +22,12 @@ export interface AreaTileProps {
 }
 
 /**
- * One life area on the Life grid: its picture, its name and the plain word
- * for where it stands, with a pill while a period works through it. A tap
- * opens the area in full.
+ * One life area on the Life list, a row of its own: its picture, then its
+ * name and the plain word for where it stands beside it, with a pill while a
+ * period works through it. A tap opens the area in full.
+ *
+ * A row and not half of one: in a half-width tile a long name such as
+ * Partnership broke mid-word at the larger text sizes.
  */
 export function AreaTile({ verdict, sex, live, onOpen }: AreaTileProps) {
   const { palette } = useTheme();
@@ -39,11 +42,12 @@ export function AreaTile({ verdict, sex, live, onOpen }: AreaTileProps) {
         .filter(Boolean)
         .join(', ')}
       onPress={onOpen}
+      testID={`${id}-press`}
       style={({ pressed }) => [styles.press, { opacity: pressed ? 0.8 : 1 }]}
     >
       <Tile tone={look.tone} testID={id} style={styles.tile}>
         {picture ? (
-          <Illustration name={picture} size={88} style={styles.picture} />
+          <Illustration name={picture} size={88} />
         ) : (
           <View
             testID={`${id}-icon`}
@@ -54,33 +58,31 @@ export function AreaTile({ verdict, sex, live, onOpen }: AreaTileProps) {
             <Ionicons name={look.icon} size={40} color={tiles[look.tone].title} accessible={false} />
           </View>
         )}
-        <Text variant="title" style={styles.centred}>
-          {look.title}
-        </Text>
-        <Text tone="muted" style={[styles.band, styles.centred]}>
-          {band}
-        </Text>
-        {live ? (
-          <View style={[styles.pill, { backgroundColor: palette.accentFill }]}>
-            <Text variant="label" tone="onAccent">
-              {copy.areaActivePill}
-            </Text>
-          </View>
-        ) : null}
+        <View style={styles.words}>
+          <Text variant="title">{look.title}</Text>
+          <Text tone="muted" style={styles.band}>
+            {band}
+          </Text>
+          {live ? (
+            <View style={[styles.pill, { backgroundColor: palette.accentFill }]}>
+              <Text variant="label" tone="onAccent">
+                {copy.areaActivePill}
+              </Text>
+            </View>
+          ) : null}
+        </View>
       </Tile>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  press: { flexGrow: 1, flexBasis: '45%', minHeight: MIN_TAP },
-  tile: { flex: 1, alignItems: 'center' },
-  picture: { alignSelf: 'center' },
-  centred: { textAlign: 'center' },
+  press: { minHeight: MIN_TAP },
+  tile: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  words: { flex: 1, gap: space.xs },
   icon: {
     width: 88,
     height: 88,
-    alignSelf: 'center',
     borderRadius: radius.pill,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
@@ -88,7 +90,7 @@ const styles = StyleSheet.create({
   },
   band: { fontWeight: '700' },
   pill: {
-    alignSelf: 'center',
+    alignSelf: 'flex-start',
     borderRadius: radius.pill,
     paddingHorizontal: space.md,
     paddingVertical: space.xs,

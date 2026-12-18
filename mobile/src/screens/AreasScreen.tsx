@@ -28,7 +28,7 @@ export interface AreasScreenProps {
 }
 
 /**
- * The six life areas as a grid of tiles, strongest first, under a short
+ * The six life areas as tiles, one to a row, strongest first, under a short
  * summary of all six in labelled lines. A tap opens an area over the whole
  * screen, with the rules behind it.
  *
@@ -90,7 +90,7 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
           </View>
         ))}
       </Tile>
-      <View style={styles.grid}>
+      <View testID="area-tiles" style={styles.tiles}>
         {ranked.map((verdict) => (
           <AreaTile
             key={verdict.area}
@@ -123,7 +123,7 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
 
 const styles = StyleSheet.create({
   list: { gap: space.lg },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  tiles: { gap: space.md },
   line: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.sm, alignItems: 'baseline' },
   value: { flexShrink: 1 },
 });
