@@ -308,3 +308,36 @@ export const TERM_WORD: Readonly<Record<GlossaryKey, string>> = {
   manglik: 'Manglik',
   dosha: 'Dosha',
 };
+
+/**
+ * The words that read as plain English, asked about as a reader would ask.
+ * A Sanskrit name is asked about by its own name, "What is Tara Bala?", and
+ * needs no entry here.
+ */
+const TERM_ASK: Readonly<Partial<Record<GlossaryKey, string>>> = {
+  house: 'What is a house?',
+  aspect: 'What is an aspect?',
+  exalted: 'What does exalted mean?',
+  ownSign: 'What is an own sign?',
+  debilitated: 'What does debilitated mean?',
+  combust: 'What does combust mean?',
+  retrograde: 'What does retrograde mean?',
+  benchmark: 'What is the benchmark?',
+  grahaYuddha: 'What is a planetary war?',
+  maleficYoga: 'What is a difficult yoga?',
+  solarDay: 'What is a solar day?',
+  dayLord: 'What is the day lord?',
+  sunrise: 'What is sunrise here?',
+  sunset: 'What is sunset here?',
+  lagna: 'What is the Lagna?',
+  rashi: 'What is a rashi?',
+  pada: 'What is a pada?',
+};
+
+/**
+ * The link under a reason, as a question: a word such as "House" alone on its
+ * own line read as a stray word, not as something to tap.
+ */
+export function termQuestion(term: GlossaryKey): string {
+  return TERM_ASK[term] ?? `What is ${TERM_WORD[term]}?`;
+}

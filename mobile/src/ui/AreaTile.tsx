@@ -6,9 +6,9 @@ import type { AreaVerdict } from '../domain/rules/verdict';
 import { useTheme } from '../theme/ThemeProvider';
 import { MIN_TAP, radius, space, tiles } from '../theme/tokens';
 import { AREA_BAND_WORD } from './AreaCard';
-import { AREA_LOOK, areaPicture } from './areaLook';
+import { AREA_LOOK } from './areaLook';
+import { AreaPicture } from './AreaPicture';
 import type { Sex } from '../store/store';
-import { Illustration } from './Illustration';
 import { Text } from './Text';
 import { Tile } from './Tile';
 
@@ -33,7 +33,6 @@ export interface AreaTileProps {
 export function AreaTile({ verdict, sex, live, onOpen }: AreaTileProps) {
   const { palette } = useTheme();
   const look = AREA_LOOK[verdict.area];
-  const picture = areaPicture(verdict.area, sex);
   const id = `area-tile-${verdict.area}`;
   const band = AREA_BAND_WORD[verdict.band];
   return (
@@ -48,18 +47,7 @@ export function AreaTile({ verdict, sex, live, onOpen }: AreaTileProps) {
         testID={`${id}-press`}
         style={({ pressed }) => [styles.press, { opacity: pressed ? 0.8 : 1 }]}
       >
-        {picture ? (
-          <Illustration name={picture} size={88} />
-        ) : (
-          <View
-            testID={`${id}-icon`}
-            style={styles.icon}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            <Ionicons name={look.icon} size={40} color={tiles[look.tone].title} accessible={false} />
-          </View>
-        )}
+        <AreaPicture area={verdict.area} sex={sex} id={id} />
         <View style={styles.words}>
           <Text variant="title">{look.title}</Text>
           <Text tone="muted" style={styles.band}>
@@ -96,14 +84,6 @@ const styles = StyleSheet.create({
     minHeight: MIN_TAP,
   },
   words: { flex: 1, gap: space.xs },
-  icon: {
-    width: 88,
-    height: 88,
-    borderRadius: radius.pill,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   band: { fontWeight: '700' },
   pill: {
     alignSelf: 'flex-start',

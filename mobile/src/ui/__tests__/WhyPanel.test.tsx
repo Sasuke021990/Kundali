@@ -1,8 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import React from 'react';
 
 import { copy } from '../../copy';
-import type { GlossaryKey } from '../../copy/glossary';
+import { GLOSSARY, termQuestion, type GlossaryKey } from '../../copy/glossary';
 import { MIN_TAP } from '../../theme/tokens';
 import { ThemeProvider } from '../../theme/ThemeProvider';
 import type { Reason } from '../reason';
@@ -108,4 +108,31 @@ it('shows a note on method first, and only once open', async () => {
   await fireEvent.press(screen.getByText(copy.whyThis));
   const texts = screen.getAllByText(/./).map((node) => String(node.props.children));
   expect(texts.indexOf('Counted, not weighed.')).toBe(texts.indexOf(copy.whyThis) + 1);
+});
+
+describe('the word a reason turns on', () => {
+  it('is offered as a question, so it does not read as a stray word', async () => {
+    const asked: Reason[] = [
+      { id: 'h', claim: 'The ruler of this house sits in the first house.', term: 'house' },
+      { id: 'a', claim: 'Mangala casts its aspect on this house.', term: 'aspect' },
+      { id: 't', claim: 'The day’s star counts badly from the birth star.', term: 'taraBala' },
+    ];
+    await render(
+      <ThemeProvider>
+        <WhyPanel reasons={asked} testID="why" />
+      </ThemeProvider>,
+    );
+    await fireEvent.press(screen.getByTestId('why-control'));
+    const panel = within(screen.getByTestId('why'));
+    expect(panel.getByRole('button', { name: 'House' })).toHaveTextContent('What is a house?');
+    expect(panel.getByRole('button', { name: 'Aspect' })).toHaveTextContent('What is an aspect?');
+    expect(panel.getByRole('button', { name: 'Tara Bala' })).toHaveTextContent('What is Tara Bala?');
+    expect(panel.queryByText('House')).toBeNull();
+  });
+
+  it('has a question for every word the glossary explains', () => {
+    for (const key of Object.keys(GLOSSARY) as GlossaryKey[]) {
+      expect([key, termQuestion(key)]).toEqual([key, expect.stringMatching(/^What (is|are|does) .+\?$/)]);
+    }
+  });
 });

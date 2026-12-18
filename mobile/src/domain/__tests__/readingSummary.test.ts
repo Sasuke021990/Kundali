@@ -20,14 +20,14 @@ function input(patch: Partial<ReadingSummaryInput> = {}): ReadingSummaryInput {
 
 it('gives each band one labelled line, from the strongest down, then what is active', () => {
   expect(summariseReading(input())).toEqual([
-    { key: 'strong', label: 'Strongest:', text: 'self and vitality' },
-    { key: 'favourable', label: 'Mostly good:', text: 'money and income' },
-    { key: 'divided', label: 'Mixed:', text: 'home and family, partnership' },
-    { key: 'strain', label: 'Needs effort:', text: 'career and standing' },
+    { key: 'strong', label: 'Strongest:', lines: ['Self and vitality'] },
+    { key: 'favourable', label: 'Mostly good:', lines: ['Money and income'] },
+    { key: 'divided', label: 'Mixed:', lines: ['Home and family', 'Partnership'] },
+    { key: 'strain', label: 'Needs effort:', lines: ['Career and standing'] },
     {
       key: 'live',
       label: 'Active now:',
-      text: 'Shani’s period works through money and income, and Budha’s sub-period through home and family.',
+      lines: ['Shani’s period works through money and income, and Budha’s sub-period through home and family.'],
     },
   ]);
 });
@@ -49,7 +49,7 @@ it('leaves out a band no area fell in', () => {
     {
       key: 'quiet',
       label: 'Little to say:',
-      text: 'self and vitality, money and income, home and family, partnership, career and standing',
+      lines: ['Self and vitality', 'Money and income', 'Home and family', 'Partnership', 'Career and standing'],
     },
   ]);
 });
@@ -59,13 +59,13 @@ it('names only the period when no sub-period is tied to an area', () => {
   expect(rows.at(-1)).toEqual({
     key: 'live',
     label: 'Active now:',
-    text: 'Shani’s period works through money and income.',
+    lines: ['Shani’s period works through money and income.'],
   });
 });
 
 it('names only the sub-period when the period is tied to none', () => {
   const rows = summariseReading(input({ live: { home: { level: 'this-sub-period', planet: 'Mercury' } } }));
-  expect(rows.at(-1)?.text).toBe('Budha’s sub-period works through home and family.');
+  expect(rows.at(-1)?.lines).toEqual(['Budha’s sub-period works through home and family.']);
 });
 
 it('lists every area one period works through', () => {
@@ -77,7 +77,7 @@ it('lists every area one period works through', () => {
       },
     }),
   );
-  expect(rows.at(-1)?.text).toBe('Shani’s period works through money and income, and partnership.');
+  expect(rows.at(-1)?.lines).toEqual(['Shani’s period works through money and income, and partnership.']);
 });
 
 it('has no active line when no period is tied to an area', () => {
@@ -94,6 +94,6 @@ it('says Active now waits on Today when Today has not worked out the day', () =>
   expect(rows.at(-1)).toEqual({
     key: 'live',
     label: 'Active now:',
-    text: 'Shown once Today has worked out the day.',
+    lines: ['Shown once Today has worked out the day.'],
   });
 });

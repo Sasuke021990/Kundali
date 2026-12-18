@@ -16,12 +16,28 @@ export interface ReadingSummaryInput {
   timed?: boolean;
 }
 
-/** One labelled line: a band and the areas in it, or what is active now. */
+/**
+ * One labelled row: a band and the areas in it, each by its name on a line of
+ * its own, or the one sentence on what is active now.
+ */
 export interface SummaryRow {
   key: AreaBand | 'live';
   label: string;
-  text: string;
+  lines: string[];
 }
+
+/**
+ * Each area by its card's own name. A run of names joined by commas read as
+ * one long list, since most of the names have an "and" of their own.
+ */
+const AREA_TITLE: Record<AreaId, string> = {
+  self: copy.areaSelf,
+  money: copy.areaMoney,
+  home: copy.areaHome,
+  career: copy.areaCareer,
+  partnership: copy.areaPartnership,
+  health: copy.areaHealth,
+};
 
 /** The bands from the clearest support to the least said, which is the order they are told in. */
 const BAND_ORDER: readonly AreaBand[] = ['strong', 'favourable', 'divided', 'strain', 'quiet'];
@@ -50,13 +66,13 @@ const BAND_LABEL: Record<AreaBand, string> = {
 export function summariseReading({ ranked, live, timed = true }: ReadingSummaryInput): SummaryRow[] {
   const rows: SummaryRow[] = [];
   for (const band of BAND_ORDER) {
-    const areas = ranked.filter((verdict) => verdict.band === band).map((verdict) => AREA_NOUN[verdict.area]);
+    const areas = ranked.filter((verdict) => verdict.band === band).map((verdict) => AREA_TITLE[verdict.area]);
     if (areas.length === 0) continue;
-    rows.push({ key: band, label: BAND_LABEL[band], text: areas.join(copy.readingListBreak) });
+    rows.push({ key: band, label: BAND_LABEL[band], lines: areas });
   }
 
   if (!timed) {
-    rows.push({ key: 'live', label: copy.readingRowLive, text: copy.readingLiveWaiting });
+    rows.push({ key: 'live', label: copy.readingRowLive, lines: [copy.readingLiveWaiting] });
     return rows;
   }
 
@@ -75,7 +91,7 @@ export function summariseReading({ ranked, live, timed = true }: ReadingSummaryI
         : sub
           ? fill(copy.readingLiveSub, { planet: GRAHA[sub.planet], areas: list(sub.areas) })
           : null;
-  if (text) rows.push({ key: 'live', label: copy.readingRowLive, text });
+  if (text) rows.push({ key: 'live', label: copy.readingRowLive, lines: [text] });
 
   return rows;
 }
