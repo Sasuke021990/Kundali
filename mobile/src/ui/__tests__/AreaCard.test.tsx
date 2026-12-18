@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import { copy, fill } from '../../copy';
-import { AREA_LINE } from '../../copy/areas';
+import { AREA_LINE, AREA_LINE_UNOPPOSED } from '../../copy/areas';
 import { TERM_WORD } from '../../copy/glossary';
 import { HOUSE_HEADING, RULE_COPY } from '../../copy/rules';
 import type { Rule } from '../../domain/rules/rule';
@@ -275,4 +275,16 @@ it('keeps the panel tappable at a text size that wraps the line', async () => {
   const flat = StyleSheet.flatten(control.props.style) as { minHeight?: number; height?: number };
   expect(flat.minHeight).toBeGreaterThanOrEqual(MIN_TAP);
   expect(flat.height).toBeUndefined();
+});
+
+it('does not say a few things point the other way when nothing does', async () => {
+  await show(verdict({ band: 'favourable', supporting: [SUPPORT, SUPPORT], opposing: [], ratio: 1 }));
+  const card = within(screen.getByTestId('area-money'));
+  expect(card.getByText(AREA_LINE_UNOPPOSED.money)).toBeTruthy();
+  expect(card.queryByText(AREA_LINE.money.favourable)).toBeNull();
+});
+
+it('keeps the mostly good line when something does point the other way', async () => {
+  await show(verdict());
+  expect(within(screen.getByTestId('area-money')).getByText(AREA_LINE.money.favourable)).toBeTruthy();
 });
