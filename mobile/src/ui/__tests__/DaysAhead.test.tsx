@@ -198,3 +198,12 @@ describe('the pastel calendar', () => {
     expect(within(screen.getByTestId('day-next-good')).getByText(/Sunday, 20 December 2026/)).toBeTruthy();
   });
 });
+
+it('lets a date grow with large text, and keeps it inside its column', async () => {
+  await show();
+  const circle = screen.getByTestId('day-number-2026-12-15');
+  const style = StyleSheet.flatten(circle.props.style);
+  expect(style.height).toBeUndefined();
+  expect(style.minHeight).toBe(32);
+  expect(within(circle).getByText('15').props.maxFontSizeMultiplier).toBe(1.4);
+});

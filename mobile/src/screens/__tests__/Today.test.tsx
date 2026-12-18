@@ -900,3 +900,11 @@ describe('asking the sex of a profile saved before the app asked', () => {
     expect(screen.queryByTestId('sex-question')).toBeNull();
   });
 });
+
+it('keeps the profile initial inside its circle at large text sizes', async () => {
+  await settled();
+  await store.saveProfile(profile(), CHART, VERSIONS);
+  await show();
+  const choose = await screen.findByRole('button', { name: copy.greetingChoose });
+  expect(within(choose).getByText('A').props.maxFontSizeMultiplier).toBe(1.3);
+});

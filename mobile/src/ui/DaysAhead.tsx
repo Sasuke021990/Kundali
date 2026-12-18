@@ -193,6 +193,9 @@ function Cell({
       >
         <Text
           tone={day ? undefined : 'muted'}
+          // Seven columns share the width: the date grows with large text up
+          // to a point, and its circle grows with it.
+          maxFontSizeMultiplier={1.4}
           style={isToday ? { color: palette.onAccent } : tint ? { color: tint.title } : null}
         >
           {String(Number(date.slice(8)))}
@@ -282,7 +285,7 @@ const styles = StyleSheet.create({
   },
   number: {
     minWidth: 32,
-    height: 32,
+    minHeight: 32,
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',

@@ -57,7 +57,7 @@ export function Greeting({ now, timezone }: GreetingProps) {
             onPress={() => setOpen((shown) => !shown)}
             style={[styles.initial, { backgroundColor: palette.accentFill }]}
           >
-            <Text variant="title" tone="onAccent">
+            <Text variant="title" tone="onAccent" maxFontSizeMultiplier={1.3}>
               {selected.name.slice(0, 1).toUpperCase()}
             </Text>
           </Pressable>
