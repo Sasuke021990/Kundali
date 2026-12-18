@@ -22,6 +22,7 @@ function profile(id: string, changes: Partial<Profile> = {}): Profile {
       timezone: 'Asia/Kolkata',
     },
     utcOffsetMinutes: null,
+    sex: 'female',
     createdAt: '2026-12-07T10:00:00.000Z',
     ...changes,
   };
@@ -159,4 +160,45 @@ it('can be pointed at another default profile', async () => {
   await store.setDefaultProfile('b');
 
   expect(await store.getDefaultProfileId()).toBe('b');
+});
+
+describe('a profile’s sex', () => {
+  it('keeps a sex, and reads it back', async () => {
+    await store.saveProfile(profile('a', { sex: 'male' }), chart, versions);
+    expect((await store.getProfile('a'))?.sex).toBe('male');
+    expect((await store.listProfiles())[0].sex).toBe('male');
+  });
+
+  it('moves a version 1 database up, keeping its profiles with no sex', async () => {
+    const old = nodeDb();
+    await old.exec(`CREATE TABLE profiles (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, dob TEXT NOT NULL, tob TEXT NOT NULL,
+      place_name TEXT NOT NULL, latitude REAL NOT NULL, longitude REAL NOT NULL,
+      elevation_m REAL, timezone TEXT NOT NULL, utc_offset_minutes INTEGER, created_at TEXT NOT NULL
+    )`);
+    await old.exec(`CREATE TABLE results (
+      key TEXT PRIMARY KEY, profile_id TEXT, json TEXT NOT NULL, versions TEXT NOT NULL, saved_at TEXT NOT NULL
+    )`);
+    await old.exec('CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+    await old.exec('PRAGMA user_version = 1');
+    await old.run(
+      `INSERT INTO profiles VALUES ('old', 'Shashi', '1990-01-01', '07:00', 'Hubli', 15.36, 75.12, NULL, 'Asia/Kolkata', NULL, '2026-01-01T00:00:00.000Z')`,
+    );
+
+    await migrate(old);
+    const moved = await createStore(old).getProfile('old');
+    expect(moved).toMatchObject({ id: 'old', name: 'Shashi', dob: '1990-01-01', sex: null });
+    old.close();
+  });
+
+  it('saves the sex alone, and keeps the chart and what was worked out from it', async () => {
+    await store.saveProfile(profile('a', { sex: null }), chart, versions);
+    await store.putResult('timing:a:2026-12-07', { day: 1 }, versions, 'a');
+
+    await store.setProfileSex('a', 'male');
+
+    expect((await store.getProfile('a'))?.sex).toBe('male');
+    expect(await store.getChart('a')).not.toBeNull();
+    expect(await store.getResult('timing:a:2026-12-07')).not.toBeNull();
+  });
 });

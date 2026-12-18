@@ -15,6 +15,7 @@ function profile(id: string, name: string, createdAt: string): Profile {
   return {
     id,
     name,
+    sex: name === 'Ravi' ? 'male' : 'female',
     dob: '1990-04-02',
     tob: '06:30',
     place: HUBLI_PLACE,

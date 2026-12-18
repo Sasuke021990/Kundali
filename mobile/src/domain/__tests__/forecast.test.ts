@@ -19,6 +19,7 @@ const PROFILE: Profile = {
     timezone: 'Asia/Kolkata',
   },
   utcOffsetMinutes: null,
+  sex: 'female',
   createdAt: '2026-12-07T10:00:00.000Z',
 };
 

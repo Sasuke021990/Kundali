@@ -38,10 +38,12 @@ async function seen() {
 
 async function fillForm({
   name = 'Asha',
+  sex = copy.profileSexFemale as string | null,
   dob = new Date(1990, 3, 2),
   tob = new Date(2000, 0, 1, 6, 30),
 } = {}) {
   await fireEvent.changeText(screen.getByLabelText(copy.profileName), name);
+  if (sex) await fireEvent.press(screen.getByRole('button', { name: sex }));
   await pick(copy.profileDob, 'date-picker', dob);
   await pick(copy.profileTob, 'time-picker', tob);
   await fireEvent.changeText(screen.getByLabelText(copy.placeTown), 'hubli');
@@ -200,6 +202,7 @@ it('does not repeat that for the second profile', async () => {
       tob: '10:00',
       place: HUBLI_PLACE,
       utcOffsetMinutes: null,
+      sex: 'male',
       createdAt: '2026-01-01T00:00:00.000Z',
     },
     CHART,
@@ -231,6 +234,7 @@ it('keeps the same profile when it is edited', async () => {
       tob: '10:00',
       place: HUBLI_PLACE,
       utcOffsetMinutes: null,
+      sex: 'male',
       createdAt: '2026-01-01T00:00:00.000Z',
     },
     CHART,
@@ -305,6 +309,7 @@ describe('the pastel first run', () => {
         tob: '06:30',
         place: HUBLI_PLACE,
         utcOffsetMinutes: null,
+        sex: 'female',
         createdAt: '2026-01-01T00:00:00.000Z',
       },
       CHART,
@@ -328,5 +333,68 @@ describe('the pastel first run', () => {
         radius.sm,
       ]);
     }
+  });
+});
+
+describe('the sex of a profile', () => {
+  const pill = (name: string) => screen.getByRole('button', { name });
+
+  it('will not continue until Male or Female is chosen', async () => {
+    await seen();
+    await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+    await fillForm({ sex: null });
+    const go = () => screen.getByRole('button', { name: copy.profileContinue });
+    expect(go().props.accessibilityState?.disabled).toBe(true);
+    await fireEvent.press(pill(copy.profileSexMale));
+    expect(go().props.accessibilityState?.disabled).toBe(false);
+  });
+
+  it('marks the chosen one as selected, and only that one', async () => {
+    await seen();
+    await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+    await fireEvent.press(pill(copy.profileSexMale));
+    expect(pill(copy.profileSexMale).props.accessibilityState?.selected).toBe(true);
+    expect(pill(copy.profileSexFemale).props.accessibilityState?.selected).toBe(false);
+  });
+
+  it('shows the sex back for checking, and saves it with the profile', async () => {
+    await seen();
+    const api = screenApi();
+    await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, api, store);
+    await fillForm({ sex: copy.profileSexMale });
+    await continueToConfirm();
+    expect(screen.getByText(copy.profileSexMale)).toBeTruthy();
+    await act(async () => {
+      await fireEvent.press(screen.getByRole('button', { name: copy.profileSave }));
+    });
+    expect((await store.listProfiles())[0].sex).toBe('male');
+    // The sex stays on the phone: the chart request carries none of it.
+    expect(JSON.stringify(api.chartCalls[0])).not.toMatch(/sex|male/i);
+  });
+
+  it('shows the saved sex when a profile is edited, and keeps it', async () => {
+    await seen();
+    await store.saveProfile(
+      {
+        id: 'first',
+        name: 'Ravi',
+        sex: 'male',
+        dob: '1985-01-01',
+        tob: '10:00',
+        place: HUBLI_PLACE,
+        utcOffsetMinutes: null,
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
+      CHART,
+      VERSIONS,
+    );
+    await renderScreen(<ProfileFormScreen profileId="first" onDone={jest.fn()} />, screenApi(), store);
+    await settle();
+    expect(pill(copy.profileSexMale).props.accessibilityState?.selected).toBe(true);
+    await continueToConfirm();
+    await act(async () => {
+      await fireEvent.press(screen.getByRole('button', { name: copy.profileSave }));
+    });
+    expect((await store.getProfile('first'))?.sex).toBe('male');
   });
 });

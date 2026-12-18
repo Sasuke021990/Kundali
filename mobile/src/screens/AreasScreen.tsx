@@ -95,6 +95,7 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
           <AreaTile
             key={verdict.area}
             verdict={verdict}
+            sex={profile.sex}
             live={live[verdict.area] !== null}
             onOpen={() => setOpened(verdict.area)}
           />
@@ -109,6 +110,7 @@ export function AreasScreen({ profile, chart, timing }: AreasScreenProps) {
         {open ? (
           <AreaCard
             verdict={open}
+            sex={profile.sex}
             live={live[open.area]}
             liveUntil={until(live[open.area])}
             coming={comingMarkers(open.area, facts, forecast, today)}

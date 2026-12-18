@@ -15,7 +15,7 @@ import {
 } from '../domain/time';
 import { PlacePicker } from '../places/PlacePicker';
 import { useSelectedProfile, useServices } from '../services';
-import type { ConfirmedPlace, Profile } from '../store/store';
+import type { ConfirmedPlace, Profile, Sex } from '../store/store';
 import { MIN_TAP, radius, space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Button } from '../ui/Button';
@@ -26,6 +26,7 @@ import { Notice } from '../ui/Notice';
 import { PrivacyNotice } from '../ui/PrivacyNotice';
 import { Screen } from '../ui/Screen';
 import { Illustration } from '../ui/Illustration';
+import { SexPills } from '../ui/SexPills';
 import { Text } from '../ui/Text';
 
 export interface ProfileFormScreenProps {
@@ -47,6 +48,7 @@ export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps)
   const [accepted, setAccepted] = useState<boolean | null>(null);
   const [editing, setEditing] = useState<Profile | null>(null);
   const [name, setName] = useState('');
+  const [sex, setSex] = useState<Sex | null>(null);
   const [dob, setDob] = useState<string | null>(null);
   const [tob, setTob] = useState<string | null>(null);
   const [place, setPlace] = useState<ConfirmedPlace | null>(null);
@@ -68,6 +70,7 @@ export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps)
       if (!found) return;
       setEditing(found);
       setName(found.name);
+      setSex(found.sex);
       setDob(found.dob);
       setTob(found.tob);
       setPlace(found.place);
@@ -88,8 +91,10 @@ export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps)
 
   const typedOffset = offsetText.trim() === '' ? null : Number(offsetText.trim());
   const offsetMinutes = typedOffset !== null && Number.isFinite(typedOffset) ? typedOffset : null;
+  // The sex is required but is no part of the draft: the draft is what the
+  // server is sent, and the sex stays on the phone.
   const draft: BirthDraft | null =
-    name.trim() && dob && tob && place
+    name.trim() && sex && dob && tob && place
       ? { name: name.trim(), dob, tob, place, utcOffsetMinutes: offsetMinutes }
       : null;
 
@@ -118,6 +123,7 @@ export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps)
     const profile: Profile = {
       id: editing?.id ?? newId(),
       name: draft.name.slice(0, NAME_MAX),
+      sex,
       dob: draft.dob,
       tob: draft.tob,
       place: draft.place,
@@ -139,11 +145,12 @@ export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps)
     );
   }
 
-  if (preview?.kind === 'ready' && draft) {
+  if (preview?.kind === 'ready' && draft && sex) {
     return (
       <Screen title={copy.profileCheck}>
         <ConfirmCard
           name={draft.name}
+          sex={sex}
           dob={draft.dob}
           tob={draft.tob}
           place={draft.place}
@@ -173,6 +180,19 @@ export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps)
           placeholder={copy.profileName}
           placeholderTextColor={palette.textMuted}
           style={[styles.field, { color: palette.text, backgroundColor: palette.surface }]}
+        />
+      </View>
+
+      <View style={styles.group}>
+        <Text variant="label" tone="muted">
+          {copy.profileSex}
+        </Text>
+        <SexPills
+          value={sex}
+          onChoose={(chosen) => {
+            setSex(chosen);
+            setPreview(null);
+          }}
         />
       </View>
 

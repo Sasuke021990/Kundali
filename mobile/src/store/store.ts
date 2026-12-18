@@ -11,9 +11,14 @@ export interface ConfirmedPlace {
   timezone: string;
 }
 
+/** Male or female; null only for a profile saved before the app asked. */
+export type Sex = 'male' | 'female';
+
 export interface Profile {
   id: string;
   name: string;
+  /** Kept on the phone only, for the pictures: never sent to the server. */
+  sex: Sex | null;
   /** Birth date, `YYYY-MM-DD`. */
   dob: string;
   /** Birth time, `HH:MM`. */
@@ -36,6 +41,8 @@ export interface Store {
   getProfile(id: string): Promise<Profile | null>;
   /** Insert or replace, with the chart, in one transaction. */
   saveProfile(profile: Profile, chart: NatalChartResult, versions: Versions): Promise<void>;
+  /** Sets the sex alone, leaving the chart and what was worked out from it. */
+  setProfileSex(id: string, sex: Sex): Promise<void>;
   deleteProfile(id: string): Promise<void>;
   getDefaultProfileId(): Promise<string | null>;
   setDefaultProfile(id: string): Promise<void>;
@@ -69,6 +76,7 @@ interface ProfileRow {
   timezone: string;
   utc_offset_minutes: number | null;
   created_at: string;
+  sex: string | null;
 }
 
 interface ResultRow {
@@ -78,13 +86,14 @@ interface ResultRow {
 }
 
 const PROFILE_COLUMNS =
-  'id, name, dob, tob, place_name, latitude, longitude, elevation_m, timezone, utc_offset_minutes, created_at';
+  'id, name, dob, tob, place_name, latitude, longitude, elevation_m, timezone, utc_offset_minutes, created_at, sex';
 const RESULT_COLUMNS = 'json, versions, saved_at';
 
 function toProfile(row: ProfileRow): Profile {
   return {
     id: row.id,
     name: row.name,
+    sex: row.sex === 'male' || row.sex === 'female' ? row.sex : null,
     dob: row.dob,
     tob: row.tob,
     place: {
@@ -147,7 +156,7 @@ export function createStore(db: Db): Store {
       await db.transaction(async (tx) => {
         await tx.run(
           `INSERT OR REPLACE INTO profiles (${PROFILE_COLUMNS})
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             profile.id,
             profile.name,
@@ -160,6 +169,7 @@ export function createStore(db: Db): Store {
             profile.place.timezone,
             profile.utcOffsetMinutes,
             profile.createdAt,
+            profile.sex,
           ],
         );
         // Birth details changed, so everything worked out from them is stale.
@@ -176,6 +186,10 @@ export function createStore(db: Db): Store {
           ]);
         }
       });
+    },
+
+    async setProfileSex(id, sex) {
+      await db.run('UPDATE profiles SET sex = ? WHERE id = ?', [sex, id]);
     },
 
     async deleteProfile(id) {

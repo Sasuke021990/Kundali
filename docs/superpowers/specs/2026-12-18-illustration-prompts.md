@@ -1,6 +1,6 @@
 # Illustration prompts for the pastel restyle
 
-Nineteen pictures, made on 18 December 2026 with the local ComfyUI and kept in
+Twenty-two pictures, made on 18 December 2026 with the local ComfyUI and kept in
 `mobile/assets/illustrations/` as WebP. This file records exactly how each was
 made, so any one can be made again or matched by a new one.
 
@@ -11,7 +11,8 @@ made, so any one can be made again or matched by a new one.
   saved workflow `qwen21TurboGenerate.json`.
 - **Sampling:** SamplerCustom, euler, CFG 1, the turbo's eight-step sigma list
   `1.0, 0.978453, 0.95418, 0.926626, 0.89508, 0.845148, 0.704534, 0.414568, 0`.
-- **Seed:** 424242 for every picture.
+- **Seed:** 424242 for every picture except `area-partnership`, which uses
+  424243 (424242 gave the man a warmer skin than asked).
 - **Size:** HD. Squares 1024 x 1024, scenes 1344 x 928.
 - **Transparency:** Qwen Image 2.1 draws an alpha channel itself when the prompt
   is wrapped like this:
@@ -19,7 +20,7 @@ made, so any one can be made again or matched by a new one.
 - **Prompt:** the wrapper, then the shared style, then either the people line or
   the nobody line, then the picture's own subject.
 - **Saved:** PNG from ComfyUI, then WebP at quality 85 (alpha 90) for the app.
-  The 19 come to about 3.2 MB.
+  The 22 come to about 3.6 MB.
 - **Centred after saving:** each square picture is cropped to its subject and
   centred again. Round planets are sized by their solid body to 74% of the
   side inside a soft round edge (Surya and Rahu, square clouds when made, get
@@ -36,7 +37,28 @@ beautiful modern anime illustration, high quality anime background art, soft cel
 ## People line (pictures that show people)
 
 ```
-young Indian adults in their twenties with warm brown skin and Indian features, expressive large anime eyes, graceful, modest Indian clothing such as kurta, saree and dupatta, small details like jasmine flowers in the hair, a small bindi and delicate gold jewellery
+young Indian adults in their twenties with fair skin and Indian features, expressive large anime eyes, graceful, modest Indian clothing such as kurta, saree and dupatta, small details like jasmine flowers in the hair, a small bindi and delicate gold jewellery
+```
+
+The first set said warm brown skin; every people picture was made again with
+fair skin when the pictures began to follow the profile's sex.
+
+## Man line (pictures of one man)
+
+Used in place of the people line for the male area pictures, so the model draws
+no flowers or bindi on him.
+
+```
+a young Indian man in his twenties with fair skin and Indian features, expressive large anime eyes, graceful, modest Indian clothing such as a kurta, no flowers in his hair, no bindi
+```
+
+## Richer style (the nine people pictures)
+
+Added after the shared style for the nine people pictures, which were made
+again to be more magical:
+
+```
+magical atmosphere, rich detail, glowing rim light, cinematic composition, floating sparkles and fireflies, vivid yet soft pastel colours
 ```
 
 ## Nobody line (scenes, objects and planets)
@@ -53,9 +75,9 @@ Without the nobody line the model adds a young woman to scenes and planets.
 
 Shown above the first-run form.
 
-**`welcome.webp`** · 1024 x 1024 · people line
+**`welcome.webp`** · 1024 x 1024 · people line · richer style · shown before any sex is known, so a couple
 ```
-a graceful young Indian woman with long flowing dark hair with jasmine flowers, eyes gently closed and a serene smile, sitting cross-legged in meditation, wearing a coral kurta with gold embroidery, mint green trousers and a light dupatta, a glowing crescent moon and small stars floating around her, soft lavender and peach clouds behind her
+a young Indian man in a white kurta and a young Indian woman in a coral kurta with a mint dupatta, meditating side by side on a soft floating cloud, eyes closed and serene smiles, a huge glowing full moon behind them, stars joined into the shape of a lotus in the sky, small glowing diyas floating in the air
 ```
 
 ### Tab headers (scenes)
@@ -72,18 +94,24 @@ a breathtaking calm sunrise landscape, a warm golden sun rising over soft rollin
 a calm night scene inside a soft rounded frame shape, a glowing crescent moon, three small pastel planets and twinkling stars above soft lavender clouds, deep indigo sky, a few tiny glowing diya lamps floating like lanterns
 ```
 
-**`match.webp`** · 1344 x 928 · people line
+**`match.webp`** · 1344 x 928 · people line · richer style
 ```
-a young Indian couple sitting side by side on a soft cloud, she in a lavender saree with jasmine in her hair, he in a mint kurta, looking up at the night sky, a thin line of tiny glowing stars joining them, a gentle crescent moon above
+a young Indian couple sitting together on a swing hanging from a glowing crescent moon among the stars, she in a lavender saree with jasmine in her hair, he in a mint kurta, a delicate thread of tiny glowing stars joining their hands, paper lanterns floating below in the night sky
 ```
 
 ### Life areas (tiles)
 
-One per area card on the Life tab.
+One per area card on the Life tab. Self, Career and Health come in a male and a
+female version; the Life tab shows the one that matches the shown profile's sex.
 
-**`area-self.webp`** · 1024 x 1024 · people line
+**`area-self-male.webp`** · 1024 x 1024 · man line · richer style
 ```
-a young Indian man with wavy dark hair sitting cross-legged with one hand on his heart, eyes closed and a calm smile, wearing a white kurta, small sparkles around him, soft mint green clouds behind
+a young man sitting cross-legged on a giant floating pink lotus over a still lake at dawn, one hand on his heart, eyes closed and a calm smile, a soft golden aura around him, wearing a white kurta and a cream shawl, fireflies and mint green mist around him
+```
+
+**`area-self-female.webp`** · 1024 x 1024 · people line · richer style
+```
+a young Indian woman sitting cross-legged on a giant floating pink lotus over a still lake at dawn, one hand on her heart, eyes closed and a gentle smile, a cream kurta with a mint green dupatta flowing in the breeze, jasmine flowers in her long braid, a soft golden aura, fireflies and mint green mist around her
 ```
 
 **`area-money.webp`** · 1024 x 1024 · nobody line
@@ -96,19 +124,29 @@ a small neat stack of shiny gold coins beside a brass kalash pot with a young gr
 a small cosy Indian house with a rounded roof and a warm lit window, a tulsi plant in a clay pot by the door, a colourful rangoli pattern on the doorstep and a glowing diya, soft peach clouds behind
 ```
 
-**`area-partnership.webp`** · 1024 x 1024 · people line
+**`area-partnership.webp`** · 1024 x 1024 · people line · richer style · seed 424243
 ```
-a young Indian man in a pale mint kurta and a young Indian woman in a soft yellow saree with jasmine in her hair, standing side by side under a starry pastel sky, both looking up together at one bright shining star, warm and hopeful mood, soft pink clouds behind
-```
-
-**`area-career.webp`** · 1024 x 1024 · people line
-```
-a confident young Indian woman in a smart powder blue kurta with a laptop bag on her shoulder, seen from behind and slightly to the side, climbing up a short staircase of rounded steps, one foot on the next step, moving upwards towards a small glowing flag at the top of the stairs, soft powder blue clouds behind
+a young Indian couple on a rooftop at dusk strung with warm fairy lights, both with light fair complexions, the young man in a mint kurta pointing up at a shooting star, the young woman in a soft yellow saree with jasmine in her hair, her dupatta flowing in the breeze, both smiling with wonder, soft lavender evening light on their faces
 ```
 
-**`area-health.webp`** · 1024 x 1024 · people line · added with the Health area
+**`area-career-female.webp`** · 1024 x 1024 · people line · richer style
 ```
-a young Indian woman with a long dark braid doing a gentle morning stretch at sunrise, both arms raised softly overhead, eyes closed and a calm happy smile, wearing a comfortable sage green kurta and soft cream trousers, standing barefoot on a small rolled-out yoga mat, a soft glowing rising sun behind her, a few fresh green leaves and small sparkles floating around her, soft light green clouds behind
+a confident young Indian woman in a powder blue kurta with a laptop bag on her shoulder, seen from behind and slightly to the side, climbing glowing floating steps through pastel clouds, moving upwards to a golden flag on a small floating island at the top, sunrise rays and birds in flight
+```
+
+**`area-career-male.webp`** · 1024 x 1024 · man line · richer style
+```
+a confident young man in a sky blue kurta with a leather satchel on his shoulder, seen from behind and slightly to the side, climbing glowing floating steps through pastel clouds, looking up with a determined smile, moving upwards to a golden flag on a small floating island at the top, sunrise rays and birds in flight
+```
+
+**`area-health-female.webp`** · 1024 x 1024 · people line · richer style
+```
+a young Indian woman with a long dark braid doing a gentle morning stretch on a rooftop garden at sunrise, both arms raised softly overhead, eyes closed and a happy smile, a sage green kurta and cream trousers, tulsi plants and orange marigolds in clay pots, a brass water pot, butterflies and warm golden light
+```
+
+**`area-health-male.webp`** · 1024 x 1024 · man line · richer style
+```
+a young man doing a gentle morning stretch on the stone steps of a riverside ghat at sunrise, both arms raised softly overhead, eyes closed and a calm smile, a sage green kurta and cream trousers, birds flying over the river, soft mist on the water and warm golden light
 ```
 
 ### Planets
