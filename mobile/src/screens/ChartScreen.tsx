@@ -13,7 +13,8 @@ import { SouthIndianChart } from '../charts/SouthIndianChart';
 import { Strengths } from '../charts/Strengths';
 import { copy } from '../copy';
 import { useServices } from '../services';
-import { space } from '../theme/tokens';
+import { radius, shadow, space } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeProvider';
 import { Button } from '../ui/Button';
 import { Notice } from '../ui/Notice';
 import { PlainHeading } from '../ui/PlainHeading';
@@ -55,6 +56,7 @@ const STYLE_KEY = 'chart_style';
  */
 export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
   const { store } = useServices();
+  const { palette } = useTheme();
   const [style, setStyle] = useState<ChartStyle>('north');
   // Which house, and which of the two diagrams it was read from. A bare
   // number would resolve against whichever chart the sheet happened to use.
@@ -97,13 +99,18 @@ export function ChartScreen({ onAdd, size = DEFAULT_SIZE }: ChartScreenProps) {
             </View>
           </View>
           {exactTimeMatters(chart, 'd1') ? <Notice message={copy.timeNote} /> : null}
-          <Diagram
-            chart={chart}
-            division="d1"
-            style={style}
-            size={size}
-            onPressHouse={(house) => setOpenHouse({ house, division: 'd1' })}
-          />
+          <View
+            testID="chart-diagram-card"
+            style={[styles.diagram, { backgroundColor: palette.background }]}
+          >
+            <Diagram
+              chart={chart}
+              division="d1"
+              style={style}
+              size={size}
+              onPressHouse={(house) => setOpenHouse({ house, division: 'd1' })}
+            />
+          </View>
           <OpenHouse
             chart={chart}
             open={openHouse}
@@ -179,6 +186,7 @@ function OpenHouse({
 }
 
 const styles = StyleSheet.create({
+  diagram: { alignSelf: 'center', padding: space.xs, borderRadius: radius.md, ...shadow },
   group: { gap: space.sm },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
 });

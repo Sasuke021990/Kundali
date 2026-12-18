@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import compatibilityFixture from '../../api/__fixtures__/compatibility.json';
 import type { CompatibilityResult } from '../../api/client';
@@ -8,6 +9,7 @@ import { describe as describeValue } from '../../copy/values';
 import { GLOSSARY } from '../../copy/glossary';
 import { KOOTA_LABEL, KOOTA_ORDER, MATCH_VERDICT } from '../../copy/match';
 import { ThemeProvider } from '../../theme/ThemeProvider';
+import { palette, tiles } from '../../theme/tokens';
 import { KootaList } from '../KootaList';
 import { ManglikCard } from '../ManglikCard';
 import { MatchScore } from '../MatchScore';
@@ -57,7 +59,7 @@ it('prints the total out of the maximum the server gave, not a 36 of its own', a
   await show(<MatchScore result={ANSWER} groomName="Bharat" brideName="Asha" />);
   const card = within(screen.getByTestId('match-score'));
   expect(
-    card.getByText(
+    card.getByLabelText(
       fill(copy.matchTotal, {
         total: ANSWER.gun_milan_summary.total_score,
         maximum: ANSWER.gun_milan_summary.maximum_score,
@@ -373,5 +375,34 @@ describe('the Mars heading tells a cancelled reading from one never raised', () 
     );
 
     expect(screen.getByRole('header', { name: copy.matchManglikBothRead })).toBeTruthy();
+  });
+});
+
+describe('the pastel match cards', () => {
+  const tone = (id: string) => StyleSheet.flatten(screen.getByTestId(id).props.style).backgroundColor;
+  const summary = ANSWER.gun_milan_summary;
+
+  it('sets the score on pink, as a ring with the total in its centre', async () => {
+    await show(<MatchScore result={ANSWER} groomName="Bharat" brideName="Asha" />);
+    expect(tone('match-score')).toBe(tiles.pink.fill);
+    const ring = within(screen.getByTestId('match-ring'));
+    expect(
+      ring.getByText(fill(copy.matchRingValue, { total: summary.total_score, maximum: summary.maximum_score })),
+    ).toBeTruthy();
+    // A screen reader hears the whole sentence, points and all.
+    expect(
+      screen.getByLabelText(fill(copy.matchTotal, { total: summary.total_score, maximum: summary.maximum_score })),
+    ).toBeTruthy();
+  });
+
+  it('keeps the eight measures in a plain white card', async () => {
+    await show(<MatchScore result={ANSWER} groomName="Bharat" brideName="Asha" />);
+    await fireEvent.press(screen.getByTestId('match-score-why-control'));
+    expect(tone('koota-list')).toBe(palette.background);
+  });
+
+  it('sets Mangal dosha on peach', async () => {
+    await show(<ManglikCard analysis={ANSWER.manglik_analysis} groomName="Bharat" brideName="Asha" />);
+    expect(tone('manglik')).toBe(tiles.peach.fill);
   });
 });

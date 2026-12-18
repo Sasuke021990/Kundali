@@ -1,9 +1,11 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { copy, fill } from '../../copy';
 import type { Store } from '../../store/store';
 import { ProfileFormScreen } from '../ProfileFormScreen';
+import { palette, radius } from '../../theme/tokens';
 import {
   cancelPicker,
   CHART,
@@ -274,4 +276,57 @@ it('takes nothing from a picker the reader cancelled', async () => {
   // Both fields are still unchosen: a cancel must not enter 1 January 2000.
   expect(screen.getAllByText(copy.profileNotChosen)).toHaveLength(2);
   expect(screen.getByRole('button', { name: copy.profileContinue })).toBeDisabled();
+});
+
+describe('the pastel first run', () => {
+  const hidden = { includeHiddenElements: true };
+
+  it('welcomes a first reader with the picture, above the privacy notice', async () => {
+    await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+    await settle();
+    expect(screen.getByText(copy.privacyNotice)).toBeTruthy();
+    expect(screen.getByTestId('illustration-welcome', hidden)).toBeTruthy();
+  });
+
+  it('keeps the picture above the form for the first profile', async () => {
+    await seen();
+    await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+    await settle();
+    expect(screen.getByTestId('illustration-welcome', hidden)).toBeTruthy();
+  });
+
+  it('leaves the picture off once a profile is saved', async () => {
+    await seen();
+    await store.saveProfile(
+      {
+        id: 'asha',
+        name: 'Asha',
+        dob: '1990-04-02',
+        tob: '06:30',
+        place: HUBLI_PLACE,
+        utcOffsetMinutes: null,
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
+      CHART,
+      VERSIONS,
+    );
+    await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+    await settle();
+    expect(screen.queryByTestId('illustration-welcome', hidden)).toBeNull();
+  });
+
+  it('fills text boxes lavender-grey, with rounded corners and no border', async () => {
+    await seen();
+    await renderScreen(<ProfileFormScreen onDone={jest.fn()} />, screenApi(), store);
+    await settle();
+    for (const label of [copy.profileName, copy.placeTown]) {
+      const style = StyleSheet.flatten(screen.getByLabelText(label).props.style);
+      expect([label, style.backgroundColor, style.borderWidth, style.borderRadius]).toEqual([
+        label,
+        palette.surface,
+        0,
+        radius.sm,
+      ]);
+    }
+  });
 });

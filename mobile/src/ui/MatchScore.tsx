@@ -3,11 +3,12 @@ import { copy, fill } from '../copy';
 import { MATCH_VERDICT } from '../copy/match';
 import { describe } from '../copy/values';
 import { standingConcerns } from '../domain/match';
-import { Card } from './Card';
 import { KootaList } from './KootaList';
 import { PlainHeading } from './PlainHeading';
+import { ScoreRing } from './ScoreRing';
 import { Term } from './Term';
 import { Text } from './Text';
+import { Tile } from './Tile';
 import { WhyPanel } from './WhyPanel';
 
 export interface MatchScoreProps {
@@ -28,7 +29,13 @@ export interface MatchScoreProps {
 export function MatchScore({ result, groomName, brideName }: MatchScoreProps) {
   const summary = result.gun_milan_summary;
   return (
-    <Card testID="match-score">
+    <Tile tone="pink" large testID="match-score">
+      <ScoreRing
+        testID="match-ring"
+        share={summary.maximum_score > 0 ? summary.total_score / summary.maximum_score : 0}
+        value={fill(copy.matchRingValue, { total: summary.total_score, maximum: summary.maximum_score })}
+        label={fill(copy.matchTotal, { total: summary.total_score, maximum: summary.maximum_score })}
+      />
       <PlainHeading
         line={fill(describe(MATCH_VERDICT, summary.verdict), {
           total: summary.total_score,
@@ -36,9 +43,6 @@ export function MatchScore({ result, groomName, brideName }: MatchScoreProps) {
         })}
         term="ashtakoota"
       />
-      <Text variant="title">
-        {fill(copy.matchTotal, { total: summary.total_score, maximum: summary.maximum_score })}
-      </Text>
       <Text tone="muted">{fill(copy.matchRoles, { groom: groomName, bride: brideName })}</Text>
       {standingConcerns(result) ? <Text tone="muted">{copy.matchStandingNote}</Text> : null}
       <WhyPanel reasons={[]} testID="match-score-why">
@@ -50,6 +54,6 @@ export function MatchScore({ result, groomName, brideName }: MatchScoreProps) {
         </Text>
         <KootaList breakdown={result.ashtakoota_breakdown} />
       </WhyPanel>
-    </Card>
+    </Tile>
   );
 }

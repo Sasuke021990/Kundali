@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import type { CompatibilityResult } from '../api/client';
 import { copy, fill } from '../copy';
 import { space } from '../theme/tokens';
-import { Card } from './Card';
 import { PlainHeading } from './PlainHeading';
 import { Text } from './Text';
+import { Tile } from './Tile';
 
 type Analysis = CompatibilityResult['manglik_analysis'];
 type Person = Analysis['male'];
@@ -69,7 +69,7 @@ function leading(analysis: Analysis): string {
  */
 export function ManglikCard({ analysis, groomName, brideName }: ManglikCardProps) {
   return (
-    <Card testID="manglik">
+    <Tile tone="peach" testID="manglik">
       <PlainHeading line={leading(analysis)} term="manglik" />
       <Text variant="label" tone="muted">
         {copy.matchManglikTitle}
@@ -82,7 +82,7 @@ export function ManglikCard({ analysis, groomName, brideName }: ManglikCardProps
       {analysis.is_compatible ? null : (
         <Text tone="muted">{copy.matchManglikOneSided}</Text>
       )}
-    </Card>
+    </Tile>
   );
 }
 

@@ -16,7 +16,8 @@ import {
   type KootaName,
 } from '../copy/match';
 import { describe } from '../copy/values';
-import { space } from '../theme/tokens';
+import { radius, space } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeProvider';
 import { Term } from './Term';
 import { Text } from './Text';
 
@@ -107,8 +108,9 @@ function sentenceFor(breakdown: Breakdown, koota: KootaName): string | null {
  * runtime.
  */
 export function KootaList({ breakdown }: KootaListProps) {
+  const { palette } = useTheme();
   return (
-    <View testID="koota-list" style={styles.list}>
+    <View testID="koota-list" style={[styles.list, styles.plain, { backgroundColor: palette.background }]}>
       <Text variant="label" tone="muted">
         {copy.matchKootaTitle}
       </Text>
@@ -140,5 +142,6 @@ export function KootaList({ breakdown }: KootaListProps) {
 
 const styles = StyleSheet.create({
   list: { gap: space.sm },
+  plain: { borderRadius: radius.sm, padding: space.md },
   row: { gap: space.xs },
 });

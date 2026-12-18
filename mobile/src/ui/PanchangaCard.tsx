@@ -1,5 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { components } from '../api/generated/contract';
@@ -18,13 +16,14 @@ import {
 import { TERM_WORD, type GlossaryKey } from '../copy/glossary';
 import { describeTime } from '../domain/time';
 import { wallClock } from '../domain/today';
-import { MIN_TAP, radius, space, type TileTone } from '../theme/tokens';
+import { MIN_TAP, space, type TileTone } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Card } from './Card';
 import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
-import { Tile, useTileColours } from './Tile';
+import { Tile } from './Tile';
+import { TileIcon, type IconName } from './TileIcon';
 
 type DailyPanchanga = components['schemas']['DailyPanchanga'];
 type Instant = components['schemas']['Instant'];
@@ -155,7 +154,7 @@ function Point({
   testID,
 }: {
   /** A tile of its own, in a tone with an icon, for the four limbs of the day. */
-  tile?: [TileTone, ComponentProps<typeof Ionicons>['name']];
+  tile?: [TileTone, IconName];
   value: string;
   kind: string;
   term: GlossaryKey;
@@ -210,33 +209,11 @@ function Point({
   );
 }
 
-/** An outline icon in a white circle, in the tile's own darker shade. */
-function TileIcon({ name }: { name: ComponentProps<typeof Ionicons>['name'] }) {
-  const colours = useTileColours();
-  return (
-    <View
-      style={styles.icon}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <Ionicons name={name} size={20} color={colours?.title} accessible={false} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   group: { gap: space.md },
   section: { gap: space.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   tile: { flexGrow: 1, flexBasis: '45%' },
-  icon: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.pill,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',

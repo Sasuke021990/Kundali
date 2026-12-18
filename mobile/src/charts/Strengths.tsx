@@ -4,11 +4,11 @@ import type { NatalChartResult } from '../api/client';
 import { copy, fill } from '../copy';
 import { HOUSE_ORDINAL, HOUSE_TOPIC } from '../copy/birth';
 import { TERM_WORD } from '../copy/glossary';
-import { space } from '../theme/tokens';
-import { Card } from '../ui/Card';
+import { space, type TileTone } from '../theme/tokens';
 import { PlainHeading } from '../ui/PlainHeading';
 import { Term } from '../ui/Term';
 import { Text } from '../ui/Text';
+import { Tile } from '../ui/Tile';
 import { SIGN_NAMES, signNumber } from './model';
 
 const SHOWN = 2;
@@ -43,21 +43,33 @@ export function Strengths({ chart }: { chart: NatalChartResult }) {
   const found = strengths(chart);
   if (!found) return null;
   return (
-    <Card testID="chart-strengths">
+    <View testID="chart-strengths" style={styles.card}>
       <PlainHeading name={copy.chartStrengthsName} />
       <Text tone="muted">{copy.chartStrengthsIntro}</Text>
-      <Group testID="strengths-most" title={copy.chartStrengthsMost} houses={found.most} />
-      <Group testID="strengths-least" title={copy.chartStrengthsLeast} houses={found.least} />
+      <View style={styles.pair}>
+        <Group testID="strengths-most" tone="mint" title={copy.chartStrengthsMost} houses={found.most} />
+        <Group testID="strengths-least" tone="peach" title={copy.chartStrengthsLeast} houses={found.least} />
+      </View>
       <View style={styles.term}>
         <Term name="ashtakavarga">{TERM_WORD.ashtakavarga}</Term>
       </View>
-    </Card>
+    </View>
   );
 }
 
-function Group({ title, houses, testID }: { title: string; houses: number[]; testID: string }) {
+function Group({
+  title,
+  houses,
+  tone,
+  testID,
+}: {
+  title: string;
+  houses: number[];
+  tone: TileTone;
+  testID: string;
+}) {
   return (
-    <View testID={testID} style={styles.group}>
+    <Tile tone={tone} testID={testID} style={styles.group}>
       <Text variant="label">{title}</Text>
       {houses.map((house) => (
         <View key={house} testID={`strength-${house}`} style={styles.row}>
@@ -65,7 +77,7 @@ function Group({ title, houses, testID }: { title: string; houses: number[]; tes
           <Text tone="muted">{fill(copy.chartStrengthsWhere, { house: HOUSE_ORDINAL[house] ?? '' })}</Text>
         </View>
       ))}
-    </View>
+    </Tile>
   );
 }
 
@@ -74,7 +86,9 @@ function capitalise(text: string): string {
 }
 
 const styles = StyleSheet.create({
-  group: { gap: space.xs, marginTop: space.sm },
+  card: { gap: space.sm },
+  pair: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  group: { flexGrow: 1, flexBasis: '45%', gap: space.xs },
   row: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xs },
   term: { flexDirection: 'row', marginTop: space.xs },
 });

@@ -17,6 +17,8 @@ export interface Palette {
   accentFill: string;
   onAccent: string;
   border: string;
+  /** Chart house lines: a graphic, so 3:1 on the page rather than 4.5:1. */
+  line: string;
   danger: string;
 }
 
@@ -29,6 +31,7 @@ export const palette: Palette = {
   accentFill: '#534AB7',
   onAccent: '#FFFFFF',
   border: '#E4E2F0',
+  line: '#8F88E0',
   danger: '#9B1C1C',
 };
 

@@ -42,6 +42,12 @@ describe('palette contrast', () => {
     expect(tooFaint).toEqual([]);
   });
 
+  it('draws chart lines a reader can see, at 3:1 on the page', () => {
+    // House lines are graphics a reader needs to read the chart, so they meet
+    // the non-text contrast floor rather than fading into the white page.
+    expect(contrast(palette.line, palette.background)).toBeGreaterThanOrEqual(3);
+  });
+
   it('has a white page, as the restyle asks', () => {
     expect(palette.background).toBe('#FFFFFF');
   });

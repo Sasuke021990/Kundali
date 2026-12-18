@@ -53,6 +53,7 @@ export const copy = {
   // --- Match ---------------------------------------------------------------
   matchScoreTitle: 'The eight measures',
   matchTotal: '{total} of {maximum} points.',
+  matchRingValue: '{total} of {maximum}',
   matchRoles:
     '{groom} was taken as the groom and {bride} as the bride. Several of the measures are counted in that order, so swapping the two can change the figures.',
   matchStandingNote:

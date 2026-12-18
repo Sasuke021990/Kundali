@@ -20,7 +20,7 @@ export function NorthIndianChart({ model, size, onPressHouse, testID = 'north-ch
               .map(([x, y]) => `${x * size},${y * size}`)
               .join(' ')}
             fill="none"
-            stroke={palette.border}
+            stroke={palette.line}
             strokeWidth={1}
           />
         ))}

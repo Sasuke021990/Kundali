@@ -29,7 +29,7 @@ export function SouthIndianChart({ model, size, onPressHouse, testID = 'south-ch
                 top: row * cell,
                 width: cell,
                 height: cell,
-                borderColor: palette.border,
+                borderColor: palette.line,
                 backgroundColor: isLagna ? palette.surface : 'transparent',
               },
             ]}
