@@ -722,7 +722,7 @@ describe('the day in a paragraph', () => {
 });
 
 describe('every section says what it is', () => {
-  it('gives each of the six a centred name, and one heading apiece', async () => {
+  it('gives each of the six a name at the left, and one heading apiece', async () => {
     await settled();
     await store.saveProfile(profile(), CHART, VERSIONS);
     at('2026-12-07T05:00:00+05:30');
@@ -740,7 +740,7 @@ describe('every section says what it is', () => {
       const headings = within(screen.getByTestId(id)).getAllByRole('header');
       expect(headings).toHaveLength(1);
       expect(headings[0]).toHaveTextContent(name);
-      expect(StyleSheet.flatten(headings[0].props.style).textAlign).toBe('center');
+      expect(StyleSheet.flatten(headings[0].props.style).textAlign).not.toBe('center');
     }
   });
 });

@@ -26,7 +26,7 @@ export function Button({ title, variant = 'primary', disabled, ...rest }: Button
         style={[
           styles.body,
           filled && { backgroundColor: palette.accentFill },
-          outlined && { borderWidth: 1, borderColor: palette.border },
+          outlined && { borderWidth: 1.5, borderColor: palette.accent },
         ]}
       >
         <Text variant="body" tone={filled ? 'onAccent' : 'accent'} style={styles.label}>
@@ -42,9 +42,9 @@ const styles = StyleSheet.create({
   body: {
     minHeight: MIN_TAP,
     minWidth: MIN_TAP,
-    paddingHorizontal: space.lg,
     paddingVertical: space.md,
-    borderRadius: radius.md,
+    paddingHorizontal: space.xl,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -20,7 +20,7 @@ export type PlainHeadingProps = {
   | {
       /** The whole claim, in plain words. This is what the card leads with. */
       line: string;
-      /** Which section this is, centred above the claim. */
+      /** Which section this is, above the claim. */
       name?: string;
     }
   | {
@@ -48,7 +48,7 @@ export function PlainHeading({ line, name, term, termWord, testID }: PlainHeadin
   return (
     <View style={styles.group}>
       {name ? (
-        <Text variant="title" tone="muted" accessibilityRole="header" style={styles.name}>
+        <Text variant="title" accessibilityRole="header">
           {name}
         </Text>
       ) : null}
@@ -69,5 +69,4 @@ function wordFor(key: string): string {
 
 const styles = StyleSheet.create({
   group: { gap: space.xs },
-  name: { textAlign: 'center' },
 });

@@ -1,4 +1,4 @@
-import { palettes, type Palette } from '../tokens';
+import { palette, tiles, type Palette, type TileTone } from '../tokens';
 
 // The WCAG 2.1 contrast ratio, written out here so this test does not lean on
 // the code it is checking.
@@ -21,6 +21,7 @@ function contrast(first: string, second: string): number {
 
 const FOREGROUNDS = ['text', 'textMuted', 'accent', 'danger'] as const;
 const BACKGROUNDS = ['background', 'surface'] as const;
+const TONES: TileTone[] = ['lavender', 'mint', 'butter', 'peach', 'pink', 'sky', 'green'];
 
 describe('palette contrast', () => {
   it('measures contrast the way WCAG does', () => {
@@ -28,21 +29,36 @@ describe('palette contrast', () => {
     expect(contrast('#FFFFFF', '#FFFFFF')).toBeCloseTo(1, 5);
   });
 
-  it.each(['light', 'dark'] as const)('%s theme reaches 4.5:1 on every text pair', (mode) => {
-    const palette: Palette = palettes[mode];
+  it('reaches 4.5:1 on every text pair of the page', () => {
     const tooFaint: string[] = [];
     const check = (foreground: keyof Palette, background: keyof Palette) => {
       const ratio = contrast(palette[foreground], palette[background]);
-      if (ratio < 4.5) {
-        tooFaint.push(`${foreground} on ${background} is only ${ratio.toFixed(2)}:1`);
-      }
+      if (ratio < 4.5) tooFaint.push(`${foreground} on ${background} is ${ratio.toFixed(2)}:1`);
     };
     for (const foreground of FOREGROUNDS) {
-      for (const background of BACKGROUNDS) {
-        check(foreground, background);
-      }
+      for (const background of BACKGROUNDS) check(foreground, background);
     }
     check('onAccent', 'accentFill');
+    expect(tooFaint).toEqual([]);
+  });
+
+  it('has a white page, as the restyle asks', () => {
+    expect(palette.background).toBe('#FFFFFF');
+  });
+
+  it.each(TONES)('reaches 4.5:1 on the %s tile for every colour text may take there', (tone) => {
+    const { fill, title, body } = tiles[tone];
+    const tooFaint = Object.entries({
+      title,
+      body,
+      text: palette.text,
+      textMuted: palette.textMuted,
+      accent: palette.accent,
+      danger: palette.danger,
+    })
+      .map(([name, colour]) => [name, contrast(colour, fill)] as const)
+      .filter(([, ratio]) => ratio < 4.5)
+      .map(([name, ratio]) => `${name} on ${tone} is ${ratio.toFixed(2)}:1`);
     expect(tooFaint).toEqual([]);
   });
 });
