@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { copy } from '../copy';
@@ -5,10 +6,12 @@ import { GLOSSARY } from '../copy/glossary';
 import type { DayBand, DayVerdict, RungName } from '../domain/dayVerdict';
 import { space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
-import { Card } from './Card';
+import { Illustration } from './Illustration';
+import type { IllustrationName } from './illustrations';
 import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
+import { Tile } from './Tile';
 import { WhyPanel } from './WhyPanel';
 
 /** The day in a few words. The summary above the card opens on the same ones. */
@@ -40,6 +43,10 @@ export interface VerdictBandProps {
   means?: string | null;
   /** True over a saved day that has ended, which is no longer today. */
   past?: boolean;
+  /** A scene across the top of the card. */
+  picture?: IllustrationName;
+  /** More about the day, under what decided it: on Today, the summary. */
+  children?: ReactNode;
   testID?: string;
 }
 
@@ -60,24 +67,29 @@ export function VerdictBand({
   partial,
   means = null,
   past = false,
+  picture,
+  children,
   testID = 'day-band',
 }: VerdictBandProps) {
   const { palette } = useTheme();
   // The first row that matched is the one that decided it; -1 when none did.
   const decidedAt = verdict.seen.findIndex((rung) => rung.matched);
   return (
-    <Card testID={testID}>
+    <Tile tone="lavender" large testID={testID}>
+      {picture ? <Illustration name={picture} aspect={1344 / 928} style={styles.picture} /> : null}
       <PlainHeading
         name={past ? copy.todayVerdictNamePast : copy.todayVerdictName}
         line={BAND_WORD[verdict.band]}
         term={verdict.term ?? undefined}
         testID={`${testID}-word`}
+        large
       />
       {means ? <Text>{means}</Text> : null}
       <Text tone="muted">
         {verdict.term ? GLOSSARY[verdict.term].why : copy.bandOrdinaryNote}
       </Text>
       {partial ? <Text tone="muted">{copy.todayAddDetails}</Text> : null}
+      {children}
       <WhyPanel reasons={[]} testID={`${testID}-why`}>
         <View testID={`${testID}-ladder`} style={styles.ladder}>
           <Text tone="muted">{copy.todayLadder}</Text>
@@ -106,11 +118,12 @@ export function VerdictBand({
           ))}
         </View>
       </WhyPanel>
-    </Card>
+    </Tile>
   );
 }
 
 const styles = StyleSheet.create({
+  picture: { borderRadius: 20, marginBottom: space.xs },
   ladder: { gap: space.xs, paddingTop: space.sm },
   answer: { gap: 2 },
   row: {

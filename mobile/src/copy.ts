@@ -190,6 +190,13 @@ export const copy = {
   profileOthers: 'Others',
   profileNone: 'No profiles yet.',
   profileShowing: 'Showing',
+  greetingMorning: 'Good morning',
+  greetingAfternoon: 'Good afternoon',
+  greetingEvening: 'Good evening',
+  greetingNamed: '{greeting}, {name}',
+  greetingShowing: 'Showing {name}’s chart',
+  greetingChoose: 'Choose whose chart is shown',
+  greetingManage: 'Add or edit people',
   profileChange: 'Change',
 
   // Chart.

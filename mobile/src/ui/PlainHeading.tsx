@@ -16,6 +16,8 @@ export type PlainHeadingProps = {
   termWord?: string;
   /** For a card whose own tests name its heading. */
   testID?: string;
+  /** Sets the claim large, for a header card's one big statement. */
+  large?: boolean;
 } & (
   | {
       /** The whole claim, in plain words. This is what the card leads with. */
@@ -44,7 +46,7 @@ export type PlainHeadingProps = {
  * heading and the sentence is text: two headings on one card would make a
  * reader moving by heading stop twice for the same thing.
  */
-export function PlainHeading({ line, name, term, termWord, testID }: PlainHeadingProps) {
+export function PlainHeading({ line, name, term, termWord, testID, large = false }: PlainHeadingProps) {
   return (
     <View style={styles.group}>
       {name ? (
@@ -53,7 +55,11 @@ export function PlainHeading({ line, name, term, termWord, testID }: PlainHeadin
         </Text>
       ) : null}
       {line ? (
-        <Text variant="title" accessibilityRole={name ? undefined : 'header'} testID={testID}>
+        <Text
+          variant={large ? 'heading' : 'title'}
+          accessibilityRole={name ? undefined : 'header'}
+          testID={testID}
+        >
           {line}
         </Text>
       ) : null}

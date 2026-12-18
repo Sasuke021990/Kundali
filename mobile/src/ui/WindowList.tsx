@@ -1,16 +1,18 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { components } from '../api/generated/contract';
 import { copy, fill } from '../copy';
 import { describeTime } from '../domain/time';
 import { wallClock, windowStatus } from '../domain/today';
-import { space } from '../theme/tokens';
+import { radius, space } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import type { GlossaryKey } from '../copy/glossary';
 import { Card } from './Card';
 import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
+import { Tile } from './Tile';
 
 type InauspiciousWindows = components['schemas']['InauspiciousWindows'];
 
@@ -44,7 +46,6 @@ export function activeWindow(
  * would otherwise spend half its height explaining hours that are over.
  */
 export function WindowList({ windows, now }: WindowListProps) {
-  const { palette } = useTheme();
   return (
     <Card testID="windows">
       <PlainHeading name={copy.todayWindows} />
@@ -52,11 +53,7 @@ export function WindowList({ windows, now }: WindowListProps) {
         const window = windows[key];
         const status = windowStatus(window, now);
         return (
-          <View
-            key={key}
-            testID={`window-${key}`}
-            style={[styles.row, { borderBottomColor: palette.border }]}
-          >
+          <Row key={key} running={status === 'active'} testID={`window-${key}`}>
             <View style={styles.line}>
               <View style={styles.name}>
                 <Term name={term}>{name}</Term>
@@ -71,18 +68,35 @@ export function WindowList({ windows, now }: WindowListProps) {
               {status === 'elapsed' ? <Text tone="muted">{copy.todayEnded}</Text> : null}
             </View>
             {status === 'elapsed' ? null : <Text tone="muted">{means}</Text>}
-          </View>
+          </Row>
         );
       })}
     </Card>
   );
 }
 
+/** One window, on a white row; the one running now is tinted peach. */
+function Row({ running, testID, children }: { running: boolean; testID: string; children: ReactNode }) {
+  const { palette } = useTheme();
+  if (running) {
+    return (
+      <Tile tone="peach" testID={testID} style={styles.row}>
+        {children}
+      </Tile>
+    );
+  }
+  return (
+    <View testID={testID} style={[styles.row, { backgroundColor: palette.background }]}>
+      {children}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   row: {
     gap: space.xs,
-    paddingVertical: space.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    padding: space.md,
+    borderRadius: radius.sm,
   },
   line: {
     flexDirection: 'row',

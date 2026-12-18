@@ -2,6 +2,7 @@ import { StyleSheet, Text as Native, type TextProps, type TextStyle } from 'reac
 
 import { useTheme } from '../theme/ThemeProvider';
 import { fonts } from '../theme/tokens';
+import { useTileColours } from './Tile';
 
 export type TextTone = 'body' | 'muted' | 'danger' | 'accent' | 'onAccent';
 // Not called `role`: React Native's TextProps already has a `role` for accessibility.
@@ -41,9 +42,10 @@ function familyFor(variant: TextVariant, weight: TextStyle['fontWeight']): strin
  */
 export function Text({ tone = 'body', variant = 'body', style, ...rest }: AppTextProps) {
   const { palette } = useTheme();
+  const tile = useTileColours();
   const colours: Record<TextTone, string> = {
-    body: palette.text,
-    muted: palette.textMuted,
+    body: tile?.title ?? palette.text,
+    muted: tile?.body ?? palette.textMuted,
     danger: palette.danger,
     accent: palette.accent,
     onAccent: palette.onAccent,
