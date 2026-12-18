@@ -46,6 +46,7 @@ export function ProfileSwitcher() {
         {profiles.length > 1 ? (
           <Pressable
             accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
             onPress={() => setOpen((shown) => !shown)}
             style={styles.tap}
           >

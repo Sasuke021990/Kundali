@@ -13,6 +13,7 @@ import { areaVerdict } from '../domain/rules/verdict';
 import { dateInZone } from '../domain/time';
 import { useSelectedProfile, useServices } from '../services';
 import { space } from '../theme/tokens';
+import { Button } from '../ui/Button';
 import { DaysAhead } from '../ui/DaysAhead';
 import { FutureSummary } from '../ui/FutureSummary';
 import { LifeChapters } from '../ui/LifeChapters';
@@ -44,6 +45,8 @@ export function FutureScreen() {
   // The saved chart and Today's saved timing, for Reading's verdict on the area
   // a day leans towards. Both are on the phone already; without them the day
   // card names the house alone.
+  // Counts taps on Refresh: a tab stays mounted, so nothing else would fetch again.
+  const [attempt, setAttempt] = useState(0);
   const [saved, setSaved] = useState<{ chart: NatalChartResult; timing: TimingResult | null } | null>(null);
 
   useEffect(() => {
@@ -68,7 +71,7 @@ export function FutureScreen() {
     return () => {
       live = false;
     };
-  }, [api, store, selected]);
+  }, [api, store, selected, attempt]);
 
   // The birth place's own date: at 19:30 UTC it is already tomorrow in
   // Asia/Kolkata, and both the current chapter and a date's being past are
@@ -95,6 +98,10 @@ export function FutureScreen() {
     );
   }
 
+  const refresh = (
+    <Button title={copy.refresh} variant="secondary" onPress={() => setAttempt((count) => count + 1)} />
+  );
+
   return (
     <View testID="future" style={styles.list}>
       <ProfileSwitcher />
@@ -109,6 +116,8 @@ export function FutureScreen() {
       ) : (
         <Text tone="muted">{copy.futureNoCycle}</Text>
       )}
+      {/* One Refresh for both fetches, under the first message that asks for it. */}
+      {mahadashas === null && forecast !== 'loading' ? refresh : null}
 
       {ready ? (
         <FutureSummary today={today} days={days} cycles={ready.saturn_cycles} />
@@ -120,6 +129,7 @@ export function FutureScreen() {
       {forecast === 'loading' || ready ? null : (
         <Text tone="muted">{copy.futureNoForecast}</Text>
       )}
+      {forecast === null && mahadashas !== null && mahadashas !== 'loading' ? refresh : null}
 
       {ready ? <ShaniCard cycles={ready.saturn_cycles} /> : null}
     </View>

@@ -10,6 +10,7 @@ import { Illustration } from '../ui/Illustration';
 import { ManglikCard } from '../ui/ManglikCard';
 import { MatchScore } from '../ui/MatchScore';
 import { RolePicker } from '../ui/RolePicker';
+import { Button } from '../ui/Button';
 import { Text } from '../ui/Text';
 
 /**
@@ -37,6 +38,19 @@ export function MatchScreen() {
   // null would commit one frame reading "the last attempt did not reach the
   // server" before the call had even been made.
   const [outcome, setOutcome] = useState<MatchOutcome | 'loading'>('loading');
+  // Counts taps on Refresh: the tab stays mounted, so nothing else would compare again.
+  const [attempt, setAttempt] = useState(0);
+
+  // With exactly one man and one woman saved, the roles are plain: fill them
+  // in, once, before the reader has chosen anyone. Either can still be changed.
+  useEffect(() => {
+    if (groom || bride) return;
+    const men = profiles.filter((person) => person.sex === 'male');
+    const women = profiles.filter((person) => person.sex === 'female');
+    if (men.length !== 1 || women.length !== 1) return;
+    setGroom(men[0]);
+    setBride(women[0]);
+  }, [profiles, groom, bride]);
 
   const sameBirth = groom !== null && bride !== null && groom.id === bride.id;
   const ready = groom !== null && bride !== null && !sameBirth;
@@ -54,7 +68,7 @@ export function MatchScreen() {
     return () => {
       live = false;
     };
-  }, [api, store, ready, groom, bride]);
+  }, [api, store, ready, groom, bride, attempt]);
 
   if (profiles.length === 0) return <Text>{copy.matchNoProfile}</Text>;
   if (profiles.length === 1) return <Text>{copy.matchNeedsTwo}</Text>;
@@ -80,7 +94,12 @@ export function MatchScreen() {
       </View>
       {sameBirth ? <Text>{copy.matchSameProfile}</Text> : null}
       {!ready && !sameBirth ? <Text tone="muted">{copy.matchPickBoth}</Text> : null}
-      {ready ? <Outcome outcome={outcome} groom={groom} bride={bride} /> : null}
+      {ready ? <Outcome
+          outcome={outcome}
+          groom={groom}
+          bride={bride}
+          onRefresh={() => setAttempt((count) => count + 1)}
+        /> : null}
     </View>
   );
 }
@@ -90,10 +109,12 @@ function Outcome({
   outcome,
   groom,
   bride,
+  onRefresh,
 }: {
   outcome: MatchOutcome | 'loading';
   groom: Profile;
   bride: Profile;
+  onRefresh(): void;
 }) {
   if (outcome === 'loading') return <Text>{copy.matchLoading}</Text>;
   switch (outcome.kind) {
@@ -102,7 +123,12 @@ function Outcome({
     case 'no-chart':
       return <Text>{fill(copy.matchNoChart, { name: outcome.name })}</Text>;
     case 'offline':
-      return <Text>{copy.matchNothingYet}</Text>;
+      return (
+        <>
+          <Text>{copy.matchNothingYet}</Text>
+          <Button title={copy.refresh} variant="secondary" onPress={onRefresh} />
+        </>
+      );
     case 'ok':
       return (
         <>

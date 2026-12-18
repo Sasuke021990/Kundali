@@ -383,7 +383,7 @@ it('shows the last day it has, dated, when the connection is gone', async () => 
   // Nothing is happening now in a day that is over, and there are no live values.
   expect(screen.queryByText(copy.todayNow)).toBeNull();
   expect(screen.getAllByText(copy.todayEnded)).toHaveLength(3);
-  expect(screen.getByRole('button', { name: copy.todayRetry })).toBeTruthy();
+  expect(screen.getByRole('button', { name: copy.refresh })).toBeTruthy();
   // It is Tuesday. A paragraph headed "Today's summary" that opens on Monday
   // would be read before the notice that explains it.
   expect(screen.queryByTestId('day-summary')).toBeNull();
@@ -396,7 +396,7 @@ it('says plainly when there is nothing saved and no connection', async () => {
   await show(todayApi([OFFLINE]));
 
   expect(await screen.findByText(copy.offline)).toBeTruthy();
-  expect(screen.getByRole('button', { name: copy.todayRetry })).toBeTruthy();
+  expect(screen.getByRole('button', { name: copy.refresh })).toBeTruthy();
   expect(screen.queryByTestId('windows')).toBeNull();
 });
 
@@ -904,4 +904,9 @@ it('keeps the profile initial inside its circle at large text sizes', async () =
   await show();
   const choose = await screen.findByRole('button', { name: copy.greetingChoose });
   expect(within(choose).getByText('A').props.maxFontSizeMultiplier).toBe(1.3);
+});
+
+it('calls the button that fetches again Refresh, the same word on every tab', () => {
+  expect(copy.refresh).toBe('Refresh');
+  expect('todayRetry' in copy).toBe(false);
 });

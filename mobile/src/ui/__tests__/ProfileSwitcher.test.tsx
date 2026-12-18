@@ -74,3 +74,12 @@ it('offers the way in even when only one profile is saved', async () => {
   expect(await screen.findByRole('button', { name: ASHA.name })).toBeTruthy();
   expect(screen.queryByText(copy.profileChange)).toBeNull();
 });
+
+it('tells a screen reader whether the list behind Change is open', async () => {
+  await store.saveProfile({ ...ASHA, id: 'ravi', name: 'Ravi', sex: 'male' }, CHART, VERSIONS);
+  await renderScreen(<ProfileSwitcher />, screenApi(), store);
+  const change = () => screen.getByRole('button', { name: copy.profileChange });
+  expect(change().props.accessibilityState?.expanded).toBe(false);
+  await fireEvent.press(change());
+  expect(change().props.accessibilityState?.expanded).toBe(true);
+});

@@ -97,6 +97,16 @@ export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps)
     name.trim() && sex && dob && tob && place
       ? { name: name.trim(), dob, tob, place, utcOffsetMinutes: offsetMinutes }
       : null;
+  // What a disabled Continue is waiting for, in the order the form asks for it.
+  const missing = ([
+    name.trim() ? null : copy.profileName,
+    sex ? null : copy.profileSex,
+    dob ? null : copy.profileDob,
+    tob ? null : copy.profileTob,
+    place ? null : copy.profilePlace,
+  ] as (string | null)[])
+    .filter((label): label is string => label !== null)
+    .map((label) => label.toLowerCase());
 
   async function ask(override?: number) {
     if (!draft) return;
@@ -282,10 +292,13 @@ export function ProfileFormScreen({ profileId, onDone }: ProfileFormScreenProps)
       {problem ? <Notice kind="warning" message={problem} /> : null}
 
       <Button
-        title={copy.profileContinue}
+        title={busy ? copy.chartLoading : copy.profileContinue}
         onPress={() => void ask()}
         disabled={draft === null || busy}
       />
+      {missing.length > 0 ? (
+        <Text tone="muted">{fill(copy.profileStillNeeded, { fields: missing.join(', ') })}</Text>
+      ) : null}
     </Screen>
   );
 }

@@ -182,3 +182,56 @@ it('leads with the match picture and offers each person as a pill', async () => 
   expect(pill('Bharat').borderRadius).toBe(radius.pill);
   expect(pill('Asha').backgroundColor).toBe(palette.surface);
 });
+
+describe('after a comparison that failed', () => {
+  it('offers Refresh, and a tap compares again', async () => {
+    for (const person of [ASHA, BHARAT]) {
+      await store.saveProfile(person, person.id === 'bharat' ? PARTNER_CHART : CHART, VERSIONS);
+    }
+    let tries = 0;
+    const api = {
+      ...screenApi(),
+      compatibility: async () => (tries++ > 0 ? matchOk : OFFLINE),
+    };
+    await renderScreen(<MatchScreen />, api, store);
+    await settle();
+    await chooseRoles('Bharat', 'Asha');
+    expect(screen.getByText(copy.matchNothingYet)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: copy.refresh }));
+    await settle();
+    expect(screen.getByTestId('match-score')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: copy.refresh })).toBeNull();
+  });
+
+  it('says what to tap, and does not promise to fill itself in', () => {
+    expect(copy.matchNothingYet).toMatch(/Tap Refresh/);
+    expect(copy.matchNothingYet).not.toMatch(/once a connection is/);
+  });
+});
+
+describe('when the saved births make the roles plain', () => {
+  const RAVI: Profile = { ...profile('ravi', 'Ravi'), sex: 'male' };
+
+  it('picks the one man as groom and the one woman as bride, and compares them', async () => {
+    const api = await openMatch([ASHA, RAVI]);
+    expect(api.calls).toHaveLength(1);
+    expect(screen.getByTestId('match-score')).toBeTruthy();
+    const chosen = (role: string, name: string) =>
+      within(screen.getByTestId(role)).getByRole('button', { name }).props.accessibilityState
+        ?.selected;
+    expect(chosen('role-groom', 'Ravi')).toBe(true);
+    expect(chosen('role-bride', 'Asha')).toBe(true);
+  });
+
+  it('still lets the reader swap them', async () => {
+    const api = await openMatch([ASHA, RAVI]);
+    await chooseRoles('Asha', 'Ravi');
+    expect(api.calls).toHaveLength(2);
+  });
+
+  it('picks nobody when there are two women and one man', async () => {
+    const api = await openMatch([ASHA, BHARAT, RAVI]);
+    expect(api.calls).toHaveLength(0);
+    expect(screen.getByText(copy.matchPickBoth)).toBeTruthy();
+  });
+});
