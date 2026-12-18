@@ -1,3 +1,4 @@
+import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import dayFixture from '../../api/__fixtures__/panchanga-day.json';
@@ -78,12 +79,46 @@ it('names a value no table holds, and does not pretend to have a reading for it'
   expect(point.queryByText(copy.valueUnknown)).toBeNull();
 });
 
+const CHANGED = {
+  ...INSTANT,
+  tithi: { ...INSTANT.tithi, name: 'Amavasya' as const },
+  karana: { ...INSTANT.karana, name: 'Chatushpada' as const },
+};
+
 it('keeps what holds now to the names, the readings being above already', async () => {
-  await show({ instant: INSTANT });
+  await show({ instant: CHANGED });
   const now = within(screen.getByTestId('day-coming-now'));
-  expect(now.getByText(INSTANT.tithi.name)).toBeTruthy();
-  expect(now.getByText(INSTANT.karana.name)).toBeTruthy();
+  expect(now.getByText('Amavasya')).toBeTruthy();
+  expect(now.getByText('Chatushpada')).toBeTruthy();
   expect(now.queryByText(/Not the day/)).toBeNull();
+});
+
+it('says nothing under Now while the tithi and karana are still the sunrise ones', async () => {
+  expect(INSTANT.tithi.name).toBe(DAY.attributes.tithi.name);
+  expect(INSTANT.karana.name).toBe(DAY.attributes.karana.name);
+  await show({ instant: INSTANT });
+  expect(screen.queryByTestId('day-coming-now')).toBeNull();
+});
+
+it('names under Now only what has changed since sunrise', async () => {
+  await show({ instant: { ...INSTANT, karana: { ...INSTANT.karana, name: 'Chatushpada' as const } } });
+  const now = within(screen.getByTestId('day-coming-now'));
+  expect(now.getByText('Chatushpada')).toBeTruthy();
+  expect(now.queryByText(INSTANT.tithi.name)).toBeNull();
+});
+
+it('stacks the four limbs of the day one under another, each the full width', async () => {
+  await show();
+  expect(StyleSheet.flatten(screen.getByTestId('day-coming-limbs').props.style).flexDirection).not.toBe('row');
+  for (const limb of ['tithi', 'nakshatra', 'yoga', 'karana']) {
+    expect(StyleSheet.flatten(screen.getByTestId(`day-coming-${limb}`).props.style).flexBasis).toBeUndefined();
+  }
+});
+
+it('puts no bullet beside the day lord', async () => {
+  const limb = await show();
+  expect(limb('dayLord').queryByText('•')).toBeNull();
+  expect('todayPointMark' in copy).toBe(false);
 });
 
 const FLAGS = [

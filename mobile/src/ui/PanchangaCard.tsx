@@ -16,7 +16,7 @@ import {
 import { TERM_WORD, type GlossaryKey } from '../copy/glossary';
 import { describeTime } from '../domain/time';
 import { wallClock } from '../domain/today';
-import { MIN_TAP, space, type TileTone } from '../theme/tokens';
+import { space, type TileTone } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { Card } from './Card';
 import { PlainHeading } from './PlainHeading';
@@ -46,6 +46,10 @@ export interface PanchangaCardProps {
  */
 export function PanchangaCard({ day, instant = null, heading, testID }: PanchangaCardProps) {
   const { solar_day: solar, attributes } = day;
+  // Now repeats nothing: a tithi or karana still the sunrise one is above.
+  const tithiNow = instant && instant.tithi.name !== attributes.tithi.name ? instant.tithi.name : null;
+  const karanaNow =
+    instant && instant.karana.name !== attributes.karana.name ? instant.karana.name : null;
   return (
     <View testID={testID} style={styles.group}>
       <PlainHeading name={heading} />
@@ -73,7 +77,7 @@ export function PanchangaCard({ day, instant = null, heading, testID }: Panchang
         <Text variant="label" tone="muted">
           {copy.todayAtSunrise}
         </Text>
-        <View style={styles.grid}>
+        <View testID={`${testID}-limbs`} style={styles.limbs}>
         <Point
           tile={['butter', 'moon-outline']}
           kind={copy.todayTithi}
@@ -112,13 +116,13 @@ export function PanchangaCard({ day, instant = null, heading, testID }: Panchang
         </View>
       </View>
 
-      {instant ? (
+      {tithiNow || karanaNow ? (
         <Card testID={`${testID}-now`}>
           <Text variant="label" tone="muted">
             {copy.todayNow}
           </Text>
-          <Row label={copy.todayTithi} term="tithi" value={instant.tithi.name} />
-          <Row label={copy.todayKarana} term="karana" value={instant.karana.name} />
+          {tithiNow ? <Row label={copy.todayTithi} term="tithi" value={tithiNow} /> : null}
+          {karanaNow ? <Row label={copy.todayKarana} term="karana" value={karanaNow} /> : null}
         </Card>
       ) : null}
     </View>
@@ -169,7 +173,7 @@ function Point({
   if (tile) {
     const [tone, icon] = tile;
     return (
-      <Tile tone={tone} testID={testID} style={styles.tile}>
+      <Tile tone={tone} testID={testID}>
         <TileIcon name={icon} />
         <Text style={styles.value}>{value}</Text>
         <View style={styles.claim}>
@@ -188,9 +192,6 @@ function Point({
   }
   return (
     <View testID={testID} style={styles.point}>
-      <View style={styles.mark} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Text>{copy.todayPointMark}</Text>
-      </View>
       <View style={styles.body}>
         <View style={styles.claim}>
           <Text style={styles.value}>{value}</Text>
@@ -212,8 +213,8 @@ function Point({
 const styles = StyleSheet.create({
   group: { gap: space.md },
   section: { gap: space.sm },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  tile: { flexGrow: 1, flexBasis: '45%' },
+  // One limb to a row, so each reading has the full width to be read in.
+  limbs: { gap: space.md },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -222,9 +223,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  point: { flexDirection: 'row', gap: space.sm, paddingVertical: space.xs },
-  // Level with the value beside it, whose line is at least a tap target tall.
-  mark: { minHeight: MIN_TAP, justifyContent: 'center' },
+  point: { paddingVertical: space.sm },
   body: { flex: 1 },
   // Wraps, so the kind drops below a long value at the largest text size.
   claim: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.sm },

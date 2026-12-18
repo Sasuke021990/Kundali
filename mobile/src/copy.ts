@@ -293,7 +293,6 @@ export const copy = {
   todayRunningDay: 'The day running now',
   /** The kind of thing a value is, after it: "Shukla Panchami (Tithi)". */
   todayKind: '({kind})',
-  todayPointMark: '•',
   todayTithi: 'Tithi',
   todayNakshatra: 'Nakshatra',
   todayYoga: 'Yoga',
