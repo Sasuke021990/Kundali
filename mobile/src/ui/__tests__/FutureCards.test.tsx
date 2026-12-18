@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import dashaFixture from '../../api/__fixtures__/dasha.json';
 import forecastFixture from '../../api/__fixtures__/forecast.json';
@@ -7,6 +8,7 @@ import type { DashaResult, ForecastResult } from '../../api/client';
 import { copy } from '../../copy';
 import { readForecastDays } from '../../domain/futureDay';
 import { ThemeProvider } from '../../theme/ThemeProvider';
+import { tiles } from '../../theme/tokens';
 import { FutureSummary } from '../FutureSummary';
 import { LifeChapters } from '../LifeChapters';
 import { ShaniCard } from '../ShaniCard';
@@ -23,27 +25,37 @@ async function show(node: React.ReactElement) {
 
 const row = (id: string) => within(screen.getByTestId(id));
 
-describe('Summary', () => {
-  it('gives each fact a labelled line of its own', async () => {
-    await show(
-      <FutureSummary mahadashas={DASHA.mahadashas} today={TODAY} days={DAYS} cycles={CYCLES} />,
-    );
+describe('At a glance', () => {
+  const tone = (id: string) => StyleSheet.flatten(screen.getByTestId(id).props.style).backgroundColor;
+
+  it('gives each fact a tile of its own, in its own colour', async () => {
+    await show(<FutureSummary today={TODAY} days={DAYS} cycles={CYCLES} />);
     expect(screen.getByRole('header', { name: copy.futureSummaryName })).toBeTruthy();
-    expect(row('summary-period').getByText(copy.futureSummaryPeriod)).toBeTruthy();
-    expect(row('summary-period').getByText('Shani, until 7 April 2034')).toBeTruthy();
-    expect(row('summary-sub').getByText('Chandra, until 10 October 2027')).toBeTruthy();
+    expect(copy.futureSummaryName).toBe('At a glance');
     // From the 10th to the 20th: eleven days, the 13th and 14th on Chandra's eighth.
-    expect(row('summary-days').getByText('Next 11 days:')).toBeTruthy();
-    expect(row('summary-days').getByText('No good days, 2 not for deciding')).toBeTruthy();
-    expect(row('summary-good').getByText('None before 20 December 2026')).toBeTruthy();
-    expect(row('summary-sade-sati').getByText('not now. The next one starts on 8 August 2029.')).toBeTruthy();
+    expect(row('summary-days').getByText(copy.futureGlanceGood)).toBeTruthy();
+    expect(row('summary-days').getByText('0 of 11')).toBeTruthy();
+    expect(row('summary-days').getByText('2 not for deciding')).toBeTruthy();
+    expect(row('summary-good').getByText(copy.futureGlanceNextGood)).toBeTruthy();
+    expect(row('summary-good').getByText('None before Sun 20 Dec')).toBeTruthy();
+    expect(row('summary-sade-sati').getByText(copy.futureGlanceSadeSati)).toBeTruthy();
+    expect(row('summary-sade-sati').getByText('From August 2029')).toBeTruthy();
+    expect(tone('summary-days')).toBe(tiles.mint.fill);
+    expect(tone('summary-good')).toBe(tiles.sky.fill);
+    expect(tone('summary-sade-sati')).toBe(tiles.butter.fill);
+  });
+
+  it('leaves the period to the chapters card', async () => {
+    await show(<FutureSummary today={TODAY} days={DAYS} cycles={CYCLES} />);
+    expect(screen.queryByTestId('summary-period')).toBeNull();
+    expect(screen.queryByTestId('summary-sub')).toBeNull();
   });
 
   it('counts good days and names the first', async () => {
     const days = DAYS.map((day) => (day.date === '2026-12-15' ? { ...day, band: 'good' as const } : day));
-    await show(<FutureSummary mahadashas={DASHA.mahadashas} today={TODAY} days={days} cycles={CYCLES} />);
-    expect(row('summary-days').getByText('1 good day, 2 not for deciding')).toBeTruthy();
-    expect(row('summary-good').getByText('Tuesday, 15 December 2026')).toBeTruthy();
+    await show(<FutureSummary today={TODAY} days={days} cycles={CYCLES} />);
+    expect(row('summary-days').getByText('1 of 11')).toBeTruthy();
+    expect(row('summary-good').getByText('Tue 15 Dec')).toBeTruthy();
   });
 
   it('says Sade Sati is running, and its phase, when it is', async () => {
@@ -51,13 +63,13 @@ describe('Summary', () => {
       ...CYCLES,
       sade_sati: { ...CYCLES.sade_sati, is_active: true, current_phase: 'PEAK' },
     } as typeof CYCLES;
-    await show(<FutureSummary mahadashas={DASHA.mahadashas} today={TODAY} days={DAYS} cycles={cycles} />);
-    expect(row('summary-sade-sati').getByText('running now, in its peak phase.')).toBeTruthy();
+    await show(<FutureSummary today={TODAY} days={DAYS} cycles={cycles} />);
+    expect(row('summary-sade-sati').getByText('Now, peak phase')).toBeTruthy();
   });
 
-  it('leaves out the lines it has nothing for', async () => {
-    await show(<FutureSummary mahadashas={null} today={TODAY} days={null} cycles={null} />);
-    for (const id of ['summary-period', 'summary-days', 'summary-sade-sati']) {
+  it('leaves out the tiles it has nothing for', async () => {
+    await show(<FutureSummary today={TODAY} days={null} cycles={null} />);
+    for (const id of ['summary-days', 'summary-good', 'summary-sade-sati']) {
       expect(screen.queryByTestId(id)).toBeNull();
     }
   });
@@ -177,5 +189,37 @@ describe('Shani', () => {
     } as typeof CYCLES;
     await show(<ShaniCard cycles={cycles} />);
     expect(row('cycle-sadeSati').getByText('Running now, in its rising phase.')).toBeTruthy();
+  });
+});
+
+describe('the pastel cards', () => {
+  it('leads the chapters with the night sky and the planet of the period, on lavender', async () => {
+    await show(<LifeChapters mahadashas={DASHA.mahadashas} birthDate="1990-04-02" today={TODAY} />);
+    const card = screen.getByTestId('life-chapters');
+    expect(StyleSheet.flatten(card.props.style).backgroundColor).toBe(tiles.lavender.fill);
+    const hidden = { includeHiddenElements: true };
+    expect(within(card).getByTestId('illustration-future', hidden)).toBeTruthy();
+    expect(within(card).getByTestId('illustration-planet-shani', hidden)).toBeTruthy();
+  });
+
+  it('puts All chapters beside the section name', async () => {
+    await show(<LifeChapters mahadashas={DASHA.mahadashas} birthDate="1990-04-02" today={TODAY} />);
+    const top = within(screen.getByTestId('life-chapters-top'));
+    expect(top.getByRole('header', { name: copy.futureChaptersName })).toBeTruthy();
+    expect(top.getByRole('button', { name: copy.futureAllChapters })).toBeTruthy();
+  });
+
+  it('sets Shani on butter, led by its picture, with a white row for each pass', async () => {
+    await show(<ShaniCard cycles={CYCLES} />);
+    const card = screen.getByTestId('shani-card');
+    expect(StyleSheet.flatten(card.props.style).backgroundColor).toBe(tiles.butter.fill);
+    expect(
+      within(card).getByTestId('illustration-planet-shani', { includeHiddenElements: true }),
+    ).toBeTruthy();
+    for (const term of ['sadeSati', 'ashtamaShani', 'kantakaShani']) {
+      expect(StyleSheet.flatten(screen.getByTestId(`cycle-${term}`).props.style).backgroundColor).toBe(
+        '#FFFFFF',
+      );
+    }
   });
 });

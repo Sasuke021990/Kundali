@@ -9,6 +9,7 @@ import { leanFor } from '../../domain/dayPlan';
 import { readForecastDays } from '../../domain/futureDay';
 import { describeDate } from '../../domain/time';
 import { ThemeProvider } from '../../theme/ThemeProvider';
+import { palette, tiles } from '../../theme/tokens';
 import { DaysAhead } from '../DaysAhead';
 
 const FORECAST = forecastFixture.body.result as unknown as ForecastResult;
@@ -169,4 +170,31 @@ it('explains its marks in a legend', async () => {
   for (const word of [copy.bandGood, copy.bandMixed, copy.bandAvoidDeciding, copy.futureLegendOrdinary]) {
     expect(legend.getByText(word, { includeHiddenElements: true })).toBeTruthy();
   }
+});
+
+describe('the pastel calendar', () => {
+  const fill = (date: string) =>
+    StyleSheet.flatten(screen.getByTestId(`day-number-${date}`).props.style).backgroundColor;
+
+  it('tints each date by its verdict, and fills today in indigo', async () => {
+    await show('2026-12-10');
+    expect(fill('2026-12-18')).toBe(tiles.butter.fill);
+    expect(fill('2026-12-13')).toBe(tiles.peach.fill);
+    expect(fill('2026-12-10')).toBe(palette.accentFill);
+    const good = DAYS.map((day) => (day.date === '2026-12-15' ? { ...day, band: 'good' as const } : day));
+    await show('2026-12-10', good);
+    expect(fill('2026-12-15')).toBe(tiles.mint.fill);
+  });
+
+  it('sets the plan out in tiles, under a lavender head', async () => {
+    const good = DAYS.map((day) => (day.date === '2026-12-20' ? { ...day, band: 'good' as const } : day));
+    await show('2026-12-10', good);
+    await tap('2026-12-18');
+    const tone = (id: string) => StyleSheet.flatten(screen.getByTestId(id).props.style).backgroundColor;
+    expect(tone('day-card-head')).toBe(tiles.lavender.fill);
+    expect(tone('day-plan-good')).toBe(tiles.mint.fill);
+    expect(tone('day-plan-helps')).toBe(tiles.sky.fill);
+    expect(within(screen.getByTestId('day-plan-good')).getByText(copy.futurePlanGood)).toBeTruthy();
+    expect(within(screen.getByTestId('day-next-good')).getByText(/Sunday, 20 December 2026/)).toBeTruthy();
+  });
 });

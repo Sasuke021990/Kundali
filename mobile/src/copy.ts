@@ -394,7 +394,16 @@ export const copy = {
   futureTitle: 'What is ahead',
 
   // The Future tab as four cards: Summary, Days ahead, Life chapters, Shani.
-  futureSummaryName: 'Summary',
+  futureSummaryName: 'At a glance',
+  futureGlanceGood: 'Good days',
+  futureGlanceGoodValue: '{good} of {total}',
+  futureGlanceNextGood: 'Next good day',
+  futureGlanceNoGood: 'None before {date}',
+  futureGlanceSadeSati: 'Sade Sati',
+  futureGlanceSadeNow: 'Now',
+  futureGlanceSadePhase: 'Now, {phase} phase',
+  futureGlanceSadeFrom: 'From {month}',
+  futureGlanceSadeNone: 'None ahead',
   futureSummaryPeriod: 'Life period:',
   futureSummarySub: 'Sub-period:',
   futureSummaryDays: 'Next {n} days:',

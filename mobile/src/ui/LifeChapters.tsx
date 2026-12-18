@@ -5,10 +5,12 @@ import { copy, fill, GRAHA } from '../copy';
 import { PERIOD_THEME } from '../copy/future';
 import { currentPeriod, dayOf, startedAt, type DashaMahadasha, type DashaPeriod } from '../domain/dasha';
 import { describeDob } from '../domain/time';
-import { MIN_TAP, space } from '../theme/tokens';
-import { Card } from './Card';
+import { MIN_TAP, radius, space } from '../theme/tokens';
+import { planetPicture } from './DashaCard';
+import { Illustration } from './Illustration';
 import { PlainHeading } from './PlainHeading';
 import { Text } from './Text';
+import { Tile } from './Tile';
 
 export interface LifeChaptersProps {
   mahadashas: readonly DashaMahadasha[];
@@ -37,8 +39,28 @@ export function LifeChapters({ mahadashas, birthDate, today }: LifeChaptersProps
   const next = from < 0 ? undefined : mahadashas[from];
 
   return (
-    <Card testID="life-chapters">
-      <PlainHeading name={copy.futureChaptersName} term="mahadasha" />
+    <Tile tone="lavender" large testID="life-chapters">
+      <View style={styles.scene}>
+        <Illustration name="future" aspect={1344 / 928} style={styles.sky} />
+        {running ? (
+          <Illustration name={planetPicture(running.lord)} size={84} style={styles.planet} />
+        ) : null}
+      </View>
+      <View testID="life-chapters-top" style={styles.top}>
+        <View style={styles.name}>
+          <PlainHeading name={copy.futureChaptersName} term="mahadasha" />
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: all }}
+          onPress={() => setAll(!all)}
+          style={styles.toggle}
+        >
+          <Text tone="accent" style={styles.link}>
+            {all ? copy.futureFewerChapters : copy.futureAllChapters}
+          </Text>
+        </Pressable>
+      </View>
 
       {running ? (
         <View testID="chapter-now" style={styles.block}>
@@ -56,14 +78,6 @@ export function LifeChapters({ mahadashas, birthDate, today }: LifeChaptersProps
         </Text>
       ) : null}
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: all }}
-        onPress={() => setAll(!all)}
-        style={styles.toggle}
-      >
-        <Text tone="accent">{all ? copy.futureFewerChapters : copy.futureAllChapters}</Text>
-      </Pressable>
       {all ? (
         <View testID="all-chapters" style={styles.block}>
           {mahadashas.map((chapter) => {
@@ -89,7 +103,7 @@ export function LifeChapters({ mahadashas, birthDate, today }: LifeChaptersProps
           })}
         </View>
       ) : null}
-    </Card>
+    </Tile>
   );
 }
 
@@ -112,6 +126,12 @@ function noteLine(running: DashaMahadasha, sub: DashaPeriod | null): string {
 }
 
 const styles = StyleSheet.create({
+  scene: { marginBottom: space.xs },
+  sky: { borderRadius: radius.md },
+  planet: { position: 'absolute', right: space.sm, bottom: -space.sm },
+  top: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
+  name: { flex: 1 },
+  link: { fontWeight: '600' },
   block: { gap: space.xs },
   row: { gap: 2, marginTop: space.xs },
   toggle: { minHeight: MIN_TAP, justifyContent: 'center' },

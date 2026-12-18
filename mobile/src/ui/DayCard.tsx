@@ -11,10 +11,12 @@ import { planDay } from '../domain/dayPlan';
 import type { FutureDay } from '../domain/futureDay';
 import { describeDate, describeWeekday } from '../domain/time';
 import { TERM_WORD, type GlossaryKey } from '../copy/glossary';
-import { MIN_TAP, space } from '../theme/tokens';
+import { MIN_TAP, radius, space, type TileTone } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeProvider';
 import { PlainHeading } from './PlainHeading';
 import { Term } from './Term';
 import { Text } from './Text';
+import { Tile } from './Tile';
 
 const BAND_WORD: Record<FutureDay['band'], string> = {
   good: copy.bandGood,
@@ -48,16 +50,18 @@ export function DayCard({ day, lean, nextGood, lastDate }: DayCardProps) {
 
   return (
     <View testID="day-card" style={styles.card}>
-      <PlainHeading name={copy.futureDayName} />
-      <Text variant="label" tone="muted">
-        {describeWeekday(day.date)}
-      </Text>
-      <Text variant="title">{BAND_WORD[day.band]}</Text>
-      <Text>{opening}</Text>
+      <Tile tone="lavender" large testID="day-card-head">
+        <PlainHeading name={copy.futureDayName} />
+        <Text variant="label" tone="muted">
+          {describeWeekday(day.date)}
+        </Text>
+        <Text variant="heading">{BAND_WORD[day.band]}</Text>
+        <Text>{opening}</Text>
+      </Tile>
 
-      <List title={copy.futurePlanGood} items={plan.good} />
-      <List title={copy.futurePlanLater} items={plan.later} />
-      <List title={copy.futurePlanHelps} items={plan.helps} />
+      <List title={copy.futurePlanGood} items={plan.good} tone="mint" testID="day-plan-good" />
+      <List title={copy.futurePlanLater} items={plan.later} tone="peach" testID="day-plan-later" />
+      <List title={copy.futurePlanHelps} items={plan.helps} tone="sky" testID="day-plan-helps" />
 
       {day.periodChange ? (
         <Text>
@@ -74,10 +78,7 @@ export function DayCard({ day, lean, nextGood, lastDate }: DayCardProps) {
       ))}
 
       {day.band === 'good' ? null : nextGood ? (
-        <View style={styles.block}>
-          <Text variant="label">{copy.futureNextGood}</Text>
-          <Text>{fill(copy.futureNextGoodDate, { date: describeWeekday(nextGood.date) })}</Text>
-        </View>
+        <NextGood date={nextGood.date} />
       ) : (
         <Text>{fill(copy.futureNextGoodNone, { date: describeDate(lastDate) })}</Text>
       )}
@@ -95,10 +96,31 @@ export function DayCard({ day, lean, nextGood, lastDate }: DayCardProps) {
   );
 }
 
-function List({ title, items }: { title: string; items: readonly string[] }) {
+/** The next good day, as a pill under the plan. */
+function NextGood({ date }: { date: string }) {
+  const { palette } = useTheme();
+  return (
+    <View testID="day-next-good" style={[styles.pill, { backgroundColor: palette.surface }]}>
+      <Text variant="label">{copy.futureNextGood}</Text>
+      <Text>{fill(copy.futureNextGoodDate, { date: describeWeekday(date) })}</Text>
+    </View>
+  );
+}
+
+function List({
+  title,
+  items,
+  tone,
+  testID,
+}: {
+  title: string;
+  items: readonly string[];
+  tone: TileTone;
+  testID: string;
+}) {
   if (items.length === 0) return null;
   return (
-    <View style={styles.block}>
+    <Tile tone={tone} testID={testID}>
       <Text variant="label">{title}</Text>
       {items.map((item) => (
         <View key={item} style={styles.item}>
@@ -108,7 +130,7 @@ function List({ title, items }: { title: string; items: readonly string[] }) {
           <Text style={styles.itemText}>{item}</Text>
         </View>
       ))}
-    </View>
+    </Tile>
   );
 }
 
@@ -167,7 +189,8 @@ function Section({ title, term, children }: { title: string; term?: GlossaryKey;
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space.sm },
+  card: { gap: space.md },
+  pill: { borderRadius: radius.md, padding: space.md, gap: space.xs },
   block: { gap: space.xs },
   item: { flexDirection: 'row', gap: space.sm },
   itemText: { flexShrink: 1 },
